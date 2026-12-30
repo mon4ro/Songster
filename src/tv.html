@@ -101,9 +101,10 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <h1>Songster</h1>
 <p class="lead">Hear a song and place it on a timeline by year.</p>
 <h2>Who's playing?</h2><div id="names"></div>
+<div class="row" id="soloHint" hidden style="margin-top:10px"><span>Playing alone?</span><button type="button" id="soloRun">Score run: 10 songs</button><button type="button" id="soloTrial">Time trial: 7 tiles</button></div>
 <h2>Game</h2>
 <div class="grid">
-<label><span>Game</span><select id="goal"><optgroup label="Lightning"><option value="lightning,3">Lightning: 3 tiles</option><option value="lightning,5" selected>Lightning: 5 tiles</option></optgroup><optgroup label="Classic"><option value="classic,7">Classic: 7 tiles</option><option value="classic,10">Classic: 10 tiles</option><option value="classic,15">Classic: 15 tiles</option></optgroup><optgroup label="Pistemoodi: everyone guesses every song"><option value="points,10">Points: 10 songs</option><option value="points,15">Points: 15 songs</option><option value="points,20">Points: 20 songs</option></optgroup><optgroup label="Solo: one player"><option value="solo,10">Score run: 10 songs</option><option value="solo,15">Score run: 15 songs</option><option value="solo,20">Score run: 20 songs</option><option value="trial,5">Time trial: 5 tiles</option><option value="trial,7">Time trial: 7 tiles</option><option value="trial,10">Time trial: 10 tiles</option></optgroup></select></label>
+<label><span>Game</span><select id="goal"><optgroup label="Lightning"><option value="lightning,3">Lightning: 3 tiles</option><option value="lightning,5" selected>Lightning: 5 tiles</option></optgroup><optgroup label="Classic"><option value="classic,7">Classic: 7 tiles</option><option value="classic,10">Classic: 10 tiles</option><option value="classic,15">Classic: 15 tiles</option></optgroup><optgroup label="Pistemoodi: everyone guesses every song"><option value="points,10">Points: 10 songs</option><option value="points,15">Points: 15 songs</option><option value="points,20">Points: 20 songs</option></optgroup><optgroup label="Playing alone"><option value="solo,10">Score run: 10 songs</option><option value="solo,15">Score run: 15 songs</option><option value="solo,20">Score run: 20 songs</option><option value="trial,5">Time trial: 5 tiles</option><option value="trial,7">Time trial: 7 tiles</option><option value="trial,10">Time trial: 10 tiles</option></optgroup></select></label>
 <label><span>Music</span><select id="mode"><option value="">Balanced</option><option value="metal,4">Metalhead</option><option value="progressive,6">Prog head</option><option value="classical,4">Classicist</option><option value="jazz,4">Jazz club</option><option value="rock,2.5">Rocker</option><option value="punk,6">Punk</option><option value="pop,2.5">Pop fan</option><option value="hip-hop,4">Hip-hop head</option><option value="reggae/reggaeton,6">Reggae and reggaeton</option><option value="anime/J-pop,6">Anime and J-pop</option><option value="own">Own mix (below)</option><optgroup label="Games of their own"><option value="film">Film music: name the film and the composer</option><option value="kids">Lastenlaulut: children's songs</option></optgroup></select></label>
 <label><span>Region</span><select id="region"><option value="30">Finnish (30%)</option><option value="5">General (5% Finnish)</option><option value="60">Very Finnish (60%)</option><option value="0">No Finnish songs</option></select></label>
 <label><span>Songs</span><select id="level"><option value="easy">Big hits</option><option value="normal" selected>Mixed</option><option value="hard">Deep cuts too</option></select></label>
@@ -213,7 +214,13 @@ function trimNames() {
   all.forEach((n, i) => { if (n.value.trim()) last = i + 1 });
   all.forEach((n, i) => n.hidden = i > Math.max(1, last));
 }
-$("names").oninput = trimNames;
+$("names").oninput = () => { trimNames(); soloHint() };
+function soloHint() {  // one name typed: point to the games for one player
+  const one = [...$("names").children].filter(n => n.value.trim()).length === 1;
+  $("soloHint").hidden = !one || /^(solo|trial),/.test($("goal").value);
+}
+for (const [id, value] of [["soloRun", "solo,10"], ["soloTrial", "trial,7"]])
+  $(id).onclick = () => { $("goal").value = value; modeChanged(); soloHint(); $("goal").focus() };
 
 /* ---- genres and eras: a tick box, a slider and the share it leads to ---- */
 const ERA_MIXES = {oldies: [10, 12, 20, 30, 8, 0, 0, 0, 0, 0], "60s70s": [0, 0, 8, 40, 40, 10, 0, 0, 0, 0],
@@ -311,7 +318,7 @@ function modeChanged() {
   $("modeInfo").textContent = info.join(" "); $("modeInfo").hidden = !info.length;
 }
 $("mode").onchange = () => { modeChanged(); if (!special() && $("mode").value !== "own") setGenres(); preview() };
-$("goal").onchange = modeChanged;
+$("goal").onchange = () => { modeChanged(); soloHint() };
 $("region").onchange = $("level").onchange = $("history").onchange = preview;
 
 const NUMBERS = {turn: "turnTime", steal: "stealTime", tokens: "tokens", cards: "cards", finnish: "region", screens: "screens"};
@@ -467,7 +474,7 @@ function draw() {
   $("build2").textContent = "Songster " + S.version;
   if (G) { if (open_() || !stealer) stealer = isPoints() || G.phase !== "steal" || !G.thieves.includes(stealer) ? null : stealer; $("missed").hidden = true }
   nameForm(!phones && (!G || !isPoints() || (G.settings.solo && G.phase === "guess"))); pausedBox();
-  if (!G) { trimNames(); soundInfo(); showStatistics(); return }
+  if (!G) { trimNames(); soloHint(); soundInfo(); showStatistics(); return }
   if (isPoints()) drawPoints(); else drawTurn();
   tick();
 }

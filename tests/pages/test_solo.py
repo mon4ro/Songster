@@ -136,3 +136,24 @@ class TrialBestsPage(PageCase):
         table = self.tv().inner_text("#soloBoard")
         self.assertIn("5 tiles", table)
         self.assertIn("1:11 (2 runs)", table)
+
+
+class PlayingAlone(PageCase):
+    def test_one_name_points_to_the_games_for_one(self):
+        tv = self.tv()
+        names = tv.locator("#names input")
+        self.assertTrue(tv.is_hidden("#soloHint"))
+        names.nth(0).fill("Aino")
+        tv.wait_for_selector("#soloHint", state="visible")
+        self.assertIn("Playing alone?", tv.inner_text("#soloHint"))
+        names.nth(1).fill("Mikko")
+        tv.wait_for_selector("#soloHint", state="hidden")
+        names.nth(1).fill("")
+        tv.click("#soloTrial")
+        self.assertEqual(tv.input_value("#goal"), "trial,7")
+        self.assertIn("build a timeline of 7 tiles", tv.inner_text("#modeInfo"))
+        self.assertTrue(tv.is_hidden("#soloHint"))       # chosen: no need to point any more
+        tv.select_option("#goal", "lightning,5")
+        tv.wait_for_selector("#soloHint", state="visible")
+        tv.click("#soloRun")
+        self.assertEqual(tv.input_value("#goal"), "solo,10")
