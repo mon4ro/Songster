@@ -6,6 +6,30 @@ TESTED_SPOTIFY = ["1.3"]  # on Windows, when spotify_check.py passes: 2026-12-30
 COMPAT = {"ok": True, "text": ""}  # this computer, found out when the game starts
 
 
+TROUBLE = {"now": None}  # what the start page tells about the player app; kept up to date
+
+
+def look_at_app():
+    """Is the player app ready? Tells the pages when that changes."""
+    was, now = TROUBLE["now"], PLAYER.app.trouble()
+    if now == was:
+        return
+    TROUBLE["now"] = now
+    if was and was["stops"] and not (now and now["stops"]):  # it opened: which version is it?
+        COMPAT["ok"], COMPAT["text"] = compatibility(PLAYER.app)
+    changed()
+
+
+def watch_app():
+    while True:
+        time.sleep(2)
+        try:
+            look_at_app()
+        except (RuntimeError, OSError) as e:
+            log("couldn't look at the player app", e)
+            return
+
+
 def short_version(text):
     """"26.6.2" -> "26.6": small updates don't change how Music looks."""
     return ".".join(re.findall(r"\d+", text or "")[:2])

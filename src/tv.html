@@ -129,6 +129,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <label><span>Play with</span><select id="sound"><option value="1">Sound</option><option value="">Titles shown, no sound</option></select></label>
 <label><span>Start songs from</span><select id="start"><option value="beginning">The beginning</option><option value="middle">The middle</option></select></label>
 </div></details>
+<p class="lead" id="appInfo" role="status" hidden></p>
 <button class="key" id="begin">Start game</button>
 <h2>Phones</h2>
 <div class="sound phones"><div class="qr" id="qr1"></div><div><p>Scan to use a phone as the controller. One phone can be passed around, or each team can use its own.</p><p>The phone must be on the same Wi-Fi as this computer. You can also play with just this page.</p><p id="link" style="color:var(--soft);overflow-wrap:anywhere"></p></div></div>
@@ -344,7 +345,14 @@ function fillSetup() {
 
 /* ---- sound, adding artists ---- */
 let touched = false;
-$("sound").onchange = () => touched = true;
+$("sound").onchange = () => { touched = true; appInfo() };
+function appInfo() {  // only when it matters: a game with titles shown needs no player app
+  const t = S.trouble, box = $("appInfo");
+  box.hidden = !t || !$("sound").value;
+  if (box.hidden || box.dataset.t === t.text) return;
+  box.dataset.t = t.text; box.replaceChildren(t.text);
+  if (t.link) { const a = el("a", "", t.name); a.href = t.link; if (t.link.startsWith("http")) { a.target = "_blank"; a.rel = "noopener" } box.append(" ", a) }
+}
 function soundInfo() {
   $("build").textContent = $("build2").textContent = "Songster " + S.version;
   $("addInfo").hidden = !S.added.message; $("addInfo").textContent = S.added.message; $("addGo").disabled = S.added.busy;
@@ -355,6 +363,7 @@ function soundInfo() {
   $("rescan").disabled = S.scanning; $("libRow").hidden = S.clicking;
   $("qr1").innerHTML = $("qr2").innerHTML = S.join.qr; $("link").textContent = $("link2").textContent = S.join.url;
   if (!touched) $("sound").value = S.playable >= 20 ? "1" : "";
+  appInfo();
 }
 $("addGenre").append(...["pop", "rock", "punk", "metal", "progressive", "jazz", "classical", "hip-hop", "soul/funk/disco", "electronic", "reggae/reggaeton", "anime/J-pop", "iskelmä", "lastenlaulut"].map(g => { const o = el("option", "", g); o.value = g; return o }));
 $("addForm").onsubmit = async e => { e.preventDefault();

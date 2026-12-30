@@ -376,6 +376,34 @@ class Compatibility(PageCase):
         self.assertIn("Using ", text)                      # the rest is still there
 
 
+class PlayerAppStatus(PageCase):
+    CLOSED = {"text": "Spotify isn't open.", "stops": True, "link": "spotify:",
+              "name": "Open Spotify"}
+
+    def test_it_is_told_above_the_start_button_only_when_there_is_sound(self):
+        self.g.TROUBLE["now"] = self.CLOSED
+        tv = self.tv()
+        self.assertEqual(tv.inner_text("#appInfo"), "Spotify isn't open. Open Spotify")
+        self.assertEqual(tv.get_attribute("#appInfo a", "href"), "spotify:")
+        self.assertEqual(tv.evaluate(LAYOUT), [])
+        tv.select_option("#sound", "")
+        self.assertFalse(tv.is_visible("#appInfo"))
+        tv.select_option("#sound", "1")
+        self.assertTrue(tv.is_visible("#appInfo"))
+        self.g.TROUBLE["now"] = None                       # it was opened: the line goes away
+        self.g.changed()
+        self.update(tv)
+        self.assertFalse(tv.is_visible("#appInfo"))
+
+    def test_starting_says_why_not(self):
+        self.g.PLAYER.app.trouble = lambda: self.CLOSED
+        tv = self.tv()
+        tv.locator("#names input").nth(0).fill("Aino")
+        tv.click("#begin")
+        tv.wait_for_selector("#oops:has-text(\"Spotify isn't open.\")")
+        self.assertIsNone(self.g.GAME)
+
+
 class FixNames(PageCase):
     files = {"results.json": [
         {"time": 1798470000 + i, "game": "lightning", "goal": 5, "winner": w, "songs": 8,

@@ -834,7 +834,7 @@ end run
 
 class MusicApp:
     """The Music app on a Mac, by AppleScript. Every player app offers the same methods:
-    version, problem, library, play_track, pause, resume, duration, position, seek,
+    version, problem, trouble, library, play_track, pause, resume, duration, position, seek,
     now_playing, is_playing, searcher and cover."""
     name = "Music"
 
@@ -867,6 +867,10 @@ class MusicApp:
     def problem(self):
         """Why sound can't work on this computer, or ""."""
         return "" if shutil.which("osascript") else "Sound needs a Mac with the Music app."
+
+    def trouble(self):
+        """What the players should do about the app before a game, or None."""
+        return None  # Music comes with every Mac
 
     def library(self, songs):
         """{song id: (track, playlist, title, artist)} of the songs in your own library."""
@@ -1562,6 +1566,49 @@ def use_lib():
         sys.path.insert(0, path)
 
 
+def spotify_windows():
+    """[(window, title, is it shown?)] of the desktop app. A web player isn't among them."""
+    import ctypes
+    from ctypes import wintypes
+    user, kernel = ctypes.WinDLL("user32"), ctypes.WinDLL("kernel32")
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    kernel.QueryFullProcessImageNameW.argtypes = [
+        wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD)]
+    found, programs = [], {}
+
+    def program(pid):
+        process = kernel.OpenProcess(0x1000, False, pid)  # only its name may be asked
+        if not process:
+            return ""
+        path, size = ctypes.create_unicode_buffer(1024), wintypes.DWORD(1024)
+        ok = kernel.QueryFullProcessImageNameW(process, 0, path, ctypes.byref(size))
+        kernel.CloseHandle(process)
+        return path.value.lower() if ok else ""
+
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    def each(hwnd, _):
+        window, pid = wintypes.HWND(hwnd), wintypes.DWORD()
+        user.GetWindowThreadProcessId(window, ctypes.byref(pid))
+        if pid.value not in programs:
+            programs[pid.value] = program(pid.value)
+        if programs[pid.value].endswith("\\spotify.exe"):
+            title = ctypes.create_unicode_buffer(512)
+            user.GetWindowTextW(window, title, 512)
+            found.append((hwnd, title.value, bool(user.IsWindowVisible(window))))
+        return True
+    user.EnumWindows(each, 0)
+    return found
+
+
+def spotify_installed():
+    """From spotify.com or from the Microsoft Store."""
+    places = (("APPDATA", "Spotify"), ("LOCALAPPDATA", "Microsoft", "WindowsApps"))
+    # lexists: the Store's Spotify.exe is a special link that exists() can't follow.
+    return any(os.path.lexists(os.path.join(os.environ.get(place, ""), *folders, "Spotify.exe"))
+               for place, *folders in places)
+
+
 class SpotifyMedia:
     """Windows' media controls for Spotify: what plays, where it is, pause and jump."""
 
@@ -1635,31 +1682,7 @@ class SpotifyScreen:
 
     def window(self):
         """Spotify's main window, or None."""
-        import ctypes
-        from ctypes import wintypes
-        user, kernel = ctypes.WinDLL("user32"), ctypes.WinDLL("kernel32")
-        kernel.OpenProcess.restype = wintypes.HANDLE
-        kernel.CloseHandle.argtypes = [wintypes.HANDLE]
-        kernel.QueryFullProcessImageNameW.argtypes = [
-            wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD)]
-        found = []
-
-        @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
-        def each(hwnd, _):
-            if user.IsWindowVisible(wintypes.HWND(hwnd)) and user.GetWindowTextLengthW(
-                    wintypes.HWND(hwnd)):
-                pid, size = wintypes.DWORD(), wintypes.DWORD(1024)
-                user.GetWindowThreadProcessId(wintypes.HWND(hwnd), ctypes.byref(pid))
-                process = kernel.OpenProcess(0x1000, False, pid.value)
-                if process:
-                    path = ctypes.create_unicode_buffer(1024)
-                    if (kernel.QueryFullProcessImageNameW(process, 0, path, ctypes.byref(size))
-                            and path.value.lower().endswith("\\spotify.exe")):
-                        found.append(hwnd)
-                    kernel.CloseHandle(process)
-            return True
-        user.EnumWindows(each, 0)
-        return found[0] if found else None
+        return next((w for w, title, shown in spotify_windows() if shown and title), None)
 
     def open(self, query):
         """Show the search results for this. Opens Spotify too, if it is closed."""
@@ -1762,7 +1785,7 @@ class SpotifySearcher(Clicker):
         try:
             self.screen.open(query)
         except OSError:
-            return False, [], "Spotify didn't open. Install it and sign in."
+            return False, [], "Spotify didn't open. Install the desktop app and sign in."
         want = " ".join(re.findall(r"\w+", query.casefold()))
         began, empty, last = time.time(), None, None
         while time.time() - began < 9:
@@ -1852,8 +1875,10 @@ class SpotifyApp:
     """The Spotify app on Windows. Offers the same methods as MusicApp."""
     name = "Spotify"
 
-    def __init__(self, media=None):
+    def __init__(self, media=None, windows=None, installed=None):
         self.media = media or SpotifyMedia()
+        self.windows, self.installed = windows or spotify_windows, installed or spotify_installed
+        self.free = False  # a free account, as Spotify last told
 
     def problem(self):
         if sys.platform != "win32":
@@ -1863,6 +1888,29 @@ class SpotifyApp:
             if not os.path.isdir(os.path.join(HERE, "lib", *part)):
                 return "Sound needs a part that isn't installed. Run setup_wizard.bat. " + NO_SOUND
         return ""
+
+    def trouble(self):
+        """What the players should do about Spotify, or None. "stops": sound can't work."""
+        if self.problem():
+            return None  # that is told already
+        windows = self.windows()
+        if not windows:
+            if not self.installed():
+                return {"text": "Spotify isn't installed. Install the desktop app and sign in. "
+                                "The web player won't work.", "stops": True,
+                        "link": "https://www.spotify.com/download/windows/",
+                        "name": "Get Spotify"}
+            return {"text": "Spotify isn't open. Open the desktop app and sign in. "
+                            "The web player won't work.", "stops": True,
+                    "link": "spotify:", "name": "Open Spotify"}
+        # The window's title tells the account, but only while no song plays.
+        titles = {title for _, title, _ in windows}
+        if titles & {"Spotify Free", "Spotify Premium"}:
+            self.free = "Spotify Free" in titles
+        if self.free:
+            return {"text": "This Spotify account is a free one. Songster needs Spotify Premium: "
+                            "adverts would interrupt the game.", "stops": False}
+        return None
 
     def version(self):
         """The Spotify program's own version, like "1.3.14.3042"."""
@@ -1933,6 +1981,30 @@ class SpotifyApp:
 TESTED = [("26.6", "1.6")]  # macOS, Music: 2026-12-30, all checks and all anime songs
 TESTED_SPOTIFY = ["1.3"]  # on Windows, when spotify_check.py passes: 2026-12-30
 COMPAT = {"ok": True, "text": ""}  # this computer, found out when the game starts
+
+
+TROUBLE = {"now": None}  # what the start page tells about the player app; kept up to date
+
+
+def look_at_app():
+    """Is the player app ready? Tells the pages when that changes."""
+    was, now = TROUBLE["now"], PLAYER.app.trouble()
+    if now == was:
+        return
+    TROUBLE["now"] = now
+    if was and was["stops"] and not (now and now["stops"]):  # it opened: which version is it?
+        COMPAT["ok"], COMPAT["text"] = compatibility(PLAYER.app)
+    changed()
+
+
+def watch_app():
+    while True:
+        time.sleep(2)
+        try:
+            look_at_app()
+        except (RuntimeError, OSError) as e:
+            log("couldn't look at the player app", e)
+            return
 
 
 def short_version(text):
@@ -3327,13 +3399,15 @@ def write_tables():
 
 
 def setup_info():
+    stopped = TROUBLE["now"] and TROUBLE["now"]["stops"]  # told instead of an unknown version
     playable = [s for i, s in SONGS.items() if i not in BAD and PLAYER.can_play(i)]
     return {"source": SOURCE, "songs": len(SONGS), "playable": len(playable),
             "finnish": sum(s["region"] == "FI" for s in playable),
             "clicking": PLAYER.clicker is not None, "app": PLAYER.app.name, "message": PLAYER.setup_message,
             "scanning": PLAYER.scanning, "join": JOIN, "board": leaderboard(), "added": ADDED,
             "last": LAST,
-            "build": BUILD, "version": version_text(), "compat": "" if COMPAT["ok"] else COMPAT["text"],
+            "build": BUILD, "version": version_text(), "trouble": TROUBLE["now"],
+            "compat": "" if COMPAT["ok"] or stopped else COMPAT["text"],
             "kids": sum(s["kids"] for s in SONGS.values()),
             "films": sum(s["genre"] == FILM for s in SONGS.values()), "facts": len(FACTS),
             "genres": GENRES, "eras": {e[0]: e[3] for e in ERAS}}
@@ -3600,6 +3674,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <label><span>Play with</span><select id="sound"><option value="1">Sound</option><option value="">Titles shown, no sound</option></select></label>
 <label><span>Start songs from</span><select id="start"><option value="beginning">The beginning</option><option value="middle">The middle</option></select></label>
 </div></details>
+<p class="lead" id="appInfo" role="status" hidden></p>
 <button class="key" id="begin">Start game</button>
 <h2>Phones</h2>
 <div class="sound phones"><div class="qr" id="qr1"></div><div><p>Scan to use a phone as the controller. One phone can be passed around, or each team can use its own.</p><p>The phone must be on the same Wi-Fi as this computer. You can also play with just this page.</p><p id="link" style="color:var(--soft);overflow-wrap:anywhere"></p></div></div>
@@ -4006,7 +4081,14 @@ function fillSetup() {
 
 /* ---- sound, adding artists ---- */
 let touched = false;
-$("sound").onchange = () => touched = true;
+$("sound").onchange = () => { touched = true; appInfo() };
+function appInfo() {  // only when it matters: a game with titles shown needs no player app
+  const t = S.trouble, box = $("appInfo");
+  box.hidden = !t || !$("sound").value;
+  if (box.hidden || box.dataset.t === t.text) return;
+  box.dataset.t = t.text; box.replaceChildren(t.text);
+  if (t.link) { const a = el("a", "", t.name); a.href = t.link; if (t.link.startsWith("http")) { a.target = "_blank"; a.rel = "noopener" } box.append(" ", a) }
+}
 function soundInfo() {
   $("build").textContent = $("build2").textContent = "Songster " + S.version;
   $("addInfo").hidden = !S.added.message; $("addInfo").textContent = S.added.message; $("addGo").disabled = S.added.busy;
@@ -4017,6 +4099,7 @@ function soundInfo() {
   $("rescan").disabled = S.scanning; $("libRow").hidden = S.clicking;
   $("qr1").innerHTML = $("qr2").innerHTML = S.join.qr; $("link").textContent = $("link2").textContent = S.join.url;
   if (!touched) $("sound").value = S.playable >= 20 ? "1" : "";
+  appInfo();
 }
 $("addGenre").append(...["pop", "rock", "punk", "metal", "progressive", "jazz", "classical", "hip-hop", "soul/funk/disco", "electronic", "reggae/reggaeton", "anime/J-pop", "iskelmä", "lastenlaulut"].map(g => { const o = el("option", "", g); o.value = g; return o }));
 $("addForm").onsubmit = async e => { e.preventDefault();
@@ -4942,6 +5025,11 @@ def start_game(raw):
             raise Oops("This game isn't over yet.")
         raw = GAME.d["settings"]
     fresh = Game.new(raw)
+    if fresh.d["settings"]["sound"]:
+        look_at_app()  # it may have been closed a moment ago
+        if TROUBLE["now"] and TROUBLE["now"]["stops"]:
+            raise Oops(TROUBLE["now"]["text"] + " Or play without sound: More settings > "
+                       "Play with > Titles shown, no sound.")
     store_result()
     GAME = fresh
     LAST.clear()
@@ -5049,6 +5137,8 @@ def main():
     threading.Thread(target=clock, daemon=True).start()
     threading.Thread(target=PLAYER.scan, args=(SONGS,), daemon=True).start()
     address = "http://localhost:%d" % PORT
+    look_at_app()
+    threading.Thread(target=watch_app, daemon=True).start()
     ok, COMPAT["text"] = compatibility(PLAYER.app)
     COMPAT["ok"] = ok
     print("Songster %s" % version_text())

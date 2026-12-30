@@ -46,7 +46,7 @@ end run
 
 class MusicApp:
     """The Music app on a Mac, by AppleScript. Every player app offers the same methods:
-    version, problem, library, play_track, pause, resume, duration, position, seek,
+    version, problem, trouble, library, play_track, pause, resume, duration, position, seek,
     now_playing, is_playing, searcher and cover."""
     name = "Music"
 
@@ -79,6 +79,10 @@ class MusicApp:
     def problem(self):
         """Why sound can't work on this computer, or ""."""
         return "" if shutil.which("osascript") else "Sound needs a Mac with the Music app."
+
+    def trouble(self):
+        """What the players should do about the app before a game, or None."""
+        return None  # Music comes with every Mac
 
     def library(self, songs):
         """{song id: (track, playlist, title, artist)} of the songs in your own library."""

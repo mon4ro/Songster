@@ -22,7 +22,8 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   a person would (search, keys, what Windows shows as playing), like the Mac version does in
   Music; not Spotify's Web API. The game host has Spotify Premium. It must offer the same methods as `MusicApp`: `version, problem,
   library, play_track, pause, resume, duration, position, seek, now_playing, is_playing,
-  searcher, cover` (a test checks this). `player_app()` in `src/90_server.py` picks it on
+  searcher, cover, trouble` (a test checks this). `trouble()` is what the start page says
+  about the app: not installed, closed (both stop a game with sound) or a free account (a warning). `player_app()` in `src/90_server.py` picks it on
   Windows.
 - `src/36_compat.py`: `TESTED`, the macOS and Music versions that passed `mac_check.py`.
   Add a line only after a real check passes; `mac_check.py` prints it.

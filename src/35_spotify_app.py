@@ -17,6 +17,49 @@ def use_lib():
         sys.path.insert(0, path)
 
 
+def spotify_windows():
+    """[(window, title, is it shown?)] of the desktop app. A web player isn't among them."""
+    import ctypes
+    from ctypes import wintypes
+    user, kernel = ctypes.WinDLL("user32"), ctypes.WinDLL("kernel32")
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    kernel.QueryFullProcessImageNameW.argtypes = [
+        wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD)]
+    found, programs = [], {}
+
+    def program(pid):
+        process = kernel.OpenProcess(0x1000, False, pid)  # only its name may be asked
+        if not process:
+            return ""
+        path, size = ctypes.create_unicode_buffer(1024), wintypes.DWORD(1024)
+        ok = kernel.QueryFullProcessImageNameW(process, 0, path, ctypes.byref(size))
+        kernel.CloseHandle(process)
+        return path.value.lower() if ok else ""
+
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    def each(hwnd, _):
+        window, pid = wintypes.HWND(hwnd), wintypes.DWORD()
+        user.GetWindowThreadProcessId(window, ctypes.byref(pid))
+        if pid.value not in programs:
+            programs[pid.value] = program(pid.value)
+        if programs[pid.value].endswith("\\spotify.exe"):
+            title = ctypes.create_unicode_buffer(512)
+            user.GetWindowTextW(window, title, 512)
+            found.append((hwnd, title.value, bool(user.IsWindowVisible(window))))
+        return True
+    user.EnumWindows(each, 0)
+    return found
+
+
+def spotify_installed():
+    """From spotify.com or from the Microsoft Store."""
+    places = (("APPDATA", "Spotify"), ("LOCALAPPDATA", "Microsoft", "WindowsApps"))
+    # lexists: the Store's Spotify.exe is a special link that exists() can't follow.
+    return any(os.path.lexists(os.path.join(os.environ.get(place, ""), *folders, "Spotify.exe"))
+               for place, *folders in places)
+
+
 class SpotifyMedia:
     """Windows' media controls for Spotify: what plays, where it is, pause and jump."""
 
@@ -90,31 +133,7 @@ class SpotifyScreen:
 
     def window(self):
         """Spotify's main window, or None."""
-        import ctypes
-        from ctypes import wintypes
-        user, kernel = ctypes.WinDLL("user32"), ctypes.WinDLL("kernel32")
-        kernel.OpenProcess.restype = wintypes.HANDLE
-        kernel.CloseHandle.argtypes = [wintypes.HANDLE]
-        kernel.QueryFullProcessImageNameW.argtypes = [
-            wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD)]
-        found = []
-
-        @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
-        def each(hwnd, _):
-            if user.IsWindowVisible(wintypes.HWND(hwnd)) and user.GetWindowTextLengthW(
-                    wintypes.HWND(hwnd)):
-                pid, size = wintypes.DWORD(), wintypes.DWORD(1024)
-                user.GetWindowThreadProcessId(wintypes.HWND(hwnd), ctypes.byref(pid))
-                process = kernel.OpenProcess(0x1000, False, pid.value)
-                if process:
-                    path = ctypes.create_unicode_buffer(1024)
-                    if (kernel.QueryFullProcessImageNameW(process, 0, path, ctypes.byref(size))
-                            and path.value.lower().endswith("\\spotify.exe")):
-                        found.append(hwnd)
-                    kernel.CloseHandle(process)
-            return True
-        user.EnumWindows(each, 0)
-        return found[0] if found else None
+        return next((w for w, title, shown in spotify_windows() if shown and title), None)
 
     def open(self, query):
         """Show the search results for this. Opens Spotify too, if it is closed."""
@@ -217,7 +236,7 @@ class SpotifySearcher(Clicker):
         try:
             self.screen.open(query)
         except OSError:
-            return False, [], "Spotify didn't open. Install it and sign in."
+            return False, [], "Spotify didn't open. Install the desktop app and sign in."
         want = " ".join(re.findall(r"\w+", query.casefold()))
         began, empty, last = time.time(), None, None
         while time.time() - began < 9:
@@ -307,8 +326,10 @@ class SpotifyApp:
     """The Spotify app on Windows. Offers the same methods as MusicApp."""
     name = "Spotify"
 
-    def __init__(self, media=None):
+    def __init__(self, media=None, windows=None, installed=None):
         self.media = media or SpotifyMedia()
+        self.windows, self.installed = windows or spotify_windows, installed or spotify_installed
+        self.free = False  # a free account, as Spotify last told
 
     def problem(self):
         if sys.platform != "win32":
@@ -318,6 +339,29 @@ class SpotifyApp:
             if not os.path.isdir(os.path.join(HERE, "lib", *part)):
                 return "Sound needs a part that isn't installed. Run setup_wizard.bat. " + NO_SOUND
         return ""
+
+    def trouble(self):
+        """What the players should do about Spotify, or None. "stops": sound can't work."""
+        if self.problem():
+            return None  # that is told already
+        windows = self.windows()
+        if not windows:
+            if not self.installed():
+                return {"text": "Spotify isn't installed. Install the desktop app and sign in. "
+                                "The web player won't work.", "stops": True,
+                        "link": "https://www.spotify.com/download/windows/",
+                        "name": "Get Spotify"}
+            return {"text": "Spotify isn't open. Open the desktop app and sign in. "
+                            "The web player won't work.", "stops": True,
+                    "link": "spotify:", "name": "Open Spotify"}
+        # The window's title tells the account, but only while no song plays.
+        titles = {title for _, title, _ in windows}
+        if titles & {"Spotify Free", "Spotify Premium"}:
+            self.free = "Spotify Free" in titles
+        if self.free:
+            return {"text": "This Spotify account is a free one. Songster needs Spotify Premium: "
+                            "adverts would interrupt the game.", "stops": False}
+        return None
 
     def version(self):
         """The Spotify program's own version, like "1.3.14.3042"."""

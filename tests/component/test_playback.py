@@ -683,7 +683,7 @@ class Anime(Sound):
 
 class PlayerApps(Sound):
     """The game asks its player app by meaning; Music and Spotify offer the same."""
-    METHODS = ("problem", "library", "play_track", "pause", "resume", "duration", "position",
+    METHODS = ("problem", "trouble", "library", "play_track", "pause", "resume", "duration", "position",
                "seek", "now_playing", "is_playing", "searcher", "cover")
 
     def test_both_apps_offer_the_same(self):

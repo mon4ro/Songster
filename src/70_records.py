@@ -457,13 +457,15 @@ def write_tables():
 
 
 def setup_info():
+    stopped = TROUBLE["now"] and TROUBLE["now"]["stops"]  # told instead of an unknown version
     playable = [s for i, s in SONGS.items() if i not in BAD and PLAYER.can_play(i)]
     return {"source": SOURCE, "songs": len(SONGS), "playable": len(playable),
             "finnish": sum(s["region"] == "FI" for s in playable),
             "clicking": PLAYER.clicker is not None, "app": PLAYER.app.name, "message": PLAYER.setup_message,
             "scanning": PLAYER.scanning, "join": JOIN, "board": leaderboard(), "added": ADDED,
             "last": LAST,
-            "build": BUILD, "version": version_text(), "compat": "" if COMPAT["ok"] else COMPAT["text"],
+            "build": BUILD, "version": version_text(), "trouble": TROUBLE["now"],
+            "compat": "" if COMPAT["ok"] or stopped else COMPAT["text"],
             "kids": sum(s["kids"] for s in SONGS.values()),
             "films": sum(s["genre"] == FILM for s in SONGS.values()), "facts": len(FACTS),
             "genres": GENRES, "eras": {e[0]: e[3] for e in ERAS}}

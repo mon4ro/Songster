@@ -64,6 +64,9 @@ def spotify():
     app = g.PLAYER.app
     if app.problem():
         return False, app.problem()
+    trouble = app.trouble()
+    if trouble:
+        return False, trouble["text"]
     g.PLAYER.clicker = app.searcher()
     return True, "Spotify %s, Windows %s, Python %s" % (app.version(), platform.version(),
                                                         platform.python_version())
@@ -135,7 +138,7 @@ def main():
         sys.exit("This check is for Windows. On a Mac, use mac_check.py.")
     g.write_json = lambda *a: None  # leave the game's own files alone
     g.log = lambda *what: note("log: " + " | ".join(str(w) for w in what))
-    say("Songster build %s. Leave Spotify alone for a minute.\n" % g.BUILD)
+    say("Songster %s. Leave Spotify alone for a minute.\n" % g.version_text())
     try:
         if not g.PLAYER.app.problem():
             nobody_listens()

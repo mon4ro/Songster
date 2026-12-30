@@ -150,6 +150,11 @@ def start_game(raw):
             raise Oops("This game isn't over yet.")
         raw = GAME.d["settings"]
     fresh = Game.new(raw)
+    if fresh.d["settings"]["sound"]:
+        look_at_app()  # it may have been closed a moment ago
+        if TROUBLE["now"] and TROUBLE["now"]["stops"]:
+            raise Oops(TROUBLE["now"]["text"] + " Or play without sound: More settings > "
+                       "Play with > Titles shown, no sound.")
     store_result()
     GAME = fresh
     LAST.clear()
@@ -257,6 +262,8 @@ def main():
     threading.Thread(target=clock, daemon=True).start()
     threading.Thread(target=PLAYER.scan, args=(SONGS,), daemon=True).start()
     address = "http://localhost:%d" % PORT
+    look_at_app()
+    threading.Thread(target=watch_app, daemon=True).start()
     ok, COMPAT["text"] = compatibility(PLAYER.app)
     COMPAT["ok"] = ok
     print("Songster %s" % version_text())

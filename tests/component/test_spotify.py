@@ -131,7 +131,8 @@ class SpotifySound(Case):
     def setUp(self):
         super().setUp()
         self.spotify = FakeSpotify(self.g, self.clock)
-        self.app = self.g.SpotifyApp(self.spotify)
+        self.windows, self.installed = [(1, "Spotify Premium", True)], True
+        self.app = self.g.SpotifyApp(self.spotify, lambda: self.windows, lambda: self.installed)
         self.player = self.g.PLAYER = self.g.Player(self.app)
         self.searcher = self.player.clicker = self.g.SpotifySearcher(self.spotify)
 
@@ -292,6 +293,80 @@ class Playing(SpotifySound):
 
     def test_the_start_page_speaks_of_spotify(self):
         self.assertEqual(self.g.setup_info()["app"], "Spotify")
+
+
+class Status(SpotifySound):
+    """What the start page tells about the Spotify app."""
+
+    def setUp(self):
+        super().setUp()
+        self.app.problem = lambda: ""
+        self.app.version = lambda: "1.3.14"
+
+    def told(self):
+        self.g.look_at_app()
+        return (self.g.setup_info()["trouble"] or {}).get("text", "")
+
+    def test_ready(self):
+        self.assertEqual(self.told(), "")
+
+    def test_not_installed(self):
+        self.windows, self.installed = [], False
+        self.assertIn("isn't installed. Install the desktop app", self.told())
+        self.assertIn("spotify.com/download", self.g.setup_info()["trouble"]["link"])
+
+    def test_closed_and_opened_again(self):
+        self.windows = []
+        self.g.COMPAT.update(ok=None, text="Open Spotify and sign in before the game starts.")
+        rev = self.g.REV
+        self.assertIn("isn't open", self.told())
+        self.assertGreater(self.g.REV, rev)                       # the page hears of it
+        self.assertEqual(self.g.setup_info()["compat"], "")       # not told twice
+        self.windows = [(1, "a-ha - Take on Me", True)]
+        with mock.patch.object(self.g.sys, "platform", "win32"):
+            self.assertEqual(self.told(), "")
+        self.assertTrue(self.g.COMPAT["ok"], self.g.COMPAT)       # its version is known now
+
+    def test_hidden_beside_the_clock_is_open(self):
+        self.windows = [(1, "", False)]
+        self.assertEqual(self.told(), "")
+
+    def test_a_free_account_is_warned_but_not_stopped(self):
+        self.windows = [(1, "Spotify Free", True)]
+        self.assertIn("needs Spotify Premium", self.told())
+        self.g.start_game(self.settings(sound=True))
+        self.windows = [(1, "a-ha - Take on Me", True)]           # a song hides the account
+        self.assertIn("needs Spotify Premium", self.told())
+        self.windows = [(1, "Spotify Premium", True)]
+        self.assertEqual(self.told(), "")
+
+    def test_an_unknown_account_is_not_guessed(self):
+        self.windows = [(1, "Free - All Right Now", True)]
+        self.assertEqual(self.told(), "")
+
+    def test_no_game_with_sound_without_spotify(self):
+        self.windows = []                                         # closed since the last look
+        self.refuses("isn't open.*Titles shown", self.g.start_game, self.settings(sound=True))
+        self.assertIsNone(self.g.GAME)
+        self.g.start_game(self.settings(sound=False))
+        self.assertIsNotNone(self.g.GAME)
+
+    def test_nothing_changed_nothing_said(self):
+        self.told()
+        rev = self.g.REV
+        self.told()
+        self.assertEqual(self.g.REV, rev)
+
+    def test_both_kinds_of_installing_are_found(self):
+        for place, *folders in (("APPDATA", "Spotify"),
+                                ("LOCALAPPDATA", "Microsoft", "WindowsApps")):
+            with mock.patch.dict(os.environ, {"APPDATA": self.folder, "LOCALAPPDATA": self.folder}):
+                self.assertFalse(self.g.spotify_installed())
+                path = os.path.join(self.folder, *folders)
+                os.makedirs(path)
+                open(os.path.join(path, "Spotify.exe"), "w").close()
+                self.assertTrue(self.g.spotify_installed(), place)
+                os.remove(os.path.join(path, "Spotify.exe"))
 
 
 class Cover(SpotifySound):
