@@ -169,6 +169,7 @@ class EarlierGames(Case):
             import time
             self.end = int(time.mktime(time.strptime("2026-12-28 18:30", "%Y-%m-%d %H:%M")))
             self.files["results.json"][0]["time"] = self.end
+            os.makedirs(os.path.dirname(self.path("game_log.txt")), exist_ok=True)
             with open(self.path("game_log.txt"), "w", encoding="utf-8") as f:
                 f.write(LOG)
         super().start_program(files)
@@ -355,3 +356,42 @@ class FixingNames(ServerCase):
         self.start_program(files={})
         rows = {r["name"] for r in self.g.leaderboard()["rows"]}
         self.assertEqual(rows, {"Aino", "Mikko", "test2"})
+
+
+class MovingToData(Case):
+    """Before 3.0.0 the players' files were beside songster.py: they move into data/, once."""
+
+    def test_old_files_move_with_a_backup(self):
+        import shutil
+        for name, text in (("results.json", "[]"), ("players.json", "{}"), ("game_log.txt", "log\n")):
+            with open(os.path.join(self.folder, name), "w") as f:
+                f.write(text)
+        os.makedirs(os.path.join(self.folder, "reports", "2026-12-30 10.00"))
+        with open(os.path.join(self.folder, "data", "phone_key.txt"), "w") as f:
+            f.write("new")
+        with open(os.path.join(self.folder, "phone_key.txt"), "w") as f:
+            f.write("old")
+        moved = self.g.move_to_data(self.folder, os.path.join(self.folder, "data"))
+        self.assertEqual(sorted(moved), ["game_log.txt", "players.json", "reports", "results.json"])
+        for name in moved:
+            self.assertFalse(os.path.exists(os.path.join(self.folder, name)), name)
+            self.assertTrue(os.path.exists(os.path.join(self.folder, "data", name)), name)
+        with open(os.path.join(self.folder, "data", "game_log.txt")) as f:
+            self.assertEqual(f.read(), "log\n")
+        backups = os.listdir(os.path.join(self.folder, "backups"))
+        self.assertEqual(len(backups), 1)
+        self.assertIn("results.json", os.listdir(os.path.join(self.folder, "backups", backups[0])))
+        with open(os.path.join(self.folder, "phone_key.txt")) as f:   # in both: left alone
+            self.assertEqual(f.read(), "old")
+        self.assertEqual(self.g.move_to_data(self.folder, os.path.join(self.folder, "data")), [])
+
+    def test_an_old_game_is_read_after_the_move(self):
+        game_dir = os.path.join(self.folder, "data")
+        shutil_move = __import__("shutil").move
+        shutil_move(os.path.join(game_dir, "results.json"), self.folder) if os.path.exists(
+            os.path.join(game_dir, "results.json")) else None
+        with open(os.path.join(self.folder, "results.json"), "w") as f:
+            f.write('[{"time": 1, "players": [{"name": "Liisa"}], "winner": "Liisa", "goal": 5}]')
+        self.start_program({})
+        self.assertEqual(self.g.RESULTS[0]["winner"], "Liisa")
+        self.assertFalse(os.path.exists(os.path.join(self.folder, "results.json")))

@@ -192,7 +192,7 @@ class Folders(unittest.TestCase):
         self.assertTrue(os.path.exists(packed))
 
     def test_the_newest_ten_stay(self):
-        base = os.path.join(self.folder, "reports")
+        base = os.path.join(self.folder, "data", "reports")
         os.makedirs(base)
         for n in range(12):
             os.makedirs(os.path.join(base, "2026-12-%02d 10.00" % (n + 1)))

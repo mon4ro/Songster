@@ -46,10 +46,15 @@ def run(cmd, timeout=120, cwd=HERE):
 
 
 def read(folder, name):
-    try:
-        with open(os.path.join(folder, name), "rb") as f:
-            data = f.read()
-    except OSError:
+    """A file of Songster's, from data/ (3.0.0 on) or from beside songster.py (before)."""
+    for where in (os.path.join(folder, "data", name), os.path.join(folder, name)):
+        try:
+            with open(where, "rb") as f:
+                data = f.read()
+            break
+        except OSError:
+            continue
+    else:
         return None
     # PowerShell writes UTF-16: read as anything else, the names in it couldn't be found.
     utf16 = data.startswith((b"\xff\xfe", b"\xfe\xff"))
@@ -195,7 +200,7 @@ def make_report(folder=HERE, said="", tests=True):
     """reports/<date time>/ with cleaned copies only, and a zip of it to send:
     (the folder, the zip). Never the raw log, results, players or phone key."""
     clean, _ = anonymizer(folder)
-    base = os.path.join(folder, REPORTS)
+    base = os.path.join(folder, "data", REPORTS)
     stamp = time.strftime("%Y-%m-%d %H.%M")
     where, n = os.path.join(base, stamp), 2
     while os.path.exists(where):

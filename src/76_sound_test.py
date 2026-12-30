@@ -80,7 +80,7 @@ def start_sound_test(wait=None):
         finally:
             lines.append(state["done"] or "stopped")
             try:
-                with open(os.path.join(HERE, SOUND_FILE_NAME), "w", encoding="utf-8") as f:
+                with open(os.path.join(DATA, SOUND_FILE_NAME), "w", encoding="utf-8") as f:
                     f.write("\n".join(lines) + "\n")
             except OSError:
                 pass

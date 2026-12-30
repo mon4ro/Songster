@@ -78,7 +78,7 @@ class Starter(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual([r[0] for r in self.runs], ["old", "new", "old"])
         self.assertFalse(os.path.exists(os.path.join(self.folder, "added.py")))
-        result = json.loads(self.read("update_result.json"))
+        result = json.loads(self.read("data/update_result.json"))
         self.assertEqual((result["ok"], result["crashed"]), (False, True))
 
     def test_a_late_error_isnt_blamed_on_the_update(self):

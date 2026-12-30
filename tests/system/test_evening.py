@@ -12,7 +12,7 @@ import time
 import unittest
 
 from browser import open_browser
-from helpers import ROOT
+from helpers import ROOT, DATA_NAMES
 
 FAKE_MAC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fake_mac")
 
@@ -52,7 +52,9 @@ class Evening:
             self.program.wait(5)
 
     def read(self, name):
-        with open(os.path.join(self.folder, name), encoding="utf-8") as f:
+        where = os.path.join(self.folder, "data", name) if name in DATA_NAMES else \
+            os.path.join(self.folder, name)  # the players' files are in data/ (3.0.0 on)
+        with open(where, encoding="utf-8") as f:
             return json.load(f) if name.endswith(".json") else f.read()
 
     def until(self, true, seconds=15):
@@ -203,7 +205,8 @@ class MacCheck(unittest.TestCase):
         out = run("--allow-clicking")
         self.assertIn("ALL OK", out.stdout, out.stdout + out.stderr)
         self.assertEqual(sorted(os.listdir(folder)),
-                         ["lib", "mac_check.py", "mac_check.txt", "sim.json", "songster.py"])
+                         ["data", "lib", "mac_check.py", "sim.json", "songster.py"])
+        self.assertEqual(os.listdir(os.path.join(folder, "data")), ["mac_check.txt"])
 
 
 if __name__ == "__main__":

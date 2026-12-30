@@ -110,11 +110,12 @@ fi
 # ---------------------------------------------------------------- 4. Songster's own tests
 step "4/7  Songster's own tests"
 say "Over 400 small tests of the game's rules, songs, pages and saving (about 15 s)..."
-if "$PY" tests/run.py > setup_tests.txt 2>&1; then
-  ok "$(tail -1 setup_tests.txt)"
+mkdir -p data
+if "$PY" tests/run.py > data/setup_tests.txt 2>&1; then
+  ok "$(tail -1 data/setup_tests.txt)"
 else
-  bad "$(tail -1 setup_tests.txt)"
-  stop "Some of Songster's tests failed on this Mac. Send setup_tests.txt (in this folder)
+  bad "$(tail -1 data/setup_tests.txt)"
+  stop "Some of Songster's tests failed on this Mac. Send data/setup_tests.txt
   to whoever gave you Songster."
 fi
 compat=$("$PY" songster.py --compat 2>&1); level=$?

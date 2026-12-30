@@ -55,8 +55,8 @@ class Wizard(unittest.TestCase):
                     "    def test_x(self):\n        self.fail('broken on this Mac')\n")
         done = self.wizard()
         self.assertEqual(done.returncode, 1)
-        self.assertIn("Send setup_tests.txt", done.stdout)
-        with open(os.path.join(self.folder, "setup_tests.txt"), encoding="utf-8") as f:
+        self.assertIn("Send data/setup_tests.txt", done.stdout)
+        with open(os.path.join(self.folder, "data", "setup_tests.txt"), encoding="utf-8") as f:
             self.assertIn("broken on this Mac", f.read())
         self.assertNotIn("5/7", done.stdout)
 

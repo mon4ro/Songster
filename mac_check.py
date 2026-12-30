@@ -9,7 +9,7 @@ With --spotify it checks the Spotify app instead of Music (Spotify open and sign
 With --anime it instead looks for every anime and J-pop song, about ten minutes, and
 with --anime --only "Loser Girl,Totoro" only for those whose artist or title has those words.
 
-It plays a few songs for some seconds each, and writes everything it saw to mac_check.txt.
+It plays a few songs for some seconds each, and writes everything it saw to data/mac_check.txt.
 It changes nothing in your library or in the game's own files.
 """
 import os
@@ -101,7 +101,7 @@ def play(song, screens):
                 note("results: " + "; ".join("%s [%s]" % (
                     r["name"], " / ".join(clicker.kind_and_artist(r))) for r in results))
         if g.PLAYER.loaded != song["id"]:
-            return False, g.PLAYER.message or "it didn't start; see mac_check.txt"
+            return False, g.PLAYER.message or "it didn't start; see data/mac_check.txt"
         time.sleep(1.5)
         first = g.PLAYER.number("get player position")
         time.sleep(1)
@@ -167,9 +167,10 @@ def main():
         if pair and pair not in getattr(g, table):
             say("This macOS and %s weren't tested before. To mark them as tested, add\n"
                 "this to %s in src/36_compat.py:  %r," % (g.PLAYER.app.name, table, pair))
-    with open(os.path.join(HERE, "mac_check.txt"), "w", encoding="utf-8") as f:
+    os.makedirs(os.path.join(HERE, "data"), exist_ok=True)
+    with open(os.path.join(HERE, "data", "mac_check.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(REPORT) + "\n")
-    print("Details are in mac_check.txt")
+    print("Details are in data/mac_check.txt")
     sys.exit(bool(FAILED))
 
 

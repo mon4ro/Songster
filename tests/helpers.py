@@ -34,6 +34,15 @@ def load(name, folder):
     return module
 
 
+# The players' files, which Songster keeps in data/ (DATA_NAMES in src/00_start.py).
+DATA_NAMES = ("game_save.json", "game_history.json", "game_heard.json", "bad_songs.json",
+              "not_found_songs.json", "extra_songs.json", "results.json", "players.json",
+              "reports.json", "corrections.json", "played.json", "last_settings.json",
+              "sound_app.json", "phone_key.txt", "game_log.txt", "games.csv", "songs_played.csv",
+              "sound_test.txt", "update_result.json", "mac_check.txt", "spotify_check.txt",
+              "setup_tests.txt", "update_tests.txt", "reports")
+
+
 class Clock:
     """Stands in for the time module. Sleeping takes no time; timers go off when due."""
 
@@ -404,9 +413,13 @@ class Case(unittest.TestCase):
             self.player.clicker = clicker
 
     def path(self, name):
+        """The players' files are in data/ (3.0.0 on); Songster's own beside songster.py."""
+        if name.split("/")[0] in DATA_NAMES:
+            return os.path.join(self.folder, "data", name)
         return os.path.join(self.folder, name)
 
     def write(self, name, value):
+        os.makedirs(os.path.dirname(self.path(name)), exist_ok=True)
         with open(self.path(name), "w", encoding="utf-8") as f:
             json.dump(value, f)
 

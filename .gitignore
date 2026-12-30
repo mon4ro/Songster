@@ -54,3 +54,6 @@ sound_app.json
 reports/
 update_result.json
 sound_test.txt
+
+# The players own files, from 3.0.0 on
+data/

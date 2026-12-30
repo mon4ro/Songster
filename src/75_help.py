@@ -24,12 +24,16 @@ EXIT = {"it": stop_songster}
 
 def last_update():
     """How the update before this start went, from update_result.json: shown once."""
-    path = os.path.join(HERE, "update_result.json")
-    try:
-        with open(path, encoding="utf-8") as f:
-            result = json.load(f)
-        os.remove(path)
-    except (OSError, ValueError):
+    for path in (os.path.join(DATA, "update_result.json"),  # an updater from before 3.0.0
+                 os.path.join(HERE, "update_result.json")):  # wrote it here
+        try:
+            with open(path, encoding="utf-8") as f:
+                result = json.load(f)
+            os.remove(path)
+            break
+        except (OSError, ValueError):
+            continue
+    else:
         return None
     if not isinstance(result, dict):
         return None

@@ -51,6 +51,11 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 - On the Mac the project uses `.venv/bin/python` (Homebrew Python blocks global installs).
 - `tests/helpers.py` has `FakeMusic`, a stand-in Music app; tests never touch the real one.
 - **A fixed bug gets a test that fails without the fix**: check that it does.
+- **The players' own files are in `data/`** (3.0.0 on): games, names, logs, settings, saves,
+  reports and the checks' results. `DATA_NAMES` in `src/00_start.py` lists them;
+  `move_to_data()` moves old ones there when Songster starts (with a copy in `backups/`).
+  Test helpers' `path()` puts those names in `data/` too. `.python_path`, `lib/` and
+  `backups/` stay beside songster.py.
 - Tests never read the players' own files in the project folder (results.json and so on):
   the updater runs them there, and undoes the update if they fail.
 - Tests run on both computers: file addresses by `pathlib.Path(p).as_uri()`, not

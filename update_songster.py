@@ -36,7 +36,7 @@ ZIP = os.environ.get("SONGSTER_UPDATE_ZIP",
                      "https://github.com/mon4ro/Songster/archive/refs/tags/{tag}.zip")
 PORT = int(os.environ.get("SONGSTER_PORT", "8766"))
 OWN_FOLDERS = ("src/", "tests/")  # wholly Songster's: made to match the new version exactly
-NEVER = (".git/", ".venv/", "lib/", "old/", "backups/", "reports/")  # never touched
+NEVER = (".git/", ".venv/", "lib/", "old/", "backups/", "reports/", "data/")  # never touched
 PRIVATE = {".python_path", "update_result.json", "sound_test.txt", "game_save.json", "game_history.json", "game_heard.json",
            "game_log.txt", "results.json", "players.json", "played.json", "last_settings.json",
            "phone_key.txt", "reports.json", "bad_songs.json", "not_found_songs.json",
@@ -153,7 +153,8 @@ def download(url):
 
 def run_tests(folder):
     """(passed?, last line): Songster's fast tests, in the updated folder."""
-    out = os.path.join(folder, "update_tests.txt")
+    os.makedirs(os.path.join(folder, "data"), exist_ok=True)
+    out = os.path.join(folder, "data", "update_tests.txt")
     with open(out, "w", encoding="utf-8") as f:
         env = {k: v for k, v in os.environ.items() if not k.startswith("SONGSTER_")}  # not ours
         done = subprocess.run([sys.executable, os.path.join(folder, "tests", "run.py")],
@@ -178,7 +179,8 @@ RESULT = "update_result.json"  # how it went, for Songster's page and start_song
 
 def tell(folder, **result):
     try:
-        with open(os.path.join(folder, RESULT), "w", encoding="utf-8") as f:
+        os.makedirs(os.path.join(folder, "data"), exist_ok=True)
+        with open(os.path.join(folder, "data", RESULT), "w", encoding="utf-8") as f:
             json.dump(result, f)
     except OSError:
         pass
@@ -295,7 +297,7 @@ def update(folder=HERE, tags_url=TAGS, zip_url=ZIP, port=PORT, tests=run_tests, 
     for name in kept:
         shutil.copy2(os.path.join(backup, name), os.path.join(folder, name))
     say("The new version's tests failed on this computer, so the update was undone: Songster")
-    say("is as it was. Send update_tests.txt (in this folder) to whoever gave you Songster.")
+    say("is as it was. Send data/update_tests.txt to whoever gave you Songster.")
     get_help()
     tell(folder, ok=False, before=shown(before), why="The new version's tests failed here.")
     return 1

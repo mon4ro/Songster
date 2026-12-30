@@ -101,7 +101,7 @@ def play(song, screens):
                 note("results: %s" % (why or "; ".join("%s [%s]%s" % (
                     r["name"], r["artist"], " video" * r["video"]) for r in results)))
         if p.loaded != song["id"]:
-            return False, p.message or "it didn't start; see spotify_check.txt"
+            return False, p.message or "it didn't start; see data/spotify_check.txt"
         p.stop_timer()
         first = p.app.position()
         time.sleep(2)
@@ -160,9 +160,10 @@ def main():
         if version not in g.TESTED_SPOTIFY:
             say("This Spotify wasn't tested before. To mark it as tested, add this to\n"
                 "TESTED_SPOTIFY in src/36_compat.py:  %r," % version)
-    with open(os.path.join(HERE, "spotify_check.txt"), "w", encoding="utf-8") as f:
+    os.makedirs(os.path.join(HERE, "data"), exist_ok=True)
+    with open(os.path.join(HERE, "data", "spotify_check.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(REPORT) + "\n")
-    print("Details are in spotify_check.txt")
+    print("Details are in data/spotify_check.txt")
     sys.exit(bool(FAILED))
 
 

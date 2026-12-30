@@ -458,7 +458,7 @@ TABLES = {"games.csv": games_table, "songs_played.csv": songs_table}
 def write_tables():
     for name, make in TABLES.items():
         try:
-            with open(os.path.join(HERE, name), "w", encoding="utf-8", newline="") as f:
+            with open(os.path.join(DATA, name), "w", encoding="utf-8", newline="") as f:
                 f.write(make())
         except OSError as e:  # Excel may have it open; the next game writes it again
             log("could not write", name, e)

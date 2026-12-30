@@ -41,15 +41,18 @@ def run_update(folder):
 
 
 def read_result(folder):
-    try:
-        with open(os.path.join(folder, RESULT), encoding="utf-8") as f:
-            return json.load(f)
-    except (OSError, ValueError):
-        return {}
+    for where in (os.path.join(folder, "data", RESULT), os.path.join(folder, RESULT)):
+        try:
+            with open(where, encoding="utf-8") as f:
+                return json.load(f)
+        except (OSError, ValueError):
+            continue
+    return {}
 
 
 def write_result(folder, result):
-    with open(os.path.join(folder, RESULT), "w", encoding="utf-8") as f:
+    os.makedirs(os.path.join(folder, "data"), exist_ok=True)
+    with open(os.path.join(folder, "data", RESULT), "w", encoding="utf-8") as f:
         json.dump(result, f)
 
 

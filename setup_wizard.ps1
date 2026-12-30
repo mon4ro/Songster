@@ -96,12 +96,13 @@ Ok "Python can use the internet"
 # ---------------------------------------------------------------- 2b. Songster's own tests
 Step "     Songster's own tests"
 Say "Over 400 small tests of the game's rules, songs, pages and saving (about 15 s)..."
-& $py tests\run.py *> setup_tests.txt
-$last = (Get-Content -LiteralPath setup_tests.txt -Tail 1)
+New-Item -ItemType Directory -Force -Path data | Out-Null
+& $py tests\run.py *> data\setup_tests.txt
+$last = (Get-Content -LiteralPath data\setup_tests.txt -Tail 1)
 # A failure is reported, but doesn't stop the setup.
 if ($LASTEXITCODE -eq 0) { Ok $last } else {
     Warn $last
-    Say "Send setup_tests.txt (in this folder) to whoever gave you Songster."
+    Say "Send data\setup_tests.txt to whoever gave you Songster."
 }
 
 # ---------------------------------------------------------------- 3. media controls
