@@ -6,11 +6,12 @@
 # It checks this Mac one step at a time and says exactly what to do when something is
 # missing. Running it again is always safe: steps that are already done are skipped.
 #
-# On its own, outside a Songster folder, it first downloads the newest Songster into
-# ~/Songster (or the folder after --into) and sets that up. One line does it all:
+# On its own, outside a Songster folder, it first downloads the newest Songster into a
+# folder called Songster in the folder you are in (or the folder after --into), and sets
+# that up. One line does it all:
 #   bash <(curl -fsSL https://raw.githubusercontent.com/mon4ro/Songster/main/setup_wizard.command)
 
-INTO="$HOME/Songster"
+INTO="$PWD/Songster"  # where you are in Terminal (a double-click starts in the home folder)
 if [ "$1" = "--into" ] && [ -n "$2" ]; then INTO="$2"; shift 2; fi
 cd "$(dirname "$0")" 2>/dev/null || cd "$HOME" || exit 1
 

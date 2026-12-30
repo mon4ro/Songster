@@ -333,6 +333,27 @@ class WizardOnItsOwn(Wizard):
         self.assertIn("Songster is already in", again.stdout)
         self.assertNotIn("Downloading", again.stdout)
 
+    def test_it_goes_into_the_folder_you_are_in(self):
+        tmp = os.path.dirname(self.folder)
+        here = os.path.join(tmp, "Here")
+        os.makedirs(here)
+        with open(os.path.join(tmp, "tags.json"), "w") as f:
+            f.write("[]")
+        env = dict(os.environ, SONGSTER_UPDATE_TAGS=pathlib.Path(tmp, "tags.json").as_uri(),
+                   SONGSTER_UPDATE_FEED=pathlib.Path(tmp, "no-feed.atom").as_uri())
+        # The home folder (tmp) has a Songster already, as a developer's Mac does.
+        self.assertTrue(os.path.exists(os.path.join(tmp, "Songster", "songster.py")))
+        alone = os.path.join(tmp, "Downloads")
+        os.makedirs(alone)
+        shutil.copy2(os.path.join(self.folder, "setup_wizard.command"), alone)
+        done = subprocess.run(["bash", os.path.join(alone, "setup_wizard.command")], cwd=here,
+                              env=dict(env, HOME=tmp), capture_output=True, text=True, timeout=60,
+                              stdin=subprocess.DEVNULL)
+        self.assertIn("Songster isn't in this folder", done.stdout)
+        self.assertIn("ask GitHub", done.stdout)              # no releases in this stand-in
+        # It looked at Here/Songster, not at the home folder's Songster.
+        self.assertNotIn("already in", done.stdout)
+
     def test_a_folder_that_isnt_songster_is_left_alone(self):
         alone = os.path.join(os.path.dirname(self.folder), "Downloads")
         os.makedirs(alone)

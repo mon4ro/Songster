@@ -15,7 +15,8 @@ the QR code with their phones. If macOS asks whether Python may accept incoming
 connections, choose **Allow**, or the phones can't join.
 
 **Getting Songster onto a Mac:** paste this into Terminal. It downloads the newest
-Songster into a folder called Songster in your home folder, and sets it up:
+Songster into a new folder called Songster in the folder you are in (a new Terminal window
+is in your home folder), and sets it up:
 
 ```
 bash <(curl -fsSL https://raw.githubusercontent.com/mon4ro/Songster/main/setup_wizard.command)
