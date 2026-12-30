@@ -1,0 +1,76 @@
+# Songster: notes for Claude Code
+
+A music timeline party game. The TV (or the computer's screen) shows the game page;
+players join by scanning a QR code and answer on their phones: place the song on their
+timeline by release year, name the artist and the title for tokens, steal others' cards.
+Plain Python 3.10+ standard library and browser pages; no web framework.
+
+## How the code is laid out
+
+- **Edit `src/`, never `songster.py` directly.** `assemble.py` joins `src/*.py` (in name
+  order) and the pages (`tv.html`, `phone.html`, `shared.*`, `built_in_songs.txt`) into the
+  single `songster.py`, which is what players run. `tests/run.py` rebuilds it by itself when
+  something in `src/` is newer. Commit both `src/` and the rebuilt `songster.py`.
+- `src/30_music_app.py`: `MusicApp` (the Mac's Music app by AppleScript), `Player` (the
+  game's side: command queue, misses, timers, Ctrl + C), `Clicker` (finds songs that aren't
+  in the library by searching and clicking in Music, with the package in `lib/`).
+- `src/35_spotify_app.py`: `SpotifyApp` for Windows. **Not done yet**: it only says that
+  sound isn't ready. It must offer the same methods as `MusicApp`: `version, problem,
+  library, play_track, pause, resume, duration, position, seek, now_playing, is_playing,
+  searcher, cover` (a test checks this). `player_app()` in `src/90_server.py` picks it on
+  Windows.
+- `src/36_compat.py`: `TESTED`, the macOS and Music versions that passed `mac_check.py`.
+  Add a line only after a real check passes; `mac_check.py` prints it.
+- `src/14_anime_songs.py`, `src/12_film_music.py`, kids' songs in `src/10_song_data.py`:
+  curated lists, always loaded. The big list `songs.json` comes from `build_songs.py`.
+
+## Tests
+
+- `python tests/run.py`: unit + component, a few seconds. `python tests/run.py all`: also
+  the pages in Chrome (needs `pip install playwright`) and the system tests (Mac only:
+  the real program with a stand-in Mac in `tests/system/fake_mac/`). `-k name` runs some.
+- On the Mac the project uses `.venv/bin/python` (Homebrew Python blocks global installs).
+- `tests/helpers.py` has `FakeMusic`, a stand-in Music app; tests never touch the real one.
+- **A fixed bug gets a test that fails without the fix**: check that it does.
+- The tests haven't been run on Windows yet; the Windows wizard only warns when they fail.
+
+## Checks on real machines
+
+- `mac_check.py --allow-clicking` plays 4 songs in the real Music app (`--anime`, with
+  `--only "a,b"`, checks the anime list). It must run in the user's own Terminal: a process
+  started by Claude Code isn't allowed to click.
+- `spotify_probe.py --allow-typing` (Windows): tries keypresses to start songs in the
+  Spotify app and writes `spotify_probe.txt`. Its results decide how `SpotifyApp` works.
+- Nothing that clicks, types or plays music runs without the user's go-ahead.
+
+## Setup and updates
+
+- Mac: `setup_wizard.command` (bash), `Songster.command`, `update_songster.command`.
+- Windows: `setup_wizard.bat` → `setup_wizard.ps1`, `Songster.bat`, `update_songster.bat`.
+  `.ps1` must stay **plain ASCII** (Windows PowerShell 5 reads BOM-less files as ANSI);
+  `.bat` and `.ps1` get CRLF line endings from `.gitattributes`.
+- `update_songster.py` downloads `main.zip` from the public repository, replaces only
+  Songster's own files, keeps backups, runs the tests and undoes the update if they fail.
+  It refuses in a git copy: there, use `git pull`.
+
+## Rules
+
+- **Nothing personal in the repository**: no usernames, home folder paths, e-mail
+  addresses, tokens, or real players' names. Tests use made-up names (Aino, Mikko, Liisa).
+  Game data (results, players, logs, settings, phone key) is in `.gitignore` and stays on
+  each computer. Scan before committing.
+- The ListenBrainz token is given on the command line (`build_songs.py --token ...`) and
+  never written to a file.
+- **Never name the board game that Songster's idea came from**, anywhere: code, tests,
+  page text, README, commit messages. The settings say "classic rules".
+- Commits are made as `mon4ro` with GitHub's noreply e-mail (set in each clone's own git
+  config). `git pull` before working: the project is worked on from a Mac and a Windows PC.
+- Text that players see is plain and short; error messages say what to do next.
+
+## Open
+
+- Windows: run `setup_wizard.bat` for the first time, fix what breaks, then build
+  `SpotifyApp` from `spotify_probe.txt`. The host plays with Spotify Premium.
+- macOS 27 with Music 1.7: search results are cards, pressed by their Apple Music id. The
+  fix is waiting for a real `mac_check.py` there. A classical search returned no results.
+- Solo mode: not designed yet; to be discussed with the user first.
