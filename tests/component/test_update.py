@@ -18,8 +18,11 @@ OLD = {"songster.py": 'BUILD = "20261201-000000"\nold game\n', "README.md": "old
        "VERSION": "1.0.0\n",
        "tests/run.py": "old runner\n", "tests/unit/test_gone.py": "a test the new one dropped\n",
        "src/10_part.py": "old part\n", "setup_wizard.command": "old wizard\n"}
+CHANGES = ("# Changelog\n\nWhat each release brings.\n\n## 1.1.0 (2026-12-31)\n\n- Solo mode\n"
+           "- A fix\n\n## 1.0.2 (2026-12-30)\n\n- Faster search\n\n## 1.0.1 (2026-12-30)\n\n"
+           "- Stuck songs\n\n## 1.0.0 (2026-12-29)\n\n- First release\n")
 NEW = {"songster.py": 'BUILD = "20261230-120000"\nnew game\n', "README.md": "old readme\n",
-       "VERSION": "1.1.0\n",
+       "VERSION": "1.1.0\n", "CHANGELOG.md": CHANGES,
        "tests/run.py": "new runner\n", "src/10_part.py": "new part\n",
        "setup_wizard.command": "new wizard\n", "update_songster.command": "new launcher\n"}
 MINE = {"results.json": "[my games]", "players.json": "{names}", "game_log.txt": "log",
@@ -101,6 +104,29 @@ class Update(unittest.TestCase):
         self.assertIn("(1.0.0 -> 1.1.0)", said)
         self.assertIn("Songster 1.1.0 is ready", said)
         self.assertEqual(self.ran, [self.folder])
+
+    def test_it_tells_whats_new_since_the_version_here(self):
+        code, said = self.update()
+        news = said.split("What's new:")[1]
+        self.assertLess(news.index("1.1.0:"), news.index("1.0.2:"))
+        for line in ("- Solo mode", "- A fix", "- Faster search", "- Stuck songs"):
+            self.assertIn(line, news)
+        self.assertNotIn("First release", news)          # 1.0.0 was here already
+
+    def test_an_old_copy_hears_only_the_newest(self):
+        os.remove(os.path.join(self.folder, "VERSION"))
+        news = self.update()[1].split("What's new:")[1]
+        self.assertIn("1.0.1:", news)
+        self.assertNotIn("1.0.0:", news)
+        self.assertIn("Earlier changes are in CHANGELOG.md", news)
+
+    def test_nothing_new_is_told_when_the_update_is_undone(self):
+        self.assertNotIn("What's new", self.update(passes=False)[1])
+
+    def test_news_from_any_changelog(self):
+        self.assertEqual(self.u.news("", (1, 0, 0), (1, 1, 0)), [])
+        self.assertEqual(self.u.news(CHANGES, (1, 0, 2), (1, 1, 0)),
+                         ["## 1.1.0", "- Solo mode", "- A fix"])
 
     def test_replaced_files_are_kept_in_a_backup(self):
         self.update()

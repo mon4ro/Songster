@@ -98,6 +98,25 @@ def shown(version):
     return ".".join(map(str, version))
 
 
+def news(changelog, before, newest, at_most=3):
+    """The changelog's lines for the releases after `before`, up to `newest`, newest first.
+    A Songster from before version numbers gets only the newest few."""
+    found, keep = [], False
+    for line in changelog.splitlines():
+        head = re.match(r"## (\d+\.\d+\.\d+)\b", line)
+        if head:
+            version = numbers(head.group(1))
+            keep = before < version <= newest and (before > (0, 0, 0) or
+                                                    sum(l.startswith("## ") for l in found) < at_most)
+            if keep:
+                found.append("## " + head.group(1))
+        elif keep and line.startswith("- "):
+            found.append(line)
+    if before == (0, 0, 0) and found:
+        found.append("(Earlier changes are in CHANGELOG.md in the Songster folder.)")
+    return found
+
+
 def running(port):
     with socket.socket() as s:
         s.settimeout(0.5)
@@ -212,6 +231,12 @@ def update(folder=HERE, tags_url=TAGS, zip_url=ZIP, port=PORT, tests=run_tests, 
         say("  " + last)
         say("Songster %s is ready. The replaced files are in %s"
             % (shown(newest), os.path.relpath(backup, folder)))
+        changelog = new.get("CHANGELOG.md", (b"", 0))[0].decode("utf-8", "replace")
+        lines = news(changelog, before, newest)
+        if lines:
+            say("\nWhat's new:")
+            for line in lines:
+                say(("\n" + line[3:] + ":") if line.startswith("## ") else "  " + line)
         return 0
     say("  " + last)
     for name in added:
