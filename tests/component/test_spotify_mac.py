@@ -150,6 +150,24 @@ class MacSpotify(Case):
         self.start(song)
         self.assertEqual(self.spotify.id, "second1")
 
+    def test_a_first_search_that_comes_up_empty_is_opened_again(self):
+        """The first search after Spotify starts can show no songs for a while."""
+        song, query = self.song_and_query()
+        self.spotify.songs(query, ("right1", song["title"], song["artist"]))
+        real = self.spotify.rows
+        self.spotify.rows = lambda q: [] if self.spotify.log.count(("search", query)) < 2 else real(q)
+        self.start(song)
+        self.assertEqual(self.spotify.id, "right1")
+        self.assertEqual(self.spotify.log.count(("search", query)), 2)
+        self.assertIn("none yet in", self.read("game_log.txt"))
+
+    def test_a_song_that_isnt_there_is_searched_twice_then_missing(self):
+        song, query = self.song_and_query()
+        self.spotify.songs(query)
+        self.start(song)
+        self.assertEqual(self.spotify.log.count(("search", query)), 2)
+        self.assertIn("none in a window of", self.read("game_log.txt"))
+
     def test_another_song_starting_is_noticed(self):
         song, query = self.song_and_query()
         self.spotify.songs(query, ("right1", song["title"], song["artist"]),

@@ -420,7 +420,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261230-201225"  # when this version was made
+BUILD = "20261230-201625"  # when this version was made
 RELEASE = "2.10.0"  # from the VERSION file: major.minor.patch, raised by release.py
 
 
@@ -2306,8 +2306,8 @@ class MacSpotifySearcher(SpotifySearcher):
             self.screen.open(query)
         except RuntimeError as e:
             return False, [], str(e)
-        began, empty, last, seen, tries = time.time(), None, None, 0, []
-        while time.time() - began < 12:
+        began, empty, last, seen, tries, again = time.time(), None, None, 0, [], False
+        while time.time() - began < 20:
             time.sleep(0.3)
             items = self.screen.items()
             seen = len(items)
@@ -2319,6 +2319,16 @@ class MacSpotifySearcher(SpotifySearcher):
                 self.ids = set(ids)
                 return True, rows, ""
             empty = None if ids else empty or time.time()
+            if empty and time.time() - empty > 5 and not again:
+                # The first search after Spotify starts can come up empty for a while: open
+                # it once more before it counts, or a song would be thought missing for good.
+                log("spotify results", query, "none yet in %d elements: searching again" % seen)
+                again, empty = True, None
+                try:
+                    self.screen.open(query)
+                except RuntimeError as e:
+                    return False, [], str(e)
+                continue
             if empty and time.time() - empty > 5:
                 log("spotify results", query, "none in a window of %d elements" % seen)
                 return True, [], ""
