@@ -20,11 +20,14 @@ class FakeSpotify:
         self.query, self.old, self.stale, self.reads = "", [], 0, 0
         self.id, self.playing, self.at, self.since = "", False, 0.0, 0.0
         self.misroute, self.log, self.hidden, self.trust = {}, [], False, True
-        self.readable, self.starts, self.quits = True, 0, 0  # started with the reader's option?
+        self.readable, self.starts, self.quits = True, 0, 0  # started with the reader's options?
+        self.partly = ""  # the options that a Spotify started otherwise has
 
     def command(self, pid):
+        options = " --force-renderer-accessibility --disable-backgrounding-occluded-windows " \
+                  "--disable-renderer-backgrounding --disable-background-timer-throttling"
         return "/Applications/Spotify.app/Contents/MacOS/Spotify" + (
-            " --force-renderer-accessibility" if self.readable else "")
+            options if self.readable else self.partly)
 
     def start(self):
         self.readable, self.starts = True, self.starts + 1
@@ -193,6 +196,14 @@ class MacSpotify(Case):
         while not self.player.commands.empty():
             self.player.obey(self.player.commands.get())
         self.assertEqual((self.spotify.quits, self.spotify.starts), (1, 1))
+
+    def test_the_reading_option_alone_isnt_enough(self):
+        """Under the game's cover a Spotify with only the reading option drew no results."""
+        song, query = self.song_and_query()
+        self.spotify.songs(query, ("right1", song["title"], song["artist"]))
+        self.spotify.readable, self.spotify.partly = False, " --force-renderer-accessibility"
+        self.start(song)
+        self.assertEqual((self.spotify.quits, self.spotify.starts, self.spotify.id), (1, 1, "right1"))
 
     def test_a_spotify_that_never_shows_its_page_is_told(self):
         self.spotify.start = lambda: None                            # it doesn't come up

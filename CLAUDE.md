@@ -31,6 +31,9 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   chosen song is played by its id and checked by it. On a Mac with Spotify installed, the
   start page's Sound line chooses Music or Spotify (`sound_app.json`, between games). Found
   with `spotify_mac_probe.py`; check a Mac with `mac_check.py --allow-clicking --spotify`.
+  **Spotify must run with Chrome's options** (`READABLE` in that file): one makes its page
+  readable, the others keep it drawing results while the game's cover hides it. Without them
+  every covered search showed no songs. The Windows cover may hide it the same way.
 - `src/36_compat.py`: `TESTED`, the macOS and Music versions that passed `mac_check.py`.
   Add a line only after a real check passes; `mac_check.py` prints it.
 - `src/16_well_known.py`: the artists that play from punk, hip-hop, electronic and reggae when
