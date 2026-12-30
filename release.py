@@ -9,6 +9,7 @@ Run:   python release.py patch     fixes only           1.0.0 -> 1.0.1
 Add    --note "What changed"       (as many as you like) to write the changelog yourself;
        otherwise the commit messages since the last release are used.
        --all                       to run every test (pages and system too) first.
+       --yes                       not to ask before releasing (it asks only in a terminal).
 
 It raises VERSION, adds the release with its date and time to CHANGELOG.md (newest first; the
 earlier ones stay), rebuilds songster.py, runs the tests,
@@ -86,6 +87,19 @@ def main(args):
     new = ".".join(map(str, raised(old, kind)))
     if "v" + new in tags:
         raise SystemExit("v%s exists already." % new)
+    # What goes out: also what the other computer pushed. The notes must cover all of it.
+    commits = git("log", "--format=%h %s", (last + "..HEAD") if last else "HEAD").splitlines()
+    commits = [c for c in commits if not c.split(" ", 1)[1].startswith("Release ")]
+    print("Songster %s will have these %d commit(s) since %s:" % (new, len(commits), last or "the start"))
+    for c in commits:
+        print("  " + c)
+    if notes:
+        print("The changelog will say:")
+        for n in notes:
+            print("  - " + n)
+    if sys.stdin.isatty() and "--yes" not in args:
+        if not input("Release them as %s? (y/n) " % new).strip().lower().startswith(("y", "k")):
+            raise SystemExit("No release.")
 
     changelog = read("CHANGELOG.md") if os.path.exists(os.path.join(HERE, "CHANGELOG.md")) else ""
     head, _, rest = changelog.partition("\n## ")

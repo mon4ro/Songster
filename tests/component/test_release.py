@@ -70,6 +70,8 @@ class Release(unittest.TestCase):
         done = self.release("minor")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertIn("Songster 1.1.0 is released", done.stdout)
+        self.assertIn("Songster 1.1.0 will have these 2 commit(s) since v1.0.0:", done.stdout)
+        self.assertLess(done.stdout.index("Solo mode"), done.stdout.index("Punk as a genre"))
         self.assertEqual(self.read("VERSION"), "1.1.0\n")
         self.assertEqual(self.read("songster.py"), "RELEASE = '1.1.0'\n")   # rebuilt
         log = self.read("CHANGELOG.md")

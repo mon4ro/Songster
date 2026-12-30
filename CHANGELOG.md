@@ -5,6 +5,9 @@ What each Songster release brings. Versions are major.minor.patch: patch for fix
 ## 2.8.1 (2026-12-30 19:15)
 
 - After an update, Songster tells what's new since the version you had
+- Indie as a genre: 30 artists and 180 songs, moved from rock
+- New music mixes: "Full ensemble" (the new default: every main genre, with only the best-known artists of punk, hip-hop, electronic and reggae) and "Party mix" (also without jazz, classical, prog, punk and anime). The old Balanced is now called "A bit of everything"
+- Artists that the players added themselves always play
 
 ## 2.8.0 (2026-12-30 19:03)
 
