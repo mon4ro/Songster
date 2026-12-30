@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Updates Songster to its newest version from GitHub.
+Updates Songster to its newest release from GitHub.
 
 Run:  ./update_songster.command      (on Windows: update_songster.bat)
 
@@ -9,7 +9,9 @@ own files. Files that are replaced are kept in the backups folder, and Songster'
 are run at the end: if they fail, the update is undone.
 """
 import io
+import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -20,8 +22,11 @@ import urllib.request
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-URL = os.environ.get("SONGSTER_UPDATE_URL",
-                     "https://github.com/mon4ro/songster/archive/refs/heads/main.zip")
+# Releases are the tags v1.2.3. Work in progress on main never reaches players.
+TAGS = os.environ.get("SONGSTER_UPDATE_TAGS",
+                      "https://api.github.com/repos/mon4ro/Songster/tags?per_page=100")
+ZIP = os.environ.get("SONGSTER_UPDATE_ZIP",
+                     "https://github.com/mon4ro/Songster/archive/refs/tags/{tag}.zip")
 PORT = int(os.environ.get("SONGSTER_PORT", "8766"))
 OWN_FOLDERS = ("src/", "tests/")  # wholly Songster's: made to match the new version exactly
 NEVER = (".git/", ".venv/", "lib/", "old/", "backups/")  # never touched
@@ -35,11 +40,38 @@ def say(text=""):
     print(text, flush=True)
 
 
-def build_of(data):
-    for line in data.decode("utf-8", "replace").splitlines():
-        if line.startswith("BUILD = "):
-            return line.split('"')[1]
-    return "?"
+def numbers(version):
+    """"v1.2.3" or "1.2.3" -> (1, 2, 3); anything else -> None."""
+    m = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)", (version or "").strip())
+    return tuple(int(n) for n in m.groups()) if m else None
+
+
+def installed(folder):
+    """This folder's release; (0, 0, 0) for a Songster from before version numbers."""
+    try:
+        with open(os.path.join(folder, "VERSION"), encoding="utf-8") as f:
+            return numbers(f.read()) or (0, 0, 0)
+    except OSError:
+        return (0, 0, 0)
+
+
+def newest_release(tags_url):
+    """(numbers, tag) of the newest tag like v1.2.3 on GitHub."""
+    try:
+        with urllib.request.urlopen(tags_url, timeout=30) as r:
+            tags = json.loads(r.read().decode("utf-8"))
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        raise RuntimeError("Couldn't ask GitHub for the newest version (%s). Check the "
+                           "internet connection and try again." % getattr(e, "reason", e))
+    found = [(numbers(t.get("name")), t["name"]) for t in tags
+             if isinstance(t, dict) and numbers(t.get("name"))]
+    if not found:
+        raise RuntimeError("GitHub has no Songster release yet.")
+    return max(found)
+
+
+def shown(version):
+    return ".".join(map(str, version))
 
 
 def running(port):
@@ -94,7 +126,7 @@ def write(path, data, mode):
     os.replace(tmp, path)
 
 
-def update(folder=HERE, url=URL, port=PORT, tests=run_tests):
+def update(folder=HERE, tags_url=TAGS, zip_url=ZIP, port=PORT, tests=run_tests):
     """0 updated or already newest, 1 not done. Says what happens."""
     if os.path.isdir(os.path.join(folder, ".git")):
         say("This folder is a git copy of Songster: update it with  git pull  instead.")
@@ -102,14 +134,18 @@ def update(folder=HERE, url=URL, port=PORT, tests=run_tests):
     if running(port):
         say("Songster is running. Stop it first (Ctrl + C in its window), then update.")
         return 1
-    say("Downloading the newest Songster...")
+    before = installed(folder)
     try:
-        new = download(url)
+        newest, tag = newest_release(tags_url)
+        if newest <= before:
+            say("Songster is already the newest version (%s)." % shown(before))
+            return 0
+        say("Downloading Songster %s..." % shown(newest))
+        new = download(zip_url.format(tag=tag))
     except RuntimeError as e:
         say(str(e))
         return 1
     mine = os.path.join(folder, "songster.py")
-    before = build_of(open(mine, "rb").read()) if os.path.exists(mine) else "?"
     changes, extra = [], []
     for name, (data, mode) in sorted(new.items()):
         path = os.path.join(folder, name)
@@ -123,7 +159,7 @@ def update(folder=HERE, url=URL, port=PORT, tests=run_tests):
                 if rel not in new and not n.endswith(".pyc"):
                     extra.append(rel)
     if not changes and not extra:
-        say("Songster is already the newest version (build %s)." % before)
+        say("Songster is already the newest version (%s)." % shown(newest))
         return 0
 
     backup = os.path.join(folder, "backups", "update-" + time.strftime("%Y%m%d-%H%M%S"))
@@ -142,14 +178,15 @@ def update(folder=HERE, url=URL, port=PORT, tests=run_tests):
     for name in extra:
         os.remove(os.path.join(folder, name))
     os.utime(mine)  # newer than src/: the tests mustn't rebuild the songster.py that came
-    after = build_of(new["songster.py"][0])
-    say("Updated %d files (build %s -> %s). Checking with Songster's tests (about 15 s)..."
-        % (len(changes) + len(extra), before, after))
+    say("Updated %d files (%s -> %s). Checking with Songster's tests (about 15 s)..."
+        % (len(changes) + len(extra), shown(before) if before > (0, 0, 0) else "older",
+           shown(newest)))
 
     passed, last = tests(folder)
     if passed:
         say("  " + last)
-        say("Songster is up to date. The replaced files are in %s" % os.path.relpath(backup, folder))
+        say("Songster %s is ready. The replaced files are in %s"
+            % (shown(newest), os.path.relpath(backup, folder)))
         return 0
     say("  " + last)
     for name in added:

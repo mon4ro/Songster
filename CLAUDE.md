@@ -55,6 +55,21 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   Songster's own files, keeps backups, runs the tests and undoes the update if they fail.
   It refuses in a git copy: there, use `git pull`.
 
+## Versions and releases
+
+- `VERSION` holds the release, like `1.0.0` (major.minor.patch); the game shows it as
+  "Songster 1.0.0 (date time)". **Don't edit VERSION or tag by hand**: `python release.py
+  patch|minor|major` (with `--note "..."` for the changelog) raises it, adds the release to
+  `CHANGELOG.md`, rebuilds, runs the tests, commits "Release X.Y.Z", tags `vX.Y.Z` and
+  pushes both. Patch: fixes only. Minor: something new that needs nothing from players.
+  Major: something old stops working (saved data, settings, setup must be run again).
+- Players get **releases only**: `update_songster.py` downloads the newest tag. `main` may
+  hold unfinished work; push it freely, release when it's done and tested.
+- Release from one computer at a time, and only when the user asks for a release.
+- `.claude/settings.json` has a hook that checks GitHub before each message and says when
+  the other computer has pushed (and whether CLAUDE.md changed). When it says so: pull, and
+  read CLAUDE.md again if told.
+
 ## Rules
 
 - **Nothing personal in the repository**: no usernames, home folder paths, e-mail

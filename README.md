@@ -35,7 +35,8 @@ The first time, macOS may ask whether Python may accept incoming connections: ch
 ## Updating
 
 Double-click `update_songster.command` (Windows: `update_songster.bat`), or run
-`./update_songster.command`. It downloads the newest version from GitHub and replaces only
+`./update_songster.command`. It downloads the newest release from GitHub (see
+[CHANGELOG.md](CHANGELOG.md) for what each one brings) and replaces only
 Songster's own files: your games, players, settings and setup stay. The files it replaces
 are kept in the `backups` folder, and it runs Songster's tests at the end; if they fail,
 the update is undone.

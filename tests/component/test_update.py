@@ -2,6 +2,7 @@
 import contextlib
 import importlib.util
 import io
+import json
 import os
 import shutil
 import socket
@@ -13,9 +14,11 @@ import zipfile
 from helpers import ROOT
 
 OLD = {"songster.py": 'BUILD = "20261201-000000"\nold game\n', "README.md": "old readme\n",
+       "VERSION": "1.0.0\n",
        "tests/run.py": "old runner\n", "tests/unit/test_gone.py": "a test the new one dropped\n",
        "src/10_part.py": "old part\n", "setup_wizard.command": "old wizard\n"}
 NEW = {"songster.py": 'BUILD = "20261230-120000"\nnew game\n', "README.md": "old readme\n",
+       "VERSION": "1.1.0\n",
        "tests/run.py": "new runner\n", "src/10_part.py": "new part\n",
        "setup_wizard.command": "new wizard\n", "update_songster.command": "new launcher\n"}
 MINE = {"results.json": "[my games]", "players.json": "{names}", "game_log.txt": "log",
@@ -40,6 +43,7 @@ class Update(unittest.TestCase):
         for name, text in {**OLD, **MINE}.items():
             self.put(name, text)
         self.url = self.zip(NEW)
+        self.tags = self.releases("v1.1.0", "v1.0.0", "v0.9.0", "not-a-version")
         with socket.socket() as s:  # a port where no Songster runs
             s.bind(("127.0.0.1", 0))
             self.port = s.getsockname()[1]
@@ -50,6 +54,13 @@ class Update(unittest.TestCase):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
             f.write(text)
+
+    def releases(self, *names):
+        """GitHub's list of tags, as its API gives it."""
+        path = os.path.join(self.tmp, "tags.json")
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump([{"name": n, "commit": {"sha": "x"}} for n in names], f)
+        return "file://" + path
 
     def get(self, name):
         with open(os.path.join(self.folder, name), encoding="utf-8") as f:
@@ -73,8 +84,8 @@ class Update(unittest.TestCase):
             return passes, "OK: 9 tests" if passes else "FAILED: 9 tests, 1 failed"
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            code = self.u.update(self.folder, kw.get("url", self.url), kw.get("port", self.port),
-                                 tests)
+            code = self.u.update(self.folder, kw.get("tags", self.tags), kw.get("url", self.url),
+                                 kw.get("port", self.port), tests)
         return code, out.getvalue()
 
     def test_the_new_version_comes_and_the_players_files_stay(self):
@@ -85,7 +96,8 @@ class Update(unittest.TestCase):
         for name, text in MINE.items():
             self.assertEqual(self.get(name), text, name)
         self.assertFalse(os.path.exists(os.path.join(self.folder, "tests/unit/test_gone.py")))
-        self.assertIn("build 20261201-000000 -> 20261230-120000", said)
+        self.assertIn("(1.0.0 -> 1.1.0)", said)
+        self.assertIn("Songster 1.1.0 is ready", said)
         self.assertEqual(self.ran, [self.folder])
 
     def test_replaced_files_are_kept_in_a_backup(self):
@@ -118,8 +130,38 @@ class Update(unittest.TestCase):
         self.ran.clear()
         code, said = self.update()
         self.assertEqual(code, 0)
-        self.assertIn("already the newest version (build 20261230-120000)", said)
+        self.assertIn("already the newest version (1.1.0)", said)
         self.assertEqual(self.ran, [])
+
+    def test_only_releases_come_and_the_newest_of_them(self):
+        """A tag like v1.2.3 is a release; main's work in progress never comes."""
+        asked = []
+        real = self.u.download
+        self.u.download = lambda url: asked.append(url) or real(self.url)
+        self.update(tags=self.releases("v1.1.0", "v1.10.0", "v1.9.9", "test"),
+                    url="https://example.invalid/{tag}.zip")
+        self.assertEqual(asked, ["https://example.invalid/v1.10.0.zip"])
+
+    def test_a_copy_from_before_version_numbers_is_older(self):
+        os.remove(os.path.join(self.folder, "VERSION"))
+        code, said = self.update()
+        self.assertEqual(code, 0, said)
+        self.assertIn("(older -> 1.1.0)", said)
+
+    def test_a_newer_copy_than_any_release_stays(self):
+        self.put("VERSION", "1.2.0\n")
+        code, said = self.update()
+        self.assertEqual((code, self.ran), (0, []))
+        self.assertIn("already the newest version (1.2.0)", said)
+
+    def test_no_release_or_no_answer(self):
+        code, said = self.update(tags=self.releases("main", "test"))
+        self.assertEqual(code, 1)
+        self.assertIn("no Songster release yet", said)
+        code, said = self.update(tags="file://" + os.path.join(self.tmp, "nothing.json"))
+        self.assertEqual(code, 1)
+        self.assertIn("Couldn't ask GitHub", said)
+        self.assertEqual(self.get("songster.py"), OLD["songster.py"])
 
     def test_not_while_songster_is_running(self):
         with socket.socket() as s:

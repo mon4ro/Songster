@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""
+Makes a Songster release: the version that players get with update_songster.
+
+Run:   python release.py patch     fixes only           1.0.0 -> 1.0.1
+       python release.py minor     something new        1.0.1 -> 1.1.0
+       python release.py major     old things stop      1.1.0 -> 2.0.0
+       python release.py first     the first release: tags VERSION as it is
+Add    --note "What changed"       (as many as you like) to write the changelog yourself;
+       otherwise the commit messages since the last release are used.
+       --all                       to run every test (pages and system too) first.
+
+It raises VERSION, adds the release to CHANGELOG.md, rebuilds songster.py, runs the tests,
+then commits "Release X.Y.Z", tags it vX.Y.Z and pushes both. If anything fails, nothing
+is committed or pushed. Make releases from one computer at a time.
+"""
+import os
+import re
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+KINDS = ("patch", "minor", "major", "first")
+
+
+def git(*args, check=True):
+    done = subprocess.run(["git", *args], cwd=HERE, capture_output=True, text=True)
+    if check and done.returncode:
+        raise SystemExit("git %s failed:\n%s" % (" ".join(args), done.stderr.strip()))
+    return done.stdout.strip()
+
+
+def read(name):
+    with open(os.path.join(HERE, name), encoding="utf-8") as f:
+        return f.read()
+
+
+def write(name, text):
+    with open(os.path.join(HERE, name), "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
+def raised(version, kind):
+    major, minor, patch = map(int, version.split("."))
+    return {"patch": (major, minor, patch + 1), "minor": (major, minor + 1, 0),
+            "major": (major + 1, 0, 0), "first": (major, minor, patch)}[kind]
+
+
+def entry(version, notes, last_tag):
+    """The changelog's lines for this release."""
+    if not notes and last_tag:
+        notes = [s for s in git("log", "--format=%s", last_tag + "..HEAD").splitlines()
+                 if s and not s.startswith("Release ")][::-1]
+    lines = "\n".join("- " + n for n in notes) or "- First release."
+    return "## %s (%s)\n\n%s\n" % (version, time.strftime("%Y-%m-%d"), lines)
+
+
+def main(args):
+    if not args or args[0] not in KINDS:
+        raise SystemExit(__doc__)
+    kind, notes, every = args[0], [], "--all" in args
+    for i, a in enumerate(args):
+        if a == "--note" and i + 1 < len(args):
+            notes.append(args[i + 1])
+
+    if git("rev-parse", "--abbrev-ref", "HEAD") != "main":
+        raise SystemExit("Releases are made from main.")
+    if git("status", "--porcelain"):
+        raise SystemExit("Commit or stash your changes first: a release is only what is committed.")
+    git("fetch", "--quiet", "--tags", "origin")
+    if git("rev-list", "--count", "HEAD..origin/main") != "0":
+        raise SystemExit("GitHub has commits that this computer doesn't: git pull --rebase first.")
+    tags = [t for t in git("tag", "--list", "v*").split() if re.fullmatch(r"v\d+\.\d+\.\d+", t)]
+    last = max(tags, key=lambda t: tuple(map(int, t[1:].split("."))), default=None)
+    if kind == "first" and last:
+        raise SystemExit("There is a release already (%s): use patch, minor or major." % last)
+    if kind != "first" and not last:
+        raise SystemExit("There is no release yet: start with  python release.py first")
+
+    old = read("VERSION").strip()
+    if not re.fullmatch(r"\d+\.\d+\.\d+", old):
+        raise SystemExit("VERSION should be like 1.2.3, not %r." % old)
+    new = ".".join(map(str, raised(old, kind)))
+    if "v" + new in tags:
+        raise SystemExit("v%s exists already." % new)
+
+    changelog = read("CHANGELOG.md") if os.path.exists(os.path.join(HERE, "CHANGELOG.md")) else ""
+    head, _, rest = changelog.partition("\n## ")
+    head = head if head.startswith("# ") else "# Changelog\n"
+    write("VERSION", new + "\n")
+    write("CHANGELOG.md", head.rstrip("\n") + "\n\n" + entry(new, notes, last) + "\n"
+          + ("## " + rest if rest else ""))
+    try:
+        subprocess.run([sys.executable, os.path.join(HERE, "assemble.py")], cwd=HERE, check=True)
+        print("Running the tests%s..." % (" (all of them)" if every else ""), flush=True)
+        done = subprocess.run([sys.executable, os.path.join(HERE, "tests", "run.py")]
+                              + (["all"] if every else []), cwd=HERE, capture_output=True,
+                              text=True)
+        print(((done.stdout + done.stderr).strip().splitlines() or ["no answer"])[-1])
+        if done.returncode:
+            raise RuntimeError("the tests failed")
+    except (RuntimeError, subprocess.CalledProcessError, OSError) as e:
+        git("checkout", "--", ".")
+        raise SystemExit("No release: %s. Nothing was committed or pushed." % e)
+
+    git("add", "VERSION", "CHANGELOG.md", "songster.py")
+    git("commit", "--quiet", "-m", "Release %s" % new)
+    git("tag", "-a", "v" + new, "-m", "Songster %s" % new)
+    pushed = subprocess.run(["git", "push", "--atomic", "origin", "main", "v" + new], cwd=HERE,
+                            capture_output=True, text=True)
+    if pushed.returncode:
+        raise SystemExit("Released %s here, but the push failed:\n%s\nPush later with: "
+                         "git push --atomic origin main v%s" % (new, pushed.stderr.strip(), new))
+    print("Songster %s is released: players get it with update_songster." % new)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
