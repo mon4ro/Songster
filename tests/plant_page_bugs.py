@@ -14,7 +14,7 @@ BUGS = [  # what goes wrong, the right text, the planted text
     ("no reload after an update", "location.reload(); return", "return"),
     ("the phone can guess for others", "g.disabled = !(guess ? mine :", "g.disabled = !(guess ? true :"),
     ("typed text is lost when time runs out", "if (n === 0 && typing()", "if (n === -1 && typing()"),
-    ("the build number is missing in a game", '$("build2").textContent = "Build " + S.build;\n  if (G)', "if (G)"),
+    ("the version is missing in a game", '$("build2").textContent = "Songster " + S.version;\n  if (G)', "if (G)"),
     ("steals of others aren't shown", 'G.teams[s.team].name + " steals"', '"taken"'),
     ("the phone forgets its player", "localStorage.songsterWho = JSON.stringify(w)", "0"),
     ("the children's game isn't sent", 'kids: special() === "kids", ', ""),

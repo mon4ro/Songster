@@ -132,7 +132,7 @@ def main():
                  "  python3.13 mac_check.py --allow-clicking")
     g.write_json = lambda *a: None  # leave the game's own files alone
     g.log = lambda *what: note("log: " + " | ".join(str(w) for w in what))
-    say("Songster build %s. Leave the mouse and keyboard alone for a minute.\n" % g.BUILD)
+    say("Songster %s. Leave the mouse and keyboard alone for a minute.\n" % g.version_text())
     if "--anime" in sys.argv[1:]:
         if check("The Music app answers", music) and check("Permission to click", permission):
             only = sys.argv[sys.argv.index("--only") + 1].casefold().split(",") \

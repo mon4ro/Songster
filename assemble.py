@@ -2,6 +2,7 @@
 import datetime
 import glob
 import os
+import re
 import zoneinfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -30,7 +31,10 @@ def build():
     except zoneinfo.ZoneInfoNotFoundError:  # Windows has no time zones without tzdata
         zone = None
     stamp = datetime.datetime.now(zone).strftime("%Y%m%d-%H%M%S")
-    for mark, text in (("@@BUILD@@", stamp), ("@@SONGS@@", songs), ("@@PAGE@@", pages["tv"]),
+    release = read("VERSION").strip()
+    assert re.fullmatch(r"\d+\.\d+\.\d+", release), "VERSION must be like 1.2.3"
+    for mark, text in (("@@BUILD@@", stamp), ("@@RELEASE@@", release), ("@@SONGS@@", songs),
+                       ("@@PAGE@@", pages["tv"]),
                        ("@@PHONE@@", pages["phone"])):
         assert code.count(mark) == 1, mark
         code = code.replace(mark, text)

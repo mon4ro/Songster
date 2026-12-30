@@ -417,7 +417,16 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261230-160837"  # when this version was made
+BUILD = "20261230-173125"  # when this version was made
+RELEASE = "1.0.0"  # from the VERSION file: major.minor.patch, raised by release.py
+
+
+def version_text():
+    """"1.0.0 (2026-12-30 16:22)": the release, and when this songster.py was put together."""
+    b = BUILD
+    when = ("%s-%s-%s %s:%s" % (b[:4], b[4:6], b[6:8], b[9:11], b[11:13])
+            if re.fullmatch(r"\d{8}-\d{6}", b) else b)
+    return "%s (%s)" % (RELEASE, when)
 
 # Film music: film | composer | premiere | what the piece is called | other names of the film |
 # others who may be named as the composer. Only pieces with a name of their own are here: a
@@ -2889,7 +2898,7 @@ def setup_info():
             "clicking": PLAYER.clicker is not None, "message": PLAYER.setup_message,
             "scanning": PLAYER.scanning, "join": JOIN, "board": leaderboard(), "added": ADDED,
             "last": LAST,
-            "build": BUILD, "compat": "" if COMPAT["ok"] else COMPAT["text"],
+            "build": BUILD, "version": version_text(), "compat": "" if COMPAT["ok"] else COMPAT["text"],
             "kids": sum(s["kids"] for s in SONGS.values()),
             "films": sum(s["genre"] == FILM for s in SONGS.values()), "facts": len(FACTS),
             "genres": GENRES, "eras": {e[0]: e[3] for e in ERAS}}
@@ -3553,7 +3562,7 @@ function fillSetup() {
 let touched = false;
 $("sound").onchange = () => touched = true;
 function soundInfo() {
-  $("build").textContent = $("build2").textContent = "Build " + S.build;
+  $("build").textContent = $("build2").textContent = "Songster " + S.version;
   $("addInfo").hidden = !S.added.message; $("addInfo").textContent = S.added.message; $("addGo").disabled = S.added.busy;
   let t = S.message;
   if (!t && S.clicking) t = "Any song can play: the game finds it in your Music app and clicks Play. Leave the mouse and keyboard alone while it does that.";
@@ -3652,7 +3661,7 @@ function cardEl(c, isNew) {
 }
 function draw() {
   $("setup").hidden = !!G; $("table").hidden = !G;
-  $("build2").textContent = "Build " + S.build;
+  $("build2").textContent = "Songster " + S.version;
   if (G) { if (open_() || !stealer) stealer = isPoints() || G.phase !== "steal" || !G.thieves.includes(stealer) ? null : stealer; $("missed").hidden = true }
   nameForm(!phones && (!G || !isPoints())); pausedBox();
   if (!G) { trimNames(); soundInfo(); showStatistics(); return }
@@ -4564,7 +4573,7 @@ def main():
     address = "http://localhost:%d" % PORT
     ok, COMPAT["text"] = compatibility(PLAYER.app)
     COMPAT["ok"] = ok
-    print("Songster build %s" % BUILD)
+    print("Songster %s" % version_text())
     if ok is not True:
         print(COMPAT["text"])
     print("Songster is running at %s (open it on this Mac)\nPhones: scan the QR code on "

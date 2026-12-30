@@ -38,11 +38,13 @@ class Evening:
     def start(self):
         env = dict(os.environ, PATH=FAKE_MAC + os.pathsep + os.environ["PATH"], SIM_FILE=self.sim,
                    SIM_CODE=FAKE_MAC, SONGSTER_PORT=str(self.port), PYTHONUNBUFFERED="1")
+        starts = self.read("terminal.txt").count("Press Ctrl") if os.path.exists(
+            os.path.join(self.folder, "terminal.txt")) else 0
         with open(os.path.join(self.folder, "terminal.txt"), "a") as out:
             self.program = subprocess.Popen(
                 [sys.executable, os.path.join(self.folder, "songster.py"), "--allow-clicking",
                  "--no-browser"], env=env, stdout=out, stderr=subprocess.STDOUT)
-        self.until(lambda: "Press Ctrl" in self.read("terminal.txt").split("Songster build")[-1])
+        self.until(lambda: self.read("terminal.txt").count("Press Ctrl") > starts)
 
     def stop(self, how=signal.SIGINT):
         if self.program and self.program.poll() is None:

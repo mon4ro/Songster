@@ -344,7 +344,7 @@ function fillSetup() {
 let touched = false;
 $("sound").onchange = () => touched = true;
 function soundInfo() {
-  $("build").textContent = $("build2").textContent = "Build " + S.build;
+  $("build").textContent = $("build2").textContent = "Songster " + S.version;
   $("addInfo").hidden = !S.added.message; $("addInfo").textContent = S.added.message; $("addGo").disabled = S.added.busy;
   let t = S.message;
   if (!t && S.clicking) t = "Any song can play: the game finds it in your Music app and clicks Play. Leave the mouse and keyboard alone while it does that.";
@@ -443,7 +443,7 @@ function cardEl(c, isNew) {
 }
 function draw() {
   $("setup").hidden = !!G; $("table").hidden = !G;
-  $("build2").textContent = "Build " + S.build;
+  $("build2").textContent = "Songster " + S.version;
   if (G) { if (open_() || !stealer) stealer = isPoints() || G.phase !== "steal" || !G.thieves.includes(stealer) ? null : stealer; $("missed").hidden = true }
   nameForm(!phones && (!G || !isPoints())); pausedBox();
   if (!G) { trimNames(); soundInfo(); showStatistics(); return }

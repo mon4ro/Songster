@@ -37,7 +37,7 @@ class Restart(Case):
 
     def test_first_start(self):
         text = self.main()
-        self.assertIn(self.g.BUILD, text)
+        self.assertIn("Songster " + self.g.version_text(), text)
         self.assertRegex(self.g.JOIN["url"], r"^http://192.168.1.5:8766/p\?k=[a-z2-9]{6}$")
         self.assertIn("<svg", self.g.JOIN["qr"])
         self.g.webbrowser.open.assert_called_once()

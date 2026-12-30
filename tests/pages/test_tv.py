@@ -124,12 +124,13 @@ class TvWorks(PageCase):
         tv.click("#begin")
         tv.wait_for_selector("text=Add at least one player")
 
-    def test_the_build_number_is_on_both_screens(self):
+    def test_the_version_is_on_both_screens(self):
         tv = self.tv()
-        self.assertEqual(tv.inner_text("#build"), "Build " + self.g.BUILD)
+        self.assertEqual(tv.inner_text("#build"), "Songster " + self.g.version_text())
+        self.assertRegex(tv.inner_text("#build"), r"^Songster \d+\.\d+\.\d+ \(\d{4}-\d\d-\d\d \d\d:\d\d\)$")
         self.show(self.a_game("A", "B"), tv)
         tv.reload()                                      # also when opened during a game
-        tv.wait_for_selector("text=Build " + self.g.BUILD)
+        tv.wait_for_selector("text=Songster " + self.g.version_text())
 
     def test_a_round_with_a_steal(self):
         tv = self.tv()

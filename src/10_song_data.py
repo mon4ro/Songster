@@ -58,4 +58,13 @@ Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
 BUILD = "@@BUILD@@"  # when this version was made
+RELEASE = "@@RELEASE@@"  # from the VERSION file: major.minor.patch, raised by release.py
+
+
+def version_text():
+    """"1.0.0 (2026-12-30 16:22)": the release, and when this songster.py was put together."""
+    b = BUILD
+    when = ("%s-%s-%s %s:%s" % (b[:4], b[4:6], b[6:8], b[9:11], b[11:13])
+            if re.fullmatch(r"\d{8}-\d{6}", b) else b)
+    return "%s (%s)" % (RELEASE, when)
 

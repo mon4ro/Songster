@@ -254,7 +254,7 @@ def main():
     address = "http://localhost:%d" % PORT
     ok, COMPAT["text"] = compatibility(PLAYER.app)
     COMPAT["ok"] = ok
-    print("Songster build %s" % BUILD)
+    print("Songster %s" % version_text())
     if ok is not True:
         print(COMPAT["text"])
     print("Songster is running at %s (open it on this Mac)\nPhones: scan the QR code on "
