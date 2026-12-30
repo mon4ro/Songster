@@ -173,6 +173,19 @@ def update_now():
     threading.Thread(target=go, daemon=True).start()
 
 
+def close_songster():
+    """"Close Songster" at the bottom of the start page: the music stops, a game that is on
+    stays saved for next time, and Songster ends as with Ctrl + C."""
+    log("closed", "from the start page")
+    if GAME:
+        write_json(SAVE_FILE, GAME.d)
+
+    def go():
+        time.sleep(0.5)  # the answer reaches the page first
+        EXIT["it"](0)
+    threading.Thread(target=go, daemon=True).start()
+
+
 def help_info():
     """What the start page shows: never whole paths, which hold the user's name."""
     r, u = HELP["report"], HELP["update"]

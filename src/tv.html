@@ -167,7 +167,8 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <div class="row" style="margin-top:10px"><button id="makeReport">Make a report</button><span id="reportInfo" role="status"></span></div>
 <div class="row" id="reportDone" hidden style="margin-top:10px"><button id="emailReport" class="key">Write an email</button><button id="showReport">Show the file</button></div>
 </section>
-<p id="build" style="color:var(--soft);font-size:14px;margin-top:40px"></p>
+<div class="row" id="closeBox" style="margin-top:40px"><button id="closeSongster">Close Songster</button><span id="closeInfo" role="status"></span></div>
+<p id="build" style="color:var(--soft);font-size:14px;margin-top:12px"></p>
 </main>
 <main id="table" hidden>
 <div id="teams"></div>
@@ -218,7 +219,7 @@ async function refresh() {
     take(d);
     if (first) fillSetup();
     draw();
-  } catch (e) { if (!lost && !updating) oops("Lost contact with the game. Is Songster still running on the computer?"); lost = true }
+  } catch (e) { if (!lost && !updating && !closed) oops("Lost contact with the game. Is Songster still running on the computer?"); lost = true }
 }
 
 /* ---- the start page: names ---- */
@@ -419,7 +420,7 @@ function helpInfo() {  // the start page's "Help and updates"
     : r.zip ? "Your report is ready: " + r.zip : "";
   $("reportDone").hidden = !r.zip || r.busy;
 }
-let newsOpen = false, updating = false, resultSeen = false;
+let newsOpen = false, updating = false, resultSeen = false, closed = false;
 function updateInfo() {
   const u = (S.help || {}).update || {};
   $("checkUpdates").disabled = !!u.checking;
@@ -470,6 +471,14 @@ function soundTestInfo() {
   }));
 }
 $("soundTest").onclick = () => act("sound_test");
+$("closeSongster").onclick = async () => {
+  if (G && G.phase !== "won" && !confirm("Close Songster? The game is saved, and it continues when Songster starts again.")) return;
+  const r = await post("close", {});
+  if (!r.ok) { $("closeInfo").textContent = ((await r.json().catch(() => ({}))).error) || ""; return }
+  closed = true;
+  $("closeSongster").disabled = true;
+  $("closeInfo").textContent = "Songster is closed. You can close this page.";
+};
 $("makeReport").onclick = () => act("make_report", {said: $("said").value});
 $("showReport").onclick = () => act("show_report");
 $("emailReport").onclick = () => act("email_report");

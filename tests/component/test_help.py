@@ -207,3 +207,21 @@ class Updates(ServerCase):
     def test_only_on_the_computer(self):
         for action in ("check_updates", "update_now"):
             self.assertEqual(self.phone("/api/" + action, {})[0], 403, action)
+
+
+class Closing(ServerCase):
+    def test_close_songster_ends_it_and_keeps_the_game(self):
+        stopped = []
+        self.g.EXIT["it"] = stopped.append
+        self.ask("/api/new", self.settings("Aino", "Mikko"))
+        os.remove(self.path("game_save.json")) if os.path.exists(self.path("game_save.json")) else None
+        self.assertEqual(self.ask("/api/close", {})[0], 200)
+        end = time.time() + 5
+        while not stopped and time.time() < end:
+            time.sleep(0.02)
+        self.assertEqual(stopped, [0])
+        self.assertTrue(os.path.exists(self.path("game_save.json")))
+
+    def test_only_on_the_computer(self):
+        self.g.EXIT["it"] = lambda code: self.fail("a phone closed Songster")
+        self.assertEqual(self.phone("/api/close", {})[0], 403)

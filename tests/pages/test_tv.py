@@ -645,3 +645,17 @@ class EveryIdOnce(PageCase):
             for (const e of document.querySelectorAll('[id]')) { if (seen[e.id]) twice.push(e.id); seen[e.id] = 1 }
             return twice })()""")
         self.assertEqual(twice, [])
+
+    def test_close_songster(self):
+        stopped = []
+        self.g.EXIT["it"] = stopped.append
+        tv = self.tv()
+        tv.click("#closeSongster")
+        tv.wait_for_selector("text=Songster is closed. You can close this page.")
+        self.assertTrue(tv.is_disabled("#closeSongster"))
+        tv.wait_for_function("true")
+        for _ in range(100):
+            if stopped:
+                break
+            tv.wait_for_timeout(20)
+        self.assertEqual(stopped, [0])

@@ -6,7 +6,7 @@ PHONE = r"""@@PHONE@@"""
 
 ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app", "make_report",
                "show_report", "email_report", "check_updates", "update_now",
-               "sound_test"}
+               "sound_test", "close"}
 
 
 def changed():
@@ -137,6 +137,8 @@ class Handler(BaseHTTPRequestHandler):
             update_now()
         elif action == "sound_test":
             start_sound_test()
+        elif action == "close":
+            close_songster()
         elif action == "sound" and GAME:
             control_sound(r["do"])
         elif GAME and action in GAME.ACTIONS:

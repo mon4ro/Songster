@@ -421,7 +421,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261230-210322"  # when this version was made
+BUILD = "20261230-214448"  # when this version was made
 RELEASE = "2.11.0"  # from the VERSION file: major.minor.patch, raised by release.py
 
 
@@ -4053,6 +4053,19 @@ def update_now():
     threading.Thread(target=go, daemon=True).start()
 
 
+def close_songster():
+    """"Close Songster" at the bottom of the start page: the music stops, a game that is on
+    stays saved for next time, and Songster ends as with Ctrl + C."""
+    log("closed", "from the start page")
+    if GAME:
+        write_json(SAVE_FILE, GAME.d)
+
+    def go():
+        time.sleep(0.5)  # the answer reaches the page first
+        EXIT["it"](0)
+    threading.Thread(target=go, daemon=True).start()
+
+
 def help_info():
     """What the start page shows: never whole paths, which hold the user's name."""
     r, u = HELP["report"], HELP["update"]
@@ -4436,7 +4449,8 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <div class="row" style="margin-top:10px"><button id="makeReport">Make a report</button><span id="reportInfo" role="status"></span></div>
 <div class="row" id="reportDone" hidden style="margin-top:10px"><button id="emailReport" class="key">Write an email</button><button id="showReport">Show the file</button></div>
 </section>
-<p id="build" style="color:var(--soft);font-size:14px;margin-top:40px"></p>
+<div class="row" id="closeBox" style="margin-top:40px"><button id="closeSongster">Close Songster</button><span id="closeInfo" role="status"></span></div>
+<p id="build" style="color:var(--soft);font-size:14px;margin-top:12px"></p>
 </main>
 <main id="table" hidden>
 <div id="teams"></div>
@@ -4692,7 +4706,7 @@ async function refresh() {
     take(d);
     if (first) fillSetup();
     draw();
-  } catch (e) { if (!lost && !updating) oops("Lost contact with the game. Is Songster still running on the computer?"); lost = true }
+  } catch (e) { if (!lost && !updating && !closed) oops("Lost contact with the game. Is Songster still running on the computer?"); lost = true }
 }
 
 /* ---- the start page: names ---- */
@@ -4893,7 +4907,7 @@ function helpInfo() {  // the start page's "Help and updates"
     : r.zip ? "Your report is ready: " + r.zip : "";
   $("reportDone").hidden = !r.zip || r.busy;
 }
-let newsOpen = false, updating = false, resultSeen = false;
+let newsOpen = false, updating = false, resultSeen = false, closed = false;
 function updateInfo() {
   const u = (S.help || {}).update || {};
   $("checkUpdates").disabled = !!u.checking;
@@ -4944,6 +4958,14 @@ function soundTestInfo() {
   }));
 }
 $("soundTest").onclick = () => act("sound_test");
+$("closeSongster").onclick = async () => {
+  if (G && G.phase !== "won" && !confirm("Close Songster? The game is saved, and it continues when Songster starts again.")) return;
+  const r = await post("close", {});
+  if (!r.ok) { $("closeInfo").textContent = ((await r.json().catch(() => ({}))).error) || ""; return }
+  closed = true;
+  $("closeSongster").disabled = true;
+  $("closeInfo").textContent = "Songster is closed. You can close this page.";
+};
 $("makeReport").onclick = () => act("make_report", {said: $("said").value});
 $("showReport").onclick = () => act("show_report");
 $("emailReport").onclick = () => act("email_report");
@@ -5761,7 +5783,7 @@ draw(); poll(); setInterval(poll, 1000);
 
 ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app", "make_report",
                "show_report", "email_report", "check_updates", "update_now",
-               "sound_test"}
+               "sound_test", "close"}
 
 
 def changed():
@@ -5892,6 +5914,8 @@ class Handler(BaseHTTPRequestHandler):
             update_now()
         elif action == "sound_test":
             start_sound_test()
+        elif action == "close":
+            close_songster()
         elif action == "sound" and GAME:
             control_sound(r["do"])
         elif GAME and action in GAME.ACTIONS:
