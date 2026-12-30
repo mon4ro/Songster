@@ -7,5 +7,5 @@ if not exist .python_path (
   exit /b 1
 )
 set /p PY=<.python_path
-"%PY%" songster.py --allow-clicking %*
+"%PY%" start_songster.py --allow-clicking %*
 pause

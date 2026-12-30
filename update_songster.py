@@ -37,7 +37,7 @@ ZIP = os.environ.get("SONGSTER_UPDATE_ZIP",
 PORT = int(os.environ.get("SONGSTER_PORT", "8766"))
 OWN_FOLDERS = ("src/", "tests/")  # wholly Songster's: made to match the new version exactly
 NEVER = (".git/", ".venv/", "lib/", "old/", "backups/", "reports/")  # never touched
-PRIVATE = {".python_path", "game_save.json", "game_history.json", "game_heard.json",
+PRIVATE = {".python_path", "update_result.json", "game_save.json", "game_history.json", "game_heard.json",
            "game_log.txt", "results.json", "players.json", "played.json", "last_settings.json",
            "phone_key.txt", "reports.json", "bad_songs.json", "not_found_songs.json",
            "extra_songs.json", "corrections.json", "games.csv", "songs_played.csv",
@@ -173,8 +173,19 @@ def write(path, data, mode):
     os.replace(tmp, path)
 
 
+RESULT = "update_result.json"  # how it went, for Songster's page and start_songster.py
+
+
+def tell(folder, **result):
+    try:
+        with open(os.path.join(folder, RESULT), "w", encoding="utf-8") as f:
+            json.dump(result, f)
+    except OSError:
+        pass
+
+
 def update(folder=HERE, tags_url=TAGS, zip_url=ZIP, port=PORT, tests=run_tests, feed_url=FEED):
-    """0 updated or already newest, 1 not done. Says what happens."""
+    """0 updated or already newest, 1 not done. Says what happens, and writes it in RESULT."""
     if os.path.isdir(os.path.join(folder, ".git")):
         say("This folder is a git copy of Songster: update it with  git pull  instead.")
         return 1
@@ -186,12 +197,14 @@ def update(folder=HERE, tags_url=TAGS, zip_url=ZIP, port=PORT, tests=run_tests, 
         newest, tag = newest_release(tags_url, feed_url)
         if newest <= before:
             say("Songster is already the newest version (%s)." % shown(before))
+            tell(folder, ok=True, before=shown(before), after=shown(before))
             return 0
         say("Downloading Songster %s..." % shown(newest))
         new = download(zip_url.format(tag=tag))
     except RuntimeError as e:
         say(str(e))
         get_help()
+        tell(folder, ok=False, before=shown(before), why=str(e))
         return 1
     mine = os.path.join(folder, "songster.py")
     changes, extra = [], []
@@ -208,6 +221,7 @@ def update(folder=HERE, tags_url=TAGS, zip_url=ZIP, port=PORT, tests=run_tests, 
                     extra.append(rel)
     if not changes and not extra:
         say("Songster is already the newest version (%s)." % shown(newest))
+        tell(folder, ok=True, before=shown(before), after=shown(newest))
         return 0
 
     backup = os.path.join(folder, "backups", "update-" + time.strftime("%Y%m%d-%H%M%S"))
@@ -237,6 +251,8 @@ def update(folder=HERE, tags_url=TAGS, zip_url=ZIP, port=PORT, tests=run_tests, 
             % (shown(newest), os.path.relpath(backup, folder)))
         changelog = new.get("CHANGELOG.md", (b"", 0))[0].decode("utf-8", "replace")
         lines = news(changelog, before, newest)
+        tell(folder, ok=True, before=shown(before), after=shown(newest), news=lines,
+             backup=os.path.relpath(backup, folder).replace(os.sep, "/"), kept=kept, added=added)
         if lines:
             say("\nWhat's new:")
             for line in lines:
@@ -250,6 +266,7 @@ def update(folder=HERE, tags_url=TAGS, zip_url=ZIP, port=PORT, tests=run_tests, 
     say("The new version's tests failed on this computer, so the update was undone: Songster")
     say("is as it was. Send update_tests.txt (in this folder) to whoever gave you Songster.")
     get_help()
+    tell(folder, ok=False, before=shown(before), why="The new version's tests failed here.")
     return 1
 
 

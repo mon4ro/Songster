@@ -604,3 +604,24 @@ class HelpAndUpdates(PageCase):
         self.assertTrue(tv.is_hidden("#newsBox"))
         self.assertTrue(tv.is_visible("#seeNews"))
         self.assertEqual(tv.evaluate(LAYOUT), [])
+
+    def test_update_now_under_the_starter(self):
+        from unittest import mock
+        stopped = []
+        self.g.EXIT["it"] = stopped.append
+        self.g.HELP["update"].update(newest="2.13.0", checked=True, news=["## 2.13.0", "- Snow"])
+        tv = self.tv()
+        tv.click("#seeNews")
+        with mock.patch.dict(os.environ, {"SONGSTER_STARTER": "1"}):
+            tv.click("#updateNow")
+            tv.wait_for_selector("text=Updating. This takes about a minute")
+        self.assertTrue(tv.is_disabled("#updateNow"))
+        self.assertTrue(tv.is_hidden("#oops"))
+
+    def test_the_last_update_is_told(self):
+        self.g.HELP["update"]["result"] = {"ok": False, "version": "2.12.0", "crashed": True}
+        tv = self.tv()
+        tv.wait_for_selector("text=The update didn't work, so you still have 2.12.0. Nothing was lost.")
+        self.assertTrue(tv.is_visible("#updateReport"))
+        tv.click("#updateResultOk")
+        self.assertTrue(tv.is_hidden("#updateResult"))

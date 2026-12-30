@@ -6,4 +6,4 @@ if [ -z "$PY" ] || [ ! -x "$PY" ] || [ ! -d lib/applemusic_mcp ]; then
   echo "Songster isn't set up on this Mac yet. Run ./setup_wizard.command first."
   exit 1
 fi
-exec "$PY" songster.py --allow-clicking "$@"
+exec "$PY" start_songster.py --allow-clicking "$@"

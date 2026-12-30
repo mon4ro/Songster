@@ -173,6 +173,37 @@ class Updates(ServerCase):
         os.makedirs(self.path(".git"))
         self.assertIn("git pull", self.ask("/api/update_now", {})[1]["error"])
 
+    def test_under_the_starter_update_now_stops_songster_for_it(self):
+        from unittest import mock
+        stopped = []
+        self.g.EXIT["it"] = stopped.append
+        with mock.patch.dict(os.environ, {"SONGSTER_STARTER": "1"}):
+            code, answer = self.ask("/api/update_now", {})
+        self.assertEqual(code, 200)
+        self.assertTrue(answer["setup"]["help"]["update"]["updating"])
+        end = time.time() + 5
+        while not stopped and time.time() < end:
+            time.sleep(0.02)
+        self.assertEqual(stopped, [75])
+
+    def test_how_the_last_update_went_is_shown_once(self):
+        import json
+        self.g.RELEASE = "2.13.0"
+        for result, shown in (({"ok": True, "before": "2.12.0", "after": "2.13.0"},
+                               {"ok": True, "version": "2.13.0", "crashed": False}),
+                              ({"ok": False, "before": "2.13.0", "why": "tests"},
+                               {"ok": False, "version": "2.13.0", "crashed": False}),
+                              ({"ok": False, "crashed": True}, {"ok": False, "version": "2.13.0", "crashed": True}),
+                              ({"ok": True, "before": "2.13.0", "after": "2.13.0"}, None)):
+            with open(self.path("update_result.json"), "w") as f:
+                json.dump(result, f)
+            self.assertEqual(self.g.last_update(), shown, result)
+            self.assertFalse(os.path.exists(self.path("update_result.json")))
+            self.assertIsNone(self.g.last_update())
+        with open(self.path("update_result.json"), "w") as f:
+            f.write("{broken")
+        self.assertIsNone(self.g.last_update())
+
     def test_only_on_the_computer(self):
         for action in ("check_updates", "update_now"):
             self.assertEqual(self.phone("/api/" + action, {})[0], 403, action)

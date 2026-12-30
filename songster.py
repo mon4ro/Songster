@@ -421,7 +421,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261230-204943"  # when this version was made
+BUILD = "20261230-205358"  # when this version was made
 RELEASE = "2.11.0"  # from the VERSION file: major.minor.patch, raised by release.py
 
 
@@ -3885,7 +3885,38 @@ def shopping_list(raw):
 
 REPORT_TO = ""  # the address for reports, an alias that the user gives: only here, nowhere else
 HELP = {"report": {"busy": False, "zip": "", "error": ""},
-        "update": {"checking": False, "newest": "", "news": [], "error": "", "checked": False}}
+        "update": {"checking": False, "newest": "", "news": [], "error": "", "checked": False,
+                   "result": None, "updating": False}}
+UPDATE_CODE = 75  # songster.py's exit code for start_songster.py: "update me, then start me again"
+
+
+def stop_songster(code):
+    """Stops Songster with this exit code. Replaced in the tests."""
+    try:
+        PLAYER.close()
+    except (RuntimeError, OSError):
+        pass
+    os._exit(code)
+
+
+EXIT = {"it": stop_songster}
+
+
+def last_update():
+    """How the update before this start went, from update_result.json: shown once."""
+    path = os.path.join(HERE, "update_result.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            result = json.load(f)
+        os.remove(path)
+    except (OSError, ValueError):
+        return None
+    if not isinstance(result, dict):
+        return None
+    if result.get("ok") and result.get("before") == result.get("after"):
+        return None
+    return {"ok": bool(result.get("ok")), "version": RELEASE,
+            "crashed": bool(result.get("crashed"))}
 
 
 def helper_script(name):
@@ -4003,14 +4034,23 @@ def check_updates(pressed=False):
 
 
 def update_now():
-    """Until the starter can do it, says how to update."""
+    """Under start_songster.py: Songster stops with UPDATE_CODE right after this answer, and
+    the starter updates and starts it again. Started otherwise, it says how to update."""
     if git_copy():
         raise Oops("This is a git copy of Songster: update it with git pull.")
     if GAME and GAME.d["phase"] != "won":
         raise Oops("Finish or end the game first.")
-    script = "update_songster.bat" if sys.platform == "win32" else "update_songster.command"
-    raise Oops("To update: close Songster (Ctrl + C in its window), then double-click %s in "
-               "the Songster folder." % script)
+    if os.environ.get("SONGSTER_STARTER") != "1":
+        script = "update_songster.bat" if sys.platform == "win32" else "update_songster.command"
+        raise Oops("To update: close Songster (Ctrl + C in its window), then double-click %s "
+                   "in the Songster folder." % script)
+    HELP["update"]["updating"] = True
+    log("update", "Update now pressed: stopping for start_songster.py")
+
+    def go():
+        time.sleep(0.5)  # the answer reaches the page first
+        EXIT["it"](UPDATE_CODE)
+    threading.Thread(target=go, daemon=True).start()
 
 
 def help_info():
@@ -4020,7 +4060,7 @@ def help_info():
                        "zip": os.path.basename(r["zip"]) if r["zip"] else ""},
             "update": {"checking": u["checking"], "error": u["error"], "checked": u["checked"],
                        "newest": u["newest"], "news": u["news"], "have": RELEASE,
-                       "git": git_copy()}}
+                       "git": git_copy(), "result": u["result"], "updating": u["updating"]}}
 # ---------- phones ----------
 
 def qr_svg(text):
@@ -4292,6 +4332,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <div id="mixBox" hidden><h2>Chosen and played</h2><p class="lead" id="playedInfo"></p><div class="sliders" id="played"></div></div>
 <p class="lead" style="margin-top:20px">For Excel: <a href="/games.csv" download>games.csv</a> and <a href="/songs_played.csv" download>songs_played.csv</a>. The same files are in the game's folder.<span id="waitInfo"></span></p></section>
 <section id="helpBox"><h2>Help and updates</h2>
+<div class="row" id="updateResult" hidden><b id="updateResultText"></b><button id="updateReport">Make a report</button><button id="updateResultOk">OK</button></div>
 <p class="row"><span id="updateInfo" role="status"></span><button id="checkUpdates">Check for updates</button><button id="seeNews" class="key" hidden>See what's new</button></p>
 <div id="newsBox" hidden><h3 id="newsTitle"></h3><ul id="newsList"></ul>
 <div class="row"><button id="updateNow" class="key">Update now</button><button id="notNow">Not now</button></div><p id="updateSays" role="status"></p></div>
@@ -4547,6 +4588,9 @@ async function refresh() {
   if (busy) return;
   try {
     const d = await (await fetch("/api/state?rev=" + rev)).json();
+    if (updating && lost) {  // back, with the same version: the update didn't happen
+      updating = false; newsOpen = false; $("updateNow").disabled = $("notNow").disabled = false;
+    }
     lost = false;
     if (busy) return;
     if (!("game" in d)) { if (d.phones !== phones) { phones = d.phones; draw() } return }
@@ -4554,7 +4598,7 @@ async function refresh() {
     take(d);
     if (first) fillSetup();
     draw();
-  } catch (e) { if (!lost) oops("Lost contact with the game. Is Songster still running on the computer?"); lost = true }
+  } catch (e) { if (!lost && !updating) oops("Lost contact with the game. Is Songster still running on the computer?"); lost = true }
 }
 
 /* ---- the start page: names ---- */
@@ -4755,10 +4799,18 @@ function helpInfo() {  // the start page's "Help and updates"
     : r.zip ? "Your report is ready: " + r.zip : "";
   $("reportDone").hidden = !r.zip || r.busy;
 }
-let newsOpen = false;
+let newsOpen = false, updating = false, resultSeen = false;
 function updateInfo() {
   const u = (S.help || {}).update || {};
   $("checkUpdates").disabled = !!u.checking;
+  const res = u.result;
+  $("updateResult").hidden = !res || resultSeen;
+  if (res) {
+    $("updateResultText").textContent = res.ok ? "Songster is now " + res.version + "."
+      : "The update didn't work, so you still have " + res.version + ". Nothing was lost."
+        + (res.crashed ? " (The new version stopped right away.)" : "");
+    $("updateReport").hidden = !!res.ok;
+  }
   $("updateInfo").textContent = u.checking ? "Checking for updates..." : u.error ? u.error
     : u.newest ? "Songster " + u.newest + " is available (you have " + u.have + ")."
     : u.checked ? "Songster " + u.have + " is the newest version." : "";
@@ -4776,11 +4828,16 @@ function updateInfo() {
   }
 }
 $("checkUpdates").onclick = () => act("check_updates");
+$("updateResultOk").onclick = () => { resultSeen = true; updateInfo() };
+$("updateReport").onclick = () => { $("said").value = $("said").value || "The update didn't work."; act("make_report", {said: $("said").value}) };
 $("seeNews").onclick = () => { newsOpen = true; $("updateSays").textContent = ""; updateInfo() };
 $("notNow").onclick = () => { newsOpen = false; updateInfo() };
 $("updateNow").onclick = async () => {
   const r = await post("update_now", {}), j = await r.json().catch(() => ({}));
-  $("updateSays").textContent = j.error || j.message || "";
+  if (!r.ok) { $("updateSays").textContent = j.error || ""; return }
+  updating = true;
+  $("updateSays").textContent = "Updating. This takes about a minute: this page comes back by itself.";
+  $("updateNow").disabled = $("notNow").disabled = true;
 };
 $("makeReport").onclick = () => act("make_report", {said: $("said").value});
 $("showReport").onclick = () => act("show_report");
@@ -5906,6 +5963,7 @@ def main():
     address = "http://localhost:%d" % PORT
     look_at_app()
     threading.Thread(target=watch_app, daemon=True).start()
+    HELP["update"]["result"] = last_update()
     if "--no-update-check" not in sys.argv[1:]:
         check_updates()  # once per start, in its own thread
     ok, COMPAT["text"] = compatibility(PLAYER.app)

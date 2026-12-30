@@ -86,6 +86,15 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   copies only, and a zip of it (the newest 10 stay). "Write an email" opens a mailto: link
   with the subject and text (a link can't hold a file) and shows the zip beside it.
   `REPORT_TO` is empty until the user gives the alias for reports.
+- Update: Songster asks GitHub for the newest release once per start (in a thread) and with
+  "Check for updates"; "What's new" comes from the new tag's CHANGELOG.md. **The starter**
+  `start_songster.py` is what `Songster.command` / `Songster.bat` run: "Update now" makes
+  songster.py exit with 75, the starter runs `update_songster.py` (which writes
+  `update_result.json`) and starts Songster again with `--no-browser`; a new version that
+  stops with an error in its first 15 s is undone from `backups/`. **Keep the starter small
+  and the .bat files unchanged from now on**: Windows reads a .bat while it runs.
+- src/ is one file in the end: a name defined twice silently replaces the first
+  (`tests/unit/test_names.py` checks).
 
 ## Setup and updates
 

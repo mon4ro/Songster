@@ -314,6 +314,7 @@ def main():
     address = "http://localhost:%d" % PORT
     look_at_app()
     threading.Thread(target=watch_app, daemon=True).start()
+    HELP["update"]["result"] = last_update()
     if "--no-update-check" not in sys.argv[1:]:
         check_updates()  # once per start, in its own thread
     ok, COMPAT["text"] = compatibility(PLAYER.app)
