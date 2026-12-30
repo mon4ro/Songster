@@ -32,6 +32,14 @@ Stop with Ctrl + C in Terminal; an unfinished game is kept for next time.
 The first time, macOS may ask whether Python may accept incoming connections: choose
 **Allow**, or the phones can't join.
 
+## On Windows (in progress)
+
+Songster runs on Windows too, playing the music in the **Spotify app** (Premium). Sound
+with Spotify is still being made: until it's ready, play with the titles shown
+(More settings > Play with > No sound). Setup: double-click `setup_wizard.bat`. It
+installs Python and Spotify if needed and tests what works on the PC; then start the
+game with `Songster.bat`.
+
 ## If something doesn't work
 
 Run `./setup_wizard.command` again: it finds most problems. For problems with songs,
