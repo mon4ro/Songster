@@ -19,12 +19,16 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import xml.etree.ElementTree as ET
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Releases are the tags v1.2.3. Work in progress on main never reaches players.
 TAGS = os.environ.get("SONGSTER_UPDATE_TAGS",
                       "https://api.github.com/repos/mon4ro/Songster/tags?per_page=100")
+# If GitHub's API says no (it allows 60 questions an hour from one network), its feed of the
+# tags tells the same, without that limit.
+FEED = os.environ.get("SONGSTER_UPDATE_FEED", "https://github.com/mon4ro/Songster/tags.atom")
 ZIP = os.environ.get("SONGSTER_UPDATE_ZIP",
                      "https://github.com/mon4ro/Songster/archive/refs/tags/{tag}.zip")
 PORT = int(os.environ.get("SONGSTER_PORT", "8766"))
@@ -55,16 +59,28 @@ def installed(folder):
         return (0, 0, 0)
 
 
-def newest_release(tags_url):
-    """(numbers, tag) of the newest tag like v1.2.3 on GitHub."""
+def tag_names(tags_url, feed_url):
+    """The names of GitHub's tags: from its API, or else from its feed of them."""
     try:
         with urllib.request.urlopen(tags_url, timeout=30) as r:
             tags = json.loads(r.read().decode("utf-8"))
+        return [t.get("name") for t in tags if isinstance(t, dict)]
     except (urllib.error.URLError, OSError, ValueError) as e:
+        first = e
+    try:
+        with urllib.request.urlopen(feed_url, timeout=30) as r:
+            feed = ET.fromstring(r.read())
+        atom = "{http://www.w3.org/2005/Atom}"
+        return [(entry.findtext(atom + "title") or "").strip()
+                for entry in feed.iter(atom + "entry")]
+    except (urllib.error.URLError, OSError, ValueError, ET.ParseError):
         raise RuntimeError("Couldn't ask GitHub for the newest version (%s). Check the "
-                           "internet connection and try again." % getattr(e, "reason", e))
-    found = [(numbers(t.get("name")), t["name"]) for t in tags
-             if isinstance(t, dict) and numbers(t.get("name"))]
+                           "internet connection and try again." % getattr(first, "reason", first))
+
+
+def newest_release(tags_url, feed_url=FEED):
+    """(numbers, tag) of the newest tag like v1.2.3 on GitHub."""
+    found = [(numbers(n), n) for n in tag_names(tags_url, feed_url) if numbers(n)]
     if not found:
         raise RuntimeError("GitHub has no Songster release yet.")
     return max(found)
@@ -126,7 +142,7 @@ def write(path, data, mode):
     os.replace(tmp, path)
 
 
-def update(folder=HERE, tags_url=TAGS, zip_url=ZIP, port=PORT, tests=run_tests):
+def update(folder=HERE, tags_url=TAGS, zip_url=ZIP, port=PORT, tests=run_tests, feed_url=FEED):
     """0 updated or already newest, 1 not done. Says what happens."""
     if os.path.isdir(os.path.join(folder, ".git")):
         say("This folder is a git copy of Songster: update it with  git pull  instead.")
@@ -136,7 +152,7 @@ def update(folder=HERE, tags_url=TAGS, zip_url=ZIP, port=PORT, tests=run_tests):
         return 1
     before = installed(folder)
     try:
-        newest, tag = newest_release(tags_url)
+        newest, tag = newest_release(tags_url, feed_url)
         if newest <= before:
             say("Songster is already the newest version (%s)." % shown(before))
             return 0

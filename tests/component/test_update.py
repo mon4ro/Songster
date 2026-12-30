@@ -86,7 +86,8 @@ class Update(unittest.TestCase):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             code = self.u.update(self.folder, kw.get("tags", self.tags), kw.get("url", self.url),
-                                 kw.get("port", self.port), tests)
+                                 kw.get("port", self.port), tests,
+                                 kw.get("feed", "file://" + os.path.join(self.tmp, "no-feed.atom")))
         return code, out.getvalue()
 
     def test_the_new_version_comes_and_the_players_files_stay(self):
@@ -155,6 +156,32 @@ class Update(unittest.TestCase):
         code, said = self.update()
         self.assertEqual((code, self.ran), (0, []))
         self.assertIn("already the newest version (1.2.0)", said)
+
+    def feed(self, *names):
+        """GitHub's feed of the tags, as it gives it."""
+        path = os.path.join(self.tmp, "tags.atom")
+        entries = "".join("<entry><id>tag:github.com,2008:Repository/1/%s</id><title>%s</title>"
+                          "<content></content></entry>" % (n, n) for n in names)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write('<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom">'
+                    "<title>Tags from Songster</title>%s</feed>" % entries)
+        return "file://" + path
+
+    def test_when_the_api_says_no_the_feed_tells(self):
+        """GitHub's API allows 60 questions an hour from one network; its feed has no limit."""
+        refused = "file://" + os.path.join(self.tmp, "refused.json")
+        code, said = self.update(tags=refused, feed=self.feed("v1.1.0", "v1.0.0", "main"))
+        self.assertEqual(code, 0, said)
+        self.assertIn("(1.0.0 -> 1.1.0)", said)
+
+    def test_neither_answers(self):
+        refused = "file://" + os.path.join(self.tmp, "refused.json")
+        code, said = self.update(tags=refused)
+        self.assertEqual(code, 1)
+        self.assertIn("Couldn't ask GitHub", said)
+        code, said = self.update(tags=refused, feed=self.feed("main"))
+        self.assertIn("no Songster release yet", said)
+        self.assertEqual(self.get("songster.py"), OLD["songster.py"])
 
     def test_no_release_or_no_answer(self):
         code, said = self.update(tags=self.releases("main", "test"))

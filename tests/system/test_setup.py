@@ -94,7 +94,8 @@ class Updating(unittest.TestCase):
         with open(tags, "w", encoding="utf-8") as f:
             f.write('[{"name": "v%s"}]' % open(os.path.join(ROOT, "VERSION")).read().strip())
         env = dict(os.environ, SONGSTER_UPDATE_TAGS="file://" + tags,
-                   SONGSTER_UPDATE_ZIP="file://" + new_zip, SONGSTER_PORT="1")
+                   SONGSTER_UPDATE_ZIP="file://" + new_zip, SONGSTER_PORT="1",
+                   SONGSTER_UPDATE_FEED="file://" + os.path.join(tmp, "no-feed.atom"))
         done = subprocess.run([sys.executable, os.path.join(folder, "update_songster.py")],
                               cwd=folder, env=env, capture_output=True, text=True, timeout=300)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
