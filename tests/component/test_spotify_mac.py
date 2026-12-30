@@ -30,7 +30,9 @@ class FakeSpotify:
         self.readable, self.starts = True, self.starts + 1
 
     def songs(self, query, *rows):
-        """rows: (id, name, artist). What a search for this shows."""
+        """rows: (id, name, artist). What a search for this shows, as Spotify is asked it."""
+        import re
+        query = " ".join(re.findall(r"[^\W_]+", re.sub(r"['’]", "", query)))
         self.catalogue[query] = list(rows)
         for tid, name, artist in rows:
             self.names[tid] = name
@@ -155,17 +157,17 @@ class MacSpotify(Case):
         song, query = self.song_and_query()
         self.spotify.songs(query, ("right1", song["title"], song["artist"]))
         real = self.spotify.rows
-        self.spotify.rows = lambda q: [] if self.spotify.log.count(("search", query)) < 2 else real(q)
+        self.spotify.rows = lambda q: [] if self.spotify.log.count(("search", self.g.search_words(query))) < 2 else real(q)
         self.start(song)
         self.assertEqual(self.spotify.id, "right1")
-        self.assertEqual(self.spotify.log.count(("search", query)), 2)
+        self.assertEqual(self.spotify.log.count(("search", self.g.search_words(query))), 2)
         self.assertIn("none yet in", self.read("game_log.txt"))
 
     def test_a_song_that_isnt_there_is_searched_twice_then_missing(self):
         song, query = self.song_and_query()
         self.spotify.songs(query)
         self.start(song)
-        self.assertEqual(self.spotify.log.count(("search", query)), 2)
+        self.assertEqual(self.spotify.log.count(("search", self.g.search_words(query))), 2)
         self.assertIn("none in a window of", self.read("game_log.txt"))
 
     def test_another_song_starting_is_noticed(self):
@@ -200,6 +202,17 @@ class MacSpotify(Case):
         self.spotify.readable = False
         self.start(song)
         self.assertIn("Spotify didn't start", self.read("game_log.txt"))
+
+    def test_only_words_go_to_spotifys_search(self):
+        """It's My Life: the apostrophe left the search unopened on a real Mac."""
+        w = self.g.search_words
+        self.assertEqual(w("Bon Jovi It's My Life"), "Bon Jovi Its My Life")
+        self.assertEqual(w("AC/DC Back In Black"), "AC DC Back In Black")
+        self.assertEqual(w("Käärijä Cha Cha Cha"), "Käärijä Cha Cha Cha")
+        self.assertEqual(w('Guns N\' Roses "Patience" (Live)'), "Guns N Roses Patience Live")
+        self.spotify.songs("x", ("t", "x", "y"))
+        self.app.searcher().screen.open("Bon Jovi It's My Life")
+        self.assertEqual(self.spotify.query, "Bon Jovi Its My Life")
 
     def test_milliseconds_and_jumps(self):
         self.spotify.songs("q", ("t1", "Song", "Band"))

@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import songster as g
 
-SONGS = [("Bon Jovi", "It's My Life", 2000, "rock"), ("a-ha", "Take On Me", 1985, "pop"),
+SONGS = [("a-ha", "Take On Me", 1985, "pop"), ("Bon Jovi", "It's My Life", 2000, "rock"),
          ("Käärijä", "Cha Cha Cha", 2023, "pop"),
          ("Antonio Vivaldi", "The Four Seasons: Spring", 1725, "classical")]
 REPORT, FAILED = [], []

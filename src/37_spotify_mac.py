@@ -143,6 +143,12 @@ def start_spotify():
     subprocess.run(["open", "-a", "Spotify", "--args", READABLE], capture_output=True, timeout=30)
 
 
+def search_words(query):
+    """What Spotify is asked to search for: letters, numbers and spaces. An apostrophe, as in
+    "It's My Life", left the search unopened; Spotify's search ignores such marks anyway."""
+    return " ".join(re.findall(r"[^\W_]+", re.sub(r"['’]", "", query)))
+
+
 class MacSpotifyScreen:
     """Spotify's window: open a search, read what it shows, put it away."""
 
@@ -179,7 +185,7 @@ class MacSpotifyScreen:
     def open(self, query):
         self.readable()
         self.run('tell application "Spotify" to activate')
-        self.run('open location "spotify:search:%s"' % urllib.parse.quote(query, safe=""))
+        self.run('open location "spotify:search:%s"' % urllib.parse.quote(search_words(query), safe=""))
 
     def items(self):
         pid = self.pid()
