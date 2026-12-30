@@ -1,15 +1,15 @@
 
 # Anime and J-pop: artist | title | year | the anime it is from | other titles | other artists.
 # The other names are those that people type, and those that Apple Music uses in Finland,
-# like "Where Our Blue Is" for Ao no Sumika. Checked in Apple Music's Finnish catalogue;
-# years are the first release, from MusicBrainz and Apple Music. The JoJo songs aren't in
-# Apple Music in Finland: they play only from your own library, or in games without sound.
+# like "Where Our Blue Is" for Ao no Sumika. Checked in Apple Music's Finnish catalogue and
+# with mac_check.py --anime; years are the first release, from MusicBrainz and Apple Music.
+# Pegasus Fantasy is there only as covers: with sound, the game skips it and remembers that.
 ANIME_SONGS = """
 Ikimonogakari|Blue Bird|2008|Naruto Shippuden||いきものがかり
 Masatoshi Ono|departure!|2011|Hunter × Hunter||
 Yugo Kanno|Il vento d'oro|2018|JoJo's Bizarre Adventure: Golden Wind|Giorno's Theme;Golden Wind|
 Coda|Fighting Gold|2018|JoJo's Bizarre Adventure: Golden Wind||
-Hiroaki Tominaga|JoJo ~Sono Chi no Sadame~|2012|JoJo's Bizarre Adventure|Sono Chi no Sadame|Tommy Tominaga
+Hiroaki Tominaga|JoJo ~Sono Chi no Sadame~|2012|JoJo's Bizarre Adventure|Sono Chi no Sadame|Tommy Tominaga;Tominaga Tommy Hiroaki
 TUYU|Compared Child|2020||Kuraberarekko|ツユ
 TUYU|I'm Getting On the Bus to the Other World, See Ya!|2020||Ano Yo Iki no Bus ni Notte Saraba|ツユ
 TUYU|Loser Girl|2020|||ツユ

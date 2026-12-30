@@ -616,3 +616,36 @@ class Anime(Sound):
         self.obey()
         self.assertEqual(self.music.songs_heard()[-1], "Always With Me")
         self.assertEqual(self.player.loaded, song["id"])
+
+    def test_a_song_stuck_at_zero_is_not_playing(self):
+        """Music says it plays, but the position stays at 0:00: try another, then give up."""
+        g = self.g
+        g.GAME = g.Game.new(self.settings(sound=True, finnish=0, genres={g.ANIME: 1}))
+        song = g.card(g.SONGS["TUYU - Loser Girl"])
+        self.music.catalogue[g.Clicker.typeable("TUYU Loser Girl")] = [
+            ("Loser Girl", "Song", "TUYU"), ("Loser Girl", "Song", "TUYU")]
+        self.music.stuck.add("Loser Girl")
+        self.player.start(song, g.GAME.d["settings"])
+        self.obey()
+        self.assertNotEqual(self.player.loaded, song["id"])
+        self.assertEqual(self.read("game_log.txt").count("click failed | TUYU - Loser Girl"), 2)
+
+    def test_the_full_song_before_a_tv_size_or_a_new_recording(self):
+        g = self.g
+        clicker = g.Clicker.__new__(g.Clicker)
+        row = lambda name, artist: {"name": name, "type": "Song · " + artist, "artist": ""}
+        for song_id, other, right in (
+                ("SiM - The Rumbling", "The Rumbling (TV Size)", "The Rumbling"),
+                ("Azumi Inoue - Tonari no Totoro", "TONARI NO TOTORO (2023)", "Tonari no Totoro"),
+                ("RADWIMPS - Zenzenzense", "Zenzenzense - Movie Ver.", "Zenzenzense")):
+            artist = g.SONGS[song_id]["artist"]
+            found = clicker.matches([row(other, artist), row(right, artist)], g.SONGS[song_id])
+            self.assertEqual(found[0]["name"], right, song_id)
+
+    def test_music_spells_the_jojo_singer_its_own_way(self):
+        g = self.g
+        clicker = g.Clicker.__new__(g.Clicker)
+        right = {"name": "Jojo Sono Chino Sadame", "type": "Song · tominaga tommy hiroaki", "artist": ""}
+        self.assertEqual(clicker.matches([right], g.SONGS["Hiroaki Tominaga - JoJo ~Sono Chi no Sadame~"]),
+                         [right])
+

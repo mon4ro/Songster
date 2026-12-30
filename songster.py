@@ -416,7 +416,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261230-112941"  # when this version was made
+BUILD = "20261230-120524"  # when this version was made
 
 # Film music: film | composer | premiere | what the piece is called | other names of the film |
 # others who may be named as the composer. Only pieces with a name of their own are here: a
@@ -561,15 +561,15 @@ Oppenheimer|Ludwig Göransson|2023|Can You Hear the Music
 
 # Anime and J-pop: artist | title | year | the anime it is from | other titles | other artists.
 # The other names are those that people type, and those that Apple Music uses in Finland,
-# like "Where Our Blue Is" for Ao no Sumika. Checked in Apple Music's Finnish catalogue;
-# years are the first release, from MusicBrainz and Apple Music. The JoJo songs aren't in
-# Apple Music in Finland: they play only from your own library, or in games without sound.
+# like "Where Our Blue Is" for Ao no Sumika. Checked in Apple Music's Finnish catalogue and
+# with mac_check.py --anime; years are the first release, from MusicBrainz and Apple Music.
+# Pegasus Fantasy is there only as covers: with sound, the game skips it and remembers that.
 ANIME_SONGS = """
 Ikimonogakari|Blue Bird|2008|Naruto Shippuden||いきものがかり
 Masatoshi Ono|departure!|2011|Hunter × Hunter||
 Yugo Kanno|Il vento d'oro|2018|JoJo's Bizarre Adventure: Golden Wind|Giorno's Theme;Golden Wind|
 Coda|Fighting Gold|2018|JoJo's Bizarre Adventure: Golden Wind||
-Hiroaki Tominaga|JoJo ~Sono Chi no Sadame~|2012|JoJo's Bizarre Adventure|Sono Chi no Sadame|Tommy Tominaga
+Hiroaki Tominaga|JoJo ~Sono Chi no Sadame~|2012|JoJo's Bizarre Adventure|Sono Chi no Sadame|Tommy Tominaga;Tominaga Tommy Hiroaki
 TUYU|Compared Child|2020||Kuraberarekko|ツユ
 TUYU|I'm Getting On the Bus to the Other World, See Ya!|2020||Ano Yo Iki no Bus ni Notte Saraba|ツユ
 TUYU|Loser Girl|2020|||ツユ
@@ -1059,8 +1059,8 @@ class Player:
 
 SONG_WORDS = {"song", "kappale", "låt"}  # Music's label in English, Finnish, Swedish
 OTHER_VERSION = re.compile(r"\b(live|mix|remix|edit|edition|karaoke|instrumental|acoustic|demo|"
-                           r"cover|tribute|rerecorded|re-recorded|unreleased|update|sped|slowed)\b",
-                           re.I)
+                           r"cover|tribute|rerecorded|re-recorded|unreleased|update|sped|slowed|"
+                           r"tv size|version|ver|orchestra)\b|\(\d{4}\)", re.I)
 
 # Whole numbers only: with Finnish settings macOS writes 512.5 as "512,5".
 CENTER = """
@@ -1317,14 +1317,20 @@ end tell""" % (self.app._SCROLL_AREA, number, body))
         return "The song didn't start." if button else "Music didn't show a Play button."
 
     def started(self, name):
-        """Is this song playing, and moving forward?"""
-        until = time.time() + 6
+        """Is this song playing, and moving forward? A track that Apple Music can't stream
+        here stays at 0:00, though Music says that it plays."""
+        until, first = time.time() + 6, None
         while time.time() < until:
             time.sleep(0.25)
             try:
                 if (plain(name) in plain(PLAYER.tell("get name of current track"))
                         and "playing" in PLAYER.tell("get player state")):
-                    return True
+                    at = PLAYER.number("get player position")
+                    if at is None:
+                        return True  # Music doesn't say: trust the state, as before
+                    if first is not None and at > first:
+                        return True
+                    first = at if first is None else first
             except RuntimeError:
                 pass  # nothing is loaded yet
         return False

@@ -94,6 +94,7 @@ class FakeMusic:
         self.no_buttons = False   # rows never show a Play button
         self.dead_clicks = 0      # how many clicks Music ignores
         self.unplayable = set()   # names that never start
+        self.stuck = set()        # names that "play" but stay at 0:00, as if not streamable
         self.search_problem = ""
         self.error = ""           # osascript fails with this
         self.hangs = False        # osascript never answers
@@ -116,7 +117,8 @@ class FakeMusic:
         self.log.append(("play", name))
 
     def position(self):
-        at = self.at + (self.clock.now - self.since if self.playing else 0)
+        at = self.at + (self.clock.now - self.since if self.playing and self.now not in self.stuck
+                        else 0)
         if at >= self.length:  # Music goes on to another song by itself
             self.begin("AUTOPLAY")
             at = 0.0

@@ -5,7 +5,8 @@ cover for playing on one screen.
 
 Run:   python3.13 mac_check.py --allow-clicking
 Leave the mouse and keyboard alone for about a minute. Quit Songster first.
-With --anime it instead looks for every anime and J-pop song, about ten minutes.
+With --anime it instead looks for every anime and J-pop song, about ten minutes, and
+with --anime --only "Loser Girl,Totoro" only for those whose artist or title has those words.
 
 It plays a few songs for some seconds each, and writes everything it saw to mac_check.txt.
 It changes nothing in your library or in the game's own files.
@@ -134,7 +135,10 @@ def main():
     say("Songster build %s. Leave the mouse and keyboard alone for a minute.\n" % g.BUILD)
     if "--anime" in sys.argv[1:]:
         if check("The Music app answers", music) and check("Permission to click", permission):
-            for song in [s for s in g.SONGS.values() if s["genre"] == g.ANIME]:
+            only = sys.argv[sys.argv.index("--only") + 1].casefold().split(",") \
+                if "--only" in sys.argv[1:-1] else [""]
+            for song in [s for s in g.SONGS.values() if s["genre"] == g.ANIME and any(
+                    w.strip() in (s["artist"] + " " + s["title"]).casefold() for w in only)]:
                 g.PLAYER.misses, g.PLAYER.failures = [], 0  # each song on its own
                 check("%s - %s" % (song["artist"][:14], song["title"][:18]), play(song, 2))
     elif check("The Music app answers", music) and check("Permission to click", permission):

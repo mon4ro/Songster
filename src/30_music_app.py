@@ -283,8 +283,8 @@ class Player:
 
 SONG_WORDS = {"song", "kappale", "låt"}  # Music's label in English, Finnish, Swedish
 OTHER_VERSION = re.compile(r"\b(live|mix|remix|edit|edition|karaoke|instrumental|acoustic|demo|"
-                           r"cover|tribute|rerecorded|re-recorded|unreleased|update|sped|slowed)\b",
-                           re.I)
+                           r"cover|tribute|rerecorded|re-recorded|unreleased|update|sped|slowed|"
+                           r"tv size|version|ver|orchestra)\b|\(\d{4}\)", re.I)
 
 # Whole numbers only: with Finnish settings macOS writes 512.5 as "512,5".
 CENTER = """
@@ -541,14 +541,20 @@ end tell""" % (self.app._SCROLL_AREA, number, body))
         return "The song didn't start." if button else "Music didn't show a Play button."
 
     def started(self, name):
-        """Is this song playing, and moving forward?"""
-        until = time.time() + 6
+        """Is this song playing, and moving forward? A track that Apple Music can't stream
+        here stays at 0:00, though Music says that it plays."""
+        until, first = time.time() + 6, None
         while time.time() < until:
             time.sleep(0.25)
             try:
                 if (plain(name) in plain(PLAYER.tell("get name of current track"))
                         and "playing" in PLAYER.tell("get player state")):
-                    return True
+                    at = PLAYER.number("get player position")
+                    if at is None:
+                        return True  # Music doesn't say: trust the state, as before
+                    if first is not None and at > first:
+                        return True
+                    first = at if first is None else first
             except RuntimeError:
                 pass  # nothing is loaded yet
         return False
