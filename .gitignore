@@ -37,3 +37,6 @@ wiki_texts.json
 
 # Old copies kept on this Mac only
 old/
+
+# What spotify_probe.py saw on a Windows machine
+spotify_probe.txt
