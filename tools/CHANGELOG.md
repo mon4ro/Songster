@@ -2,6 +2,13 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 3.1.0 (2026-12-30 23:49)
+
+- A tidy main folder: only Songster.command and Songster.bat to start it, the game, and the setup; the rest is in the tools, songs and dev folders
+- Songster.command and Songster.bat set Songster up by themselves the first time
+- Old copies of moved files go to data/backups the first time 3.1.0 starts, and backups are kept in data/backups from now on
+- The setup on its own downloads the newest Songster first: one line in Terminal gets everything (see the README)
+
 ## 3.0.0 (2026-12-30 22:37)
 
 - Tidier folder: your games, names, logs, settings and reports are now in the data folder. They move there by themselves the first time 3.0.0 starts, with a copy in backups first
