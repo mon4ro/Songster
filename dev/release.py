@@ -2,10 +2,10 @@
 """
 Makes a Songster release: the version that players get with update_songster.
 
-Run:   python release.py patch     fixes only           1.0.0 -> 1.0.1
-       python release.py minor     something new        1.0.1 -> 1.1.0
-       python release.py major     old things stop      1.1.0 -> 2.0.0
-       python release.py first     the first release: tags VERSION as it is
+Run:   python dev/release.py patch     fixes only           1.0.0 -> 1.0.1
+       python dev/release.py minor     something new        1.0.1 -> 1.1.0
+       python dev/release.py major     old things stop      1.1.0 -> 2.0.0
+       python dev/release.py first     the first release: tags VERSION as it is
 Add    --note "What changed"       (as many as you like) to write the changelog yourself;
        otherwise the commit messages since the last release are used.
        --all                       to run every test (pages and system too) first.
@@ -24,7 +24,7 @@ import subprocess
 import sys
 import time
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # Songster: this is in dev/
 KINDS = ("patch", "minor", "major", "first")
 
 
@@ -102,7 +102,7 @@ def main(args):
     if kind == "first" and last:
         raise SystemExit("There is a release already (%s): use patch, minor or major." % last)
     if kind != "first" and not last:
-        raise SystemExit("There is no release yet: start with  python release.py first")
+        raise SystemExit("There is no release yet: start with  python dev/release.py first")
 
     old = read("VERSION").strip()
     if not re.fullmatch(r"\d+\.\d+\.\d+", old):
@@ -135,7 +135,7 @@ def main(args):
     write("CHANGELOG.md", head.rstrip("\n") + "\n\n" + entry(new, notes, last) + "\n"
           + ("## " + rest if rest else ""))
     try:
-        subprocess.run([sys.executable, os.path.join(HERE, "assemble.py")], cwd=HERE, check=True)
+        subprocess.run([sys.executable, os.path.join(HERE, "dev", "assemble.py")], cwd=HERE, check=True)
         list_files()
         print("Running the tests%s..." % (" (all of them)" if every else ""), flush=True)
         done = subprocess.run([sys.executable, os.path.join(HERE, "tests", "run.py")]

@@ -21,7 +21,7 @@ import time
 import traceback
 import urllib.parse
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # Songster: this is in dev/
 REPORT = os.path.join(HERE, "spotify_mac_probe.txt")
 KNOWN = "spotify:track:4PTG3Z6ehGkBFwjybzWkR8"  # Rick Astley - Never Gonna Give You Up
 SONGS = [("Rick Astley", "Never Gonna Give You Up"), ("a-ha", "Take On Me"),

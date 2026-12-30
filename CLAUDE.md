@@ -7,7 +7,7 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 
 ## How the code is laid out
 
-- **Edit `src/`, never `songster.py` directly.** `assemble.py` joins `src/*.py` (in name
+- **Edit `src/`, never `songster.py` directly.** `dev/assemble.py` joins `src/*.py` (in name
   order) and the pages (`tv.html`, `phone.html`, `shared.*`, `built_in_songs.txt`) into the
   single `songster.py`, which is what players run. `tests/run.py` rebuilds it by itself when
   something in `src/` is newer. Commit both `src/` and the rebuilt `songster.py`.
@@ -30,7 +30,7 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   accessibility (`MacReader`, ctypes, fast) and chosen with the Windows `spotify_rows()`; the
   chosen song is played by its id and checked by it. On a Mac with Spotify installed, the
   start page's Sound line chooses Music or Spotify (`sound_app.json`, between games). Found
-  with `spotify_mac_probe.py`; check a Mac with `mac_check.py --allow-clicking --spotify`.
+  with `dev/spotify_mac_probe.py`; check a Mac with `mac_check.py --allow-clicking --spotify`.
   **Spotify must run with Chrome's options** (`READABLE` in that file): one makes its page
   readable, the others keep it drawing results while the game's cover hides it. Without them
   every covered search showed no songs. The Windows cover may hide it the same way.
@@ -42,6 +42,18 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   `build_songs.py` who everybody knows goes here too.
 - `src/14_anime_songs.py`, `src/12_film_music.py`, kids' songs in `src/10_song_data.py`:
   curated lists, always loaded. The big list `songs.json` comes from `build_songs.py`.
+
+## Folders (3.0.0 on)
+
+- Main folder: what players start and use: `songster.py`, the launchers and their scripts
+  (`start_songster.py`, `update_songster.py`, `songster_report.py`, `mac_check.py`,
+  `spotify_check.py`), the setup wizards, `build_songs.py` (the game imports it to add an
+  artist) with `build_cache.json`, `songs.json`, `facts.json`, README, CHANGELOG, VERSION.
+  `songster.py` and `setup_wizard.command` must stay here for good (older updaters look for
+  them), and the `.bat` files must not change (Windows reads a .bat while it runs).
+- `data/`: the players' own files (below). `dev/`: developer tools (`assemble.py`,
+  `release.py`, `build_facts.py`, the probes, old test scripts, `docs/`); each finds the
+  Songster folder one level up. `src/`, `tests/`, `lib/` (each computer's own), `backups/`.
 
 ## Tests
 
@@ -83,7 +95,7 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   When a player sends one, read it first.
 - Nothing that clicks, types or plays music runs without the user's go-ahead.
 
-## Help and updates on the start page (docs/plan_help_and_updates.md)
+## Help and updates on the start page (dev/docs/plan_help_and_updates.md)
 
 - `src/75_help.py`: the computer-only actions behind "Help and updates". Slow jobs run in a
   thread of their own (do() holds LOCK). `OPEN["it"]` opens files and links; tests replace it.
@@ -102,7 +114,7 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   `PLAYER` (between games, not while other music plays) and writes `sound_test.txt`, which
   goes in the report. `mac_check.py` and `spotify_check.py` still have their own copies of
   the songs and the judging (not yet shared); they stay for the developers.
-- Clean-up: `release.py` writes `songster_files.json` (every committed file and its
+- Clean-up: `dev/release.py` writes `songster_files.json` (every committed file and its
   fingerprint, CRLF counted as LF). The next update takes away the files that list has and
   the new release doesn't, unless the player changed them, with a backup; game data, `lib/`
   and the like are never touched. Needed before the folders are reorganised (Release B).
@@ -122,7 +134,7 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 ## Versions and releases
 
 - `VERSION` holds the release, like `1.0.0` (major.minor.patch); the game shows it as
-  "Songster 1.0.0 (date time)". **Don't edit VERSION or tag by hand**: `python release.py
+  "Songster 1.0.0 (date time)". **Don't edit VERSION or tag by hand**: `python dev/release.py
   patch|minor|major` (with `--note "..."` for the changelog) raises it, adds the release to
   `CHANGELOG.md` with its date and time (newest first, earlier ones stay), rebuilds, runs the tests, commits "Release X.Y.Z", tags `vX.Y.Z` and
   pushes both. Patch: fixes only. Minor: something new that needs nothing from players.
@@ -134,7 +146,7 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   `git pull --rebase` and read `git log vLAST..HEAD`**: a release also carries what the
   other computer pushed. The notes must cover every commit, in words a player understands,
   and the version follows the biggest change in it (a new genre is minor, not patch).
-  `release.py` lists the commits before it does anything.
+  `dev/release.py` lists the commits before it does anything.
 - `.claude/settings.json` has a hook that checks GitHub before each message and says when
   the other computer has pushed (and whether CLAUDE.md changed). When it says so: pull, and
   read CLAUDE.md again if told.
@@ -153,7 +165,7 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   config). `git pull --rebase` before working and before pushing: the project is worked on
   from a Mac and a Windows PC at the same time. Keep to your own area while both are busy.
 - `songster.py` clashes whenever both machines changed `src/`: never fix it by hand. Take
-  either side, run `python assemble.py`, then the tests, and commit the rebuilt file.
+  either side, run `python dev/assemble.py`, then the tests, and commit the rebuilt file.
 - Text that players see is plain and short; error messages say what to do next.
 
 ## Open

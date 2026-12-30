@@ -109,7 +109,7 @@ def main():
     if set(wanted) - set(LEVELS):
         ask.error("levels are: all " + " ".join(LEVELS))
     began = time.perf_counter()
-    source, built = os.path.join(ROOT, "assemble.py"), os.path.join(ROOT, "songster.py")
+    source, built = os.path.join(ROOT, "dev", "assemble.py"), os.path.join(ROOT, "songster.py")
     if os.path.exists(source):  # put the parts together first if one has changed
         folder = os.path.join(ROOT, "src")
         parts = [source] + [os.path.join(folder, n) for n in os.listdir(folder)]

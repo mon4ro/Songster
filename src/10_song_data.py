@@ -58,7 +58,7 @@ Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
 BUILD = "@@BUILD@@"  # when this version was made
-RELEASE = "@@RELEASE@@"  # from the VERSION file: major.minor.patch, raised by release.py
+RELEASE = "@@RELEASE@@"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
 def version_text():

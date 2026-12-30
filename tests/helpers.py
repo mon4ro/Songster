@@ -21,11 +21,13 @@ COMPILED = {}
 
 def load(name, folder):
     """Run songster.py or build_songs.py as if it were installed in this folder."""
-    path = os.path.join(ROOT, name + ".py")
+    where = "dev" if os.path.exists(os.path.join(ROOT, "dev", name + ".py")) else ""
+    path = os.path.join(ROOT, where, name + ".py")  # the developer tools are in dev/
     if path not in COMPILED:
         with open(path, encoding="utf-8") as f:
             COMPILED[path] = compile(f.read(), path, "exec")
-    here = os.path.join(folder, name + ".py")
+    here = os.path.join(folder, where, name + ".py")
+    os.makedirs(os.path.dirname(here), exist_ok=True)
     if not os.path.exists(here):
         shutil.copy(path, here)
     module = types.ModuleType(name)

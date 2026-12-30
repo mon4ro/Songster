@@ -18,7 +18,7 @@ Keep this folder next to `songster.py` and `build_songs.py`. Python 3.10 or newe
 - `pages/`: the TV and phone pages in a real browser, in every situation.
 - `system/`: the real program as its own process, with a stand-in Mac, played by two phones.
 
-The game is written in `src/` and put together into `songster.py` by `assemble.py`; `tests/run.py`
+The game is written in `src/` and put together into `songster.py` by `dev/assemble.py`; `tests/run.py`
 does that by itself when something in `src/` has changed.
 
 Only `mac_check.py` touches the real Music app. A fixed bug gets a test that fails without the fix.

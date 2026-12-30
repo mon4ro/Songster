@@ -52,13 +52,14 @@ class Checks(unittest.TestCase):
         self.assertIn("non-ASCII", self.c.ascii_wizard(self.tmp)[0])
 
     def test_a_forgotten_rebuild_is_found(self):
-        for name in ("assemble.py", "VERSION", "songster.py"):
-            shutil.copy2(os.path.join(ROOT, name), self.tmp)
+        os.makedirs(os.path.join(self.tmp, "dev"))
+        for name in ("dev/assemble.py", "VERSION", "songster.py"):
+            shutil.copy2(os.path.join(ROOT, name), os.path.join(self.tmp, name))
         shutil.copytree(os.path.join(ROOT, "src"), os.path.join(self.tmp, "src"))
         self.assertEqual(self.c.built_matches(self.tmp), [])
         with open(os.path.join(self.tmp, "src", "00_start.py"), "a", encoding="utf-8") as f:
             f.write("\n# changed but not rebuilt\n")
-        self.assertIn("run python assemble.py", self.c.built_matches(self.tmp)[0])
+        self.assertIn("run python dev/assemble.py", self.c.built_matches(self.tmp)[0])
 
     @unittest.skipUnless(in_git_copy(), "a zip or an update of Songster has no git folder")
     def test_the_project_passes(self):

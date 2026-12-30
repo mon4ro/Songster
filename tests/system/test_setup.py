@@ -207,3 +207,61 @@ class UpdateFromThePage(Wizard):
         self.assertIn("is ready", out)
 
     test_every_step_passes = test_a_failing_test_stops_the_setup_and_says_what_to_send = None
+
+
+class From2_12(unittest.TestCase):
+    """A player's 2.12.0, with games, updated to the folders of 3.0.0."""
+
+    def test_old_tools_go_and_the_games_move_to_data(self):
+        import zipfile
+        if not in_git_copy():
+            self.skipTest("needs the project's git folder")
+        git = lambda *a: subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True,
+                                        check=True).stdout
+        try:
+            git("rev-parse", "v2.12.0")
+        except subprocess.CalledProcessError:
+            self.skipTest("needs the tag v2.12.0")
+        tmp = tempfile.mkdtemp(prefix="songster")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        old_zip, new_zip = os.path.join(tmp, "old.zip"), os.path.join(tmp, "new.zip")
+        git("archive", "--format=zip", "--prefix=Songster/", "-o", old_zip, "v2.12.0")
+        with zipfile.ZipFile(old_zip) as z:
+            z.extractall(tmp)
+        folder = os.path.join(tmp, "Songster")
+        for name in ("songster.py", "setup_wizard.command", "update_songster.py"):
+            os.chmod(os.path.join(folder, name), 0o755)
+        games = '[{"time": 1, "players": [{"name": "Liisa"}], "winner": "Liisa", "goal": 5}]'
+        for name, text in (("results.json", games), ("game_log.txt", "a log\n"),
+                           (".python_path", sys.executable)):
+            with open(os.path.join(folder, name), "w", encoding="utf-8") as f:
+                f.write(text)
+        with zipfile.ZipFile(new_zip, "w") as z:
+            for name in git("ls-files", "-co", "--exclude-standard").splitlines():
+                path = os.path.join(ROOT, name)
+                if os.path.isfile(path):
+                    info = zipfile.ZipInfo("songster-main/" + name)
+                    info.external_attr = (os.stat(path).st_mode & 0o777) << 16
+                    with open(path, "rb") as f:
+                        z.writestr(info, f.read())
+        tags = os.path.join(tmp, "tags.json")
+        with open(tags, "w") as f:
+            f.write('[{"name": "v99.0.0"}]')  # newer than 2.12.0, whatever this one is called
+        env = dict(os.environ, SONGSTER_UPDATE_TAGS=pathlib.Path(tags).as_uri(),
+                   SONGSTER_UPDATE_ZIP=pathlib.Path(new_zip).as_uri(), SONGSTER_PORT="1",
+                   SONGSTER_UPDATE_FEED=pathlib.Path(tmp, "no-feed.atom").as_uri())
+        done = subprocess.run([sys.executable, os.path.join(folder, "update_songster.py")],
+                              cwd=folder, env=env, capture_output=True, text=True, timeout=300)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        for gone in ("assemble.py", "release.py", "build_facts.py", "spotify_probe.py"):
+            self.assertFalse(os.path.exists(os.path.join(folder, gone)), gone)
+            self.assertTrue(os.path.exists(os.path.join(folder, "dev", gone)), gone)
+        self.assertTrue(os.path.exists(os.path.join(folder, "build_songs.py")))
+        # Songster's first start moves the games into data/.
+        started = subprocess.run([sys.executable, os.path.join(folder, "songster.py"), "--compat"],
+                                 cwd=folder, env=env, capture_output=True, text=True, timeout=60)
+        self.assertNotIn("Traceback", started.stderr)
+        with open(os.path.join(folder, "data", "results.json"), encoding="utf-8") as f:
+            self.assertEqual(f.read(), games)
+        self.assertFalse(os.path.exists(os.path.join(folder, "results.json")))
+        self.assertTrue(os.path.exists(os.path.join(folder, ".python_path")))

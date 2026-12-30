@@ -23,16 +23,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def built_matches(root=ROOT):
     tmp = tempfile.mkdtemp(prefix="songster")
     try:
-        for name in ("assemble.py", "VERSION"):
-            shutil.copy2(os.path.join(root, name), tmp)
+        os.makedirs(os.path.join(tmp, "dev"))
+        for name in ("dev/assemble.py", "VERSION"):
+            shutil.copy2(os.path.join(root, name), os.path.join(tmp, name))
         shutil.copytree(os.path.join(root, "src"), os.path.join(tmp, "src"))
-        subprocess.run([sys.executable, os.path.join(tmp, "assemble.py")], check=True)
+        subprocess.run([sys.executable, os.path.join(tmp, "dev", "assemble.py")], check=True)
         lines = []
         for folder in (root, tmp):
             with open(os.path.join(folder, "songster.py"), encoding="utf-8") as f:
                 lines.append([l for l in f.read().splitlines() if not l.startswith("BUILD = ")])
         if lines[0] != lines[1]:
-            return ["songster.py isn't what src/ makes: run python assemble.py and commit it"]
+            return ["songster.py isn't what src/ makes: run python dev/assemble.py and commit it"]
         return []
     finally:
         shutil.rmtree(tmp, True)

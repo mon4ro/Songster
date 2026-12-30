@@ -5,7 +5,7 @@ import os
 import re
 import zoneinfo
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # Songster: this is in dev/
 
 
 def read(*path):

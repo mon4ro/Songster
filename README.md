@@ -82,6 +82,6 @@ wizard downloads.
 
 ## For developers
 
-The game is written in `src/` and put together into `songster.py` by `assemble.py`.
+The game is written in `src/` and put together into `songster.py` by `dev/assemble.py`.
 Tests are in `tests/` (see `tests/README.md`). The song list `songs.json` comes from
-`build_songs.py` (MusicBrainz and ListenBrainz), facts from `build_facts.py` (Wikipedia).
+`build_songs.py` (MusicBrainz and ListenBrainz), facts from `dev/build_facts.py` (Wikipedia).

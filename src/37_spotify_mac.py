@@ -4,11 +4,11 @@
 # plays. Its search results are read the way a screen reader reads them (macOS accessibility):
 # a song is a "Play ..." button followed by a link to the track, as on Windows, so the same
 # spotify_rows() chooses among them. The chosen song is played by its id, and checked by it.
-# Checked with spotify_mac_probe.py on macOS 26.6 with Spotify 1.3.
+# Checked with dev/spotify_mac_probe.py on macOS 26.6 with Spotify 1.3.
 
 SPOTIFY_MAC = ("/Applications/Spotify.app", os.path.expanduser("~/Applications/Spotify.app"))
 # Spotify shows its page to a reader only when started with Chrome's options: the first makes
-# the page readable (asking a running Spotify is refused: spotify_mac_probe.py --ask-test),
+# the page readable (asking a running Spotify is refused: dev/spotify_mac_probe.py --ask-test),
 # the others keep it drawing its results under the game's cover, which hides it completely.
 READABLE = ("--force-renderer-accessibility", "--disable-backgrounding-occluded-windows",
             "--disable-renderer-backgrounding", "--disable-background-timer-throttling")

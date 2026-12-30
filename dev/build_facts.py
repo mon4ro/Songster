@@ -2,7 +2,7 @@
 """
 Collects Wikipedia articles about the songs in songs.json, for the song facts in Songster.
 
-Run:   python3 build_facts.py      (after build_songs.py, in the folder that has songs.json)
+Run:   python3 dev/build_facts.py      (in the Songster folder, after build_songs.py)
 Stop:  Ctrl + C  (run it again to continue where it stopped)
 
 1. Looks for an article about each song: the English one, and for Finnish songs the Finnish one
@@ -26,7 +26,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # Songster: this is in dev/
 TEXTS_FILE = os.path.join(HERE, "wiki_texts.json")
 FACTS_FILE = os.path.join(HERE, "facts.json")
 FULL = 1000   # whole articles for this many of the best-known songs

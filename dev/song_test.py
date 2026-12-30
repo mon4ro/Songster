@@ -30,7 +30,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from random import Random
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # Songster: this is in dev/
 DATA_FILE = os.path.join(HERE, "song_test_data.json")
 CSV_FILE = os.path.join(HERE, "song_test_results.csv")
 PORT = int(os.environ.get("SONG_TEST_PORT", "8765"))

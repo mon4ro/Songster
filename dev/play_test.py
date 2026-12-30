@@ -22,7 +22,7 @@ import sys
 import time
 import unicodedata
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # Songster: this is in dev/
 LIB = os.path.join(HERE, "lib")
 REPORT = os.path.join(HERE, "play_test_result.txt")
 PACKAGE = "applemusic-mcp==0.25.1"

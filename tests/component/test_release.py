@@ -11,9 +11,9 @@ from helpers import ROOT, has_git
 
 PASS = "print('OK: 2 tests (unit 2), 0 failed')\n"
 FAIL = "import sys\nprint('FAILED: 2 tests (unit 2), 1 failed')\nsys.exit(1)\n"
-BUILD = ("import os\nopen(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'songster.py'),"
-         " 'w').write('RELEASE = ' + repr(open(os.path.join(os.path.dirname(os.path.abspath("
-         "__file__)), 'VERSION')).read().strip()) + '\\n')\n")
+BUILD = ("import os\nopen(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'songster.py'),"
+         " 'w').write('RELEASE = ' + repr(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath("
+         "__file__))), 'VERSION')).read().strip()) + '\\n')\n")
 
 
 @unittest.skipUnless(has_git(), "needs git")
@@ -25,11 +25,12 @@ class Release(unittest.TestCase):
         self.repo = os.path.join(tmp, "Songster")
         subprocess.run(["git", "init", "-q", "--bare", "-b", "main", self.github], check=True)
         os.makedirs(os.path.join(self.repo, "tests"))
+        os.makedirs(os.path.join(self.repo, "dev"))
         files = {"VERSION": "1.0.0\n", "CHANGELOG.md": "# Changelog\n\nWhat changed.\n",
-                 "assemble.py": BUILD, "tests/run.py": PASS, "songster.py": "RELEASE = '1.0.0'\n"}
+                 "dev/assemble.py": BUILD, "tests/run.py": PASS, "songster.py": "RELEASE = '1.0.0'\n"}
         for name, text in files.items():
             self.put(name, text)
-        shutil.copy2(os.path.join(ROOT, "release.py"), self.repo)
+        shutil.copy2(os.path.join(ROOT, "dev", "release.py"), os.path.join(self.repo, "dev"))
         shutil.copy2(os.path.join(ROOT, "update_songster.py"), self.repo)
         self.git("init", "-q", "-b", "main")
         self.git("config", "user.name", "Tester")
@@ -53,7 +54,7 @@ class Release(unittest.TestCase):
 
     def release(self, *args, **stdin):
         """Never with this terminal as its input: it would ask there, and wait for an answer."""
-        return subprocess.run([sys.executable, os.path.join(self.repo, "release.py"), *args],
+        return subprocess.run([sys.executable, os.path.join(self.repo, "dev", "release.py"), *args],
                               cwd=self.repo, capture_output=True, text=True, timeout=120,
                               **(stdin or {"input": ""}))
 
@@ -142,10 +143,10 @@ class Release(unittest.TestCase):
         self.assertEqual(self.on_github(), ["v1.0.0"])
 
     def test_it_refuses_what_could_go_wrong(self):
-        self.assertIn("python release.py first", self.release("patch").stderr)
+        self.assertIn("python dev/release.py first", self.release("patch").stderr)
         self.release("first")
         self.assertIn("release already", self.release("first").stderr)
-        self.assertIn("python release.py patch", self.release("sideways").stderr)
+        self.assertIn("python dev/release.py patch", self.release("sideways").stderr)
         self.put("README.md", "not committed")
         self.assertIn("Commit or stash", self.release("patch").stderr)
         os.remove(os.path.join(self.repo, "README.md"))
