@@ -1,14 +1,47 @@
 # Changelog
 
-What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working.
+What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
-## 1.0.0 (2026-12-30)
+## 2.3.0 (2026-12-30)
 
-- The music timeline game for a TV and phones: place songs by year, name them for tokens, steal others' cards
-- Lightning, classic and points games; film music and children's songs as games of their own
-- 5,500 songs in 14 genres, including anime/J-pop and punk, with facts from Wikipedia
-- Leaderboard with stopped games, and names that can be merged, renamed or hidden
+- Setup wizard for a new Mac, a launcher, and a clean zip to share
+- Songs stuck at 0:00 are no longer counted as playing; full versions before TV-size ones
+- Works with Music 1.7 on macOS 27: search results are pressed by their Apple Music id
+- The player split into a part for the game and one for the music app, ready for Windows
+- Windows setup wizard and a Spotify probe (sound on Windows not yet)
+
+## 2.2.0 (2026-12-30)
+
+- Stopped games are kept on the leaderboard, marked as not finished
 - Fair endings: a player who can't reach the goal any more doesn't get a pointless turn
-- Mac with the Music app: setup wizard, music check, compatibility check and update script
-- Works with Music 1.7 on macOS 27 (search results pressed by their Apple Music id)
+- Punk as a genre, and many more prog and reggae songs (5,500 songs in all)
+- Players can be renamed on the leaderboard; film music is easier to find
 
+## 2.1.0 (2026-12-29)
+
+- Pages fit the Mac's own fonts on the TV and on small phones
+- Ctrl + C stops the music for good
+- Anime and J-pop as a genre: 72 songs checked against Apple Music
+- Leaderboard names can be merged or hidden, for typos, aliases and test players
+
+## 2.0.0 (2026-12-29)
+
+- Rebuilt in parts, put together into one songster.py, with over 370 tests
+- Points mode, film music, and everyone naming the song on others' turns
+
+## 1.1.0 (2026-12-28)
+
+- Children's songs, the leaderboard, and a cover for playing on one screen
+
+## 1.0.0 (2026-12-28)
+
+- The first playable game: the TV shows it, players join with their phones, place songs on a timeline by year, name them for tokens and steal others' cards
+- 300 built-in songs, or the list made by the indexer
+
+## 0.2.0 (2026-12-28)
+
+- A faster indexer, and a test that Songster can find and play any song in Music
+
+## 0.1.0 (2026-12-28)
+
+- A song tester, and the first indexer of songs and their years
