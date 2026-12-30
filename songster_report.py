@@ -45,41 +45,49 @@ def run(cmd, timeout=120, cwd=HERE):
 
 def read(folder, name):
     try:
-        with open(os.path.join(folder, name), encoding="utf-8", errors="replace") as f:
-            return f.read()
+        with open(os.path.join(folder, name), "rb") as f:
+            data = f.read()
     except OSError:
         return None
+    # PowerShell writes UTF-16: read as anything else, the names in it couldn't be found.
+    utf16 = data.startswith((b"\xff\xfe", b"\xfe\xff"))
+    text = data.decode("utf-16" if utf16 else "utf-8-sig", errors="replace")
+    return text.replace("\r\n", "\n")
 
 
-def load(folder, name, default):
-    text = read(folder, name)
+def load(folder, name, kind):
+    """The file's list or dict; an empty one if it is missing or damaged."""
     try:
-        return json.loads(text) if text else default
+        value = json.loads(read(folder, name) or "null")
     except ValueError:
-        return default
+        value = None
+    return value if isinstance(value, kind) else kind()
+
+
+def part(thing, key, kind):
+    """thing[key], or an empty one if it isn't what it should be."""
+    value = thing.get(key) if isinstance(thing, dict) else None
+    return value if isinstance(value, kind) else kind()
 
 
 def player_names(folder):
-    """Every name that this computer's games have seen."""
-    names = set()
-    for g in load(folder, "results.json", []):
-        names.update(p.get("name", "") for p in g.get("players", []) if isinstance(p, dict))
-    for p in load(folder, "played.json", []):
-        if isinstance(p, dict):
-            names.update(n for n in [p.get("player"), p.get("winner")] + list(p.get("knew") or [])
-                         if isinstance(n, str))
-    fixes = load(folder, "players.json", {})
-    names.update((fixes.get("merged") or {}).keys())
-    names.update((fixes.get("merged") or {}).values())
-    names.update(fixes.get("hidden") or [])
-    for heard in load(folder, "game_heard.json", {}).values():
-        names.update(n for n in heard if isinstance(n, str))
-    save = load(folder, "game_save.json", None) or {}
-    names.update(t.get("name", "") for t in save.get("teams", []) if isinstance(t, dict))
-    names.update((load(folder, "last_settings.json", {}) or {}).get("teams", []))
+    """Every name that this computer's games have seen. Damaged files are passed over."""
+    names = []
+    for g in load(folder, "results.json", list):
+        names += [part(p, "name", str) for p in part(g, "players", list)]
+    for p in load(folder, "played.json", list):
+        names += [part(p, "player", str), part(p, "winner", str)] + part(p, "knew", list)
+    fixes = load(folder, "players.json", dict)
+    for old, new in part(fixes, "merged", dict).items():
+        names += [old, new]
+    names += part(fixes, "hidden", list)
+    for heard in load(folder, "game_heard.json", dict).values():
+        names += heard if isinstance(heard, (list, dict)) else []
+    names += [part(t, "name", str) for t in part(load(folder, "game_save.json", dict), "teams", list)]
+    names += part(load(folder, "last_settings.json", dict), "teams", list)
     for line in (read(folder, "game_log.txt") or "").splitlines():
         if "NEW GAME | " in line:
-            names.update(n.strip() for n in line.split(" | ")[1].split(","))
+            names += line.split(" | ")[1].split(",")
     return {n.strip() for n in names if isinstance(n, str) and n.strip()}
 
 

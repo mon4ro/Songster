@@ -85,10 +85,36 @@ class Report(unittest.TestCase):
         os.remove(os.path.join(self.folder, "VERSION"))
         self.assertIn("no VERSION file", self.r.report(self.folder, tests=False))
 
+    def test_damaged_files_do_not_stop_the_report(self):
+        """That is when a report is needed most. Names from the whole files still go."""
+        names = ("results.json", "played.json", "players.json", "game_heard.json",
+                 "game_save.json", "last_settings.json")
+        for damage in ('["mine"]', '{"a": 1}', '{"merged": 5, "hidden": 7, "teams": 3}', "[[1], null]",
+                       '[{"players": 4, "knew": 5}]', "7", '"x"', "null", '{"half', ""):
+            for name in names:
+                with open(os.path.join(self.folder, name), "w", encoding="utf-8") as f:
+                    f.write(damage)
+            text = self.r.report(self.folder, tests=False)
+            self.assertIn("===== Computer", text, damage)
+            self.assertNotIn("Danny", text, damage)     # known from the log
+
+    def test_files_that_powershell_wrote_are_cleaned_too(self):
+        """setup_tests.txt is UTF-16 on Windows: names in it must be recognised."""
+        with open(os.path.join(self.folder, "setup_tests.txt"), "w", encoding="utf-16") as f:
+            f.write("File %s in %s, for Cecilia" % (getpass.getuser(), os.path.expanduser("~")))
+        text = self.r.report(self.folder, tests=False)
+        part = text.split("===== setup_tests.txt =====")[1]
+        self.assertRegex(part, r"File \S+ in ~, for Player \d")
+        self.assertNotIn("\0", text)
+        if len(getpass.getuser()) >= 3:
+            self.assertNotIn(getpass.getuser(), text)
+
     def test_it_writes_the_file_and_says_where(self):
+        # Run in the made-up folder: the tests must never depend on the players' own files.
+        shutil.copy2(os.path.join(ROOT, "songster_report.py"), self.folder)
         out = tempfile.mkdtemp(prefix="report")
         self.addCleanup(shutil.rmtree, out, True)
-        done = subprocess.run([sys.executable, os.path.join(ROOT, "songster_report.py"),
+        done = subprocess.run([sys.executable, os.path.join(self.folder, "songster_report.py"),
                                "--no-tests", "--no-music", "--no-show"], stdin=subprocess.DEVNULL,
                               capture_output=True, text=True, timeout=120,
                               env=dict(os.environ, SONGSTER_REPORT_DIR=out))

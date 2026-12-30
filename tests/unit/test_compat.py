@@ -1,10 +1,9 @@
 """Which computers Songster has been checked on, and what an untested one is told."""
-import os
 import subprocess
 import sys
 from unittest import mock
 
-from helpers import ROOT, Case
+from helpers import Case
 
 
 class App:
@@ -72,7 +71,8 @@ class Compatibility(Case):
 
     def test_the_wizard_asks_with_compat(self):
         """--compat answers at once: 0 tested, 1 not yet, 2 won't work."""
-        done = subprocess.run([sys.executable, os.path.join(ROOT, "songster.py"), "--compat"],
+        # In the test's own folder: the players' own files must not decide this.
+        done = subprocess.run([sys.executable, self.path("songster.py"), "--compat"],
                               capture_output=True, text=True, timeout=60)
         self.assertIn(done.returncode, (0, 1, 2))
         self.assertTrue(done.stdout.strip())

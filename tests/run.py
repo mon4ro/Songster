@@ -102,6 +102,9 @@ def main():
     ask.add_argument("--coverage", action="store_true")
     ask.add_argument("--quiet", action="store_true")
     a = ask.parse_args()
+    for stream in (sys.stdout, sys.stderr):  # Windows may lack letters that a failure shows
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     wanted = LEVELS if "all" in a.levels else a.levels or LEVELS[:2]
     if set(wanted) - set(LEVELS):
         ask.error("levels are: all " + " ".join(LEVELS))
