@@ -2,6 +2,12 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 2.6.1 (2026-12-30 18:36)
+
+- Updates work on a Mac without Apple's developer tools: tests that need git skip themselves there
+- Updates still find the newest release when GitHub's API is busy
+- The start page shows "Playing alone?" when one name is typed, with the score run and the time trial
+
 ## 2.6.0 (2026-12-30 18:08)
 
 - Solo mode: time trials to 5, 7 or 10 tiles, with best times; a wrong place costs 20 seconds
