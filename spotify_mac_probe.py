@@ -28,35 +28,107 @@ SONGS = [("Rick Astley", "Never Gonna Give You Up"), ("a-ha", "Take On Me"),
          ("Käärijä", "Cha Cha Cha")]
 LINES = []
 
-# Reads the accessibility tree of Spotify's window: role, name, link address. Chrome-based
-# apps show their page only after being asked for it (AXManualAccessibility).
-READ = r"""
-function run(argv) {
-  const se = Application("System Events"), limit = parseInt(argv[0]);
-  const p = se.processes.byName("Spotify");
-  if (argv[1] === "ask") {
-    for (const a of ["AXManualAccessibility", "AXEnhancedUserInterface"]) {
-      try { p.attributes.byName(a).value = true } catch (e) {}
-    }
-  }
-  const out = [], start = Date.now();
-  function walk(e, depth) {
-    if (out.length >= limit || depth > 40) return;
-    let role = "", name = "", url = "";
-    try { role = e.role() } catch (x) {}
-    try { name = e.description() || "" } catch (x) {}
-    if (!name) try { name = e.title() || "" } catch (x) {}
-    if (!name) try { name = String(e.value() || "") } catch (x) {}
-    try { url = String(e.attributes.byName("AXURL").value() || "") } catch (x) {}
-    out.push([depth, role, name.slice(0, 120), url.slice(0, 160)]);
-    let kids = [];
-    try { kids = e.uiElements() } catch (x) {}
-    for (const k of kids) walk(k, depth + 1);
-  }
-  try { walk(p.windows[0], 0) } catch (x) { out.push([0, "error", String(x), ""]) }
-  return JSON.stringify({ms: Date.now() - start, items: out});
-}
-"""
+# macOS's accessibility functions, called directly: thousands of elements in well under a
+# second (System Events asks about one element at a time, which takes minutes). Chrome-based
+# apps like Spotify show their page only after being asked (AXManualAccessibility).
+import ctypes
+import ctypes.util
+
+AX = ctypes.cdll.LoadLibrary(ctypes.util.find_library("ApplicationServices"))
+CF = ctypes.cdll.LoadLibrary(ctypes.util.find_library("CoreFoundation"))
+P = ctypes.c_void_p
+for f, res, args in ((AX.AXUIElementCreateApplication, P, [ctypes.c_int]),
+                     (AX.AXUIElementCopyAttributeValue, ctypes.c_int, [P, P, ctypes.POINTER(P)]),
+                     (AX.AXUIElementSetAttributeValue, ctypes.c_int, [P, P, P]),
+                     (AX.AXIsProcessTrusted, ctypes.c_bool, []),
+                     (CF.CFStringCreateWithCString, P, [P, ctypes.c_char_p, ctypes.c_uint32]),
+                     (CF.CFStringGetCString, ctypes.c_bool, [P, ctypes.c_char_p, ctypes.c_long, ctypes.c_uint32]),
+                     (CF.CFGetTypeID, ctypes.c_ulong, [P]), (CF.CFStringGetTypeID, ctypes.c_ulong, []),
+                     (CF.CFArrayGetTypeID, ctypes.c_ulong, []), (CF.CFURLGetTypeID, ctypes.c_ulong, []),
+                     (CF.CFArrayGetCount, ctypes.c_long, [P]), (CF.CFArrayGetValueAtIndex, P, [P, ctypes.c_long]),
+                     (CF.CFURLGetString, P, [P]), (CF.CFRelease, None, [P])):
+    f.restype, f.argtypes = res, args
+UTF8 = 0x08000100
+NAMES = {}
+
+
+def cfstr(text):
+    if text not in NAMES:
+        NAMES[text] = CF.CFStringCreateWithCString(None, text.encode(), UTF8)
+    return NAMES[text]
+
+
+def text_of(ref):
+    if not ref:
+        return ""
+    kind = CF.CFGetTypeID(ref)
+    if kind == CF.CFURLGetTypeID():
+        ref = CF.CFURLGetString(ref)
+        kind = CF.CFStringGetTypeID()
+    if kind != CF.CFStringGetTypeID():
+        return ""
+    buf = ctypes.create_string_buffer(2048)
+    return buf.value.decode("utf-8", "replace") if CF.CFStringGetCString(ref, buf, 2048, UTF8) else ""
+
+
+def attribute(element, name):
+    value = P()
+    if AX.AXUIElementCopyAttributeValue(element, cfstr(name), ctypes.byref(value)) != 0:
+        return None
+    return value.value
+
+
+def spotify_pid():
+    done = subprocess.run(["pgrep", "-x", "Spotify"], capture_output=True, text=True)
+    return int(done.stdout.split()[0]) if done.stdout.split() else None
+
+
+def read(ask, limit=6000, seconds=6.0):
+    """({ms, items: [depth, role, name, url]}, problem). In a Python of its own, so that a
+    crash or a hang there becomes a line in the report instead of the end of the probe."""
+    cmd = [sys.executable, os.path.abspath(__file__), "--read", "ask" if ask else "", str(limit),
+           str(seconds)]
+    try:
+        done = subprocess.run(cmd, capture_output=True, text=True, timeout=seconds + 25)
+    except subprocess.TimeoutExpired:
+        return None, "reading the window didn't finish in %d s" % (seconds + 25)
+    if done.returncode != 0:
+        return None, "reading the window stopped (exit %s): %s" % (done.returncode, done.stderr[-400:])
+    try:
+        data = json.loads(done.stdout)
+    except ValueError:
+        return None, done.stdout[-300:]
+    return (data, "") if "items" in data else (None, data.get("problem", "?"))
+
+
+def read_here(ask, limit, seconds):
+    """The reading itself."""
+    pid = spotify_pid()
+    if not pid:
+        return {"problem": "Spotify isn't running"}
+    if not AX.AXIsProcessTrusted():
+        return {"problem": "this Terminal may not read other apps' windows (Accessibility)"}
+    app = AX.AXUIElementCreateApplication(pid)
+    if ask:
+        for name in ("AXManualAccessibility", "AXEnhancedUserInterface"):
+            true = ctypes.c_void_p.in_dll(CF, "kCFBooleanTrue")
+            AX.AXUIElementSetAttributeValue(app, cfstr(name), true)
+        time.sleep(1.5)  # the page is built for the reader
+    began, out, stack = time.time(), [], []
+    windows = attribute(app, "AXWindows")
+    if windows and CF.CFGetTypeID(windows) == CF.CFArrayGetTypeID():
+        stack = [(CF.CFArrayGetValueAtIndex(windows, i), 0) for i in range(CF.CFArrayGetCount(windows))][::-1]
+    while stack and len(out) < limit and time.time() - began < seconds:
+        element, depth = stack.pop()
+        role = text_of(attribute(element, "AXRole"))
+        name = (text_of(attribute(element, "AXDescription")) or text_of(attribute(element, "AXTitle"))
+                or text_of(attribute(element, "AXValue")))
+        out.append([depth, role, name[:120], text_of(attribute(element, "AXURL"))[:160]])
+        kids = attribute(element, "AXChildren")
+        if kids and CF.CFGetTypeID(kids) == CF.CFArrayGetTypeID() and depth < 60:
+            stack.extend((CF.CFArrayGetValueAtIndex(kids, i), depth + 1)
+                         for i in range(CF.CFArrayGetCount(kids) - 1, -1, -1))
+    return {"ms": int((time.time() - began) * 1000), "items": out, "cut": bool(stack)}
 
 
 def say(text=""):
@@ -89,16 +161,6 @@ def now():
     """What Spotify says plays: (name, artist, id, state, position)."""
     code, out = tell('get {name, artist, id} of current track & {player state as text, player position}')
     return out if code == 0 else "(%s)" % out
-
-
-def read(ask, limit=4000):
-    code, out = osa(READ, str(limit), "ask" if ask else "", js=True, timeout=120)
-    if code != 0:
-        return None, out
-    try:
-        return json.loads(out), ""
-    except ValueError:
-        return None, out[:300]
 
 
 def track_rows(items):
@@ -144,6 +206,7 @@ def main():
 
     say("\n3. Spotify's window, read with macOS accessibility")
     for ask in (False, True):
+        print("  reading the window%s..." % (" after asking" if ask else ""), flush=True)
         data, problem = read(ask)
         if not data:
             say("  %s asking: couldn't read: %s" % ("after" if ask else "before", problem))
@@ -151,8 +214,9 @@ def main():
         roles = {}
         for _, role, *_ in data["items"]:
             roles[role] = roles.get(role, 0) + 1
-        say("  %s asking: %d elements in %d ms; roles: %s" % (
+        say("  %s asking: %d elements in %d ms%s; roles: %s" % (
             "after" if ask else "before", len(data["items"]), data["ms"],
+            " (stopped early)" if data["cut"] else "",
             ", ".join("%s %d" % kv for kv in sorted(roles.items(), key=lambda kv: -kv[1])[:10])))
 
     say("\n4. Search, read the results, play the right one")
@@ -162,6 +226,7 @@ def main():
         code, out = osa('open location "spotify:search:%s"' % urllib.parse.quote(query, safe=""))
         say("  open search: %s" % (code if code == 0 else out))
         time.sleep(4)
+        print("  reading the results...", flush=True)
         data, problem = read(True)
         if not data:
             say("  couldn't read the window: %s" % problem)
@@ -187,6 +252,9 @@ def main():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--read"]:  # one reading, for read() above
+        print(json.dumps(read_here(sys.argv[2] == "ask", int(sys.argv[3]), float(sys.argv[4]))))
+        sys.exit(0)
     try:
         main()
     except KeyboardInterrupt:
