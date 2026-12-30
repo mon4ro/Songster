@@ -1,0 +1,133 @@
+"""Score runs: one player, points per song, a speed bonus, and personal bests."""
+from helpers import Case, ServerCase
+
+
+class ScoreRun(Case):
+    def setUp(self):
+        super().setUp()
+        self.silent_player()
+
+    def run_of(self, name="Aino", goal=10, line=(1970, 1980, 1990), year=1985):
+        """A score run with its clock running, as when the song has just started."""
+        game = self.g.Game.new(self.settings(name, sound=True, game="solo", goal=goal))
+        game.d["line"] = [dict(game.d["song"], id=str(y), year=y) for y in line]
+        game.d["song"].update(artist="Dingo", title="Autiotalo", year=year, also_artists=[],
+                              also_titles=[])
+        game.start_clock(120)
+        return game
+
+    def answer(self, game, after, gap=2, artist="Dingo", title="Autiotalo"):
+        self.clock.sleep(after)
+        game.place({"team": 0, "gap": gap})
+        game.lock({"team": 0, "artist": artist, "title": title})
+        return game.d["scores"][0]
+
+    def test_it_is_points_mode_for_one_player(self):
+        s = self.g.clean_settings(self.settings("Aino", game="solo", goal=15))
+        self.assertEqual((s["game"], s["solo"], s["goal"]), ("points", True, 15))
+        self.refuses("for one player", self.g.clean_settings,
+                     self.settings("Aino", "Mikko", game="solo", goal=10))
+        self.assertFalse(self.g.clean_settings(self.settings("A", "B", game="points")).get("solo"))
+
+    def test_quick_and_complete_answers_get_more(self):
+        for after, speed in ((5, 2), (15, 2), (16, 1), (30, 1), (31, 0)):
+            score = self.answer(self.run_of(), after)
+            self.assertEqual((score["seconds"], score["speed"], score["points"]),
+                             (after, speed, 5 + speed), after)
+
+    def test_only_a_complete_answer_is_quick(self):
+        for kw, points in (({"gap": 1}, 3), ({"artist": "?"}, 4), ({"title": ""}, 4)):
+            score = self.answer(self.run_of(), 3, **kw)
+            self.assertEqual((score["speed"], score["points"]), (0, points), kw)
+
+    def test_pauses_dont_count(self):
+        game = self.run_of()
+        self.clock.sleep(10)
+        game.freeze({})
+        self.clock.sleep(300)
+        game.unfreeze({})
+        score = self.answer(game, 4)
+        self.assertEqual((score["seconds"], score["speed"]), (14, 2))
+
+    def test_a_changed_answer_counts_from_the_start(self):
+        game = self.run_of()
+        self.clock.sleep(5)
+        game.place({"team": 0, "gap": 1})
+        game.lock({"team": 0, "artist": "x", "title": "y"})   # alone: locking reveals it
+        self.assertEqual(game.d["scores"][0]["seconds"], 5)
+
+    def test_time_up_gets_no_bonus(self):
+        game = self.run_of()
+        game.place({"team": 0, "gap": 2})
+        game.name({"team": 0, "artist": "Dingo", "title": "Autiotalo"})
+        self.clock.sleep(120)
+        game.lock({}, time_up=True)
+        self.assertEqual((game.d["scores"][0]["seconds"], game.d["scores"][0]["speed"],
+                          game.d["scores"][0]["points"]), (None, 0, 5))
+
+    def test_the_most_points_and_the_end(self):
+        game = self.run_of(goal=10)
+        self.assertEqual(game.most(), 70)
+        self.assertEqual(game.view()["most"], 70)
+        self.assertIsNone(game.view()["best"])
+        game.d["number"] = 10
+        self.answer(game, 1)
+        self.assertEqual(game.d["phase"], "won")
+        result = game.result()
+        self.assertEqual((result["solo"], result["players"][0]["points"]), (True, 7))
+        self.assertEqual(self.g.kind_of(result), "Score run, 10 songs")
+
+    def test_points_mode_for_several_has_no_speed(self):
+        game = self.g.Game.new(self.settings("A", "B", sound=True, game="points", goal=10))
+        game.start_clock(120)
+        game.place({"team": 0, "gap": 0})
+        game.lock({"team": 0})
+        game.place({"team": 1, "gap": 0})
+        game.lock({"team": 1})
+        self.assertNotIn("speed", game.d["scores"][0])
+        self.assertEqual(game.most(), 50)
+
+
+def run(name, goal, points, when=1_798_000_000, stopped=False):
+    r = {"time": when, "game": "points", "goal": goal, "solo": True, "winner": name, "songs": goal,
+         "players": [{"name": name, "points": points, "turns": goal, "placed": 1, "place": 1}]}
+    if stopped:
+        r["stopped"] = True
+    return r
+
+
+class PersonalBests(ServerCase):
+    files = {"results.json": [
+        run("Aino", 10, 41), run("Aino", 10, 52, when=1_798_100_000), run("Aino", 15, 60),
+        run("Ainoo", 10, 55), run("Mikko", 10, 30), run("Mikko", 10, 69, stopped=True),
+        {"time": 1_798_000_000, "game": "lightning", "goal": 5, "winner": "Mikko", "songs": 9,
+         "players": [{"name": "Mikko", "turns": 4, "placed": 3}, {"name": "Liisa", "turns": 4, "placed": 2}]}]}
+
+    def board(self):
+        return self.ask("/api/state")[1]["setup"]["board"]
+
+    def test_bests_per_length_with_the_runs(self):
+        solo = {r["name"]: r["best"] for r in self.board()["solo"]}
+        self.assertEqual(solo["Aino"], {"10": {"points": 52, "runs": 2}, "15": {"points": 60, "runs": 1}})
+        self.assertEqual(solo["Mikko"], {"10": {"points": 30, "runs": 1}})     # stopped runs don't count
+
+    def test_score_runs_stay_out_of_the_leaderboard(self):
+        board = self.board()
+        self.assertEqual({r["name"]: (r["games"], r["wins"]) for r in board["rows"]},
+                         {"Mikko": (1, 1), "Liisa": (1, 0)})
+        self.assertEqual(board["games"], 1)
+
+    def test_merged_names_share_their_best(self):
+        self.ask("/api/names", {"merge": "Ainoo", "into": "Aino"})
+        solo = {r["name"]: r["best"] for r in self.board()["solo"]}
+        self.assertEqual(solo["Aino"]["10"], {"points": 55, "runs": 3})
+        self.assertEqual(self.g.solo_best("aino", 10)["points"], 55)
+        self.ask("/api/names", {"hide": "Mikko"})
+        self.assertNotIn("Mikko", {r["name"] for r in self.board()["solo"]})
+
+    def test_the_previous_best_for_the_end_of_a_run(self):
+        import time
+        when = time.strftime("%Y-%m-%d", time.localtime(1_798_100_000))  # this computer's day
+        self.assertEqual(self.g.solo_best("Aino", 10), {"points": 52, "date": when})
+        self.assertIsNone(self.g.solo_best("Aino", 20))
+        self.assertIsNone(self.g.solo_best("Liisa", 10))

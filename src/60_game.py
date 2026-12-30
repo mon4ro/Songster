@@ -14,6 +14,9 @@ def clean_settings(raw):
         raise Oops("Two teams have the same name.")
     def choice(key, allowed, default):
         return raw.get(key) if raw.get(key) in allowed else default
+    solo = raw.get("game") == "solo"  # a score run: points mode for one player, with speed
+    if solo and len(names) != 1:
+        raise Oops("A score run is for one player: leave just one name.")
     s = {"teams": names, "goal": number(raw["goal"], 2, 20),
          "history": choice("history", ("players", "all"), "never"),
          "game": choice("game", ("lightning", "points"), "classic"),
@@ -31,6 +34,8 @@ def clean_settings(raw):
          "screens": 1 if raw.get("screens") == 1 else 2,
          "genres": {g: number(raw["genres"].get(g, 0), 0, 100) for g in GENRES},
          "eras": {e[0]: number(raw["eras"].get(e[0], 0), 0, 100) for e in ERAS}}
+    if solo:
+        s.update(game="points", solo=True)
     s["kids"] = raw.get("kids") is True
     s["film"] = raw.get("film") is True and not s["kids"]
     if s["film"]:
@@ -177,6 +182,7 @@ class Game:
     def start_clock(self, song_seconds):
         seconds = self.d["settings"]["turn"] or song_seconds
         self.d["deadline"] = time.time() + seconds * SPEED
+        self.d["clock"] = seconds * SPEED  # how long the turn is, to know how quick an answer was
 
     def need(self, *phases):
         if self.d.get("paused"):
@@ -452,6 +458,7 @@ class Game:
         places = final.standings()
         return {"began": int(d.get("began") or 0), "time": int(time.time()), "game": s["game"],
                 "goal": s["goal"], "kids": s.get("kids", False), "film": s.get("film", False),
+                "solo": s.get("solo", False),
                 "songs": d.get("songs", 0), "mix": d.get("mix"),
                 "winner": " & ".join(d["teams"][i]["name"] for i, n in places.items() if n == 1),
                 "players": [dict(t["stats"], name=t["name"], tiles=len(t["cards"]),
@@ -506,8 +513,8 @@ class PointsGame(Game):
 
     def next_song(self):
         super().next_song()
-        self.d["answers"] = [{"gap": None, "artist": "", "title": "", "locked": False}
-                             for _ in self.d["teams"]]
+        self.d["answers"] = [{"gap": None, "artist": "", "title": "", "locked": False,
+                              "seconds": None} for _ in self.d["teams"]]
 
     def answer(self, r):
         self.need("guess")
@@ -541,12 +548,15 @@ class PointsGame(Game):
         if a["gap"] is None:
             raise Oops("Choose a place first.")
         a["locked"] = True
+        if self.d.get("deadline"):  # seconds of play, without pauses or the search
+            used = self.d.get("clock", 0) - (self.d["deadline"] - time.time())
+            a["seconds"] = max(0, used) / SPEED
         if all(x["locked"] for x in self.d["answers"]):
             self.reveal({})
 
     def unlock(self, r):
         """Change an answer while others are still thinking."""
-        self.answer(r)["locked"] = False
+        self.answer(r).update(locked=False, seconds=None)
 
     def reveal(self, r):
         self.need("guess")
@@ -561,6 +571,10 @@ class PointsGame(Game):
                      "place": {0: self.PLACE, 1: self.NEAR}.get(off, 0),
                      "artist_ok": named["artist_ok"], "title_ok": named["title_ok"]}
             score["points"] = score["place"] + self.NAME * (score["artist_ok"] + score["title_ok"])
+            if d["settings"].get("solo"):
+                score.update(seconds=None if a.get("seconds") is None else round(a["seconds"]),
+                             speed=self.speed(score, a.get("seconds")))
+                score["points"] += score["speed"]
             d["scores"].append(score)
             team["points"] += score["points"]
             team["stats"]["turns"] += 1
@@ -573,6 +587,14 @@ class PointsGame(Game):
             d["phase"] = "won"
             d["places"] = sorted(range(len(d["teams"])), key=lambda i: -d["teams"][i]["points"])
         log("reveal", d["song"]["id"], "points:", " ".join(str(x["points"]) for x in d["scores"]))
+
+    QUICK = ((15, 2), (30, 1))  # a score run: all of it right within 15 s +2, within 30 s +1
+
+    def speed(self, score, seconds):
+        complete = score["place"] == self.PLACE and score["artist_ok"] and score["title_ok"]
+        if not complete or seconds is None:
+            return 0
+        return next((bonus for limit, bonus in self.QUICK if seconds <= limit), 0)
 
     def next(self, r):
         self.need("revealed")
@@ -596,10 +618,19 @@ class PointsGame(Game):
     def on_stage(self):
         return "Song %d of %d" % (self.d["number"], self.d["settings"]["goal"])
 
+    def most(self):
+        """The highest score this game allows."""
+        bonus = self.QUICK[0][1] if self.d["settings"].get("solo") else 0
+        return self.d["settings"]["goal"] * (self.PLACE + 2 * self.NAME + bonus)
+
     def view(self):
         d = super().view()
         d["locked"] = [a["locked"] for a in self.d["answers"]]
         d["answers"] = None  # the others can look only after the reveal
+        if self.d["settings"].get("solo"):
+            name = self.d["teams"][0]["name"]
+            d["best"] = solo_best(name, self.d["settings"]["goal"])
+            d["most"] = self.most()
         return d
 
 

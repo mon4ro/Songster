@@ -103,7 +103,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <h2>Who's playing?</h2><div id="names"></div>
 <h2>Game</h2>
 <div class="grid">
-<label><span>Game</span><select id="goal"><optgroup label="Lightning"><option value="lightning,3">Lightning: 3 tiles</option><option value="lightning,5" selected>Lightning: 5 tiles</option></optgroup><optgroup label="Classic"><option value="classic,7">Classic: 7 tiles</option><option value="classic,10">Classic: 10 tiles</option><option value="classic,15">Classic: 15 tiles</option></optgroup><optgroup label="Pistemoodi: everyone guesses every song"><option value="points,10">Points: 10 songs</option><option value="points,15">Points: 15 songs</option><option value="points,20">Points: 20 songs</option></optgroup></select></label>
+<label><span>Game</span><select id="goal"><optgroup label="Lightning"><option value="lightning,3">Lightning: 3 tiles</option><option value="lightning,5" selected>Lightning: 5 tiles</option></optgroup><optgroup label="Classic"><option value="classic,7">Classic: 7 tiles</option><option value="classic,10">Classic: 10 tiles</option><option value="classic,15">Classic: 15 tiles</option></optgroup><optgroup label="Pistemoodi: everyone guesses every song"><option value="points,10">Points: 10 songs</option><option value="points,15">Points: 15 songs</option><option value="points,20">Points: 20 songs</option></optgroup><optgroup label="Solo: one player"><option value="solo,10">Score run: 10 songs</option><option value="solo,15">Score run: 15 songs</option><option value="solo,20">Score run: 20 songs</option></optgroup></select></label>
 <label><span>Music</span><select id="mode"><option value="">Balanced</option><option value="metal,4">Metalhead</option><option value="progressive,6">Prog head</option><option value="classical,4">Classicist</option><option value="jazz,4">Jazz club</option><option value="rock,2.5">Rocker</option><option value="punk,6">Punk</option><option value="pop,2.5">Pop fan</option><option value="hip-hop,4">Hip-hop head</option><option value="reggae/reggaeton,6">Reggae and reggaeton</option><option value="anime/J-pop,6">Anime and J-pop</option><option value="own">Own mix (below)</option><optgroup label="Games of their own"><option value="film">Film music: name the film and the composer</option><option value="kids">Lastenlaulut: children's songs</option></optgroup></select></label>
 <label><span>Region</span><select id="region"><option value="30">Finnish (30%)</option><option value="5">General (5% Finnish)</option><option value="60">Very Finnish (60%)</option><option value="0">No Finnish songs</option></select></label>
 <label><span>Songs</span><select id="level"><option value="easy">Big hits</option><option value="normal" selected>Mixed</option><option value="hard">Deep cuts too</option></select></label>
@@ -139,6 +139,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <h2>Add an artist</h2>
 <form class="sound" id="addForm" autocomplete="off"><p>Adds the artist's best-known songs to your list, or just one if you name it.</p><div class="grid"><input type="text" id="addArtist" maxlength="80" placeholder="Artist" aria-label="Artist to add"><input type="text" id="addTitle" maxlength="80" placeholder="Song (optional)" aria-label="Song to add"><select id="addGenre" aria-label="Genre"></select><button id="addGo">Add</button></div><p id="addInfo" role="status" style="margin-top:12px" hidden></p></form>
 <section id="boardBox" hidden><h2>Leaderboard</h2><div class="board" id="board"></div>
+<div id="soloBox" hidden><h2>Solo bests</h2><p class="lead">The best score run of each player, and how many they have played.</p><div class="board" id="soloBoard"></div></div>
 <details id="fixNames"><summary>Fix names: merge a typo or an alias, hide test players</summary>
 <p class="lead">The games stay saved as they were played, so every change can be undone.</p>
 <div class="row"><select id="fixFrom" aria-label="Name to merge"></select><span>is the same player as</span><select id="fixInto" aria-label="Name to keep"></select><button id="fixMerge">Merge</button></div>
@@ -281,7 +282,7 @@ async function showMix() {
 
 /* ---- modes that decide some settings by themselves ---- */
 const special = () => ["kids", "film"].includes($("mode").value) ? $("mode").value : "";
-const pointsMode = () => $("goal").value.startsWith("points");
+const pointsMode = () => /^(points|solo),/.test($("goal").value), soloMode = () => $("goal").value.startsWith("solo,");
 let before = null;  // the length and the way of naming, before the children's game changed them
 function modeChanged() {
   const m = special(), kids = m === "kids", points = pointsMode();
@@ -301,7 +302,8 @@ function modeChanged() {
   const info = [];
   if (kids) info.push(S.kids + " Finnish children's songs. This game is always Lightning, with 3 or 5 tiles.");
   if (m === "film") info.push("Music from " + S.films + " films. Name the film and its composer; the year is the film's premiere.");
-  if (p) info.push("Everyone guesses every song at the same time, each with a phone: right place 3 points, one place off 1, artist 1, song 1.");
+  if (p && soloMode()) info.push("One player: right place 3 points, one place off 1, artist 1, song 1, and for all three right within 15 seconds 2 more (within 30 seconds 1). Answer on this screen or with a phone. Your best scores are kept.");
+  else if (p) info.push("Everyone guesses every song at the same time, each with a phone: right place 3 points, one place off 1, artist 1, song 1.");
   $("modeInfo").textContent = info.join(" "); $("modeInfo").hidden = !info.length;
 }
 $("mode").onchange = () => { modeChanged(); if (!special() && $("mode").value !== "own") setGenres(); preview() };
@@ -379,7 +381,7 @@ function rows(head, lines) {
 const percent = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
 const board = () => rows(["Name", "Wins", "Games", ...S.board.stopped ? ["Unfinished"] : [], "Right place", "Songs named", "Steals", "Knew on others' turns"],
   S.board.rows.map(p => [p.name, p.wins, p.games, ...S.board.stopped ? [p.stopped || ""] : [], percent(p.placed, p.turns), p.named, p.stolen, p.knew]));
-let shownFor = null, everyGame = false, namesFor = null;
+let shownFor = null, everyGame = false, namesFor = null, soloGap = {round: null, gap: null};
 function showNames() {
   const b = S.board, names = b.rows.map(p => p.name).sort((x, y) => x.localeCompare(y));
   const now = JSON.stringify([names, b.hidden, b.merged]);
@@ -397,8 +399,12 @@ $("fixMerge").onclick = () => act("names", {merge: $("fixFrom").value, into: $("
 $("fixHideBtn").onclick = () => act("names", {hide: $("fixHide").value});
 $("fixRenameBtn").onclick = async () => { if (await act("names", {rename: $("fixRename").value, to: $("fixTo").value})) $("fixTo").value = "" };
 async function showStatistics() {
-  $("boardBox").hidden = !S.board.games && !S.board.hidden.length && !S.board.merged.length;
+  $("boardBox").hidden = !S.board.games && !S.board.solo.length && !S.board.hidden.length && !S.board.merged.length;
   showNames();
+  const lengths = [...new Set(S.board.solo.flatMap(r => Object.keys(r.best)))].sort((a, b) => a - b);
+  $("soloBox").hidden = !S.board.solo.length;
+  $("soloBoard").replaceChildren(rows(["Name", ...lengths.map(n => n + " songs")], S.board.solo.map(r => [r.name,
+    ...lengths.map(n => r.best[n] ? r.best[n].points + " (" + r.best[n].runs + (r.best[n].runs === 1 ? " run)" : " runs)") : "")])));
   $("board").hidden = !S.board.games;
   if (!S.board.games) return;
   $("board").replaceChildren(board());
@@ -445,7 +451,7 @@ function draw() {
   $("setup").hidden = !!G; $("table").hidden = !G;
   $("build2").textContent = "Songster " + S.version;
   if (G) { if (open_() || !stealer) stealer = isPoints() || G.phase !== "steal" || !G.thieves.includes(stealer) ? null : stealer; $("missed").hidden = true }
-  nameForm(!phones && (!G || !isPoints())); pausedBox();
+  nameForm(!phones && (!G || !isPoints() || (G.settings.solo && G.phase === "guess"))); pausedBox();
   if (!G) { trimNames(); soundInfo(); showStatistics(); return }
   if (isPoints()) drawPoints(); else drawTurn();
   tick();
@@ -558,10 +564,14 @@ function drawPoints() {
     box.append(withId(el("p", "", "Song " + G.number + " of " + G.settings.goal), "turn"));
     if (!G.settings.sound) box.append(el("div", "name", s.title), el("div", "by", s.artist));
     box.append(withId(el("p", "", "Where does this song go?"), "ask"), withId(el("div", "clock"), "time"));
-    const buttons = [btn("Reveal now", () => act("reveal"), "key")];
+    const here = G.settings.solo && !phones, mine = soloGap.round === G.round ? soloGap.gap : null;
+    const buttons = here ? [G.locked[0] ? btn("Change my answer", () => act("unlock", {team: 0}))
+      : btn("Lock in", () => act("lock", {team: 0, ...typed()}), "key")] : [btn("Reveal now", () => act("reveal"), "key")];
+    if (here && !G.locked[0]) buttons[0].disabled = mine == null;
     if (G.settings.sound) stageSound(box, buttons);
     box.append(rowOf(buttons));
-    if (!phones) box.append(el("p", "news", "Everyone answers with a phone: press Phones and scan the code."));
+    if (here) box.append(el("p", "news", "Tap a place on the timeline, type the artist and the song, and lock in. All three right within 15 seconds: 2 more points, within 30: 1."));
+    else if (!phones) box.append(el("p", "news", "Everyone answers with a phone: press Phones and scan the code."));
   } else {
     answerHead(box);
     if (G.phase === "won") box.append(el("p", "say good", winners()));
@@ -569,7 +579,17 @@ function drawPoints() {
   }
   $("stage").replaceChildren(box, open ? "" : factBox());
   $("lineName").textContent = "The timeline";
-  $("line").replaceChildren(...G.line.map(c => cardEl(c, !open && c.id === s.id)));
+  const here = open && G.settings.solo && !phones, at = soloGap.round === G.round ? soloGap.gap : null;
+  const spot = i => {  // a solo player on this screen places the song here
+    const g = btn(at === i ? "?" : "+", () => act("place", {team: 0, gap: i}).then(d => { if (d) { soloGap = {round: G.round, gap: i}; draw() } }), "gap" + (at === i ? " me" : ""));
+    g.setAttribute("aria-label", !G.line.length ? "First tile" : i === 0 ? "Before " + G.line[0].year : i === G.line.length ? "After " + G.line[i - 1].year : "Between " + G.line[i - 1].year + " and " + G.line[i].year);
+    g.disabled = !!G.locked[0]; if (at === i) g.style.opacity = 1;
+    return g;
+  };
+  const items = [];
+  G.line.forEach((c, i) => { if (here) items.push(spot(i)); items.push(cardEl(c, !open && c.id === s.id)) });
+  if (here) items.push(spot(G.line.length));
+  $("line").replaceChildren(...items);
   $("line").classList.toggle("many", G.line.length > 7);
   $("steal").replaceChildren();
   footer(...(open ? [swapButton()] : []));

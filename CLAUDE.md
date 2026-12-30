@@ -96,4 +96,7 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   `spotify_probe.txt`.
 - macOS 27 with Music 1.7: search results are cards, pressed by their Apple Music id. The
   fix is waiting for a real `mac_check.py` there. A classical search returned no results.
-- Solo mode: not designed yet; to be discussed with the user first.
+- Solo mode, decided with the user: a **score run** is done (points mode for one player,
+  `settings.solo`: +2 / +1 for a complete answer within 15 / 30 s of play, personal bests,
+  kept out of the leaderboard). Next: a **time trial** (reach 5, 7 or 10 tiles fast; a wrong
+  place costs 20 s; the score is the time). Answering on the screen or a phone, both.

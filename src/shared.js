@@ -78,14 +78,23 @@ function scoreTable(mine) {  // points mode: this song, or the whole game when i
   const t = el("table", "scores"), over = G.phase === "won", what = asked();
   const row = (cells, tag, cls) => { const r = el("tr", cls); cells.forEach((c, i) =>
     r.append(el(tag, i === cells.length - 1 ? "sum" : "", c))); t.append(r) };
-  row([over ? "" : "", "Name", "Place", ...what, "This song", "Total"].slice(over ? 0 : 1), "th");
+  const solo = !!G.settings.solo, quick = s => s.speed ? "+" + s.speed + " (" + s.seconds + " s)" : s.seconds != null ? s.seconds + " s" : "–";
+  row([over ? "" : "", "Name", "Place", ...what, ...solo ? ["Speed"] : [], "This song", "Total"].slice(over ? 0 : 1), "th");
   const by = G.teams.map((x, i) => i).sort((a, b) => G.teams[b].points - G.teams[a].points);
   for (const i of by) { const s = G.scores[i], x = G.teams[i];
     row([ord(G.standings[i] || 0), x.name, "+" + s.place, s.artist_ok ? "✓" : "–", s.title_ok ? "✓" : "–",
-      "+" + s.points, x.points].slice(over ? 0 : 1), "td", i === mine ? "me" : "") }
+      ...solo ? [quick(s)] : [], "+" + s.points, x.points].slice(over ? 0 : 1), "td", i === mine ? "me" : "") }
   return t;
 }
 function winners() {
+  if (G.settings.solo) {  // a score run: the score, against the player's own best
+    const now = G.teams[0].points, b = G.best, n = G.settings.goal;
+    const said = "Score " + now + " of " + G.most + ". ";
+    if (!b) return said + "Your first score run of " + n + " songs.";
+    if (now > b.points) return said + "New best! The old one was " + b.points + ".";
+    if (now === b.points) return said + "That equals your best.";
+    return said + "Your best for " + n + " songs is " + b.points + " (" + b.date + ").";
+  }
   const best = G.places.filter(i => G.standings[i] === 1).map(i => G.teams[i].name);
   return listed(best) + (best.length > 1 ? " share the win!" : " wins the game!");
 }
