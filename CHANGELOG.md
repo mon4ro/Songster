@@ -2,6 +2,14 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 2.9.0 (2026-12-30 19:19)
+
+- Anime and J-pop are no longer in the default mix: they play in "A bit of everything", or when chosen on their own
+- Indie as a genre: 30 artists and 180 songs, moved from rock (came in 2.8.1)
+- New music mixes: "Full ensemble", the default, with every main genre but only the best-known artists of punk, hip-hop, electronic and reggae; and "Party mix", also without jazz, classical, prog, punk and anime. The old Balanced is now "A bit of everything" (came in 2.8.1)
+- Artists that the players added themselves always play (came in 2.8.1)
+- After an update, Songster tells what's new since the version you had (came in 2.8.1)
+
 ## 2.8.1 (2026-12-30 19:15)
 
 - After an update, Songster tells what's new since the version you had
