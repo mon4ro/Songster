@@ -94,7 +94,7 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   stops with an error in its first 15 s is undone from `backups/`. **Keep the starter small
   and the .bat files unchanged from now on**: Windows reads a .bat while it runs.
 - src/ is one file in the end: a name defined twice silently replaces the first
-  (`tests/unit/test_names.py` checks).
+  (`tests/unit/test_one_name_once.py` checks).
 
 ## Setup and updates
 
