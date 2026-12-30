@@ -417,8 +417,8 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261230-173831"  # when this version was made
-RELEASE = "1.0.0"  # from the VERSION file: major.minor.patch, raised by release.py
+BUILD = "20261230-174358"  # when this version was made
+RELEASE = "2.4.0"  # from the VERSION file: major.minor.patch, raised by release.py
 
 
 def version_text():

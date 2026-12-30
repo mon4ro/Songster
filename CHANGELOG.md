@@ -2,6 +2,13 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 2.4.0 (2026-12-30)
+
+- Compatibility check: the game and the wizard say when a Mac's macOS or Music hasn't been tested
+- The setup wizard runs Songster's tests and plays songs, and ends with one verdict
+- update_songster: the newest release from GitHub, with game data untouched
+- Version numbers and releases; work in progress never reaches players
+
 ## 2.3.0 (2026-12-30)
 
 - Setup wizard for a new Mac, a launcher, and a clean zip to share
