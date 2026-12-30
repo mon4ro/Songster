@@ -504,6 +504,8 @@ class Clicker:
         """Music labels a row like "Song · Rick Astley", with varying spaces."""
         label = "%s · %s" % (result["type"], result.get("artist", ""))
         label = "".join(c for c in label if unicodedata.category(c) != "Cf")
+        # Music 1.7 adds the lyrics that matched: "Bon Jovi, Lyrics: “It's my life”".
+        label = re.sub(r",\s*[^,]*:\s*[“\"].*$", "", label)
         parts = [p.strip(" ,\ufffc") for p in re.split(r"\s*[·•∙‧・]\s*", label)]
         parts = [p for p in parts if p] + ["", ""]
         return parts[0], parts[1]
@@ -568,6 +570,11 @@ end tell""" % (self.app._SCROLL_AREA, number, body))
         """Point at the result, wait for its Play button, click. "" when it plays."""
         app, number = self.app, target["index"]
         self.label = (target["name"], self.kind_and_artist(target)[1])
+        if target.get("id"):  # macOS 27 shows cards: press the card by its Apple Music id
+            pressed, why = app._play_search_card(target)
+            if self.started(target["name"]):
+                return ""
+            return "The song didn't start (%s; Music showed %s)." % (why, self.seen)
         ok, front = app.run_applescript(FRONT)
         if not ok or front.strip() != "Music":  # it takes a second, so only when needed
             app._ensure_music_frontmost()

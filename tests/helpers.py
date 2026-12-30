@@ -90,6 +90,7 @@ class FakeMusic:
         self.other_singers = []   # who else sings each children's song
         self.missing = set()      # ids of songs that Apple Music doesn't have
         self.new_macos = False    # macOS 27 writes "Name, Song · Artist" in one text
+        self.cards = False        # Music 1.7: results are cards with an Apple Music id
         self.moving = []          # rows that later looks at the page show instead
         self.no_buttons = False   # rows never show a Play button
         self.dead_clicks = 0      # how many clicks Music ignores
@@ -233,8 +234,19 @@ class FakeMusic:
                 (s["title"], "Song", s["artist"])]
 
     def parsed(self):
+        if self.cards:  # as the package reads Music 1.7's cards, lyrics and all
+            return [{"name": n, "type": kind, "artist": artist + ", Lyrics: “%s”" % n,
+                     "index": i, "id": str(1000 + i)} for i, (n, kind, artist) in enumerate(self.rows, 1)]
         return [{"name": n, "type": "%s\u2004·\u2004%s" % (kind, artist), "artist": "",
                  "index": i} for i, (n, kind, artist) in enumerate(self.rows, 1)]
+
+    def _play_search_card(self, card):
+        """Pressed by its id: no mouse, no place on the screen."""
+        self.log.append(("press card", card["id"]))
+        name = self.rows[int(card["id"]) - 1001][0]
+        if name not in self.unplayable:
+            self.begin(name)
+        return True, "Playing: " + name
 
     def _wait_for_top_results(self, timeout=5.0):
         if self.moving:
@@ -281,6 +293,8 @@ class FakeMusic:
             self.visible = False
             self.log.append(("hide", None))
             return True, ""
+        if self.cards:  # Music 1.7 has no such rows: the old way finds nothing
+            return True, "NOT_FOUND\n"
         number = int(re.search(r"if idx is (\d+) then", code)[1])
         if number > len(self.rows):
             return True, "NOT_FOUND"

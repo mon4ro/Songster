@@ -40,6 +40,33 @@ class Clicking(Sound):
         self.begin()
         self.heard_right_song()
 
+    def test_music_1_7_cards_are_pressed_by_their_id(self):
+        """macOS 27: results are cards; no mouse, no place on the screen."""
+        self.music.cards = True
+        for _ in range(5):
+            self.begin()
+            self.heard_right_song()
+        self.assertTrue(any(do == "press card" for do, _ in self.music.log))
+        self.assertIsNone(self.music.hovered)
+        self.assertEqual(self.player.clicker.label[1], self.song["artist"])  # no lyrics
+
+    def test_a_card_that_does_not_start_is_reported(self):
+        self.music.cards = True
+        self.g.GAME = self.g.Game.new(self.settings(sound=True, finnish=0, genres={"rock": 1}))
+        gone = self.song["title"]
+        self.music.unplayable.add(gone)
+        self.player.start(self.song, self.game.d["settings"])
+        self.obey()
+        self.assertIn("didn't start (Playing: %s; Music showed" % gone, self.read("game_log.txt"))
+
+    def test_lyrics_are_not_part_of_the_artist(self):
+        k = self.g.Clicker.kind_and_artist
+        self.assertEqual(k({"type": "Song", "artist": "Bon Jovi, Lyrics: “It's my life”"}),
+                         ("Song", "Bon Jovi"))
+        self.assertEqual(k({"type": "Song", "artist": "Tyler, the Creator"}),
+                         ("Song", "Tyler, the Creator"))
+        self.assertEqual(k({"type": "Song\u2004·\u2004Rick Astley"}), ("Song", "Rick Astley"))
+
     def test_results_that_move_while_loading(self):
         """What we think happened to It's My Life: the rows shift before the click."""
         self.begin()
