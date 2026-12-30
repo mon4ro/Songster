@@ -106,7 +106,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <h2>Game</h2>
 <div class="grid">
 <label><span>Game</span><select id="goal"><optgroup label="Lightning"><option value="lightning,3">Lightning: 3 tiles</option><option value="lightning,5" selected>Lightning: 5 tiles</option></optgroup><optgroup label="Classic"><option value="classic,7">Classic: 7 tiles</option><option value="classic,10">Classic: 10 tiles</option><option value="classic,15">Classic: 15 tiles</option></optgroup><optgroup label="Pistemoodi: everyone guesses every song"><option value="points,10">Points: 10 songs</option><option value="points,15">Points: 15 songs</option><option value="points,20">Points: 20 songs</option></optgroup><optgroup label="Playing alone"><option value="solo,10">Score run: 10 songs</option><option value="solo,15">Score run: 15 songs</option><option value="solo,20">Score run: 20 songs</option><option value="trial,5">Time trial: 5 tiles</option><option value="trial,7">Time trial: 7 tiles</option><option value="trial,10">Time trial: 10 tiles</option></optgroup></select></label>
-<label><span>Music</span><select id="mode"><option value="">Balanced</option><option value="metal,4">Metalhead</option><option value="progressive,6">Prog head</option><option value="classical,4">Classicist</option><option value="jazz,4">Jazz club</option><option value="rock,2.5">Rocker</option><option value="punk,6">Punk</option><option value="pop,2.5">Pop fan</option><option value="hip-hop,4">Hip-hop head</option><option value="reggae/reggaeton,6">Reggae and reggaeton</option><option value="anime/J-pop,6">Anime and J-pop</option><option value="own">Own mix (below)</option><optgroup label="Games of their own"><option value="film">Film music: name the film and the composer</option><option value="kids">Lastenlaulut: children's songs</option></optgroup></select></label>
+<label><span>Music</span><select id="mode"><option value="">Full ensemble</option><option value="party">Party mix</option><option value="all">A bit of everything</option><option value="metal,4">Metalhead</option><option value="progressive,6">Prog head</option><option value="classical,4">Classicist</option><option value="jazz,4">Jazz club</option><option value="rock,2.5">Rocker</option><option value="indie,6">Indie kid</option><option value="punk,6">Punk</option><option value="pop,2.5">Pop fan</option><option value="hip-hop,4">Hip-hop head</option><option value="reggae/reggaeton,6">Reggae and reggaeton</option><option value="anime/J-pop,6">Anime and J-pop</option><option value="own">Own mix (below)</option><optgroup label="Games of their own"><option value="film">Film music: name the film and the composer</option><option value="kids">Lastenlaulut: children's songs</option></optgroup></select></label>
 <label><span>Region</span><select id="region"><option value="30">Finnish (30%)</option><option value="5">General (5% Finnish)</option><option value="60">Very Finnish (60%)</option><option value="0">No Finnish songs</option></select></label>
 <label><span>Songs</span><select id="level"><option value="easy">Big hits</option><option value="normal" selected>Mixed</option><option value="hard">Deep cuts too</option></select></label>
 <label><span>On others' turns</span><select id="everyone"><option value="">Only stealing</option><option value="1">Pätemismode: name the song for half a token</option></select></label>
@@ -115,7 +115,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <p id="modeInfo" class="lead" style="margin-top:16px" hidden></p>
 <div id="fine"><h2>Genres and eras</h2>
 <p class="lead" id="mixInfo" role="status"></p>
-<div class="sliders"><div><h3>Genres</h3><div id="gs"></div></div>
+<div class="sliders"><div><h3>Genres</h3><div id="gs"></div><label style="margin-top:14px"><span>Punk, hip-hop, electronic and reggae</span><select id="known"><option value="1">Well-known artists</option><option value="">All artists</option></select></label></div>
 <div><h3>Eras</h3><select id="era" aria-label="Eras"><option value="all">Everything</option><option value="oldies">Oldies: before the 1970s</option><option value="60s70s">60s and 70s</option><option value="80s">80s lover (80-luvun fani)</option><option value="90s">90s kid (90-luvun lapsi)</option><option value="2000s">2000s</option><option value="new">New music</option><option value="own">Own mix</option></select><div id="es"></div></div></div></div>
 <details id="more"><summary>More settings: times, tokens, order of play</summary>
 <div class="grid" style="margin-top:14px">
@@ -258,8 +258,12 @@ function moved(box, select, sticky) {
 const remember = box => { for (const r of box.children) r.was = +r.children[1].value };
 moved($("gs"), "mode", false); moved($("es"), "era", true);
 
+const PARTY = {pop: 30, rock: 20, indie: 8, metal: 10, "hip-hop": 8, "soul/funk/disco": 12, electronic: 5, "reggae/reggaeton": 4};
+const LESS_KNOWN = ["punk", "hip-hop", "electronic", "reggae/reggaeton"];  // genres that #known is about
 function setGenres() {
   const [name, times] = $("mode").value.split(","), g = {...S.genres};
+  if (name === "party") for (const k in g) g[k] = PARTY[k] || 0;
+  $("known").value = name === "all" || LESS_KNOWN.includes(name) ? "" : "1";
   if (times) g[name] = Math.min(60, g[name] * times);
   sliders($("gs"), g);
 }
@@ -320,14 +324,14 @@ function modeChanged() {
 }
 $("mode").onchange = () => { modeChanged(); if (!special() && $("mode").value !== "own") setGenres(); preview() };
 $("goal").onchange = () => { modeChanged(); soloHint() };
-$("region").onchange = $("level").onchange = $("history").onchange = preview;
+$("region").onchange = $("level").onchange = $("known").onchange = $("history").onchange = preview;
 
 const NUMBERS = {turn: "turnTime", steal: "stealTime", tokens: "tokens", cards: "cards", finnish: "region", screens: "screens"};
 const TEXTS = ["naming", "earn", "history", "level", "start", "order"];
 function settings() {
   const [game, goal] = $("goal").value.split(","), s = {game, goal: +goal, kids: special() === "kids", film: special() === "film",
     teams: [...$("names").children].filter(n => !n.hidden).map(n => n.value), sound: !!$("sound").value,
-    equal: !!$("equal").value, everyone: !!$("everyone").value, genres: vals($("gs")), eras: vals($("es"))};
+    equal: !!$("equal").value, everyone: !!$("everyone").value, known: !!$("known").value, genres: vals($("gs")), eras: vals($("es"))};
   for (const k in NUMBERS) s[k] = +$(NUMBERS[k]).value;
   for (const k of TEXTS) s[k] = $(k).value;
   return s;
@@ -347,7 +351,14 @@ function fillSetup() {
     if (last.kids || last.film) { $("mode").value = last.kids ? "kids" : "film"; if (last.kids) before = ["lightning,5", "lenient"] }
     else {
       const same = (a, b) => Object.keys(b).every(k => (a[k] || 0) === b[k]);
-      if (!same(last.genres, vals($("gs")))) { sliders($("gs"), Object.fromEntries(Object.keys(S.genres).map(k => [k, last.genres[k] || 0]))); $("mode").value = "own" }
+      const was = {...last.genres}, old = !("indie" in was);  // from before indie: it was in rock, and nothing was left out
+      const untouched = old && Object.keys(was).every(k => was[k] === S.genres[k]);  // then the default, as it is now
+      if (old) was.indie = Math.round((was.rock || 0) * S.genres.indie / S.genres.rock);
+      const mode = untouched ? "" : [...$("mode").options].map(o => o.value).find(v => { if (["own", "kids", "film"].includes(v)) return false;
+        $("mode").value = v; setGenres(); return same(was, vals($("gs"))) && !!last.known === !!$("known").value });
+      $("mode").value = mode ?? "own";
+      if (mode !== undefined) setGenres();
+      else { sliders($("gs"), Object.fromEntries(Object.keys(S.genres).map(k => [k, was[k] || 0]))); $("known").value = last.known ? "1" : "" }
       if (!same(last.eras, vals($("es")))) { sliders($("es"), last.eras); remember($("es")); $("era").value = "own" }
     }
   }
@@ -384,7 +395,7 @@ function soundInfo() {
   if (!touched) $("sound").value = S.playable >= 20 ? "1" : "";
   appInfo();
 }
-$("addGenre").append(...["pop", "rock", "punk", "metal", "progressive", "jazz", "classical", "hip-hop", "soul/funk/disco", "electronic", "reggae/reggaeton", "anime/J-pop", "iskelmä", "lastenlaulut"].map(g => { const o = el("option", "", g); o.value = g; return o }));
+$("addGenre").append(...["pop", "rock", "indie", "punk", "metal", "progressive", "jazz", "classical", "hip-hop", "soul/funk/disco", "electronic", "reggae/reggaeton", "anime/J-pop", "iskelmä", "lastenlaulut"].map(g => { const o = el("option", "", g); o.value = g; return o }));
 $("addForm").onsubmit = async e => { e.preventDefault();
   if (await act("add", {artist: $("addArtist").value, title: $("addTitle").value, genre: $("addGenre").value})) $("addArtist").value = $("addTitle").value = "" };
 $("rescan").onclick = () => act("scan");

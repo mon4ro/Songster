@@ -2,13 +2,13 @@ ERAS = [("Before 1920", 0, 1919, 8), ("1920-49", 1920, 1949, 7), ("1950s", 1950,
         ("1960s", 1960, 1969, 13), ("1970s", 1970, 1979, 15), ("1980s", 1980, 1989, 16),
         ("1990s", 1990, 1999, 14), ("2000s", 2000, 2009, 10), ("2010s", 2010, 2019, 7),
         ("2020s", 2020, 9999, 3)]
-GENRES = {"pop": 25, "rock": 20, "punk": 5, "metal": 10, "jazz": 10, "classical": 10, "hip-hop": 10,
-          "soul/funk/disco": 10, "electronic": 5, "progressive": 5, "reggae/reggaeton": 5,
+GENRES = {"pop": 25, "rock": 20, "indie": 8, "punk": 5, "metal": 10, "jazz": 10, "classical": 10,
+          "hip-hop": 10, "soul/funk/disco": 10, "electronic": 5, "progressive": 5, "reggae/reggaeton": 5,
           "anime/J-pop": 5, "lastenlaulut": 0}
 KIDS = "lastenlaulut"  # its own game, and a slider at 0 for those who want some in others
 FILM = "film music"    # only in its own game: there you name the film and the composer
 ANIME = "anime/J-pop"  # its own list, with the anime that each song is from
-FINNISH = {"iskelmä": 25, "pop": 25, "rock": 25, "punk": 4, "metal": 10, "hip-hop": 8,
+FINNISH = {"iskelmä": 25, "pop": 25, "rock": 20, "indie": 5, "punk": 4, "metal": 10, "hip-hop": 8,
            "electronic": 4, "classical": 3, "jazz": 3, "soul/funk/disco": 3,
            "progressive": 3, "reggae/reggaeton": 4}
 MAX_TOKENS = 5
@@ -92,7 +92,7 @@ def load_songs():
             songs.append({"artist": artist, "title": title, "year": int(year), "genre": genre,
                           "region": region, "fame": {"1": 1.0, "2": 0.6, "3": 0.25}[tier]})
     for s in read_json(EXTRA_FILE, []):
-        songs.append(dict(s, region=region_of(s), fame=0.8))
+        songs.append(dict(s, region=region_of(s), fame=0.8, known=True))  # the players' choice
     for line in KIDS_SONGS.strip().splitlines():
         artist, title, year = line.split("|")
         songs.append({"artist": artist, "title": title, "year": int(year), "genre": KIDS,
@@ -110,6 +110,7 @@ def load_songs():
                       "titles": [n for n in names.split(";") if n],
                       "artists": [composer.split()[-1]] + [n for n in others.split(";") if n]})
     fixes = read_json(CORRECTIONS_FILE, {})
+    known = {genre: {plain(n) for n in names} for genre, names in WELL_KNOWN.items()}
     for s in songs:
         s["id"] = s["artist"] + " - " + s["title"] + " (film)" * (s["genre"] == FILM)
         fix = fixes.get(s["id"], {})
@@ -119,6 +120,8 @@ def load_songs():
         s["also_titles"] = s.pop("titles", []) + list(fix.get("titles", []))
         s["era"] = era_of(s["year"])
         s["kids"] = s["genre"] == KIDS
+        s["known"] = s.get("known") or (s["genre"] not in WELL_KNOWN
+                                        or plain(s["artist"]) in known[s["genre"]])
     # The same song can be listed under several names, like "Song" and "Song - 2006 Mix".
     # Keep the best known one, with the earliest year.
     kept = {}
@@ -127,6 +130,7 @@ def load_songs():
             continue
         same = kept.setdefault((s["genre"] == FILM, short_name(s["artist"]),
                                 title_key(s["title"])), s)
+        same["known"] |= s["known"]
         same["kids"] |= s["kids"]  # a grown-ups' song can be a children's song too
         if same is not s and s["genre"] != "classical" and s["year"] < same["year"]:
             if "year" not in fixes.get(same["id"], {}):

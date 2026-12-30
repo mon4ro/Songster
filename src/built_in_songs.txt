@@ -123,17 +123,17 @@ INT|rock|1985|2|Dire Straits|Money for Nothing
 INT|rock|1986|1|Bon Jovi|Livin' on a Prayer
 INT|rock|1986|1|Europe|The Final Countdown
 INT|rock|1987|2|U2|With or Without You
-INT|rock|1988|3|Pixies|Where Is My Mind?
+INT|indie|1988|3|Pixies|Where Is My Mind?
 INT|rock|1991|1|Nirvana|Smells Like Teen Spirit
 INT|rock|1991|2|R.E.M.|Losing My Religion
 INT|rock|1994|3|Weezer|Buddy Holly
-INT|rock|1995|1|Oasis|Wonderwall
-INT|rock|2003|1|The White Stripes|Seven Nation Army
-INT|rock|2003|2|The Killers|Mr. Brightside
-INT|rock|2004|2|Franz Ferdinand|Take Me Out
-INT|rock|2004|3|Arcade Fire|Rebellion (Lies)
+INT|indie|1995|1|Oasis|Wonderwall
+INT|indie|2003|1|The White Stripes|Seven Nation Army
+INT|indie|2003|2|The Killers|Mr. Brightside
+INT|indie|2004|2|Franz Ferdinand|Take Me Out
+INT|indie|2004|3|Arcade Fire|Rebellion (Lies)
 INT|rock|2012|2|Imagine Dragons|Radioactive
-INT|rock|2013|2|Arctic Monkeys|Do I Wanna Know?
+INT|indie|2013|2|Arctic Monkeys|Do I Wanna Know?
 INT|metal|1970|1|Black Sabbath|Paranoid
 INT|metal|1978|3|Judas Priest|Exciter
 INT|metal|1979|3|Motörhead|Overkill
@@ -264,13 +264,13 @@ FI|rock|1990|2|Neljä Ruusua|Juppihippipunkkari
 FI|rock|1992|3|Kolmas Nainen|Valehtelisin jos väittäisin
 FI|rock|1994|3|CMX|Ruoste
 FI|rock|1997|2|Don Huonot|Hyvää yötä ja huomenta
-FI|rock|1997|2|Ultra Bra|Minä suojelen sinua kaikelta
+FI|indie|1997|2|Ultra Bra|Minä suojelen sinua kaikelta
 FI|rock|1998|2|Apulanta|Mitä kuuluu
 FI|rock|1999|1|HIM|Join Me in Death
-FI|rock|1999|2|Zen Café|Todella kaunis
+FI|indie|1999|2|Zen Café|Todella kaunis
 FI|rock|2003|1|The Rasmus|In the Shadows
 FI|rock|2003|1|Yö|Rakkaus on lumivalkoinen
-FI|rock|2003|2|Egotrippi|Matkustaja
+FI|indie|2003|2|Egotrippi|Matkustaja
 FI|rock|2004|3|Poets of the Fall|Late Goodbye
 FI|rock|2005|3|Disco Ensemble|We Might Fall Apart
 FI|rock|2006|2|Sunrise Avenue|Fairytale Gone Bad

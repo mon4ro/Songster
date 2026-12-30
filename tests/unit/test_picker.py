@@ -34,6 +34,20 @@ class Shares(Drawing):
         songs = self.draw(20, finnish=100, genres={"pop": 20})
         self.assertEqual({s["genre"] for s in songs}, {"iskelmä", "pop"})
 
+    def test_known_leaves_out_little_known_artists_of_four_genres(self):
+        wanted = {"electronic": 1, "punk": 1, "hip-hop": 1, "reggae/reggaeton": 1}
+        def artists(**more):
+            picker = self.g.Picker(self.g.clean_settings(self.settings(genres=wanted, **more)))
+            return {s["artist"] for s in picker.pool()}
+        some = {}
+        for n, s in enumerate(self.g.SONGS.values()):
+            if s["genre"] in wanted:
+                s["known"] = bool(n % 2)
+                some.setdefault(s["known"], set()).add(s["artist"])
+        self.assertTrue(some[False] - some[True])
+        self.assertEqual(artists(), some[True] | some[False])
+        self.assertEqual(artists(known=True), some[True])
+
     def test_only_the_chosen_eras(self):
         songs = self.draw(30, eras={"1980s": 10, "1990s": 5})
         self.assertEqual({s["era"] for s in songs}, {"1980s", "1990s"})
@@ -79,9 +93,9 @@ class Kids(Drawing):
         self.assertFalse([s for s in self.draw(150, finnish=100) if s and s["kids"]])
 
     def test_some_with_the_slider(self):
-        songs = self.draw(40, finnish=50, genres={"rock": 10, "lastenlaulut": 25})
+        songs = self.draw(40, finnish=50, genres={"rock": 10, "indie": 4, "lastenlaulut": 25})
         n = sum(s["kids"] for s in songs)
-        self.assertTrue(7 <= n <= 13, n)
+        self.assertAlmostEqual(n, 20 * 25 / 37.5, delta=1.7)
 
     def test_a_song_that_is_both_is_in_both_games(self):
         both = next(s for s in self.g.SONGS.values() if s["kids"])

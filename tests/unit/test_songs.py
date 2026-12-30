@@ -1,5 +1,8 @@
 """The song list: built-in, indexed, corrected, added."""
-from helpers import Case
+import json
+import os
+
+from helpers import ROOT, Case
 
 
 def song(artist, title, year, genre="pop", country="GB", listeners=100):
@@ -89,6 +92,14 @@ class Anime(Case):
             self.assertIn(wanted, asked)
         self.assertTrue(any(s["artist"] == "TUYU" for s in songs))
 
+    def test_the_well_known_artists_are_in_the_list(self):
+        """A name spelled another way would leave its songs out without a word."""
+        with open(os.path.join(ROOT, "songs.json"), encoding="utf-8") as f:
+            have = {(s["genre"], s["artist"]) for s in json.load(f)}
+        self.assertEqual([(g, n) for g, names in self.g.WELL_KNOWN.items() for n in names
+                          if (g, n) not in have], [])
+        self.assertLessEqual(set(self.g.WELL_KNOWN), set(self.g.GENRES))
+
     def test_in_the_mix_and_on_its_own(self):
         g = self.g
         self.assertTrue(g.clean_settings(self.settings())["genres"][g.ANIME])
@@ -174,6 +185,16 @@ class Indexed(Case):
         self.assertEqual({s["artist"] for s in self.g.SONGS.values()
                           if s["region"] == "FI" and not s["kids"]},
                          {"Nightwish"})
+
+    def test_who_is_well_known(self):
+        self.write("corrections.json", {})
+        self.write("songs.json", index(
+            song("Daft Punk", "One", 1997, "electronic"), song("Pan Sonic", "Two", 1997, "electronic"),
+            song("Weather Report", "Three", 1977, "jazz")))
+        self.write("extra_songs.json", [song("Autechre", "Four", 1994, "electronic")])
+        known = {s["artist"]: s["known"] for s in self.g.load_songs()[0].values()}
+        self.assertEqual([known[n] for n in ("Daft Punk", "Pan Sonic", "Weather Report", "Autechre")],
+                         [True, False, True, True])    # Autechre: added by the players themselves
 
     def test_corrections(self):
         s = self.g.SONGS["Nightwish - Nemo"]

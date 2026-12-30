@@ -38,6 +38,7 @@ class Looks(PageCase):
             game = self.a_game("Aino", "Mikko", "Liisa", "D", cards=cards, missed=8, everyone=True,
                                equal=True)
             song = game.d["song"]
+            song.update(artist="Toto", title="Africa")  # one line: a longer name makes the page scroll a little
             answer = {"artist": song["artist"], "title": song["title"]}
             for i in (1, 2):
                 game.name(dict(answer, team=i))

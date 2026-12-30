@@ -39,6 +39,11 @@ class Index(Case):
         for name in ("Ramones", "Green Day", "Pelle Miljoona", "Klamydia"):
             self.assertEqual(names.count(name), 1, name)                  # moved, not copied
 
+    def test_indie_has_its_own_artists(self):
+        plan = self.b.parse_plan()
+        for region, name in (("INT", "Arctic Monkeys"), ("INT", "Radiohead"), ("FI", "Ultra Bra")):
+            self.assertEqual([p[:2] for p in plan if p[2] == name], [(region, "indie")], name)
+
     def test_an_artist(self):
         self.assertEqual(self.b.find_artist("ABBA", False),
                          {"id": "id ABBA", "country": "SE", "first": 1972})

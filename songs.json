@@ -8536,6 +8536,1446 @@
 "listeners": 2
 },
 {
+"artist": "Radiohead",
+"title": "Karma Police",
+"year": 1997,
+"genre": "indie",
+"country": "GB",
+"listeners": 283512
+},
+{
+"artist": "Oasis",
+"title": "Wonderwall",
+"year": 1995,
+"genre": "indie",
+"country": "GB",
+"listeners": 263712
+},
+{
+"artist": "Radiohead",
+"title": "Paranoid Android",
+"year": 1997,
+"genre": "indie",
+"country": "GB",
+"listeners": 260301
+},
+{
+"artist": "The Killers",
+"title": "Mr. Brightside",
+"year": 2003,
+"genre": "indie",
+"country": "US",
+"listeners": 258874
+},
+{
+"artist": "The White Stripes",
+"title": "Seven Nation Army",
+"year": 2003,
+"genre": "indie",
+"country": "US",
+"listeners": 249915
+},
+{
+"artist": "Radiohead",
+"title": "No Surprises",
+"year": 1997,
+"genre": "indie",
+"country": "GB",
+"listeners": 248803
+},
+{
+"artist": "Franz Ferdinand",
+"title": "Take Me Out",
+"year": 2003,
+"genre": "indie",
+"country": "GB",
+"listeners": 237177
+},
+{
+"artist": "The Killers",
+"title": "Somebody Told Me",
+"year": 2004,
+"genre": "indie",
+"country": "US",
+"listeners": 236998
+},
+{
+"artist": "Blur",
+"title": "Song 2",
+"year": 1997,
+"genre": "indie",
+"country": "GB",
+"listeners": 228174
+},
+{
+"artist": "Radiohead",
+"title": "Creep",
+"year": 1992,
+"genre": "indie",
+"country": "GB",
+"listeners": 226709
+},
+{
+"artist": "Florence + the Machine",
+"title": "Dog Days Are Over",
+"year": 2008,
+"genre": "indie",
+"country": "",
+"listeners": 216931
+},
+{
+"artist": "Kings of Leon",
+"title": "Sex on Fire",
+"year": 2008,
+"genre": "indie",
+"country": "US",
+"listeners": 214861
+},
+{
+"artist": "Radiohead",
+"title": "Airbag",
+"year": 1997,
+"genre": "indie",
+"country": "GB",
+"listeners": 212464
+},
+{
+"artist": "Radiohead",
+"title": "Fake Plastic Trees",
+"year": 1994,
+"genre": "indie",
+"country": "GB",
+"listeners": 211501
+},
+{
+"artist": "Arctic Monkeys",
+"title": "I Bet You Look Good on the Dancefloor",
+"year": 2004,
+"genre": "indie",
+"country": "GB",
+"listeners": 210433
+},
+{
+"artist": "Pixies",
+"title": "Where Is My Mind?",
+"year": 1988,
+"genre": "indie",
+"country": "US",
+"listeners": 207912
+},
+{
+"artist": "Joy Division",
+"title": "Love Will Tear Us Apart",
+"year": 1980,
+"genre": "indie",
+"country": "GB",
+"listeners": 203995
+},
+{
+"artist": "The Smiths",
+"title": "There Is a Light That Never Goes Out",
+"year": 1986,
+"genre": "indie",
+"country": "GB",
+"listeners": 192615
+},
+{
+"artist": "The Killers",
+"title": "Smile Like You Mean It",
+"year": 2003,
+"genre": "indie",
+"country": "US",
+"listeners": 190151
+},
+{
+"artist": "The Killers",
+"title": "All These Things That I’ve Done",
+"year": 2004,
+"genre": "indie",
+"country": "US",
+"listeners": 190037
+},
+{
+"artist": "The Killers",
+"title": "When You Were Young",
+"year": 2006,
+"genre": "indie",
+"country": "US",
+"listeners": 189368
+},
+{
+"artist": "Oasis",
+"title": "Don’t Look Back in Anger",
+"year": 1995,
+"genre": "indie",
+"country": "GB",
+"listeners": 183250
+},
+{
+"artist": "Arctic Monkeys",
+"title": "Mardy Bum",
+"year": 2004,
+"genre": "indie",
+"country": "GB",
+"listeners": 182815
+},
+{
+"artist": "Arctic Monkeys",
+"title": "When the Sun Goes Down",
+"year": 2004,
+"genre": "indie",
+"country": "GB",
+"listeners": 181729
+},
+{
+"artist": "The Strokes",
+"title": "Someday",
+"year": 2001,
+"genre": "indie",
+"country": "US",
+"listeners": 181310
+},
+{
+"artist": "Florence + the Machine",
+"title": "You’ve Got the Love",
+"year": 2008,
+"genre": "indie",
+"country": "",
+"listeners": 180662
+},
+{
+"artist": "Arctic Monkeys",
+"title": "Fake Tales of San Francisco",
+"year": 2004,
+"genre": "indie",
+"country": "GB",
+"listeners": 179978
+},
+{
+"artist": "The Strokes",
+"title": "Reptilia",
+"year": 2003,
+"genre": "indie",
+"country": "US",
+"listeners": 178226
+},
+{
+"artist": "The Cure",
+"title": "Friday I’m in Love",
+"year": 1992,
+"genre": "indie",
+"country": "GB",
+"listeners": 177285
+},
+{
+"artist": "Arctic Monkeys",
+"title": "Dancing Shoes",
+"year": 2004,
+"genre": "indie",
+"country": "GB",
+"listeners": 173195
+},
+{
+"artist": "Arctic Monkeys",
+"title": "Fluorescent Adolescent",
+"year": 2007,
+"genre": "indie",
+"country": "GB",
+"listeners": 171779
+},
+{
+"artist": "Florence + the Machine",
+"title": "Kiss With a Fist",
+"year": 2008,
+"genre": "indie",
+"country": "",
+"listeners": 171326
+},
+{
+"artist": "The Black Keys",
+"title": "Tighten Up",
+"year": 2010,
+"genre": "indie",
+"country": "US",
+"listeners": 167567
+},
+{
+"artist": "The Cure",
+"title": "Lullaby",
+"year": 1989,
+"genre": "indie",
+"country": "GB",
+"listeners": 165497
+},
+{
+"artist": "The Killers",
+"title": "Jenny Was a Friend of Mine",
+"year": 2004,
+"genre": "indie",
+"country": "US",
+"listeners": 165340
+},
+{
+"artist": "The Smiths",
+"title": "This Charming Man",
+"year": 1983,
+"genre": "indie",
+"country": "GB",
+"listeners": 165179
+},
+{
+"artist": "Arcade Fire",
+"title": "Rebellion (Lies)",
+"year": 2004,
+"genre": "indie",
+"country": "CA",
+"listeners": 164742
+},
+{
+"artist": "Florence + the Machine",
+"title": "Rabbit Heart (Raise It Up)",
+"year": 2008,
+"genre": "indie",
+"country": "",
+"listeners": 163430
+},
+{
+"artist": "Snow Patrol",
+"title": "Chasing Cars",
+"year": 2006,
+"genre": "indie",
+"country": "GB",
+"listeners": 162503
+},
+{
+"artist": "Arcade Fire",
+"title": "The Suburbs",
+"year": 2010,
+"genre": "indie",
+"country": "CA",
+"listeners": 161853
+},
+{
+"artist": "Florence + the Machine",
+"title": "Cosmic Love",
+"year": 2009,
+"genre": "indie",
+"country": "",
+"listeners": 160205
+},
+{
+"artist": "The Strokes",
+"title": "The Modern Age",
+"year": 2001,
+"genre": "indie",
+"country": "US",
+"listeners": 156656
+},
+{
+"artist": "The Strokes",
+"title": "Is This It",
+"year": 2001,
+"genre": "indie",
+"country": "US",
+"listeners": 156035
+},
+{
+"artist": "Arcade Fire",
+"title": "No Cars Go",
+"year": 2003,
+"genre": "indie",
+"country": "CA",
+"listeners": 153980
+},
+{
+"artist": "Beck",
+"title": "Loser",
+"year": 1993,
+"genre": "indie",
+"country": "US",
+"listeners": 152746
+},
+{
+"artist": "Arcade Fire",
+"title": "Keep the Car Running",
+"year": 2007,
+"genre": "indie",
+"country": "CA",
+"listeners": 151138
+},
+{
+"artist": "Kings of Leon",
+"title": "Revelry",
+"year": 2008,
+"genre": "indie",
+"country": "US",
+"listeners": 151118
+},
+{
+"artist": "The Strokes",
+"title": "Hard to Explain",
+"year": 2001,
+"genre": "indie",
+"country": "US",
+"listeners": 151051
+},
+{
+"artist": "Arcade Fire",
+"title": "Neighborhood #1 (Tunnels)",
+"year": 2004,
+"genre": "indie",
+"country": "CA",
+"listeners": 149587
+},
+{
+"artist": "Kings of Leon",
+"title": "Manhattan",
+"year": 2008,
+"genre": "indie",
+"country": "US",
+"listeners": 149525
+},
+{
+"artist": "Kings of Leon",
+"title": "Notion",
+"year": 2008,
+"genre": "indie",
+"country": "US",
+"listeners": 149085
+},
+{
+"artist": "Pixies",
+"title": "Here Comes Your Man",
+"year": 1989,
+"genre": "indie",
+"country": "US",
+"listeners": 148114
+},
+{
+"artist": "Florence + the Machine",
+"title": "Howl",
+"year": 2009,
+"genre": "indie",
+"country": "",
+"listeners": 147677
+},
+{
+"artist": "Arcade Fire",
+"title": "Ready to Start",
+"year": 2010,
+"genre": "indie",
+"country": "CA",
+"listeners": 147306
+},
+{
+"artist": "The Cure",
+"title": "Just Like Heaven",
+"year": 1987,
+"genre": "indie",
+"country": "GB",
+"listeners": 146937
+},
+{
+"artist": "Pixies",
+"title": "Monkey Gone to Heaven",
+"year": 1989,
+"genre": "indie",
+"country": "US",
+"listeners": 146064
+},
+{
+"artist": "The White Stripes",
+"title": "Fell in Love With a Girl",
+"year": 2001,
+"genre": "indie",
+"country": "US",
+"listeners": 144884
+},
+{
+"artist": "The Black Keys",
+"title": "Everlasting Light",
+"year": 2010,
+"genre": "indie",
+"country": "US",
+"listeners": 143211
+},
+{
+"artist": "The Smiths",
+"title": "How Soon Is Now?",
+"year": 1984,
+"genre": "indie",
+"country": "GB",
+"listeners": 142661
+},
+{
+"artist": "The Smiths",
+"title": "Bigmouth Strikes Again",
+"year": 1986,
+"genre": "indie",
+"country": "GB",
+"listeners": 142657
+},
+{
+"artist": "The White Stripes",
+"title": "The Hardest Button to Button",
+"year": 2003,
+"genre": "indie",
+"country": "US",
+"listeners": 142536
+},
+{
+"artist": "Joy Division",
+"title": "She’s Lost Control",
+"year": 1979,
+"genre": "indie",
+"country": "GB",
+"listeners": 141600
+},
+{
+"artist": "Franz Ferdinand",
+"title": "This Fire",
+"year": 2003,
+"genre": "indie",
+"country": "GB",
+"listeners": 141422
+},
+{
+"artist": "The Strokes",
+"title": "12:51",
+"year": 2003,
+"genre": "indie",
+"country": "US",
+"listeners": 140551
+},
+{
+"artist": "The Black Keys",
+"title": "Lonely Boy",
+"year": 2011,
+"genre": "indie",
+"country": "US",
+"listeners": 139798
+},
+{
+"artist": "The White Stripes",
+"title": "Blue Orchid",
+"year": 2005,
+"genre": "indie",
+"country": "US",
+"listeners": 139089
+},
+{
+"artist": "Franz Ferdinand",
+"title": "Do You Want To",
+"year": 2005,
+"genre": "indie",
+"country": "GB",
+"listeners": 138999
+},
+{
+"artist": "The Cure",
+"title": "Close to Me",
+"year": 1985,
+"genre": "indie",
+"country": "GB",
+"listeners": 138833
+},
+{
+"artist": "Kings of Leon",
+"title": "Be Somebody",
+"year": 2008,
+"genre": "indie",
+"country": "US",
+"listeners": 138490
+},
+{
+"artist": "Kings of Leon",
+"title": "I Want You",
+"year": 2008,
+"genre": "indie",
+"country": "US",
+"listeners": 136664
+},
+{
+"artist": "The White Stripes",
+"title": "Icky Thump",
+"year": 2007,
+"genre": "indie",
+"country": "US",
+"listeners": 136166
+},
+{
+"artist": "Joy Division",
+"title": "Disorder",
+"year": 1979,
+"genre": "indie",
+"country": "GB",
+"listeners": 135365
+},
+{
+"artist": "Placebo",
+"title": "The Bitter End",
+"year": 2003,
+"genre": "indie",
+"country": "GB",
+"listeners": 134472
+},
+{
+"artist": "Pixies",
+"title": "Debaser",
+"year": 1989,
+"genre": "indie",
+"country": "US",
+"listeners": 133811
+},
+{
+"artist": "The Black Keys",
+"title": "Next Girl",
+"year": 2010,
+"genre": "indie",
+"country": "US",
+"listeners": 131991
+},
+{
+"artist": "Joy Division",
+"title": "Transmission",
+"year": 1979,
+"genre": "indie",
+"country": "GB",
+"listeners": 131532
+},
+{
+"artist": "Joy Division",
+"title": "Shadowplay",
+"year": 1979,
+"genre": "indie",
+"country": "GB",
+"listeners": 130053
+},
+{
+"artist": "The Black Keys",
+"title": "Howlin’ for You",
+"year": 2010,
+"genre": "indie",
+"country": "US",
+"listeners": 129555
+},
+{
+"artist": "The Cure",
+"title": "Pictures of You",
+"year": 1989,
+"genre": "indie",
+"country": "GB",
+"listeners": 128782
+},
+{
+"artist": "Franz Ferdinand",
+"title": "Jacqueline",
+"year": 2003,
+"genre": "indie",
+"country": "GB",
+"listeners": 128205
+},
+{
+"artist": "Blur",
+"title": "Girls & Boys",
+"year": 1994,
+"genre": "indie",
+"country": "GB",
+"listeners": 126848
+},
+{
+"artist": "Placebo",
+"title": "Pure Morning",
+"year": 1998,
+"genre": "indie",
+"country": "GB",
+"listeners": 126819
+},
+{
+"artist": "Blur",
+"title": "Coffee & TV",
+"year": 1999,
+"genre": "indie",
+"country": "GB",
+"listeners": 126409
+},
+{
+"artist": "The Smiths",
+"title": "The Boy with the Thorn in His Side",
+"year": 1985,
+"genre": "indie",
+"country": "GB",
+"listeners": 126164
+},
+{
+"artist": "The White Stripes",
+"title": "Black Math",
+"year": 2003,
+"genre": "indie",
+"country": "US",
+"listeners": 125183
+},
+{
+"artist": "Franz Ferdinand",
+"title": "No You Girls",
+"year": 2009,
+"genre": "indie",
+"country": "GB",
+"listeners": 124970
+},
+{
+"artist": "Franz Ferdinand",
+"title": "Tell Her Tonight",
+"year": 2003,
+"genre": "indie",
+"country": "GB",
+"listeners": 123077
+},
+{
+"artist": "The Smiths",
+"title": "Hand in Glove",
+"year": 1983,
+"genre": "indie",
+"country": "GB",
+"listeners": 122808
+},
+{
+"artist": "The Verve",
+"title": "Bitter Sweet Symphony",
+"year": 1997,
+"genre": "indie",
+"country": "GB",
+"listeners": 122690
+},
+{
+"artist": "Pixies",
+"title": "Hey",
+"year": 1989,
+"genre": "indie",
+"country": "US",
+"listeners": 122668
+},
+{
+"artist": "Snow Patrol",
+"title": "Run",
+"year": 2003,
+"genre": "indie",
+"country": "GB",
+"listeners": 122194
+},
+{
+"artist": "Pixies",
+"title": "Wave of Mutilation",
+"year": 1989,
+"genre": "indie",
+"country": "US",
+"listeners": 116936
+},
+{
+"artist": "Joy Division",
+"title": "New Dawn Fades",
+"year": 1979,
+"genre": "indie",
+"country": "GB",
+"listeners": 116678
+},
+{
+"artist": "Oasis",
+"title": "Some Might Say",
+"year": 1995,
+"genre": "indie",
+"country": "GB",
+"listeners": 116435
+},
+{
+"artist": "Oasis",
+"title": "Morning Glory",
+"year": 1995,
+"genre": "indie",
+"country": "GB",
+"listeners": 115219
+},
+{
+"artist": "The Black Keys",
+"title": "The Only One",
+"year": 2010,
+"genre": "indie",
+"country": "US",
+"listeners": 114911
+},
+{
+"artist": "Snow Patrol",
+"title": "Open Your Eyes",
+"year": 2006,
+"genre": "indie",
+"country": "GB",
+"listeners": 114861
+},
+{
+"artist": "Blur",
+"title": "Parklife",
+"year": 1994,
+"genre": "indie",
+"country": "GB",
+"listeners": 114570
+},
+{
+"artist": "The Cure",
+"title": "A Forest",
+"year": 1980,
+"genre": "indie",
+"country": "GB",
+"listeners": 113276
+},
+{
+"artist": "Placebo",
+"title": "Every You Every Me",
+"year": 1998,
+"genre": "indie",
+"country": "GB",
+"listeners": 111913
+},
+{
+"artist": "Blur",
+"title": "Beetlebum",
+"year": 1997,
+"genre": "indie",
+"country": "GB",
+"listeners": 111733
+},
+{
+"artist": "The Hives",
+"title": "Hate to Say I Told You So",
+"year": 2000,
+"genre": "indie",
+"country": "SE",
+"listeners": 110686
+},
+{
+"artist": "Placebo",
+"title": "Song to Say Goodbye",
+"year": 2006,
+"genre": "indie",
+"country": "GB",
+"listeners": 108354
+},
+{
+"artist": "Oasis",
+"title": "Roll With It",
+"year": 1995,
+"genre": "indie",
+"country": "GB",
+"listeners": 105706
+},
+{
+"artist": "Oasis",
+"title": "Supersonic",
+"year": 1994,
+"genre": "indie",
+"country": "GB",
+"listeners": 105317
+},
+{
+"artist": "Placebo",
+"title": "Running Up That Hill",
+"year": 2003,
+"genre": "indie",
+"country": "GB",
+"listeners": 104630
+},
+{
+"artist": "Placebo",
+"title": "Infra‐Red",
+"year": 2006,
+"genre": "indie",
+"country": "GB",
+"listeners": 104452
+},
+{
+"artist": "Beck",
+"title": "Girl",
+"year": 2005,
+"genre": "indie",
+"country": "US",
+"listeners": 98474
+},
+{
+"artist": "Snow Patrol",
+"title": "Shut Your Eyes",
+"year": 2006,
+"genre": "indie",
+"country": "GB",
+"listeners": 98462
+},
+{
+"artist": "Beck",
+"title": "E‐Pro",
+"year": 2005,
+"genre": "indie",
+"country": "US",
+"listeners": 97052
+},
+{
+"artist": "Snow Patrol",
+"title": "Hands Open",
+"year": 2006,
+"genre": "indie",
+"country": "GB",
+"listeners": 95487
+},
+{
+"artist": "Snow Patrol",
+"title": "Set the Fire to the Third Bar",
+"year": 2006,
+"genre": "indie",
+"country": "GB",
+"listeners": 94444
+},
+{
+"artist": "Beck",
+"title": "Devils Haircut",
+"year": 1996,
+"genre": "indie",
+"country": "US",
+"listeners": 91862
+},
+{
+"artist": "Blur",
+"title": "Country House",
+"year": 1995,
+"genre": "indie",
+"country": "GB",
+"listeners": 91537
+},
+{
+"artist": "The Hives",
+"title": "Tick Tick Boom",
+"year": 2007,
+"genre": "indie",
+"country": "SE",
+"listeners": 88756
+},
+{
+"artist": "The Verve",
+"title": "The Drugs Don’t Work",
+"year": 1997,
+"genre": "indie",
+"country": "GB",
+"listeners": 84577
+},
+{
+"artist": "Beck",
+"title": "Lost Cause",
+"year": 2002,
+"genre": "indie",
+"country": "US",
+"listeners": 84271
+},
+{
+"artist": "The Verve",
+"title": "Lucky Man",
+"year": 1997,
+"genre": "indie",
+"country": "GB",
+"listeners": 84152
+},
+{
+"artist": "Tame Impala",
+"title": "Feels Like We Only Go Backwards",
+"year": 2012,
+"genre": "indie",
+"country": "AU",
+"listeners": 81096
+},
+{
+"artist": "Beck",
+"title": "Where It’s At",
+"year": 1995,
+"genre": "indie",
+"country": "US",
+"listeners": 80145
+},
+{
+"artist": "The Verve",
+"title": "Sonnet",
+"year": 1997,
+"genre": "indie",
+"country": "GB",
+"listeners": 78664
+},
+{
+"artist": "The Hives",
+"title": "Walk Idiot Walk",
+"year": 2004,
+"genre": "indie",
+"country": "SE",
+"listeners": 78367
+},
+{
+"artist": "Tame Impala",
+"title": "Elephant",
+"year": 2012,
+"genre": "indie",
+"country": "AU",
+"listeners": 78015
+},
+{
+"artist": "Tame Impala",
+"title": "Solitude Is Bliss",
+"year": 2010,
+"genre": "indie",
+"country": "AU",
+"listeners": 71038
+},
+{
+"artist": "The Hives",
+"title": "Main Offender",
+"year": 2000,
+"genre": "indie",
+"country": "SE",
+"listeners": 69984
+},
+{
+"artist": "Tame Impala",
+"title": "Apocalypse Dreams",
+"year": 2012,
+"genre": "indie",
+"country": "AU",
+"listeners": 68758
+},
+{
+"artist": "Tame Impala",
+"title": "Desire Be Desire Go",
+"year": 2008,
+"genre": "indie",
+"country": "AU",
+"listeners": 66412
+},
+{
+"artist": "Tame Impala",
+"title": "Be Above It",
+"year": 2012,
+"genre": "indie",
+"country": "AU",
+"listeners": 64893
+},
+{
+"artist": "Mando Diao",
+"title": "Dance With Somebody",
+"year": 2009,
+"genre": "indie",
+"country": "SE",
+"listeners": 59136
+},
+{
+"artist": "The Hives",
+"title": "Two‐Timing Touch and Broken Bones",
+"year": 2004,
+"genre": "indie",
+"country": "SE",
+"listeners": 57410
+},
+{
+"artist": "The Verve",
+"title": "Love Is Noise",
+"year": 2008,
+"genre": "indie",
+"country": "GB",
+"listeners": 54522
+},
+{
+"artist": "The Hives",
+"title": "Die, All Right!",
+"year": 2000,
+"genre": "indie",
+"country": "SE",
+"listeners": 53966
+},
+{
+"artist": "Pulp",
+"title": "Something Changed",
+"year": 1995,
+"genre": "indie",
+"country": "GB",
+"listeners": 49332
+},
+{
+"artist": "Pulp",
+"title": "Sorted for E’s & Wizz",
+"year": 1995,
+"genre": "indie",
+"country": "GB",
+"listeners": 47519
+},
+{
+"artist": "The Verve",
+"title": "Catching the Butterfly",
+"year": 1997,
+"genre": "indie",
+"country": "GB",
+"listeners": 47374
+},
+{
+"artist": "Pulp",
+"title": "Mis‐Shapes",
+"year": 1995,
+"genre": "indie",
+"country": "GB",
+"listeners": 45936
+},
+{
+"artist": "Pulp",
+"title": "Babies",
+"year": 1992,
+"genre": "indie",
+"country": "GB",
+"listeners": 45310
+},
+{
+"artist": "Pulp",
+"title": "Underwear",
+"year": 1995,
+"genre": "indie",
+"country": "GB",
+"listeners": 44946
+},
+{
+"artist": "Pulp",
+"title": "Do You Remember the First Time?",
+"year": 1994,
+"genre": "indie",
+"country": "GB",
+"listeners": 42507
+},
+{
+"artist": "Mando Diao",
+"title": "Down in the Past",
+"year": 2004,
+"genre": "indie",
+"country": "SE",
+"listeners": 37804
+},
+{
+"artist": "Mando Diao",
+"title": "Gloria",
+"year": 2009,
+"genre": "indie",
+"country": "SE",
+"listeners": 35558
+},
+{
+"artist": "Mando Diao",
+"title": "God Knows",
+"year": 2004,
+"genre": "indie",
+"country": "SE",
+"listeners": 34006
+},
+{
+"artist": "Mando Diao",
+"title": "Sheepdog",
+"year": 2002,
+"genre": "indie",
+"country": "SE",
+"listeners": 30515
+},
+{
+"artist": "Mando Diao",
+"title": "Long Before Rock ’n’ Roll",
+"year": 2006,
+"genre": "indie",
+"country": "SE",
+"listeners": 29458
+},
+{
+"artist": "Zen Café",
+"title": "Todella kaunis",
+"year": 1998,
+"genre": "indie",
+"country": "FI",
+"listeners": 7209
+},
+{
+"artist": "Pariisin Kevät",
+"title": "Tämän kylän poikii",
+"year": 2010,
+"genre": "indie",
+"country": "FI",
+"listeners": 6524
+},
+{
+"artist": "22-Pistepirkko",
+"title": "Birdy",
+"year": 1992,
+"genre": "indie",
+"country": "FI",
+"listeners": 5926
+},
+{
+"artist": "Zen Café",
+"title": "Mies jonka ympäriltä tuolit viedään",
+"year": 2001,
+"genre": "indie",
+"country": "FI",
+"listeners": 5393
+},
+{
+"artist": "Egotrippi",
+"title": "Matkustaja",
+"year": 2004,
+"genre": "indie",
+"country": "FI",
+"listeners": 5311
+},
+{
+"artist": "Zen Café",
+"title": "Piha ilman sadettajaa",
+"year": 2003,
+"genre": "indie",
+"country": "FI",
+"listeners": 4904
+},
+{
+"artist": "Zen Café",
+"title": "Eipä tiennyt tyttö",
+"year": 2001,
+"genre": "indie",
+"country": "FI",
+"listeners": 4693
+},
+{
+"artist": "Pariisin Kevät",
+"title": "Matkalla etelään",
+"year": 2010,
+"genre": "indie",
+"country": "FI",
+"listeners": 4594
+},
+{
+"artist": "Pariisin Kevät",
+"title": "Painovoimaa (Korkeushyppääjän rakkaus)",
+"year": 2010,
+"genre": "indie",
+"country": "FI",
+"listeners": 4591
+},
+{
+"artist": "Pariisin Kevät",
+"title": "Kesäyö",
+"year": 2012,
+"genre": "indie",
+"country": "FI",
+"listeners": 4573
+},
+{
+"artist": "Ultra Bra",
+"title": "Minä suojelen sinua kaikelta",
+"year": 1997,
+"genre": "indie",
+"country": "FI",
+"listeners": 4502
+},
+{
+"artist": "Pariisin Kevät",
+"title": "Saari",
+"year": 2011,
+"genre": "indie",
+"country": "FI",
+"listeners": 4415
+},
+{
+"artist": "Zen Café",
+"title": "Aamuisin",
+"year": 2002,
+"genre": "indie",
+"country": "FI",
+"listeners": 4314
+},
+{
+"artist": "Pariisin Kevät",
+"title": "Meteoriitti",
+"year": 2008,
+"genre": "indie",
+"country": "FI",
+"listeners": 4262
+},
+{
+"artist": "Ultra Bra",
+"title": "Sinä lähdit pois",
+"year": 1997,
+"genre": "indie",
+"country": "FI",
+"listeners": 4026
+},
+{
+"artist": "Zen Café",
+"title": "Harri",
+"year": 1999,
+"genre": "indie",
+"country": "FI",
+"listeners": 4010
+},
+{
+"artist": "Egotrippi",
+"title": "Unihiekkaa",
+"year": 1997,
+"genre": "indie",
+"country": "FI",
+"listeners": 3288
+},
+{
+"artist": "Ultra Bra",
+"title": "Vesireittejä",
+"year": 2000,
+"genre": "indie",
+"country": "FI",
+"listeners": 3227
+},
+{
+"artist": "Ultra Bra",
+"title": "Savanni nukahtaa",
+"year": 1997,
+"genre": "indie",
+"country": "FI",
+"listeners": 3132
+},
+{
+"artist": "Egotrippi",
+"title": "Älä koskaan ikinä",
+"year": 2003,
+"genre": "indie",
+"country": "FI",
+"listeners": 3126
+},
+{
+"artist": "22-Pistepirkko",
+"title": "Onion Soup",
+"year": 1998,
+"genre": "indie",
+"country": "FI",
+"listeners": 3017
+},
+{
+"artist": "Ultra Bra",
+"title": "Poika vuoden takaa",
+"year": 2000,
+"genre": "indie",
+"country": "FI",
+"listeners": 3009
+},
+{
+"artist": "Ultra Bra",
+"title": "Tyttöjen välisestä ystävyydestä",
+"year": 1998,
+"genre": "indie",
+"country": "FI",
+"listeners": 2963
+},
+{
+"artist": "22-Pistepirkko",
+"title": "This Time",
+"year": 2001,
+"genre": "indie",
+"country": "FI",
+"listeners": 2228
+},
+{
+"artist": "Egotrippi",
+"title": "Koivuniemen herra",
+"year": 2000,
+"genre": "indie",
+"country": "FI",
+"listeners": 2135
+},
+{
+"artist": "Egotrippi",
+"title": "Rin Tin Tin",
+"year": 2007,
+"genre": "indie",
+"country": "FI",
+"listeners": 2086
+},
+{
+"artist": "22-Pistepirkko",
+"title": "Just a Little Bit More",
+"year": 1994,
+"genre": "indie",
+"country": "FI",
+"listeners": 2051
+},
+{
+"artist": "Egotrippi",
+"title": "Varovasti nyt",
+"year": 2003,
+"genre": "indie",
+"country": "FI",
+"listeners": 1967
+},
+{
+"artist": "22-Pistepirkko",
+"title": "Don't Say I'm So Evil",
+"year": 1992,
+"genre": "indie",
+"country": "FI",
+"listeners": 1820
+},
+{
+"artist": "22-Pistepirkko",
+"title": "Sad Lake City",
+"year": 1998,
+"genre": "indie",
+"country": "FI",
+"listeners": 1815
+},
+{
+"artist": "Maustetytöt",
+"title": "Syntynyt suruun ja puettu pettymyksin",
+"year": 2020,
+"genre": "indie",
+"country": "FI",
+"listeners": 209
+},
+{
+"artist": "Maustetytöt",
+"title": "Tein kai lottorivini väärin",
+"year": 2019,
+"genre": "indie",
+"country": "FI",
+"listeners": 176
+},
+{
+"artist": "Maustetytöt",
+"title": "Jos mulla ei ois sua, mulla ei ois mitään",
+"year": 2019,
+"genre": "indie",
+"country": "FI",
+"listeners": 133
+},
+{
+"artist": "Maustetytöt",
+"title": "Eivät enkelitkään ilman siipiä lennä",
+"year": 2020,
+"genre": "indie",
+"country": "FI",
+"listeners": 120
+},
+{
+"artist": "Maustetytöt",
+"title": "Viidestoista päivä",
+"year": 2019,
+"genre": "indie",
+"country": "FI",
+"listeners": 106
+},
+{
+"artist": "Maustetytöt",
+"title": "Ne tulivat isäni maalle",
+"year": 2020,
+"genre": "indie",
+"country": "FI",
+"listeners": 97
+},
+{
 "artist": "Hector",
 "title": "Lumi teki enkelin eteiseen",
 "year": 1973,
@@ -33344,60 +34784,12 @@
 "listeners": 295138
 },
 {
-"artist": "Radiohead",
-"title": "Karma Police",
-"year": 1997,
-"genre": "rock",
-"country": "GB",
-"listeners": 283512
-},
-{
-"artist": "Oasis",
-"title": "Wonderwall",
-"year": 1995,
-"genre": "rock",
-"country": "GB",
-"listeners": 263712
-},
-{
-"artist": "Radiohead",
-"title": "Paranoid Android",
-"year": 1997,
-"genre": "rock",
-"country": "GB",
-"listeners": 260301
-},
-{
-"artist": "The Killers",
-"title": "Mr. Brightside",
-"year": 2003,
-"genre": "rock",
-"country": "US",
-"listeners": 258874
-},
-{
 "artist": "Nirvana",
 "title": "Lithium",
 "year": 1991,
 "genre": "rock",
 "country": "US",
 "listeners": 258030
-},
-{
-"artist": "The White Stripes",
-"title": "Seven Nation Army",
-"year": 2003,
-"genre": "rock",
-"country": "US",
-"listeners": 249915
-},
-{
-"artist": "Radiohead",
-"title": "No Surprises",
-"year": 1997,
-"genre": "rock",
-"country": "GB",
-"listeners": 248803
 },
 {
 "artist": "Red Hot Chili Peppers",
@@ -33424,22 +34816,6 @@
 "listeners": 238053
 },
 {
-"artist": "Franz Ferdinand",
-"title": "Take Me Out",
-"year": 2003,
-"genre": "rock",
-"country": "GB",
-"listeners": 237177
-},
-{
-"artist": "The Killers",
-"title": "Somebody Told Me",
-"year": 2004,
-"genre": "rock",
-"country": "US",
-"listeners": 236998
-},
-{
 "artist": "Muse",
 "title": "Starlight",
 "year": 2006,
@@ -33454,22 +34830,6 @@
 "genre": "rock",
 "country": "US",
 "listeners": 230176
-},
-{
-"artist": "Blur",
-"title": "Song 2",
-"year": 1997,
-"genre": "rock",
-"country": "GB",
-"listeners": 228174
-},
-{
-"artist": "Radiohead",
-"title": "Creep",
-"year": 1992,
-"genre": "rock",
-"country": "GB",
-"listeners": 226709
 },
 {
 "artist": "Red Hot Chili Peppers",
@@ -33496,28 +34856,12 @@
 "listeners": 218262
 },
 {
-"artist": "Florence + the Machine",
-"title": "Dog Days Are Over",
-"year": 2008,
-"genre": "rock",
-"country": "",
-"listeners": 216931
-},
-{
 "artist": "Nirvana",
 "title": "Polly",
 "year": 1991,
 "genre": "rock",
 "country": "US",
 "listeners": 216587
-},
-{
-"artist": "Kings of Leon",
-"title": "Sex on Fire",
-"year": 2008,
-"genre": "rock",
-"country": "US",
-"listeners": 214861
 },
 {
 "artist": "Nirvana",
@@ -33528,28 +34872,12 @@
 "listeners": 212962
 },
 {
-"artist": "Radiohead",
-"title": "Airbag",
-"year": 1997,
-"genre": "rock",
-"country": "GB",
-"listeners": 212464
-},
-{
 "artist": "Muse",
 "title": "Hysteria",
 "year": 2003,
 "genre": "rock",
 "country": "GB",
 "listeners": 211798
-},
-{
-"artist": "Radiohead",
-"title": "Fake Plastic Trees",
-"year": 1994,
-"genre": "rock",
-"country": "GB",
-"listeners": 211501
 },
 {
 "artist": "Queen",
@@ -33560,14 +34888,6 @@
 "listeners": 210720
 },
 {
-"artist": "Arctic Monkeys",
-"title": "I Bet You Look Good on the Dancefloor",
-"year": 2004,
-"genre": "rock",
-"country": "GB",
-"listeners": 210433
-},
-{
 "artist": "Nirvana",
 "title": "About a Girl",
 "year": 1989,
@@ -33576,28 +34896,12 @@
 "listeners": 208897
 },
 {
-"artist": "Pixies",
-"title": "Where Is My Mind?",
-"year": 1988,
-"genre": "rock",
-"country": "US",
-"listeners": 207912
-},
-{
 "artist": "Nirvana",
 "title": "Rape Me",
 "year": 1993,
 "genre": "rock",
 "country": "US",
 "listeners": 205908
-},
-{
-"artist": "Joy Division",
-"title": "Love Will Tear Us Apart",
-"year": 1980,
-"genre": "rock",
-"country": "GB",
-"listeners": 203995
 },
 {
 "artist": "Foo Fighters",
@@ -33656,14 +34960,6 @@
 "listeners": 194179
 },
 {
-"artist": "The Smiths",
-"title": "There Is a Light That Never Goes Out",
-"year": 1986,
-"genre": "rock",
-"country": "GB",
-"listeners": 192615
-},
-{
 "artist": "Nirvana",
 "title": "Dumb",
 "year": 1993,
@@ -33686,30 +34982,6 @@
 "genre": "rock",
 "country": "GB",
 "listeners": 190433
-},
-{
-"artist": "The Killers",
-"title": "Smile Like You Mean It",
-"year": 2003,
-"genre": "rock",
-"country": "US",
-"listeners": 190151
-},
-{
-"artist": "The Killers",
-"title": "All These Things That I’ve Done",
-"year": 2004,
-"genre": "rock",
-"country": "US",
-"listeners": 190037
-},
-{
-"artist": "The Killers",
-"title": "When You Were Young",
-"year": 2006,
-"genre": "rock",
-"country": "US",
-"listeners": 189368
 },
 {
 "artist": "R.E.M.",
@@ -33744,52 +35016,12 @@
 "listeners": 187543
 },
 {
-"artist": "Oasis",
-"title": "Don’t Look Back in Anger",
-"year": 1995,
-"genre": "rock",
-"country": "GB",
-"listeners": 183250
-},
-{
 "artist": "Queen",
 "title": "Another One Bites the Dust",
 "year": 1980,
 "genre": "rock",
 "country": "GB",
 "listeners": 183211
-},
-{
-"artist": "Arctic Monkeys",
-"title": "Mardy Bum",
-"year": 2004,
-"genre": "rock",
-"country": "GB",
-"listeners": 182815
-},
-{
-"artist": "Arctic Monkeys",
-"title": "When the Sun Goes Down",
-"year": 2004,
-"genre": "rock",
-"country": "GB",
-"listeners": 181729
-},
-{
-"artist": "The Strokes",
-"title": "Someday",
-"year": 2001,
-"genre": "rock",
-"country": "US",
-"listeners": 181310
-},
-{
-"artist": "Florence + the Machine",
-"title": "You’ve Got the Love",
-"year": 2008,
-"genre": "rock",
-"country": "",
-"listeners": 180662
 },
 {
 "artist": "Led Zeppelin",
@@ -33800,36 +35032,12 @@
 "listeners": 180249
 },
 {
-"artist": "Arctic Monkeys",
-"title": "Fake Tales of San Francisco",
-"year": 2004,
-"genre": "rock",
-"country": "GB",
-"listeners": 179978
-},
-{
 "artist": "Foo Fighters",
 "title": "Best of You",
 "year": 2005,
 "genre": "rock",
 "country": "US",
 "listeners": 178837
-},
-{
-"artist": "The Strokes",
-"title": "Reptilia",
-"year": 2003,
-"genre": "rock",
-"country": "US",
-"listeners": 178226
-},
-{
-"artist": "The Cure",
-"title": "Friday I’m in Love",
-"year": 1992,
-"genre": "rock",
-"country": "GB",
-"listeners": 177285
 },
 {
 "artist": "Bob Dylan",
@@ -33848,14 +35056,6 @@
 "listeners": 174014
 },
 {
-"artist": "Arctic Monkeys",
-"title": "Dancing Shoes",
-"year": 2004,
-"genre": "rock",
-"country": "GB",
-"listeners": 173195
-},
-{
 "artist": "The Smashing Pumpkins",
 "title": "1979",
 "year": 1995,
@@ -33870,22 +35070,6 @@
 "genre": "rock",
 "country": "IE",
 "listeners": 172453
-},
-{
-"artist": "Arctic Monkeys",
-"title": "Fluorescent Adolescent",
-"year": 2007,
-"genre": "rock",
-"country": "GB",
-"listeners": 171779
-},
-{
-"artist": "Florence + the Machine",
-"title": "Kiss With a Fist",
-"year": 2008,
-"genre": "rock",
-"country": "",
-"listeners": 171326
 },
 {
 "artist": "Muse",
@@ -33936,14 +35120,6 @@
 "listeners": 167843
 },
 {
-"artist": "The Black Keys",
-"title": "Tighten Up",
-"year": 2010,
-"genre": "rock",
-"country": "US",
-"listeners": 167567
-},
-{
 "artist": "U2",
 "title": "With or Without You",
 "year": 1987,
@@ -33958,54 +35134,6 @@
 "genre": "rock",
 "country": "GB",
 "listeners": 167292
-},
-{
-"artist": "The Cure",
-"title": "Lullaby",
-"year": 1989,
-"genre": "rock",
-"country": "GB",
-"listeners": 165497
-},
-{
-"artist": "The Killers",
-"title": "Jenny Was a Friend of Mine",
-"year": 2004,
-"genre": "rock",
-"country": "US",
-"listeners": 165340
-},
-{
-"artist": "The Smiths",
-"title": "This Charming Man",
-"year": 1983,
-"genre": "rock",
-"country": "GB",
-"listeners": 165179
-},
-{
-"artist": "Arcade Fire",
-"title": "Rebellion (Lies)",
-"year": 2004,
-"genre": "rock",
-"country": "CA",
-"listeners": 164742
-},
-{
-"artist": "Florence + the Machine",
-"title": "Rabbit Heart (Raise It Up)",
-"year": 2008,
-"genre": "rock",
-"country": "",
-"listeners": 163430
-},
-{
-"artist": "Snow Patrol",
-"title": "Chasing Cars",
-"year": 2006,
-"genre": "rock",
-"country": "GB",
-"listeners": 162503
 },
 {
 "artist": "Queen",
@@ -34024,28 +35152,12 @@
 "listeners": 162213
 },
 {
-"artist": "Arcade Fire",
-"title": "The Suburbs",
-"year": 2010,
-"genre": "rock",
-"country": "CA",
-"listeners": 161853
-},
-{
 "artist": "The Rolling Stones",
 "title": "Sympathy for the Devil",
 "year": 1973,
 "genre": "rock",
 "country": "GB",
 "listeners": 160919
-},
-{
-"artist": "Florence + the Machine",
-"title": "Cosmic Love",
-"year": 2009,
-"genre": "rock",
-"country": "",
-"listeners": 160205
 },
 {
 "artist": "Queen",
@@ -34080,14 +35192,6 @@
 "listeners": 158025
 },
 {
-"artist": "The Strokes",
-"title": "The Modern Age",
-"year": 2001,
-"genre": "rock",
-"country": "US",
-"listeners": 156656
-},
-{
 "artist": "The Smashing Pumpkins",
 "title": "Tonight, Tonight",
 "year": 1995,
@@ -34102,14 +35206,6 @@
 "genre": "rock",
 "country": "US",
 "listeners": 156300
-},
-{
-"artist": "The Strokes",
-"title": "Is This It",
-"year": 2001,
-"genre": "rock",
-"country": "US",
-"listeners": 156035
 },
 {
 "artist": "The Doors",
@@ -34128,28 +35224,12 @@
 "listeners": 154620
 },
 {
-"artist": "Arcade Fire",
-"title": "No Cars Go",
-"year": 2003,
-"genre": "rock",
-"country": "CA",
-"listeners": 153980
-},
-{
 "artist": "The Police",
 "title": "Every Breath You Take",
 "year": 1983,
 "genre": "rock",
 "country": "GB",
 "listeners": 153054
-},
-{
-"artist": "Beck",
-"title": "Loser",
-"year": 1993,
-"genre": "rock",
-"country": "US",
-"listeners": 152746
 },
 {
 "artist": "Led Zeppelin",
@@ -34174,30 +35254,6 @@
 "genre": "rock",
 "country": "",
 "listeners": 151390
-},
-{
-"artist": "Arcade Fire",
-"title": "Keep the Car Running",
-"year": 2007,
-"genre": "rock",
-"country": "CA",
-"listeners": 151138
-},
-{
-"artist": "Kings of Leon",
-"title": "Revelry",
-"year": 2008,
-"genre": "rock",
-"country": "US",
-"listeners": 151118
-},
-{
-"artist": "The Strokes",
-"title": "Hard to Explain",
-"year": 2001,
-"genre": "rock",
-"country": "US",
-"listeners": 151051
 },
 {
 "artist": "The Who",
@@ -34240,36 +35296,12 @@
 "listeners": 149986
 },
 {
-"artist": "Arcade Fire",
-"title": "Neighborhood #1 (Tunnels)",
-"year": 2004,
-"genre": "rock",
-"country": "CA",
-"listeners": 149587
-},
-{
-"artist": "Kings of Leon",
-"title": "Manhattan",
-"year": 2008,
-"genre": "rock",
-"country": "US",
-"listeners": 149525
-},
-{
 "artist": "Soundgarden",
 "title": "Black Hole Sun",
 "year": 1994,
 "genre": "rock",
 "country": "US",
 "listeners": 149417
-},
-{
-"artist": "Kings of Leon",
-"title": "Notion",
-"year": 2008,
-"genre": "rock",
-"country": "US",
-"listeners": 149085
 },
 {
 "artist": "The Smashing Pumpkins",
@@ -34280,44 +35312,12 @@
 "listeners": 148275
 },
 {
-"artist": "Pixies",
-"title": "Here Comes Your Man",
-"year": 1989,
-"genre": "rock",
-"country": "US",
-"listeners": 148114
-},
-{
 "artist": "Led Zeppelin",
 "title": "Kashmir",
 "year": 1975,
 "genre": "rock",
 "country": "GB",
 "listeners": 148080
-},
-{
-"artist": "Florence + the Machine",
-"title": "Howl",
-"year": 2009,
-"genre": "rock",
-"country": "",
-"listeners": 147677
-},
-{
-"artist": "Arcade Fire",
-"title": "Ready to Start",
-"year": 2010,
-"genre": "rock",
-"country": "CA",
-"listeners": 147306
-},
-{
-"artist": "The Cure",
-"title": "Just Like Heaven",
-"year": 1987,
-"genre": "rock",
-"country": "GB",
-"listeners": 146937
 },
 {
 "artist": "David Bowie",
@@ -34328,28 +35328,12 @@
 "listeners": 146195
 },
 {
-"artist": "Pixies",
-"title": "Monkey Gone to Heaven",
-"year": 1989,
-"genre": "rock",
-"country": "US",
-"listeners": 146064
-},
-{
 "artist": "Deep Purple",
 "title": "Smoke on the Water",
 "year": 1972,
 "genre": "rock",
 "country": "GB",
 "listeners": 145812
-},
-{
-"artist": "The White Stripes",
-"title": "Fell in Love With a Girl",
-"year": 2001,
-"genre": "rock",
-"country": "US",
-"listeners": 144884
 },
 {
 "artist": "Led Zeppelin",
@@ -34384,44 +35368,12 @@
 "listeners": 143643
 },
 {
-"artist": "The Black Keys",
-"title": "Everlasting Light",
-"year": 2010,
-"genre": "rock",
-"country": "US",
-"listeners": 143211
-},
-{
 "artist": "The Jimi Hendrix Experience",
 "title": "All Along the Watchtower",
 "year": 1968,
 "genre": "rock",
 "country": "GB",
 "listeners": 143017
-},
-{
-"artist": "The Smiths",
-"title": "How Soon Is Now?",
-"year": 1984,
-"genre": "rock",
-"country": "GB",
-"listeners": 142661
-},
-{
-"artist": "The Smiths",
-"title": "Bigmouth Strikes Again",
-"year": 1986,
-"genre": "rock",
-"country": "GB",
-"listeners": 142657
-},
-{
-"artist": "The White Stripes",
-"title": "The Hardest Button to Button",
-"year": 2003,
-"genre": "rock",
-"country": "US",
-"listeners": 142536
 },
 {
 "artist": "Pearl Jam",
@@ -34440,36 +35392,12 @@
 "listeners": 141637
 },
 {
-"artist": "Joy Division",
-"title": "She’s Lost Control",
-"year": 1979,
-"genre": "rock",
-"country": "GB",
-"listeners": 141600
-},
-{
-"artist": "Franz Ferdinand",
-"title": "This Fire",
-"year": 2003,
-"genre": "rock",
-"country": "GB",
-"listeners": 141422
-},
-{
 "artist": "Led Zeppelin",
 "title": "Communication Breakdown",
 "year": 1969,
 "genre": "rock",
 "country": "GB",
 "listeners": 141179
-},
-{
-"artist": "The Strokes",
-"title": "12:51",
-"year": 2003,
-"genre": "rock",
-"country": "US",
-"listeners": 140551
 },
 {
 "artist": "The Rolling Stones",
@@ -34480,14 +35408,6 @@
 "listeners": 140323
 },
 {
-"artist": "The Black Keys",
-"title": "Lonely Boy",
-"year": 2011,
-"genre": "rock",
-"country": "US",
-"listeners": 139798
-},
-{
 "artist": "Dire Straits",
 "title": "Sultans of Swing",
 "year": 1978,
@@ -34496,44 +35416,12 @@
 "listeners": 139245
 },
 {
-"artist": "The White Stripes",
-"title": "Blue Orchid",
-"year": 2005,
-"genre": "rock",
-"country": "US",
-"listeners": 139089
-},
-{
 "artist": "The Police",
 "title": "Roxanne",
 "year": 1978,
 "genre": "rock",
 "country": "GB",
 "listeners": 139073
-},
-{
-"artist": "Franz Ferdinand",
-"title": "Do You Want To",
-"year": 2005,
-"genre": "rock",
-"country": "GB",
-"listeners": 138999
-},
-{
-"artist": "The Cure",
-"title": "Close to Me",
-"year": 1985,
-"genre": "rock",
-"country": "GB",
-"listeners": 138833
-},
-{
-"artist": "Kings of Leon",
-"title": "Be Somebody",
-"year": 2008,
-"genre": "rock",
-"country": "US",
-"listeners": 138490
 },
 {
 "artist": "Queen",
@@ -34576,28 +35464,12 @@
 "listeners": 136804
 },
 {
-"artist": "Kings of Leon",
-"title": "I Want You",
-"year": 2008,
-"genre": "rock",
-"country": "US",
-"listeners": 136664
-},
-{
 "artist": "Queen",
 "title": "You’re My Best Friend",
 "year": 1975,
 "genre": "rock",
 "country": "GB",
 "listeners": 136201
-},
-{
-"artist": "The White Stripes",
-"title": "Icky Thump",
-"year": 2007,
-"genre": "rock",
-"country": "US",
-"listeners": 136166
 },
 {
 "artist": "U2",
@@ -34616,14 +35488,6 @@
 "listeners": 135483
 },
 {
-"artist": "Joy Division",
-"title": "Disorder",
-"year": 1979,
-"genre": "rock",
-"country": "GB",
-"listeners": 135365
-},
-{
 "artist": "David Bowie",
 "title": "Starman",
 "year": 1972,
@@ -34640,28 +35504,12 @@
 "listeners": 134856
 },
 {
-"artist": "Placebo",
-"title": "The Bitter End",
-"year": 2003,
-"genre": "rock",
-"country": "GB",
-"listeners": 134472
-},
-{
 "artist": "Bon Jovi",
 "title": "Livin’ on a Prayer",
 "year": 1986,
 "genre": "rock",
 "country": "US",
 "listeners": 134046
-},
-{
-"artist": "Pixies",
-"title": "Debaser",
-"year": 1989,
-"genre": "rock",
-"country": "US",
-"listeners": 133811
 },
 {
 "artist": "Led Zeppelin",
@@ -34720,14 +35568,6 @@
 "listeners": 132166
 },
 {
-"artist": "The Black Keys",
-"title": "Next Girl",
-"year": 2010,
-"genre": "rock",
-"country": "US",
-"listeners": 131991
-},
-{
 "artist": "Led Zeppelin",
 "title": "Heartbreaker",
 "year": 1969,
@@ -34744,36 +35584,12 @@
 "listeners": 131549
 },
 {
-"artist": "Joy Division",
-"title": "Transmission",
-"year": 1979,
-"genre": "rock",
-"country": "GB",
-"listeners": 131532
-},
-{
 "artist": "Queen",
 "title": "I Want to Break Free",
 "year": 1984,
 "genre": "rock",
 "country": "GB",
 "listeners": 130969
-},
-{
-"artist": "Joy Division",
-"title": "Shadowplay",
-"year": 1979,
-"genre": "rock",
-"country": "GB",
-"listeners": 130053
-},
-{
-"artist": "The Black Keys",
-"title": "Howlin’ for You",
-"year": 2010,
-"genre": "rock",
-"country": "US",
-"listeners": 129555
 },
 {
 "artist": "The Rolling Stones",
@@ -34792,28 +35608,12 @@
 "listeners": 129417
 },
 {
-"artist": "The Cure",
-"title": "Pictures of You",
-"year": 1989,
-"genre": "rock",
-"country": "GB",
-"listeners": 128782
-},
-{
 "artist": "AC/DC",
 "title": "Thunderstruck",
 "year": 1990,
 "genre": "rock",
 "country": "AU",
 "listeners": 128698
-},
-{
-"artist": "Franz Ferdinand",
-"title": "Jacqueline",
-"year": 2003,
-"genre": "rock",
-"country": "GB",
-"listeners": 128205
 },
 {
 "artist": "The Rolling Stones",
@@ -34830,38 +35630,6 @@
 "genre": "rock",
 "country": "US",
 "listeners": 126934
-},
-{
-"artist": "Blur",
-"title": "Girls & Boys",
-"year": 1994,
-"genre": "rock",
-"country": "GB",
-"listeners": 126848
-},
-{
-"artist": "Placebo",
-"title": "Pure Morning",
-"year": 1998,
-"genre": "rock",
-"country": "GB",
-"listeners": 126819
-},
-{
-"artist": "Blur",
-"title": "Coffee & TV",
-"year": 1999,
-"genre": "rock",
-"country": "GB",
-"listeners": 126409
-},
-{
-"artist": "The Smiths",
-"title": "The Boy with the Thorn in His Side",
-"year": 1985,
-"genre": "rock",
-"country": "GB",
-"listeners": 126164
 },
 {
 "artist": "David Bowie",
@@ -34896,28 +35664,12 @@
 "listeners": 125275
 },
 {
-"artist": "The White Stripes",
-"title": "Black Math",
-"year": 2003,
-"genre": "rock",
-"country": "US",
-"listeners": 125183
-},
-{
 "artist": "Weezer",
 "title": "Island in the Sun",
 "year": 2001,
 "genre": "rock",
 "country": "US",
 "listeners": 125058
-},
-{
-"artist": "Franz Ferdinand",
-"title": "No You Girls",
-"year": 2009,
-"genre": "rock",
-"country": "GB",
-"listeners": 124970
 },
 {
 "artist": "The Smashing Pumpkins",
@@ -34992,14 +35744,6 @@
 "listeners": 123502
 },
 {
-"artist": "Franz Ferdinand",
-"title": "Tell Her Tonight",
-"year": 2003,
-"genre": "rock",
-"country": "GB",
-"listeners": 123077
-},
-{
 "artist": "U2",
 "title": "Beautiful Day",
 "year": 2000,
@@ -35008,36 +35752,12 @@
 "listeners": 122816
 },
 {
-"artist": "The Smiths",
-"title": "Hand in Glove",
-"year": 1983,
-"genre": "rock",
-"country": "GB",
-"listeners": 122808
-},
-{
 "artist": "The Cranberries",
 "title": "Linger",
 "year": 1990,
 "genre": "rock",
 "country": "IE",
 "listeners": 122800
-},
-{
-"artist": "The Verve",
-"title": "Bitter Sweet Symphony",
-"year": 1997,
-"genre": "rock",
-"country": "GB",
-"listeners": 122690
-},
-{
-"artist": "Pixies",
-"title": "Hey",
-"year": 1989,
-"genre": "rock",
-"country": "US",
-"listeners": 122668
 },
 {
 "artist": "Queen",
@@ -35054,14 +35774,6 @@
 "genre": "rock",
 "country": "",
 "listeners": 122353
-},
-{
-"artist": "Snow Patrol",
-"title": "Run",
-"year": 2003,
-"genre": "rock",
-"country": "GB",
-"listeners": 122194
 },
 {
 "artist": "Dire Straits",
@@ -35144,30 +35856,6 @@
 "listeners": 117086
 },
 {
-"artist": "Pixies",
-"title": "Wave of Mutilation",
-"year": 1989,
-"genre": "rock",
-"country": "US",
-"listeners": 116936
-},
-{
-"artist": "Joy Division",
-"title": "New Dawn Fades",
-"year": 1979,
-"genre": "rock",
-"country": "GB",
-"listeners": 116678
-},
-{
-"artist": "Oasis",
-"title": "Some Might Say",
-"year": 1995,
-"genre": "rock",
-"country": "GB",
-"listeners": 116435
-},
-{
 "artist": "The Velvet Underground",
 "title": "Heroin",
 "year": 1966,
@@ -35232,30 +35920,6 @@
 "listeners": 115309
 },
 {
-"artist": "Oasis",
-"title": "Morning Glory",
-"year": 1995,
-"genre": "rock",
-"country": "GB",
-"listeners": 115219
-},
-{
-"artist": "The Black Keys",
-"title": "The Only One",
-"year": 2010,
-"genre": "rock",
-"country": "US",
-"listeners": 114911
-},
-{
-"artist": "Snow Patrol",
-"title": "Open Your Eyes",
-"year": 2006,
-"genre": "rock",
-"country": "GB",
-"listeners": 114861
-},
-{
 "artist": "Fall Out Boy",
 "title": "Dance, Dance",
 "year": 2005,
@@ -35264,28 +35928,12 @@
 "listeners": 114703
 },
 {
-"artist": "Blur",
-"title": "Parklife",
-"year": 1994,
-"genre": "rock",
-"country": "GB",
-"listeners": 114570
-},
-{
 "artist": "Fleetwood Mac",
 "title": "Dreams",
 "year": 1977,
 "genre": "rock",
 "country": "GB",
 "listeners": 113293
-},
-{
-"artist": "The Cure",
-"title": "A Forest",
-"year": 1980,
-"genre": "rock",
-"country": "GB",
-"listeners": 113276
 },
 {
 "artist": "Papa Roach",
@@ -35304,28 +35952,12 @@
 "listeners": 111958
 },
 {
-"artist": "Placebo",
-"title": "Every You Every Me",
-"year": 1998,
-"genre": "rock",
-"country": "GB",
-"listeners": 111913
-},
-{
 "artist": "Toto",
 "title": "Africa",
 "year": 1982,
 "genre": "rock",
 "country": "US",
 "listeners": 111754
-},
-{
-"artist": "Blur",
-"title": "Beetlebum",
-"year": 1997,
-"genre": "rock",
-"country": "GB",
-"listeners": 111733
 },
 {
 "artist": "AC/DC",
@@ -35342,14 +35974,6 @@
 "genre": "rock",
 "country": "US",
 "listeners": 110775
-},
-{
-"artist": "The Hives",
-"title": "Hate to Say I Told You So",
-"year": 2000,
-"genre": "rock",
-"country": "SE",
-"listeners": 110686
 },
 {
 "artist": "Iggy Pop",
@@ -35406,14 +36030,6 @@
 "genre": "rock",
 "country": "GB",
 "listeners": 108452
-},
-{
-"artist": "Placebo",
-"title": "Song to Say Goodbye",
-"year": 2006,
-"genre": "rock",
-"country": "GB",
-"listeners": 108354
 },
 {
 "artist": "Van Halen",
@@ -35480,14 +36096,6 @@
 "listeners": 105975
 },
 {
-"artist": "Oasis",
-"title": "Roll With It",
-"year": 1995,
-"genre": "rock",
-"country": "GB",
-"listeners": 105706
-},
-{
 "artist": "U2",
 "title": "Vertigo",
 "year": 2002,
@@ -35510,14 +36118,6 @@
 "genre": "rock",
 "country": "IE",
 "listeners": 105373
-},
-{
-"artist": "Oasis",
-"title": "Supersonic",
-"year": 1994,
-"genre": "rock",
-"country": "GB",
-"listeners": 105317
 },
 {
 "artist": "Bob Dylan",
@@ -35550,22 +36150,6 @@
 "genre": "rock",
 "country": "US",
 "listeners": 104689
-},
-{
-"artist": "Placebo",
-"title": "Running Up That Hill",
-"year": 2003,
-"genre": "rock",
-"country": "GB",
-"listeners": 104630
-},
-{
-"artist": "Placebo",
-"title": "Infra‐Red",
-"year": 2006,
-"genre": "rock",
-"country": "GB",
-"listeners": 104452
 },
 {
 "artist": "U2",
@@ -35720,22 +36304,6 @@
 "listeners": 98811
 },
 {
-"artist": "Beck",
-"title": "Girl",
-"year": 2005,
-"genre": "rock",
-"country": "US",
-"listeners": 98474
-},
-{
-"artist": "Snow Patrol",
-"title": "Shut Your Eyes",
-"year": 2006,
-"genre": "rock",
-"country": "GB",
-"listeners": 98462
-},
-{
 "artist": "Elvis Presley",
 "title": "Jailhouse Rock",
 "year": 1957,
@@ -35766,14 +36334,6 @@
 "genre": "rock",
 "country": "US",
 "listeners": 97654
-},
-{
-"artist": "Beck",
-"title": "E‐Pro",
-"year": 2005,
-"genre": "rock",
-"country": "US",
-"listeners": 97052
 },
 {
 "artist": "David Bowie",
@@ -35816,14 +36376,6 @@
 "listeners": 95534
 },
 {
-"artist": "Snow Patrol",
-"title": "Hands Open",
-"year": 2006,
-"genre": "rock",
-"country": "GB",
-"listeners": 95487
-},
-{
 "artist": "The Who",
 "title": "I Can See for Miles",
 "year": 1967,
@@ -35854,14 +36406,6 @@
 "genre": "rock",
 "country": "GB",
 "listeners": 94680
-},
-{
-"artist": "Snow Patrol",
-"title": "Set the Fire to the Third Bar",
-"year": 2006,
-"genre": "rock",
-"country": "GB",
-"listeners": 94444
 },
 {
 "artist": "The Kinks",
@@ -35944,14 +36488,6 @@
 "listeners": 91862
 },
 {
-"artist": "Beck",
-"title": "Devils Haircut",
-"year": 1996,
-"genre": "rock",
-"country": "US",
-"listeners": 91862
-},
-{
 "artist": "David Bowie",
 "title": "The Jean Genie",
 "year": 1972,
@@ -35974,14 +36510,6 @@
 "genre": "rock",
 "country": "CA",
 "listeners": 91616
-},
-{
-"artist": "Blur",
-"title": "Country House",
-"year": 1995,
-"genre": "rock",
-"country": "GB",
-"listeners": 91537
 },
 {
 "artist": "Fleetwood Mac",
@@ -36062,14 +36590,6 @@
 "genre": "rock",
 "country": "US",
 "listeners": 88970
-},
-{
-"artist": "The Hives",
-"title": "Tick Tick Boom",
-"year": 2007,
-"genre": "rock",
-"country": "SE",
-"listeners": 88756
 },
 {
 "artist": "Panic! at the Disco",
@@ -36232,14 +36752,6 @@
 "listeners": 84593
 },
 {
-"artist": "The Verve",
-"title": "The Drugs Don’t Work",
-"year": 1997,
-"genre": "rock",
-"country": "GB",
-"listeners": 84577
-},
-{
 "artist": "Elvis Presley",
 "title": "Suspicious Minds",
 "year": 1969,
@@ -36254,22 +36766,6 @@
 "genre": "rock",
 "country": "US",
 "listeners": 84413
-},
-{
-"artist": "Beck",
-"title": "Lost Cause",
-"year": 2002,
-"genre": "rock",
-"country": "US",
-"listeners": 84271
-},
-{
-"artist": "The Verve",
-"title": "Lucky Man",
-"year": 1997,
-"genre": "rock",
-"country": "GB",
-"listeners": 84152
 },
 {
 "artist": "R.E.M.",
@@ -36368,28 +36864,12 @@
 "listeners": 81179
 },
 {
-"artist": "Tame Impala",
-"title": "Feels Like We Only Go Backwards",
-"year": 2012,
-"genre": "rock",
-"country": "AU",
-"listeners": 81096
-},
-{
 "artist": "Thin Lizzy",
 "title": "The Boys Are Back in Town",
 "year": 1976,
 "genre": "rock",
 "country": "IE",
 "listeners": 80311
-},
-{
-"artist": "Beck",
-"title": "Where It’s At",
-"year": 1995,
-"genre": "rock",
-"country": "US",
-"listeners": 80145
 },
 {
 "artist": "Nickelback",
@@ -36416,14 +36896,6 @@
 "listeners": 78989
 },
 {
-"artist": "The Verve",
-"title": "Sonnet",
-"year": 1997,
-"genre": "rock",
-"country": "GB",
-"listeners": 78664
-},
-{
 "artist": "Billy Idol",
 "title": "Rebel Yell",
 "year": 1983,
@@ -36440,28 +36912,12 @@
 "listeners": 78372
 },
 {
-"artist": "The Hives",
-"title": "Walk Idiot Walk",
-"year": 2004,
-"genre": "rock",
-"country": "SE",
-"listeners": 78367
-},
-{
 "artist": "The Jimi Hendrix Experience",
 "title": "Castles Made of Sand",
 "year": 1967,
 "genre": "rock",
 "country": "GB",
 "listeners": 78077
-},
-{
-"artist": "Tame Impala",
-"title": "Elephant",
-"year": 2012,
-"genre": "rock",
-"country": "AU",
-"listeners": 78015
 },
 {
 "artist": "Elvis Presley",
@@ -36720,14 +37176,6 @@
 "listeners": 71412
 },
 {
-"artist": "Tame Impala",
-"title": "Solitude Is Bliss",
-"year": 2010,
-"genre": "rock",
-"country": "AU",
-"listeners": 71038
-},
-{
 "artist": "Fall Out Boy",
 "title": "I Don’t Care",
 "year": 2008,
@@ -36768,14 +37216,6 @@
 "listeners": 70225
 },
 {
-"artist": "The Hives",
-"title": "Main Offender",
-"year": 2000,
-"genre": "rock",
-"country": "SE",
-"listeners": 69984
-},
-{
 "artist": "Bon Jovi",
 "title": "Always",
 "year": 1994,
@@ -36798,14 +37238,6 @@
 "genre": "rock",
 "country": "GB",
 "listeners": 68965
-},
-{
-"artist": "Tame Impala",
-"title": "Apocalypse Dreams",
-"year": 2012,
-"genre": "rock",
-"country": "AU",
-"listeners": 68758
 },
 {
 "artist": "The Byrds",
@@ -36888,14 +37320,6 @@
 "listeners": 67038
 },
 {
-"artist": "Tame Impala",
-"title": "Desire Be Desire Go",
-"year": 2008,
-"genre": "rock",
-"country": "AU",
-"listeners": 66412
-},
-{
 "artist": "Van Halen",
 "title": "Panama",
 "year": 1984,
@@ -36934,14 +37358,6 @@
 "genre": "rock",
 "country": "CA",
 "listeners": 64932
-},
-{
-"artist": "Tame Impala",
-"title": "Be Above It",
-"year": 2012,
-"genre": "rock",
-"country": "AU",
-"listeners": 64893
 },
 {
 "artist": "Bruce Springsteen",
@@ -37200,14 +37616,6 @@
 "listeners": 59698
 },
 {
-"artist": "Mando Diao",
-"title": "Dance With Somebody",
-"year": 2009,
-"genre": "rock",
-"country": "SE",
-"listeners": 59136
-},
-{
 "artist": "HIM",
 "title": "Join Me in Death",
 "year": 1999,
@@ -37310,14 +37718,6 @@
 "genre": "rock",
 "country": "GB",
 "listeners": 57467
-},
-{
-"artist": "The Hives",
-"title": "Two‐Timing Touch and Broken Bones",
-"year": 2004,
-"genre": "rock",
-"country": "SE",
-"listeners": 57410
 },
 {
 "artist": "Van Halen",
@@ -37440,14 +37840,6 @@
 "listeners": 54541
 },
 {
-"artist": "The Verve",
-"title": "Love Is Noise",
-"year": 2008,
-"genre": "rock",
-"country": "GB",
-"listeners": 54522
-},
-{
 "artist": "Foreigner",
 "title": "Cold as Ice",
 "year": 1977,
@@ -37470,14 +37862,6 @@
 "genre": "rock",
 "country": "US",
 "listeners": 54003
-},
-{
-"artist": "The Hives",
-"title": "Die, All Right!",
-"year": 2000,
-"genre": "rock",
-"country": "SE",
-"listeners": 53966
 },
 {
 "artist": "T. Rex",
@@ -37680,14 +38064,6 @@
 "listeners": 49659
 },
 {
-"artist": "Pulp",
-"title": "Something Changed",
-"year": 1995,
-"genre": "rock",
-"country": "GB",
-"listeners": 49332
-},
-{
 "artist": "Soundgarden",
 "title": "Rusty Cage",
 "year": 1991,
@@ -37776,28 +38152,12 @@
 "listeners": 47663
 },
 {
-"artist": "Pulp",
-"title": "Sorted for E’s & Wizz",
-"year": 1995,
-"genre": "rock",
-"country": "GB",
-"listeners": 47519
-},
-{
 "artist": "Journey",
 "title": "Open Arms",
 "year": 1981,
 "genre": "rock",
 "country": "US",
 "listeners": 47401
-},
-{
-"artist": "The Verve",
-"title": "Catching the Butterfly",
-"year": 1997,
-"genre": "rock",
-"country": "GB",
-"listeners": 47374
 },
 {
 "artist": "Jefferson Airplane",
@@ -37896,14 +38256,6 @@
 "listeners": 46130
 },
 {
-"artist": "Pulp",
-"title": "Mis‐Shapes",
-"year": 1995,
-"genre": "rock",
-"country": "GB",
-"listeners": 45936
-},
-{
 "artist": "Cream",
 "title": "SWLABR",
 "year": 1967,
@@ -37912,28 +38264,12 @@
 "listeners": 45371
 },
 {
-"artist": "Pulp",
-"title": "Babies",
-"year": 1992,
-"genre": "rock",
-"country": "GB",
-"listeners": 45310
-},
-{
 "artist": "KISS",
 "title": "Beth",
 "year": 1976,
 "genre": "rock",
 "country": "US",
 "listeners": 45224
-},
-{
-"artist": "Pulp",
-"title": "Underwear",
-"year": 1995,
-"genre": "rock",
-"country": "GB",
-"listeners": 44946
 },
 {
 "artist": "HIM",
@@ -37982,14 +38318,6 @@
 "genre": "rock",
 "country": "GB",
 "listeners": 42703
-},
-{
-"artist": "Pulp",
-"title": "Do You Remember the First Time?",
-"year": 1994,
-"genre": "rock",
-"country": "GB",
-"listeners": 42507
 },
 {
 "artist": "Eagles",
@@ -38168,14 +38496,6 @@
 "listeners": 37982
 },
 {
-"artist": "Mando Diao",
-"title": "Down in the Past",
-"year": 2004,
-"genre": "rock",
-"country": "SE",
-"listeners": 37804
-},
-{
 "artist": "Eagles",
 "title": "One of These Nights",
 "year": 1975,
@@ -38296,14 +38616,6 @@
 "listeners": 35707
 },
 {
-"artist": "Mando Diao",
-"title": "Gloria",
-"year": 2009,
-"genre": "rock",
-"country": "SE",
-"listeners": 35558
-},
-{
 "artist": "Bryan Adams",
 "title": "Please Forgive Me",
 "year": 1993,
@@ -38374,14 +38686,6 @@
 "genre": "rock",
 "country": "US",
 "listeners": 34226
-},
-{
-"artist": "Mando Diao",
-"title": "God Knows",
-"year": 2004,
-"genre": "rock",
-"country": "SE",
-"listeners": 34006
 },
 {
 "artist": "Foreigner",
@@ -38568,14 +38872,6 @@
 "listeners": 30689
 },
 {
-"artist": "Mando Diao",
-"title": "Sheepdog",
-"year": 2002,
-"genre": "rock",
-"country": "SE",
-"listeners": 30515
-},
-{
 "artist": "Buddy Holly",
 "title": "That’ll Be the Day",
 "year": 1961,
@@ -38662,14 +38958,6 @@
 "genre": "rock",
 "country": "SE",
 "listeners": 29516
-},
-{
-"artist": "Mando Diao",
-"title": "Long Before Rock ’n’ Roll",
-"year": 2006,
-"genre": "rock",
-"country": "SE",
-"listeners": 29458
 },
 {
 "artist": "Jerry Lee Lewis",
@@ -39456,14 +39744,6 @@
 "listeners": 7401
 },
 {
-"artist": "Zen Café",
-"title": "Todella kaunis",
-"year": 1998,
-"genre": "rock",
-"country": "FI",
-"listeners": 7209
-},
-{
 "artist": "Sweet",
 "title": "Wig‐Wam Bam",
 "year": 1972,
@@ -39518,14 +39798,6 @@
 "genre": "rock",
 "country": "FI",
 "listeners": 6660
-},
-{
-"artist": "Pariisin Kevät",
-"title": "Tämän kylän poikii",
-"year": 2010,
-"genre": "rock",
-"country": "FI",
-"listeners": 6524
 },
 {
 "artist": "Negative",
@@ -39600,14 +39872,6 @@
 "listeners": 6050
 },
 {
-"artist": "22-Pistepirkko",
-"title": "Birdy",
-"year": 1992,
-"genre": "rock",
-"country": "FI",
-"listeners": 5926
-},
-{
 "artist": "Lovex",
 "title": "Guardian Angel",
 "year": 2006,
@@ -39632,28 +39896,12 @@
 "listeners": 5520
 },
 {
-"artist": "Zen Café",
-"title": "Mies jonka ympäriltä tuolit viedään",
-"year": 2001,
-"genre": "rock",
-"country": "FI",
-"listeners": 5393
-},
-{
 "artist": "Hurriganes",
 "title": "I Will Stay",
 "year": 1974,
 "genre": "rock",
 "country": "FI",
 "listeners": 5314
-},
-{
-"artist": "Egotrippi",
-"title": "Matkustaja",
-"year": 2004,
-"genre": "rock",
-"country": "FI",
-"listeners": 5311
 },
 {
 "artist": "Bill Haley & His Comets",
@@ -39686,14 +39934,6 @@
 "genre": "rock",
 "country": "IE",
 "listeners": 4995
-},
-{
-"artist": "Zen Café",
-"title": "Piha ilman sadettajaa",
-"year": 2003,
-"genre": "rock",
-"country": "FI",
-"listeners": 4904
 },
 {
 "artist": "Tehosekoitin",
@@ -39760,14 +40000,6 @@
 "listeners": 4782
 },
 {
-"artist": "Zen Café",
-"title": "Eipä tiennyt tyttö",
-"year": 2001,
-"genre": "rock",
-"country": "FI",
-"listeners": 4693
-},
-{
 "artist": "Tehosekoitin",
 "title": "Valonkantaja",
 "year": 1999,
@@ -39790,30 +40022,6 @@
 "genre": "rock",
 "country": "FI",
 "listeners": 4648
-},
-{
-"artist": "Pariisin Kevät",
-"title": "Matkalla etelään",
-"year": 2010,
-"genre": "rock",
-"country": "FI",
-"listeners": 4594
-},
-{
-"artist": "Pariisin Kevät",
-"title": "Painovoimaa (Korkeushyppääjän rakkaus)",
-"year": 2010,
-"genre": "rock",
-"country": "FI",
-"listeners": 4591
-},
-{
-"artist": "Pariisin Kevät",
-"title": "Kesäyö",
-"year": 2012,
-"genre": "rock",
-"country": "FI",
-"listeners": 4573
 },
 {
 "artist": "Don Huonot",
@@ -39888,14 +40096,6 @@
 "listeners": 4505
 },
 {
-"artist": "Ultra Bra",
-"title": "Minä suojelen sinua kaikelta",
-"year": 1997,
-"genre": "rock",
-"country": "FI",
-"listeners": 4502
-},
-{
 "artist": "Hassisen Kone",
 "title": "Rappiolla",
 "year": 1980,
@@ -39920,28 +40120,12 @@
 "listeners": 4438
 },
 {
-"artist": "Pariisin Kevät",
-"title": "Saari",
-"year": 2011,
-"genre": "rock",
-"country": "FI",
-"listeners": 4415
-},
-{
 "artist": "Hanoi Rocks",
 "title": "Fashion",
 "year": 2007,
 "genre": "rock",
 "country": "FI",
 "listeners": 4322
-},
-{
-"artist": "Zen Café",
-"title": "Aamuisin",
-"year": 2002,
-"genre": "rock",
-"country": "FI",
-"listeners": 4314
 },
 {
 "artist": "Eppu Normaali",
@@ -39958,14 +40142,6 @@
 "genre": "rock",
 "country": "FI",
 "listeners": 4277
-},
-{
-"artist": "Pariisin Kevät",
-"title": "Meteoriitti",
-"year": 2008,
-"genre": "rock",
-"country": "FI",
-"listeners": 4262
 },
 {
 "artist": "Eppu Normaali",
@@ -40046,22 +40222,6 @@
 "genre": "rock",
 "country": "FI",
 "listeners": 4052
-},
-{
-"artist": "Ultra Bra",
-"title": "Sinä lähdit pois",
-"year": 1997,
-"genre": "rock",
-"country": "FI",
-"listeners": 4026
-},
-{
-"artist": "Zen Café",
-"title": "Harri",
-"year": 1999,
-"genre": "rock",
-"country": "FI",
-"listeners": 4010
 },
 {
 "artist": "CMX",
@@ -40264,28 +40424,12 @@
 "listeners": 3305
 },
 {
-"artist": "Egotrippi",
-"title": "Unihiekkaa",
-"year": 1997,
-"genre": "rock",
-"country": "FI",
-"listeners": 3288
-},
-{
 "artist": "Popeda",
 "title": "Kuuma kesä",
 "year": 1985,
 "genre": "rock",
 "country": "FI",
 "listeners": 3283
-},
-{
-"artist": "Ultra Bra",
-"title": "Vesireittejä",
-"year": 2000,
-"genre": "rock",
-"country": "FI",
-"listeners": 3227
 },
 {
 "artist": "Negative",
@@ -40336,22 +40480,6 @@
 "listeners": 3138
 },
 {
-"artist": "Ultra Bra",
-"title": "Savanni nukahtaa",
-"year": 1997,
-"genre": "rock",
-"country": "FI",
-"listeners": 3132
-},
-{
-"artist": "Egotrippi",
-"title": "Älä koskaan ikinä",
-"year": 2003,
-"genre": "rock",
-"country": "FI",
-"listeners": 3126
-},
-{
 "artist": "Negative",
 "title": "Planet of the Sun",
 "year": 2006,
@@ -40400,36 +40528,12 @@
 "listeners": 3063
 },
 {
-"artist": "22-Pistepirkko",
-"title": "Onion Soup",
-"year": 1998,
-"genre": "rock",
-"country": "FI",
-"listeners": 3017
-},
-{
-"artist": "Ultra Bra",
-"title": "Poika vuoden takaa",
-"year": 2000,
-"genre": "rock",
-"country": "FI",
-"listeners": 3009
-},
-{
 "artist": "Leningrad Cowboys",
 "title": "Those Were the Days",
 "year": 1992,
 "genre": "rock",
 "country": "FI",
 "listeners": 2987
-},
-{
-"artist": "Ultra Bra",
-"title": "Tyttöjen välisestä ystävyydestä",
-"year": 1998,
-"genre": "rock",
-"country": "FI",
-"listeners": 2963
 },
 {
 "artist": "Don Huonot",
@@ -40672,14 +40776,6 @@
 "listeners": 2252
 },
 {
-"artist": "22-Pistepirkko",
-"title": "This Time",
-"year": 2001,
-"genre": "rock",
-"country": "FI",
-"listeners": 2228
-},
-{
 "artist": "Hurriganes",
 "title": "My Only One",
 "year": 1975,
@@ -40720,14 +40816,6 @@
 "listeners": 2138
 },
 {
-"artist": "Egotrippi",
-"title": "Koivuniemen herra",
-"year": 2000,
-"genre": "rock",
-"country": "FI",
-"listeners": 2135
-},
-{
 "artist": "Tuomari Nurmio",
 "title": "Valo yössä",
 "year": 1991,
@@ -40744,28 +40832,12 @@
 "listeners": 2088
 },
 {
-"artist": "Egotrippi",
-"title": "Rin Tin Tin",
-"year": 2007,
-"genre": "rock",
-"country": "FI",
-"listeners": 2086
-},
-{
 "artist": "Eläkeläiset",
 "title": "Pyjamahumppa",
 "year": 1995,
 "genre": "rock",
 "country": "FI",
 "listeners": 2057
-},
-{
-"artist": "22-Pistepirkko",
-"title": "Just a Little Bit More",
-"year": 1994,
-"genre": "rock",
-"country": "FI",
-"listeners": 2051
 },
 {
 "artist": "Yö",
@@ -40822,14 +40894,6 @@
 "genre": "rock",
 "country": "FI",
 "listeners": 1973
-},
-{
-"artist": "Egotrippi",
-"title": "Varovasti nyt",
-"year": 2003,
-"genre": "rock",
-"country": "FI",
-"listeners": 1967
 },
 {
 "artist": "Popeda",
@@ -40918,22 +40982,6 @@
 "genre": "rock",
 "country": "FI",
 "listeners": 1824
-},
-{
-"artist": "22-Pistepirkko",
-"title": "Don't Say I'm So Evil",
-"year": 1992,
-"genre": "rock",
-"country": "FI",
-"listeners": 1820
-},
-{
-"artist": "22-Pistepirkko",
-"title": "Sad Lake City",
-"year": 1998,
-"genre": "rock",
-"country": "FI",
-"listeners": 1815
 },
 {
 "artist": "Eläkeläiset",
@@ -41384,60 +41432,12 @@
 "listeners": 279
 },
 {
-"artist": "Maustetytöt",
-"title": "Syntynyt suruun ja puettu pettymyksin",
-"year": 2020,
-"genre": "rock",
-"country": "FI",
-"listeners": 209
-},
-{
 "artist": "Teleks",
 "title": "Tahdon sut just tuollaisena",
 "year": 2006,
 "genre": "rock",
 "country": "FI",
 "listeners": 205
-},
-{
-"artist": "Maustetytöt",
-"title": "Tein kai lottorivini väärin",
-"year": 2019,
-"genre": "rock",
-"country": "FI",
-"listeners": 176
-},
-{
-"artist": "Maustetytöt",
-"title": "Jos mulla ei ois sua, mulla ei ois mitään",
-"year": 2019,
-"genre": "rock",
-"country": "FI",
-"listeners": 133
-},
-{
-"artist": "Maustetytöt",
-"title": "Eivät enkelitkään ilman siipiä lennä",
-"year": 2020,
-"genre": "rock",
-"country": "FI",
-"listeners": 120
-},
-{
-"artist": "Maustetytöt",
-"title": "Viidestoista päivä",
-"year": 2019,
-"genre": "rock",
-"country": "FI",
-"listeners": 106
-},
-{
-"artist": "Maustetytöt",
-"title": "Ne tulivat isäni maalle",
-"year": 2020,
-"genre": "rock",
-"country": "FI",
-"listeners": 97
 },
 {
 "artist": "Gnarls Barkley",

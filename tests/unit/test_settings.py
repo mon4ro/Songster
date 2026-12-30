@@ -9,7 +9,7 @@ class Settings(Case):
     def test_good_settings_pass_unchanged(self):
         given = self.settings(naming="strict", turn=30, steal=0, screens=1, start="middle",
                               level="hard", history="players", kids=False,
-                              tokens=2, earn="names", everyone=True, film=False)
+                              tokens=2, earn="names", everyone=True, film=False, known=True)
         self.assertEqual({k: v for k, v in self.g.clean_settings(given).items()}, given)
 
     def test_names(self):

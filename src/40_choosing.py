@@ -21,6 +21,8 @@ class Picker:
         songs = [s for i, s in SONGS.items() if i not in BAD]
         if self.set["sound"]:
             songs = [s for s in songs if PLAYER.can_play(s["id"])]
+        if self.set.get("known"):  # from genres with many little known artists, only the big ones
+            songs = [s for s in songs if s.get("known", True)]
         if self.set["level"] == "easy":
             songs = [s for s in songs if s["fame"] >= 0.5]
         return songs

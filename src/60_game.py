@@ -40,6 +40,7 @@ def clean_settings(raw):
         s.update(game="points", solo=True)
     if trial:  # one tile to start with, no tokens or steals: only the places and the time
         s.update(game="lightning", trial=True, tokens=0, cards=1, steal=0, everyone=False)
+    s["known"] = raw.get("known") is True  # see WELL_KNOWN
     s["kids"] = raw.get("kids") is True
     s["film"] = raw.get("film") is True and not s["kids"]
     if s["film"]:

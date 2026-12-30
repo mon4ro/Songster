@@ -64,7 +64,7 @@ class TvWorks(PageCase):
             "teams": ["Aino", "Mikko"], "sound": True, "finnish": 60, "level": "hard", "goal": 7,
             "game": "classic", "history": "players", "tokens": 1, "cards": 0, "earn": "names", "turn": 45, "steal": 0, "naming": "strict",
             "screens": 1, "start": "middle", "order": "random", "equal": False,
-            "everyone": True})
+            "everyone": True, "known": True})
         self.assertEqual((s["genres"]["metal"], s["genres"]["jazz"]), (40, 10))
         self.assertGreater(s["eras"]["2010s"], 7)
         self.assertEqual(s["eras"]["1950s"], 0)
@@ -328,6 +328,45 @@ class StartPage(PageCase):
         tv.click("#begin")
         tv.wait_for_selector("text=Song 1 of 15")
         self.assertEqual(self.g.GAME.d["song"]["genre"], "film music")
+
+    def test_the_ensemble_the_party_mix_and_everything(self):
+        tv = self.tv()
+        def chosen():
+            s = tv.evaluate("settings()")
+            return s["known"], {k for k, v in s["genres"].items() if v}
+        everything = set(self.g.GENRES) - {"lastenlaulut"}
+        self.assertEqual(chosen(), (True, everything))                     # the default
+        tv.select_option("#mode", "party")
+        self.assertEqual(chosen(), (True, everything - {
+            "punk", "jazz", "classical", "progressive", "anime/J-pop"}))
+        tv.select_option("#mode", "all")
+        self.assertEqual(chosen(), (False, everything))
+        tv.select_option("#mode", "punk,6")                                # all of its artists
+        self.assertFalse(chosen()[0])
+        tv.select_option("#mode", "metal,4")
+        self.assertTrue(chosen()[0])
+        self.assertEqual(tv.evaluate(LAYOUT), [])
+
+    def last(self, **settings):
+        """The start page after a game with these settings."""
+        tv = self.tv()
+        tv.evaluate("last => { S.last = last; fillSetup() }", dict(self.settings(), **settings))
+        s = tv.evaluate("settings()")
+        return tv.input_value("#mode"), s["known"], s["genres"]
+
+    def test_the_last_games_music_comes_back(self):
+        for mode in ("", "party", "all", "metal,4", "indie,6"):
+            tv = self.tv()
+            tv.select_option("#mode", mode)
+            s = tv.evaluate("settings()")
+            self.assertEqual(self.last(genres=s["genres"], known=s["known"]),
+                             (mode, s["known"], s["genres"]))
+
+    def test_a_game_from_before_indie(self):
+        old = {k: v for k, v in self.g.GENRES.items() if k != "indie"}
+        self.assertEqual(self.last(genres=old), ("", True, self.g.GENRES))
+        mode, known, genres = self.last(genres=dict(old, jazz=0))          # their own mix
+        self.assertEqual((mode, known, genres["jazz"], genres["indie"]), ("own", False, 0, 8))
 
     def test_everything_is_as_in_the_last_game(self):
         tv = self.tv()

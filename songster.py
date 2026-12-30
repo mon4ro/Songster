@@ -187,17 +187,17 @@ INT|rock|1985|2|Dire Straits|Money for Nothing
 INT|rock|1986|1|Bon Jovi|Livin' on a Prayer
 INT|rock|1986|1|Europe|The Final Countdown
 INT|rock|1987|2|U2|With or Without You
-INT|rock|1988|3|Pixies|Where Is My Mind?
+INT|indie|1988|3|Pixies|Where Is My Mind?
 INT|rock|1991|1|Nirvana|Smells Like Teen Spirit
 INT|rock|1991|2|R.E.M.|Losing My Religion
 INT|rock|1994|3|Weezer|Buddy Holly
-INT|rock|1995|1|Oasis|Wonderwall
-INT|rock|2003|1|The White Stripes|Seven Nation Army
-INT|rock|2003|2|The Killers|Mr. Brightside
-INT|rock|2004|2|Franz Ferdinand|Take Me Out
-INT|rock|2004|3|Arcade Fire|Rebellion (Lies)
+INT|indie|1995|1|Oasis|Wonderwall
+INT|indie|2003|1|The White Stripes|Seven Nation Army
+INT|indie|2003|2|The Killers|Mr. Brightside
+INT|indie|2004|2|Franz Ferdinand|Take Me Out
+INT|indie|2004|3|Arcade Fire|Rebellion (Lies)
 INT|rock|2012|2|Imagine Dragons|Radioactive
-INT|rock|2013|2|Arctic Monkeys|Do I Wanna Know?
+INT|indie|2013|2|Arctic Monkeys|Do I Wanna Know?
 INT|metal|1970|1|Black Sabbath|Paranoid
 INT|metal|1978|3|Judas Priest|Exciter
 INT|metal|1979|3|Motörhead|Overkill
@@ -328,13 +328,13 @@ FI|rock|1990|2|Neljä Ruusua|Juppihippipunkkari
 FI|rock|1992|3|Kolmas Nainen|Valehtelisin jos väittäisin
 FI|rock|1994|3|CMX|Ruoste
 FI|rock|1997|2|Don Huonot|Hyvää yötä ja huomenta
-FI|rock|1997|2|Ultra Bra|Minä suojelen sinua kaikelta
+FI|indie|1997|2|Ultra Bra|Minä suojelen sinua kaikelta
 FI|rock|1998|2|Apulanta|Mitä kuuluu
 FI|rock|1999|1|HIM|Join Me in Death
-FI|rock|1999|2|Zen Café|Todella kaunis
+FI|indie|1999|2|Zen Café|Todella kaunis
 FI|rock|2003|1|The Rasmus|In the Shadows
 FI|rock|2003|1|Yö|Rakkaus on lumivalkoinen
-FI|rock|2003|2|Egotrippi|Matkustaja
+FI|indie|2003|2|Egotrippi|Matkustaja
 FI|rock|2004|3|Poets of the Fall|Late Goodbye
 FI|rock|2005|3|Disco Ensemble|We Might Fall Apart
 FI|rock|2006|2|Sunrise Avenue|Fairytale Gone Bad
@@ -419,7 +419,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261230-190316"  # when this version was made
+BUILD = "20261230-190619"  # when this version was made
 RELEASE = "2.8.0"  # from the VERSION file: major.minor.patch, raised by release.py
 
 
@@ -650,17 +650,43 @@ Hikaru Utada|First Love|1999|||Utada Hikaru;Utada
 Kyary Pamyu Pamyu|PONPONPON|2011|||
 Fujii Kaze|Shinunoga E-Wa|2020|||
 """
+# Artists that most people know, in the genres where the rest are for enthusiasts. With the
+# setting "known" only these play from these genres. By region, since the two have their own.
+WELL_KNOWN = {
+"punk": """blink-182; Green Day; Ramones; Sex Pistols; Sum 41; The Clash; The Offspring; Billy Talent;
+Pelle Miljoona; Klamydia""",
+"electronic": """2 Unlimited; Alan Walker; Alice Deejay; Avicii; Basement Jaxx; Benny Benassi; Black Box;
+Calvin Harris; Corona; Culture Beat; Daft Punk; David Guetta; deadmau5; Depeche Mode; Donna Summer; Eiffel 65;
+Erasure; Eric Prydz; Faithless; Fatboy Slim; Gigi D'Agostino; Giorgio Moroder; Gorillaz; Haddaway; Inna;
+Jean‐Michel Jarre; Kraftwerk; Kygo; La Bouche; Major Lazer; Moby; Mr. President; New Order;
+Orchestral Manoeuvres in the Dark; Robert Miles; Scooter; Skrillex; Snap!; Stardust; Stromae;
+Swedish House Mafia; Technotronic; The Chemical Brothers; The Human League; The Prodigy; Tiësto;
+Bomfunk MC's; Darude; Yamboo""",
+"hip-hop": """2Pac; 50 Cent; Beastie Boys; Black Eyed Peas; Busta Rhymes; Cardi B; Coolio; Cypress Hill;
+Doja Cat; Dr. Dre; Drake; Eminem; Flo Rida; Fugees; Grandmaster Flash & The Furious Five; House of Pain;
+JAY‐Z; Kanye West; Kendrick Lamar; Kris Kross; Lil Nas X; Lil Wayne; Macklemore & Ryan Lewis; MC Hammer;
+Missy Elliott; Nelly; Nicki Minaj; OutKast; Run‐D.M.C.; Salt‐N‐Pepa; Shaggy; Sir Mix-a-Lot; Snoop Dogg;
+The Notorious B.I.G.; The Sugarhill Gang; Travis Scott; Vanilla Ice; Warren G; Will Smith;
+Brädi; Cheek; Elastinen; Fintelligens; Gasellit; Gettomasa; Isac Elliot; JVG; Mariska; Mikael Gabriel;
+Paleface; Petri Nygård; Pyhimys; Raptori; Sexmane; Teflon Brothers; Uniikki; VilleGalle""",
+"reggae/reggaeton": """Bad Bunny; Big Mountain; Bob Marley & The Wailers; Chaka Demus & Pliers; Daddy Yankee;
+Desmond Dekker; Don Omar; Eddy Grant; Inner Circle; J Balvin; Jimmy Cliff; KAROL G; Luis Fonsi; Maxi Priest;
+Peter Tosh; Sean Paul; Shaggy; UB40; Wayne Wonder;
+Jukka Poika; Nopsajalka; Raappana; Soul Captain Band""",
+}
+WELL_KNOWN = {genre: {" ".join(n.split()) for n in names.split(";")}
+              for genre, names in WELL_KNOWN.items()}
 ERAS = [("Before 1920", 0, 1919, 8), ("1920-49", 1920, 1949, 7), ("1950s", 1950, 1959, 7),
         ("1960s", 1960, 1969, 13), ("1970s", 1970, 1979, 15), ("1980s", 1980, 1989, 16),
         ("1990s", 1990, 1999, 14), ("2000s", 2000, 2009, 10), ("2010s", 2010, 2019, 7),
         ("2020s", 2020, 9999, 3)]
-GENRES = {"pop": 25, "rock": 20, "punk": 5, "metal": 10, "jazz": 10, "classical": 10, "hip-hop": 10,
-          "soul/funk/disco": 10, "electronic": 5, "progressive": 5, "reggae/reggaeton": 5,
+GENRES = {"pop": 25, "rock": 20, "indie": 8, "punk": 5, "metal": 10, "jazz": 10, "classical": 10,
+          "hip-hop": 10, "soul/funk/disco": 10, "electronic": 5, "progressive": 5, "reggae/reggaeton": 5,
           "anime/J-pop": 5, "lastenlaulut": 0}
 KIDS = "lastenlaulut"  # its own game, and a slider at 0 for those who want some in others
 FILM = "film music"    # only in its own game: there you name the film and the composer
 ANIME = "anime/J-pop"  # its own list, with the anime that each song is from
-FINNISH = {"iskelmä": 25, "pop": 25, "rock": 25, "punk": 4, "metal": 10, "hip-hop": 8,
+FINNISH = {"iskelmä": 25, "pop": 25, "rock": 20, "indie": 5, "punk": 4, "metal": 10, "hip-hop": 8,
            "electronic": 4, "classical": 3, "jazz": 3, "soul/funk/disco": 3,
            "progressive": 3, "reggae/reggaeton": 4}
 MAX_TOKENS = 5
@@ -744,7 +770,7 @@ def load_songs():
             songs.append({"artist": artist, "title": title, "year": int(year), "genre": genre,
                           "region": region, "fame": {"1": 1.0, "2": 0.6, "3": 0.25}[tier]})
     for s in read_json(EXTRA_FILE, []):
-        songs.append(dict(s, region=region_of(s), fame=0.8))
+        songs.append(dict(s, region=region_of(s), fame=0.8, known=True))  # the players' choice
     for line in KIDS_SONGS.strip().splitlines():
         artist, title, year = line.split("|")
         songs.append({"artist": artist, "title": title, "year": int(year), "genre": KIDS,
@@ -762,6 +788,7 @@ def load_songs():
                       "titles": [n for n in names.split(";") if n],
                       "artists": [composer.split()[-1]] + [n for n in others.split(";") if n]})
     fixes = read_json(CORRECTIONS_FILE, {})
+    known = {genre: {plain(n) for n in names} for genre, names in WELL_KNOWN.items()}
     for s in songs:
         s["id"] = s["artist"] + " - " + s["title"] + " (film)" * (s["genre"] == FILM)
         fix = fixes.get(s["id"], {})
@@ -771,6 +798,8 @@ def load_songs():
         s["also_titles"] = s.pop("titles", []) + list(fix.get("titles", []))
         s["era"] = era_of(s["year"])
         s["kids"] = s["genre"] == KIDS
+        s["known"] = s.get("known") or (s["genre"] not in WELL_KNOWN
+                                        or plain(s["artist"]) in known[s["genre"]])
     # The same song can be listed under several names, like "Song" and "Song - 2006 Mix".
     # Keep the best known one, with the earliest year.
     kept = {}
@@ -779,6 +808,7 @@ def load_songs():
             continue
         same = kept.setdefault((s["genre"] == FILM, short_name(s["artist"]),
                                 title_key(s["title"])), s)
+        same["known"] |= s["known"]
         same["kids"] |= s["kids"]  # a grown-ups' song can be a children's song too
         if same is not s and s["genre"] != "classical" and s["year"] < same["year"]:
             if "year" not in fixes.get(same["id"], {}):
@@ -2063,6 +2093,8 @@ class Picker:
         songs = [s for i, s in SONGS.items() if i not in BAD]
         if self.set["sound"]:
             songs = [s for s in songs if PLAYER.can_play(s["id"])]
+        if self.set.get("known"):  # from genres with many little known artists, only the big ones
+            songs = [s for s in songs if s.get("known", True)]
         if self.set["level"] == "easy":
             songs = [s for s in songs if s["fame"] >= 0.5]
         return songs
@@ -2346,6 +2378,7 @@ def clean_settings(raw):
         s.update(game="points", solo=True)
     if trial:  # one tile to start with, no tokens or steals: only the places and the time
         s.update(game="lightning", trial=True, tokens=0, cards=1, steal=0, everyone=False)
+    s["known"] = raw.get("known") is True  # see WELL_KNOWN
     s["kids"] = raw.get("kids") is True
     s["film"] = raw.get("film") is True and not s["kids"]
     if s["film"]:
@@ -3681,7 +3714,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <h2>Game</h2>
 <div class="grid">
 <label><span>Game</span><select id="goal"><optgroup label="Lightning"><option value="lightning,3">Lightning: 3 tiles</option><option value="lightning,5" selected>Lightning: 5 tiles</option></optgroup><optgroup label="Classic"><option value="classic,7">Classic: 7 tiles</option><option value="classic,10">Classic: 10 tiles</option><option value="classic,15">Classic: 15 tiles</option></optgroup><optgroup label="Pistemoodi: everyone guesses every song"><option value="points,10">Points: 10 songs</option><option value="points,15">Points: 15 songs</option><option value="points,20">Points: 20 songs</option></optgroup><optgroup label="Playing alone"><option value="solo,10">Score run: 10 songs</option><option value="solo,15">Score run: 15 songs</option><option value="solo,20">Score run: 20 songs</option><option value="trial,5">Time trial: 5 tiles</option><option value="trial,7">Time trial: 7 tiles</option><option value="trial,10">Time trial: 10 tiles</option></optgroup></select></label>
-<label><span>Music</span><select id="mode"><option value="">Balanced</option><option value="metal,4">Metalhead</option><option value="progressive,6">Prog head</option><option value="classical,4">Classicist</option><option value="jazz,4">Jazz club</option><option value="rock,2.5">Rocker</option><option value="punk,6">Punk</option><option value="pop,2.5">Pop fan</option><option value="hip-hop,4">Hip-hop head</option><option value="reggae/reggaeton,6">Reggae and reggaeton</option><option value="anime/J-pop,6">Anime and J-pop</option><option value="own">Own mix (below)</option><optgroup label="Games of their own"><option value="film">Film music: name the film and the composer</option><option value="kids">Lastenlaulut: children's songs</option></optgroup></select></label>
+<label><span>Music</span><select id="mode"><option value="">Full ensemble</option><option value="party">Party mix</option><option value="all">A bit of everything</option><option value="metal,4">Metalhead</option><option value="progressive,6">Prog head</option><option value="classical,4">Classicist</option><option value="jazz,4">Jazz club</option><option value="rock,2.5">Rocker</option><option value="indie,6">Indie kid</option><option value="punk,6">Punk</option><option value="pop,2.5">Pop fan</option><option value="hip-hop,4">Hip-hop head</option><option value="reggae/reggaeton,6">Reggae and reggaeton</option><option value="anime/J-pop,6">Anime and J-pop</option><option value="own">Own mix (below)</option><optgroup label="Games of their own"><option value="film">Film music: name the film and the composer</option><option value="kids">Lastenlaulut: children's songs</option></optgroup></select></label>
 <label><span>Region</span><select id="region"><option value="30">Finnish (30%)</option><option value="5">General (5% Finnish)</option><option value="60">Very Finnish (60%)</option><option value="0">No Finnish songs</option></select></label>
 <label><span>Songs</span><select id="level"><option value="easy">Big hits</option><option value="normal" selected>Mixed</option><option value="hard">Deep cuts too</option></select></label>
 <label><span>On others' turns</span><select id="everyone"><option value="">Only stealing</option><option value="1">Pätemismode: name the song for half a token</option></select></label>
@@ -3690,7 +3723,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <p id="modeInfo" class="lead" style="margin-top:16px" hidden></p>
 <div id="fine"><h2>Genres and eras</h2>
 <p class="lead" id="mixInfo" role="status"></p>
-<div class="sliders"><div><h3>Genres</h3><div id="gs"></div></div>
+<div class="sliders"><div><h3>Genres</h3><div id="gs"></div><label style="margin-top:14px"><span>Punk, hip-hop, electronic and reggae</span><select id="known"><option value="1">Well-known artists</option><option value="">All artists</option></select></label></div>
 <div><h3>Eras</h3><select id="era" aria-label="Eras"><option value="all">Everything</option><option value="oldies">Oldies: before the 1970s</option><option value="60s70s">60s and 70s</option><option value="80s">80s lover (80-luvun fani)</option><option value="90s">90s kid (90-luvun lapsi)</option><option value="2000s">2000s</option><option value="new">New music</option><option value="own">Own mix</option></select><div id="es"></div></div></div></div>
 <details id="more"><summary>More settings: times, tokens, order of play</summary>
 <div class="grid" style="margin-top:14px">
@@ -4038,8 +4071,12 @@ function moved(box, select, sticky) {
 const remember = box => { for (const r of box.children) r.was = +r.children[1].value };
 moved($("gs"), "mode", false); moved($("es"), "era", true);
 
+const PARTY = {pop: 30, rock: 20, indie: 8, metal: 10, "hip-hop": 8, "soul/funk/disco": 12, electronic: 5, "reggae/reggaeton": 4};
+const LESS_KNOWN = ["punk", "hip-hop", "electronic", "reggae/reggaeton"];  // genres that #known is about
 function setGenres() {
   const [name, times] = $("mode").value.split(","), g = {...S.genres};
+  if (name === "party") for (const k in g) g[k] = PARTY[k] || 0;
+  $("known").value = name === "all" || LESS_KNOWN.includes(name) ? "" : "1";
   if (times) g[name] = Math.min(60, g[name] * times);
   sliders($("gs"), g);
 }
@@ -4100,14 +4137,14 @@ function modeChanged() {
 }
 $("mode").onchange = () => { modeChanged(); if (!special() && $("mode").value !== "own") setGenres(); preview() };
 $("goal").onchange = () => { modeChanged(); soloHint() };
-$("region").onchange = $("level").onchange = $("history").onchange = preview;
+$("region").onchange = $("level").onchange = $("known").onchange = $("history").onchange = preview;
 
 const NUMBERS = {turn: "turnTime", steal: "stealTime", tokens: "tokens", cards: "cards", finnish: "region", screens: "screens"};
 const TEXTS = ["naming", "earn", "history", "level", "start", "order"];
 function settings() {
   const [game, goal] = $("goal").value.split(","), s = {game, goal: +goal, kids: special() === "kids", film: special() === "film",
     teams: [...$("names").children].filter(n => !n.hidden).map(n => n.value), sound: !!$("sound").value,
-    equal: !!$("equal").value, everyone: !!$("everyone").value, genres: vals($("gs")), eras: vals($("es"))};
+    equal: !!$("equal").value, everyone: !!$("everyone").value, known: !!$("known").value, genres: vals($("gs")), eras: vals($("es"))};
   for (const k in NUMBERS) s[k] = +$(NUMBERS[k]).value;
   for (const k of TEXTS) s[k] = $(k).value;
   return s;
@@ -4127,7 +4164,14 @@ function fillSetup() {
     if (last.kids || last.film) { $("mode").value = last.kids ? "kids" : "film"; if (last.kids) before = ["lightning,5", "lenient"] }
     else {
       const same = (a, b) => Object.keys(b).every(k => (a[k] || 0) === b[k]);
-      if (!same(last.genres, vals($("gs")))) { sliders($("gs"), Object.fromEntries(Object.keys(S.genres).map(k => [k, last.genres[k] || 0]))); $("mode").value = "own" }
+      const was = {...last.genres}, old = !("indie" in was);  // from before indie: it was in rock, and nothing was left out
+      const untouched = old && Object.keys(was).every(k => was[k] === S.genres[k]);  // then the default, as it is now
+      if (old) was.indie = Math.round((was.rock || 0) * S.genres.indie / S.genres.rock);
+      const mode = untouched ? "" : [...$("mode").options].map(o => o.value).find(v => { if (["own", "kids", "film"].includes(v)) return false;
+        $("mode").value = v; setGenres(); return same(was, vals($("gs"))) && !!last.known === !!$("known").value });
+      $("mode").value = mode ?? "own";
+      if (mode !== undefined) setGenres();
+      else { sliders($("gs"), Object.fromEntries(Object.keys(S.genres).map(k => [k, was[k] || 0]))); $("known").value = last.known ? "1" : "" }
       if (!same(last.eras, vals($("es")))) { sliders($("es"), last.eras); remember($("es")); $("era").value = "own" }
     }
   }
@@ -4164,7 +4208,7 @@ function soundInfo() {
   if (!touched) $("sound").value = S.playable >= 20 ? "1" : "";
   appInfo();
 }
-$("addGenre").append(...["pop", "rock", "punk", "metal", "progressive", "jazz", "classical", "hip-hop", "soul/funk/disco", "electronic", "reggae/reggaeton", "anime/J-pop", "iskelmä", "lastenlaulut"].map(g => { const o = el("option", "", g); o.value = g; return o }));
+$("addGenre").append(...["pop", "rock", "indie", "punk", "metal", "progressive", "jazz", "classical", "hip-hop", "soul/funk/disco", "electronic", "reggae/reggaeton", "anime/J-pop", "iskelmä", "lastenlaulut"].map(g => { const o = el("option", "", g); o.value = g; return o }));
 $("addForm").onsubmit = async e => { e.preventDefault();
   if (await act("add", {artist: $("addArtist").value, title: $("addTitle").value, genre: $("addGenre").value})) $("addArtist").value = $("addTitle").value = "" };
 $("rescan").onclick = () => act("scan");

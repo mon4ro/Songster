@@ -27,6 +27,10 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   Windows.
 - `src/36_compat.py`: `TESTED`, the macOS and Music versions that passed `mac_check.py`.
   Add a line only after a real check passes; `mac_check.py` prints it.
+- `src/16_well_known.py`: the artists that play from punk, hip-hop, electronic and reggae when
+  the setting `known` is on (the default "Full ensemble" and "Party mix"); decided with the
+  user: no obscure artists there by default, no subgenres. A new artist of these genres in
+  `build_songs.py` who everybody knows goes here too.
 - `src/14_anime_songs.py`, `src/12_film_music.py`, kids' songs in `src/10_song_data.py`:
   curated lists, always loaded. The big list `songs.json` comes from `build_songs.py`.
 
