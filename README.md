@@ -47,6 +47,7 @@ the update is undone.
 | macOS | Music app | Python | |
 |---|---|---|---|
 | 26.6 | 1.6 | 3.13 | all checks, all songs |
+| 26.6 | Spotify 1.3 (instead of Music) | 3.13 | music check, all songs |
 | 27.0 | 1.7 | 3.14 | fixed for Music 1.7's search results; waiting for a full check |
 
 The game and the setup wizard tell when a Mac isn't in this list. If songs don't start
