@@ -32,6 +32,24 @@ Stop with Ctrl + C in Terminal; an unfinished game is kept for next time.
 The first time, macOS may ask whether Python may accept incoming connections: choose
 **Allow**, or the phones can't join.
 
+## Updating
+
+Double-click `update_songster.command` (Windows: `update_songster.bat`), or run
+`./update_songster.command`. It downloads the newest version from GitHub and replaces only
+Songster's own files: your games, players, settings and setup stay. The files it replaces
+are kept in the `backups` folder, and it runs Songster's tests at the end; if they fail,
+the update is undone.
+
+## Tested on
+
+| macOS | Music app | Python | |
+|---|---|---|---|
+| 26.6 | 1.6 | 3.13 | all checks, all songs |
+| 27.0 | 1.7 | 3.14 | fixed for Music 1.7's search results; waiting for a full check |
+
+The game and the setup wizard tell when a Mac isn't in this list. If songs don't start
+there, run the music check below and send `mac_check.txt`. Windows: see below.
+
 ## On Windows (in progress)
 
 Songster runs on Windows too, playing the music in the **Spotify app** (Premium). Sound
@@ -48,6 +66,13 @@ run the music check and send the file `mac_check.txt` it writes:
 ```
 "$(cat .python_path)" mac_check.py --allow-clicking
 ```
+
+## Credits
+
+Song facts are from Wikipedia (CC BY-SA 4.0). Song years and popularity are from
+MusicBrainz and ListenBrainz. Clicking in Music is done by
+[applemusic-mcp](https://github.com/epheterson/applemusic-mcp) (MIT), which the setup
+wizard downloads.
 
 ## For developers
 

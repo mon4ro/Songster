@@ -76,8 +76,9 @@ def run_tests(folder):
     """(passed?, last line): Songster's fast tests, in the updated folder."""
     out = os.path.join(folder, "update_tests.txt")
     with open(out, "w", encoding="utf-8") as f:
+        env = {k: v for k, v in os.environ.items() if not k.startswith("SONGSTER_")}  # not ours
         done = subprocess.run([sys.executable, os.path.join(folder, "tests", "run.py")],
-                              cwd=folder, stdout=f, stderr=subprocess.STDOUT)
+                              cwd=folder, env=env, stdout=f, stderr=subprocess.STDOUT)
     with open(out, encoding="utf-8", errors="replace") as f:
         lines = [l.strip() for l in f if l.strip()]
     return done.returncode == 0, lines[-1] if lines else "no answer"
@@ -140,6 +141,7 @@ def update(folder=HERE, url=URL, port=PORT, tests=run_tests):
         write(os.path.join(folder, name), *new[name])
     for name in extra:
         os.remove(os.path.join(folder, name))
+    os.utime(mine)  # newer than src/: the tests mustn't rebuild the songster.py that came
     after = build_of(new["songster.py"][0])
     say("Updated %d files (build %s -> %s). Checking with Songster's tests (about 15 s)..."
         % (len(changes) + len(extra), before, after))

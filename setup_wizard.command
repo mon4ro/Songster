@@ -201,6 +201,7 @@ echo "    choose Allow, so phones can join."
 echo "  - Open the page it shows on the TV or this Mac; players scan the QR code with"
 echo "    their phones (same Wi-Fi)."
 echo "  - Stop with Ctrl + C in Terminal. An unfinished game is kept."
+echo "  - To get a newer Songster later: double-click update_songster.command"
 if yes "Start Songster now?"; then
   exec ./Songster.command
 fi

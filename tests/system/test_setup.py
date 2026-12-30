@@ -56,3 +56,47 @@ class Wizard(unittest.TestCase):
         with open(os.path.join(self.folder, "setup_tests.txt"), encoding="utf-8") as f:
             self.assertIn("broken on this Mac", f.read())
         self.assertNotIn("5/7", done.stdout)
+
+
+class Updating(unittest.TestCase):
+    """A real older Songster, with a player's files, updated to the version that is here."""
+
+    def git(self, *args):
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True,
+                              check=True).stdout.strip()
+
+    def test_from_an_older_version_to_this_one(self):
+        import zipfile
+        try:
+            added = self.git("log", "--diff-filter=A", "--format=%H", "--", "update_songster.py")
+            now = self.git("stash", "create") or "HEAD"  # with the changes not committed yet
+        except (OSError, subprocess.CalledProcessError):
+            self.skipTest("needs the project's git folder")
+        tmp = tempfile.mkdtemp(prefix="songster")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        new_zip, old_zip = os.path.join(tmp, "new.zip"), os.path.join(tmp, "old.zip")
+        self.git("archive", "--format=zip", "--prefix=songster-main/", "-o", new_zip, now)
+        self.git("archive", "--format=zip", "--prefix=Songster/", "-o", old_zip,
+                 added.split()[-1] + "~1")  # the last version without an update script
+        with zipfile.ZipFile(old_zip) as z:
+            z.extractall(tmp)
+        folder = os.path.join(tmp, "Songster")
+        mine = {"results.json": "[my games]", "players.json": "{}", ".python_path": sys.executable}
+        for name, text in mine.items():
+            with open(os.path.join(folder, name), "w", encoding="utf-8") as f:
+                f.write(text)
+        shutil.copy2(os.path.join(ROOT, "update_songster.py"), folder)  # got once, by hand
+        env = dict(os.environ, SONGSTER_UPDATE_URL="file://" + new_zip, SONGSTER_PORT="1")
+        done = subprocess.run([sys.executable, os.path.join(folder, "update_songster.py")],
+                              cwd=folder, env=env, capture_output=True, text=True, timeout=300)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("Songster is up to date", done.stdout)
+        with zipfile.ZipFile(new_zip) as z:
+            for info in z.infolist():
+                name = info.filename.split("/", 1)[1]
+                if name and not info.is_dir():
+                    with open(os.path.join(folder, name), "rb") as f:
+                        self.assertEqual(f.read(), z.read(info), name)
+        for name, text in mine.items():
+            with open(os.path.join(folder, name), encoding="utf-8") as f:
+                self.assertEqual(f.read(), text, name)
