@@ -201,6 +201,12 @@ FI:pop|Samuli Edelmann|Peggy
 FI:pop|Sir Elwoodin Hiljaiset Värit|Viimeisellä rannalla
 FI:rock|Tumppi Varonen|Kotkan ruusu
 FI:rock|Smack|Run Rabbit Run
+FI:indie|The Crash|Lauren Caught My Eye
+FI:indie|The Crash|Star
+FI:indie|The Crash|Sugared
+FI:indie|The Crash|New York
+FI:indie|The Crash|Still Alive
+FI:indie|The Crash|Big Ass Love
 """
 
 # Classical: composer | country | work | year composed. Years are from general
