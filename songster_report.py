@@ -20,7 +20,8 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FILES = ["mac_check.txt", "setup_tests.txt", "update_tests.txt", "spotify_probe.txt",
+FILES = ["mac_check.txt", "spotify_check.txt", "setup_tests.txt", "update_tests.txt",
+         "spotify_probe.txt",
          "not_found_songs.json", "bad_songs.json", "reports.json"]
 ABOUT = """Songster is a music timeline party game (github.com/mon4ro/Songster). This report
 was made by songster_report.py on the player's computer, for someone helping them. The
