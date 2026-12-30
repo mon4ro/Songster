@@ -416,7 +416,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261230-130233"  # when this version was made
+BUILD = "20261230-130516"  # when this version was made
 
 # Film music: film | composer | premiere | what the piece is called | other names of the film |
 # others who may be named as the composer. Only pieces with a name of their own are here: a
@@ -1525,7 +1525,7 @@ class SpotifyApp:
         if sys.platform != "win32":
             return "Sound with Spotify works on Windows only."
         return ("Sound with Spotify on Windows isn't ready yet. Play with titles shown: "
-                "More settings > Play with > No sound.")
+                "More settings > Play with > Titles shown, no sound.")
 
     def library(self, songs):
         return {}  # Spotify's songs are all searched for

@@ -12,7 +12,7 @@ class SpotifyApp:
         if sys.platform != "win32":
             return "Sound with Spotify works on Windows only."
         return ("Sound with Spotify on Windows isn't ready yet. Play with titles shown: "
-                "More settings > Play with > No sound.")
+                "More settings > Play with > Titles shown, no sound.")
 
     def library(self, songs):
         return {}  # Spotify's songs are all searched for

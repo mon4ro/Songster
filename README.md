@@ -36,7 +36,7 @@ The first time, macOS may ask whether Python may accept incoming connections: ch
 
 Songster runs on Windows too, playing the music in the **Spotify app** (Premium). Sound
 with Spotify is still being made: until it's ready, play with the titles shown
-(More settings > Play with > No sound). Setup: double-click `setup_wizard.bat`. It
+(More settings > Play with > Titles shown, no sound). Setup: double-click `setup_wizard.bat`. It
 installs Python and Spotify if needed and tests what works on the PC; then start the
 game with `Songster.bat`.
 
