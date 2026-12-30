@@ -2,6 +2,10 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 2.6.0 (2026-12-30 18:08)
+
+- Solo mode: time trials to 5, 7 or 10 tiles, with best times; a wrong place costs 20 seconds
+
 ## 2.5.0 (2026-12-30 17:59)
 
 - Solo mode: score runs of 10, 15 or 20 songs, with a speed bonus and personal bests
