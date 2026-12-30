@@ -3,7 +3,7 @@
 # A line is added when mac_check.py passes on another macOS and Music: it prints the line.
 TESTED = [("26.6", "1.6")]  # macOS, Music: 2026-12-30, all checks and all anime songs
 TESTED_SPOTIFY = ["1.3"]  # on Windows, when spotify_check.py passes: 2026-12-30
-TESTED_SPOTIFY_MAC = []   # macOS, Spotify: when mac_check.py --spotify passes
+TESTED_SPOTIFY_MAC = [("26.6", "1.3")]  # macOS, Spotify: mac_check.py --spotify, 2026-12-30
 COMPAT = {"ok": True, "text": ""}  # this computer, found out when the game starts
 
 

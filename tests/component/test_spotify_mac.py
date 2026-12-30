@@ -251,15 +251,22 @@ class MacSpotify(Case):
         with self.assertRaisesRegex(RuntimeError, "Accessibility"):
             self.app.searcher()
 
-    def test_compatibility_has_its_own_list(self):
+    def test_this_mac_is_tested(self):
         from unittest import mock
         with mock.patch.object(self.g.sys, "platform", "darwin"), \
                 mock.patch.object(self.g.platform, "mac_ver", lambda: ("26.6.2", ("", "", ""), "")):
+            self.assertEqual(self.g.compatibility(self.app),
+                             (True, "Tested on macOS 26.6 with Spotify 1.3."))
+
+    def test_compatibility_has_its_own_list(self):
+        from unittest import mock
+        with mock.patch.object(self.g.sys, "platform", "darwin"), \
+                mock.patch.object(self.g.platform, "mac_ver", lambda: ("26.7.1", ("", "", ""), "")):
             ok, text = self.g.compatibility(self.app)
             self.assertIsNone(ok)
-            self.assertIn("macOS 26.6 with Spotify 1.3 hasn't been tested yet", text)
+            self.assertIn("macOS 26.7 with Spotify 1.3 hasn't been tested yet", text)
             self.assertIn("mac_check.py --spotify", text)
-            with mock.patch.object(self.g, "TESTED_SPOTIFY_MAC", [("26.6", "1.3")]):
+            with mock.patch.object(self.g, "TESTED_SPOTIFY_MAC", [("26.7", "1.3")]):
                 self.assertTrue(self.g.compatibility(self.app)[0])
 
 
