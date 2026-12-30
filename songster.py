@@ -419,7 +419,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261230-175900"  # when this version was made
+BUILD = "20261230-180557"  # when this version was made
 RELEASE = "2.5.0"  # from the VERSION file: major.minor.patch, raised by release.py
 
 
@@ -2321,8 +2321,10 @@ def clean_settings(raw):
     def choice(key, allowed, default):
         return raw.get(key) if raw.get(key) in allowed else default
     solo = raw.get("game") == "solo"  # a score run: points mode for one player, with speed
-    if solo and len(names) != 1:
-        raise Oops("A score run is for one player: leave just one name.")
+    trial = raw.get("game") == "trial"  # a time trial: N tiles for one player, against the clock
+    if (solo or trial) and len(names) != 1:
+        raise Oops("A %s is for one player: leave just one name."
+                   % ("score run" if solo else "time trial"))
     s = {"teams": names, "goal": number(raw["goal"], 2, 20),
          "history": choice("history", ("players", "all"), "never"),
          "game": choice("game", ("lightning", "points"), "classic"),
@@ -2342,6 +2344,8 @@ def clean_settings(raw):
          "eras": {e[0]: number(raw["eras"].get(e[0], 0), 0, 100) for e in ERAS}}
     if solo:
         s.update(game="points", solo=True)
+    if trial:  # one tile to start with, no tokens or steals: only the places and the time
+        s.update(game="lightning", trial=True, tokens=0, cards=1, steal=0, everyone=False)
     s["kids"] = raw.get("kids") is True
     s["film"] = raw.get("film") is True and not s["kids"]
     if s["film"]:
@@ -2563,6 +2567,11 @@ class Game:
             self.name(r)
         if self.d["gap"] is None and not time_up:
             raise Oops("Choose a place first.")
+        if self.d["settings"].get("trial"):  # seconds of play, without pauses or the search
+            used = (self.d.get("clock", 0) - (self.d["deadline"] - time.time())
+                    if self.d.get("deadline") else self.d.get("clock", 0))
+            trial = self.d.setdefault("trial", {"seconds": 0.0, "wrong": 0})
+            trial["seconds"] += max(0, used) / SPEED
         self.d["phase"], self.d["deadline"] = "steal", None
         if self.d["settings"]["steal"]:
             self.d["deadline"] = time.time() + self.d["settings"]["steal"] * SPEED
@@ -2626,9 +2635,17 @@ class Game:
                                             if fits(cards, i, year)))
         self.settle(self.d["turn"], bought=True)
 
+    TRIAL_WRONG = 20  # seconds that a wrong place costs in a time trial
+
+    def trial_time(self):
+        trial = self.d.get("trial") or {"seconds": 0.0, "wrong": 0}
+        return trial["seconds"] + self.TRIAL_WRONG * trial["wrong"]
+
     def settle(self, winner, bought=False):
         """Show the answer: this team, if any, gets the tile."""
         d, song = self.d, self.d["song"]
+        if d["settings"].get("trial") and winner is None:
+            d.setdefault("trial", {"seconds": 0.0, "wrong": 0})["wrong"] += 1
         d["songs"] = d.get("songs", 0) + 1
         self.check_others()
         if winner is not None:
@@ -2764,7 +2781,8 @@ class Game:
         places = final.standings()
         return {"began": int(d.get("began") or 0), "time": int(time.time()), "game": s["game"],
                 "goal": s["goal"], "kids": s.get("kids", False), "film": s.get("film", False),
-                "solo": s.get("solo", False),
+                "solo": s.get("solo", False), "trial": s.get("trial", False),
+                **({"seconds": round(final.trial_time(), 1)} if s.get("trial") else {}),
                 "songs": d.get("songs", 0), "mix": d.get("mix"),
                 "winner": " & ".join(d["teams"][i]["name"] for i, n in places.items() if n == 1),
                 "players": [dict(t["stats"], name=t["name"], tiles=len(t["cards"]),
@@ -2784,6 +2802,10 @@ class Game:
         d = {k: v for k, v in self.d.items() if k not in self.SECRET}
         d["standings"] = self.standings()
         d["can_go_on"] = self.can_go_on()
+        if d["settings"].get("trial"):
+            d["trial"] = dict(self.d.get("trial") or {"seconds": 0.0, "wrong": 0},
+                              total=round(self.trial_time(), 1), cost=self.TRIAL_WRONG)
+            d["best"] = solo_best(d["teams"][0]["name"], d["settings"]["goal"], trial=True)
         if d["phase"] in ("guess", "steal"):
             d["naming"] = None  # what they typed is theirs until the reveal
             d["guesses"] = {}
@@ -3101,8 +3123,8 @@ def leaderboard():
     counted = ("turns", "placed", "named", "stolen", "knew")
     table, shown, stopped = {}, 0, 0
     for g in games:
-        if g.get("solo"):  # a score run has its own table: one player always "wins" it
-            continue
+        if g.get("solo") or g.get("trial"):  # solo games have their own table: one player
+            continue                         # always "wins" them
         won = {}  # the names in this game, and whether they won it
         for p in g["players"]:
             if hidden(p["name"]):
@@ -3143,32 +3165,38 @@ def spelled(name):
     return name
 
 
-def solo_runs():
-    """(player's name, songs, points, when) of every finished score run, merged names joined."""
+def solo_runs(trial=False):
+    """(player's name, length, score, when) of every finished score run, or time trial (its
+    seconds), with merged names joined."""
     for g in RESULTS:
-        if g.get("solo") and not g.get("stopped") and g["players"]:
+        if (g.get("trial") if trial else g.get("solo")) and not g.get("stopped") and g["players"]:
             p = g["players"][0]
             if not hidden(p["name"]):
-                yield board_name(p["name"]), g["goal"], p.get("points", 0), g.get("time", 0)
+                yield (board_name(p["name"]), g["goal"],
+                       g.get("seconds", 0) if trial else p.get("points", 0), g.get("time", 0))
 
 
-def solo_best(name, goal):
-    """This player's best earlier score run of this length: {points, date} or None."""
-    mine = [(points, when) for who, songs, points, when in solo_runs()
-            if who.casefold() == board_name(name).casefold() and songs == goal]
+def solo_best(name, goal, trial=False):
+    """This player's best earlier run of this length: {points or seconds, date} or None.
+    A score run's best is the most points, a time trial's the fewest seconds."""
+    mine = [(score, when) for who, length, score, when in solo_runs(trial)
+            if who.casefold() == board_name(name).casefold() and length == goal]
     if not mine:
         return None
-    points, when = max(mine, key=lambda m: (m[0], -m[1]))  # the first time it was reached
-    return {"points": points, "date": time.strftime("%Y-%m-%d", time.localtime(when))}
+    score, when = min(mine, key=lambda m: (m[0] if trial else -m[0], m[1]))  # first reached
+    return {"seconds" if trial else "points": score,
+            "date": time.strftime("%Y-%m-%d", time.localtime(when))}
 
 
 def solo_table():
-    """[{name, best: {songs: {points, runs}}}]: personal bests of the score runs."""
+    """[{name, best: {songs: {points, runs}}, trial: {tiles: {seconds, runs}}}]."""
     table = {}
-    for who, songs, points, when in solo_runs():
-        row = table.setdefault(who.casefold(), {"name": who, "best": {}})
-        best = row["best"].setdefault(str(songs), {"points": points, "runs": 0})
-        best["points"], best["runs"] = max(best["points"], points), best["runs"] + 1
+    for trial, key, better in ((False, "best", max), (True, "trial", min)):
+        for who, length, score, when in solo_runs(trial):
+            row = table.setdefault(who.casefold(), {"name": who, "best": {}, "trial": {}})
+            unit = "seconds" if trial else "points"
+            best = row[key].setdefault(str(length), {unit: score, "runs": 0})
+            best[unit], best["runs"] = better(best[unit], score), best["runs"] + 1
     return sorted(table.values(), key=lambda r: r["name"].casefold())
 
 
@@ -3295,6 +3323,8 @@ def load_played():
 def kind_of(g):
     if g.get("solo"):
         name = "Score run, %d songs" % g["goal"]
+    elif g.get("trial"):
+        name = "Time trial, %d tiles" % g["goal"]
     elif g["game"] == "points":
         name = "Points, %d songs" % g["goal"]
     else:
@@ -3648,7 +3678,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <h2>Who's playing?</h2><div id="names"></div>
 <h2>Game</h2>
 <div class="grid">
-<label><span>Game</span><select id="goal"><optgroup label="Lightning"><option value="lightning,3">Lightning: 3 tiles</option><option value="lightning,5" selected>Lightning: 5 tiles</option></optgroup><optgroup label="Classic"><option value="classic,7">Classic: 7 tiles</option><option value="classic,10">Classic: 10 tiles</option><option value="classic,15">Classic: 15 tiles</option></optgroup><optgroup label="Pistemoodi: everyone guesses every song"><option value="points,10">Points: 10 songs</option><option value="points,15">Points: 15 songs</option><option value="points,20">Points: 20 songs</option></optgroup><optgroup label="Solo: one player"><option value="solo,10">Score run: 10 songs</option><option value="solo,15">Score run: 15 songs</option><option value="solo,20">Score run: 20 songs</option></optgroup></select></label>
+<label><span>Game</span><select id="goal"><optgroup label="Lightning"><option value="lightning,3">Lightning: 3 tiles</option><option value="lightning,5" selected>Lightning: 5 tiles</option></optgroup><optgroup label="Classic"><option value="classic,7">Classic: 7 tiles</option><option value="classic,10">Classic: 10 tiles</option><option value="classic,15">Classic: 15 tiles</option></optgroup><optgroup label="Pistemoodi: everyone guesses every song"><option value="points,10">Points: 10 songs</option><option value="points,15">Points: 15 songs</option><option value="points,20">Points: 20 songs</option></optgroup><optgroup label="Solo: one player"><option value="solo,10">Score run: 10 songs</option><option value="solo,15">Score run: 15 songs</option><option value="solo,20">Score run: 20 songs</option><option value="trial,5">Time trial: 5 tiles</option><option value="trial,7">Time trial: 7 tiles</option><option value="trial,10">Time trial: 10 tiles</option></optgroup></select></label>
 <label><span>Music</span><select id="mode"><option value="">Balanced</option><option value="metal,4">Metalhead</option><option value="progressive,6">Prog head</option><option value="classical,4">Classicist</option><option value="jazz,4">Jazz club</option><option value="rock,2.5">Rocker</option><option value="punk,6">Punk</option><option value="pop,2.5">Pop fan</option><option value="hip-hop,4">Hip-hop head</option><option value="reggae/reggaeton,6">Reggae and reggaeton</option><option value="anime/J-pop,6">Anime and J-pop</option><option value="own">Own mix (below)</option><optgroup label="Games of their own"><option value="film">Film music: name the film and the composer</option><option value="kids">Lastenlaulut: children's songs</option></optgroup></select></label>
 <label><span>Region</span><select id="region"><option value="30">Finnish (30%)</option><option value="5">General (5% Finnish)</option><option value="60">Very Finnish (60%)</option><option value="0">No Finnish songs</option></select></label>
 <label><span>Songs</span><select id="level"><option value="easy">Big hits</option><option value="normal" selected>Mixed</option><option value="hard">Deep cuts too</option></select></label>
@@ -3685,7 +3715,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <h2>Add an artist</h2>
 <form class="sound" id="addForm" autocomplete="off"><p>Adds the artist's best-known songs to your list, or just one if you name it.</p><div class="grid"><input type="text" id="addArtist" maxlength="80" placeholder="Artist" aria-label="Artist to add"><input type="text" id="addTitle" maxlength="80" placeholder="Song (optional)" aria-label="Song to add"><select id="addGenre" aria-label="Genre"></select><button id="addGo">Add</button></div><p id="addInfo" role="status" style="margin-top:12px" hidden></p></form>
 <section id="boardBox" hidden><h2>Leaderboard</h2><div class="board" id="board"></div>
-<div id="soloBox" hidden><h2>Solo bests</h2><p class="lead">The best score run of each player, and how many they have played.</p><div class="board" id="soloBoard"></div></div>
+<div id="soloBox" hidden><h2>Solo bests</h2><p class="lead">Each player's best score run (points) and time trial (time), and how many they have played.</p><div class="board" id="soloBoard"></div></div>
 <details id="fixNames"><summary>Fix names: merge a typo or an alias, hide test players</summary>
 <p class="lead">The games stay saved as they were played, so every change can be undone.</p>
 <div class="row"><select id="fixFrom" aria-label="Name to merge"></select><span>is the same player as</span><select id="fixInto" aria-label="Name to keep"></select><button id="fixMerge">Merge</button></div>
@@ -3731,7 +3761,21 @@ const isPoints = () => G.settings.game === "points";
 const open_ = () => G.phase === "guess" || G.phase === "steal";
 const asked = () => G.settings.film ? ["Composer", "Film"] : ["Artist", "Song"];
 const nextPlace = () => ord(G.places.length + 1);
+const minutes = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+function trialTime() {  // a time trial's clock so far, with what the wrong places cost
+  const t = G.trial || {total: 0, wrong: 0, cost: 20};
+  return "Time " + minutes(t.total) + (t.wrong ? " (" + t.wrong + " wrong, +" + t.wrong * t.cost + " s)" : "");
+}
+function trialDone() {
+  const t = G.trial, b = G.best, n = G.settings.goal;
+  const said = n + " tiles in " + minutes(t.total) + (t.wrong ? ", with " + t.wrong + " wrong " + (t.wrong === 1 ? "place" : "places") + " (+" + t.wrong * t.cost + " s). " : ". ");
+  if (!b) return said + "Your first time trial of " + n + " tiles.";
+  if (t.total < b.seconds) return said + "New best! The old one was " + minutes(b.seconds) + ".";
+  if (t.total === b.seconds) return said + "That equals your best.";
+  return said + "Your best for " + n + " tiles is " + minutes(b.seconds) + " (" + b.date + ").";
+}
 function ends() {  // who got a place with this song?
+  if (G.settings.trial) return G.phase === "won" ? trialDone() : "";
   const now = G.finished || (G.phase === "won" ? G.places.slice(0, 1) : []);
   return now.map(i => { const n = G.places.indexOf(i);
     return G.teams[i].name + (n ? " finishes " + ord(n + 1) + "!" : " wins the game!") }).join(" ");
@@ -3743,7 +3787,7 @@ const bonusText = () => G.settings.naming === "aloud" ? (G.bonus ? "✓ " : "") 
 function verdict(good) {
   const w = G.result.winner, T = G.teams[G.turn];
   return ends() || (G.result.bought ? T.name + " bought this tile." : G.result.right ? good
-    : w != null ? "Stolen by " + G.teams[w].name + "!" : "Not there. The card is gone.");
+    : w != null ? "Stolen by " + G.teams[w].name + "!" : G.settings.trial ? "Not there: +" + G.trial.cost + " seconds." : "Not there. The card is gone.");
 }
 function roundNews() {  // the last round, and extra songs when several are level
   if (!G.settings.equal || isPoints()) return "";
@@ -3815,7 +3859,7 @@ function winners() {
 
 /* typed artist and song: these fields are never redrawn, so typing isn't interrupted */
 let nameId = null, nameTimer;
-const canName = () => open_() && G.settings.sound && G.settings.naming !== "aloud" && (G.phase === "guess" || SPEAKER() != null);
+const canName = () => open_() && !G.settings.trial && G.settings.sound && G.settings.naming !== "aloud" && (G.phase === "guess" || SPEAKER() != null);
 const typing = () => G && !$("name").hidden && canName();
 function typed() {
   if (!typing()) return {};
@@ -4019,7 +4063,7 @@ async function showMix() {
 
 /* ---- modes that decide some settings by themselves ---- */
 const special = () => ["kids", "film"].includes($("mode").value) ? $("mode").value : "";
-const pointsMode = () => /^(points|solo),/.test($("goal").value), soloMode = () => $("goal").value.startsWith("solo,");
+const pointsMode = () => /^(points|solo),/.test($("goal").value), soloMode = () => $("goal").value.startsWith("solo,"), trialMode = () => $("goal").value.startsWith("trial,");
 let before = null;  // the length and the way of naming, before the children's game changed them
 function modeChanged() {
   const m = special(), kids = m === "kids", points = pointsMode();
@@ -4033,12 +4077,15 @@ function modeChanged() {
   for (const id of ["region", "level"]) show(id, !m);
   $("fine").hidden = !!m;
   const p = pointsMode();
-  for (const id of ["everyone", "order", "equal", "stealTime", "cards", "tokens", "earn"]) show(id, !p);
+  const t = trialMode();
+  for (const id of ["everyone", "order", "equal", "stealTime", "cards", "tokens", "earn"]) show(id, !p && !t);
+  show("naming", !t);
   for (const o of $("naming").options) o.disabled = p && o.value === "aloud";
   if (p && $("naming").value === "aloud") $("naming").value = "lenient";
   const info = [];
   if (kids) info.push(S.kids + " Finnish children's songs. This game is always Lightning, with 3 or 5 tiles.");
   if (m === "film") info.push("Music from " + S.films + " films. Name the film and its composer; the year is the film's premiere.");
+  if (t) info.push("One player against the clock: build a timeline of " + $("goal").value.split(",")[1] + " tiles as fast as you can. Only the place counts; a wrong one costs 20 seconds. The time runs while a song plays, not while it is looked for. Your best times are kept.");
   if (p && soloMode()) info.push("One player: right place 3 points, one place off 1, artist 1, song 1, and for all three right within 15 seconds 2 more (within 30 seconds 1). Answer on this screen or with a phone. Your best scores are kept.");
   else if (p) info.push("Everyone guesses every song at the same time, each with a phone: right place 3 points, one place off 1, artist 1, song 1.");
   $("modeInfo").textContent = info.join(" "); $("modeInfo").hidden = !info.length;
@@ -4148,8 +4195,11 @@ async function showStatistics() {
   showNames();
   const lengths = [...new Set(S.board.solo.flatMap(r => Object.keys(r.best)))].sort((a, b) => a - b);
   $("soloBox").hidden = !S.board.solo.length;
-  $("soloBoard").replaceChildren(rows(["Name", ...lengths.map(n => n + " songs")], S.board.solo.map(r => [r.name,
-    ...lengths.map(n => r.best[n] ? r.best[n].points + " (" + r.best[n].runs + (r.best[n].runs === 1 ? " run)" : " runs)") : "")])));
+  const tiles = [...new Set(S.board.solo.flatMap(r => Object.keys(r.trial || {})))].sort((a, b) => a - b);
+  const runs = n => " (" + n + (n === 1 ? " run)" : " runs)");
+  $("soloBoard").replaceChildren(rows(["Name", ...lengths.map(n => n + " songs"), ...tiles.map(n => n + " tiles")], S.board.solo.map(r => [r.name,
+    ...lengths.map(n => r.best[n] ? r.best[n].points + runs(r.best[n].runs) : ""),
+    ...tiles.map(n => r.trial && r.trial[n] ? minutes(r.trial[n].seconds) + runs(r.trial[n].runs) : "")])));
   $("board").hidden = !S.board.games;
   if (!S.board.games) return;
   $("board").replaceChildren(board());
@@ -4224,7 +4274,7 @@ function drawTurn() {
   $("teams").replaceChildren(...G.teams.map((t, i) => {
     const e = el("div", "team" + (i === G.turn ? " on" : "")), n = el("div", "n"), b = el("b", "", t.cards.length), at = G.places.indexOf(i);
     b.append(el("small", "", "/" + G.settings.goal)); n.append(el("span", "", t.name), b);
-    e.append(n, at >= 0 ? el("div", "tok", ord(at + 1) + " place") : tokens(t));
+    e.append(n, G.settings.trial ? el("div", "tok", trialTime()) : at >= 0 ? el("div", "tok", ord(at + 1) + " place") : tokens(t));
     if (G.teams.length > 1) e.append(el("div", "yrs", t.cards.map(c => c.year).join("  ")));
     return e }));
   if (guess || steal) {
@@ -4263,7 +4313,7 @@ function drawTurn() {
       : btn(stealer === i ? t.name + ": click a place" : G.passed.includes(i) ? t.name + " doesn't steal" : t.name + " steals (1 token)", () => { stealer = stealer === i ? null : i; draw() }, stealer === i ? "on" : "") }));
   const skip = btn("Skip song (1 token)", () => act("skip"), "quiet");
   skip.disabled = T.tokens < 1;
-  footer(...(guess ? [skip, swapButton(), ...(T.tokens > 2 ? [btn("Buy this tile (3 tokens)", () => act("buy"), "quiet")] : [])] : []));
+  footer(...(guess ? [...G.settings.trial ? [] : [skip], swapButton(), ...(T.tokens > 2 ? [btn("Buy this tile (3 tokens)", () => act("buy"), "quiet")] : [])] : []));
 }
 function drawLine(T) {
   const items = [], open = open_(), steal = G.phase === "steal", s = G.song, cards = open ? T.cards : T.cards.filter(c => c.id !== s.id || !G.result.right);
@@ -4438,7 +4488,21 @@ const isPoints = () => G.settings.game === "points";
 const open_ = () => G.phase === "guess" || G.phase === "steal";
 const asked = () => G.settings.film ? ["Composer", "Film"] : ["Artist", "Song"];
 const nextPlace = () => ord(G.places.length + 1);
+const minutes = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+function trialTime() {  // a time trial's clock so far, with what the wrong places cost
+  const t = G.trial || {total: 0, wrong: 0, cost: 20};
+  return "Time " + minutes(t.total) + (t.wrong ? " (" + t.wrong + " wrong, +" + t.wrong * t.cost + " s)" : "");
+}
+function trialDone() {
+  const t = G.trial, b = G.best, n = G.settings.goal;
+  const said = n + " tiles in " + minutes(t.total) + (t.wrong ? ", with " + t.wrong + " wrong " + (t.wrong === 1 ? "place" : "places") + " (+" + t.wrong * t.cost + " s). " : ". ");
+  if (!b) return said + "Your first time trial of " + n + " tiles.";
+  if (t.total < b.seconds) return said + "New best! The old one was " + minutes(b.seconds) + ".";
+  if (t.total === b.seconds) return said + "That equals your best.";
+  return said + "Your best for " + n + " tiles is " + minutes(b.seconds) + " (" + b.date + ").";
+}
 function ends() {  // who got a place with this song?
+  if (G.settings.trial) return G.phase === "won" ? trialDone() : "";
   const now = G.finished || (G.phase === "won" ? G.places.slice(0, 1) : []);
   return now.map(i => { const n = G.places.indexOf(i);
     return G.teams[i].name + (n ? " finishes " + ord(n + 1) + "!" : " wins the game!") }).join(" ");
@@ -4450,7 +4514,7 @@ const bonusText = () => G.settings.naming === "aloud" ? (G.bonus ? "✓ " : "") 
 function verdict(good) {
   const w = G.result.winner, T = G.teams[G.turn];
   return ends() || (G.result.bought ? T.name + " bought this tile." : G.result.right ? good
-    : w != null ? "Stolen by " + G.teams[w].name + "!" : "Not there. The card is gone.");
+    : w != null ? "Stolen by " + G.teams[w].name + "!" : G.settings.trial ? "Not there: +" + G.trial.cost + " seconds." : "Not there. The card is gone.");
 }
 function roundNews() {  // the last round, and extra songs when several are level
   if (!G.settings.equal || isPoints()) return "";
@@ -4522,7 +4586,7 @@ function winners() {
 
 /* typed artist and song: these fields are never redrawn, so typing isn't interrupted */
 let nameId = null, nameTimer;
-const canName = () => open_() && G.settings.sound && G.settings.naming !== "aloud" && (G.phase === "guess" || SPEAKER() != null);
+const canName = () => open_() && !G.settings.trial && G.settings.sound && G.settings.naming !== "aloud" && (G.phase === "guess" || SPEAKER() != null);
 const typing = () => G && !$("name").hidden && canName();
 function typed() {
   if (!typing()) return {};
@@ -4710,6 +4774,7 @@ function render() {
   head.append(btn((me.all ? "Everyone" : G.teams[me.i].name) + " ▾", () => setWho(null)));
   if (open_()) head.append(el("span", "clock"));
   if (isPoints()) head.append(el("b", "", me.all ? G.number + " / " + G.settings.goal : "Points: " + G.teams[me.i].points));
+  else if (G.settings.trial) head.append(el("b", "", trialTime()));
   else head.append(tokens(me.all ? G.teams[G.turn] : G.teams[me.i]));
   if (G.phase !== "won") { const b = btn("Ⅱ", () => act("freeze")); b.setAttribute("aria-label", "Pause the game"); head.append(b) }
   const out = [];
@@ -4779,7 +4844,7 @@ function turn(me, out) {
   if (mine && guess) {
     const x = el("div", "row"), skip = btn("Skip (1 token)", () => act("skip"), "quiet");
     x.style.marginTop = "18px"; skip.disabled = T.tokens < 1;
-    x.append(skip, btn("Doesn't play: swap", () => act("swap"), "quiet"));
+    x.append(...G.settings.trial ? [] : [skip], btn("Doesn't play: swap", () => act("swap"), "quiet"));
     if (T.tokens > 2) x.append(btn("Buy this tile (3 tokens)", () => act("buy"), "quiet"));
     $("after").append(x);
     const b = btn("Lock in", () => act("lock", typed()), "key");

@@ -15,8 +15,10 @@ def clean_settings(raw):
     def choice(key, allowed, default):
         return raw.get(key) if raw.get(key) in allowed else default
     solo = raw.get("game") == "solo"  # a score run: points mode for one player, with speed
-    if solo and len(names) != 1:
-        raise Oops("A score run is for one player: leave just one name.")
+    trial = raw.get("game") == "trial"  # a time trial: N tiles for one player, against the clock
+    if (solo or trial) and len(names) != 1:
+        raise Oops("A %s is for one player: leave just one name."
+                   % ("score run" if solo else "time trial"))
     s = {"teams": names, "goal": number(raw["goal"], 2, 20),
          "history": choice("history", ("players", "all"), "never"),
          "game": choice("game", ("lightning", "points"), "classic"),
@@ -36,6 +38,8 @@ def clean_settings(raw):
          "eras": {e[0]: number(raw["eras"].get(e[0], 0), 0, 100) for e in ERAS}}
     if solo:
         s.update(game="points", solo=True)
+    if trial:  # one tile to start with, no tokens or steals: only the places and the time
+        s.update(game="lightning", trial=True, tokens=0, cards=1, steal=0, everyone=False)
     s["kids"] = raw.get("kids") is True
     s["film"] = raw.get("film") is True and not s["kids"]
     if s["film"]:
@@ -257,6 +261,11 @@ class Game:
             self.name(r)
         if self.d["gap"] is None and not time_up:
             raise Oops("Choose a place first.")
+        if self.d["settings"].get("trial"):  # seconds of play, without pauses or the search
+            used = (self.d.get("clock", 0) - (self.d["deadline"] - time.time())
+                    if self.d.get("deadline") else self.d.get("clock", 0))
+            trial = self.d.setdefault("trial", {"seconds": 0.0, "wrong": 0})
+            trial["seconds"] += max(0, used) / SPEED
         self.d["phase"], self.d["deadline"] = "steal", None
         if self.d["settings"]["steal"]:
             self.d["deadline"] = time.time() + self.d["settings"]["steal"] * SPEED
@@ -320,9 +329,17 @@ class Game:
                                             if fits(cards, i, year)))
         self.settle(self.d["turn"], bought=True)
 
+    TRIAL_WRONG = 20  # seconds that a wrong place costs in a time trial
+
+    def trial_time(self):
+        trial = self.d.get("trial") or {"seconds": 0.0, "wrong": 0}
+        return trial["seconds"] + self.TRIAL_WRONG * trial["wrong"]
+
     def settle(self, winner, bought=False):
         """Show the answer: this team, if any, gets the tile."""
         d, song = self.d, self.d["song"]
+        if d["settings"].get("trial") and winner is None:
+            d.setdefault("trial", {"seconds": 0.0, "wrong": 0})["wrong"] += 1
         d["songs"] = d.get("songs", 0) + 1
         self.check_others()
         if winner is not None:
@@ -458,7 +475,8 @@ class Game:
         places = final.standings()
         return {"began": int(d.get("began") or 0), "time": int(time.time()), "game": s["game"],
                 "goal": s["goal"], "kids": s.get("kids", False), "film": s.get("film", False),
-                "solo": s.get("solo", False),
+                "solo": s.get("solo", False), "trial": s.get("trial", False),
+                **({"seconds": round(final.trial_time(), 1)} if s.get("trial") else {}),
                 "songs": d.get("songs", 0), "mix": d.get("mix"),
                 "winner": " & ".join(d["teams"][i]["name"] for i, n in places.items() if n == 1),
                 "players": [dict(t["stats"], name=t["name"], tiles=len(t["cards"]),
@@ -478,6 +496,10 @@ class Game:
         d = {k: v for k, v in self.d.items() if k not in self.SECRET}
         d["standings"] = self.standings()
         d["can_go_on"] = self.can_go_on()
+        if d["settings"].get("trial"):
+            d["trial"] = dict(self.d.get("trial") or {"seconds": 0.0, "wrong": 0},
+                              total=round(self.trial_time(), 1), cost=self.TRIAL_WRONG)
+            d["best"] = solo_best(d["teams"][0]["name"], d["settings"]["goal"], trial=True)
         if d["phase"] in ("guess", "steal"):
             d["naming"] = None  # what they typed is theirs until the reveal
             d["guesses"] = {}

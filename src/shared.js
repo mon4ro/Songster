@@ -17,7 +17,21 @@ const isPoints = () => G.settings.game === "points";
 const open_ = () => G.phase === "guess" || G.phase === "steal";
 const asked = () => G.settings.film ? ["Composer", "Film"] : ["Artist", "Song"];
 const nextPlace = () => ord(G.places.length + 1);
+const minutes = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+function trialTime() {  // a time trial's clock so far, with what the wrong places cost
+  const t = G.trial || {total: 0, wrong: 0, cost: 20};
+  return "Time " + minutes(t.total) + (t.wrong ? " (" + t.wrong + " wrong, +" + t.wrong * t.cost + " s)" : "");
+}
+function trialDone() {
+  const t = G.trial, b = G.best, n = G.settings.goal;
+  const said = n + " tiles in " + minutes(t.total) + (t.wrong ? ", with " + t.wrong + " wrong " + (t.wrong === 1 ? "place" : "places") + " (+" + t.wrong * t.cost + " s). " : ". ");
+  if (!b) return said + "Your first time trial of " + n + " tiles.";
+  if (t.total < b.seconds) return said + "New best! The old one was " + minutes(b.seconds) + ".";
+  if (t.total === b.seconds) return said + "That equals your best.";
+  return said + "Your best for " + n + " tiles is " + minutes(b.seconds) + " (" + b.date + ").";
+}
 function ends() {  // who got a place with this song?
+  if (G.settings.trial) return G.phase === "won" ? trialDone() : "";
   const now = G.finished || (G.phase === "won" ? G.places.slice(0, 1) : []);
   return now.map(i => { const n = G.places.indexOf(i);
     return G.teams[i].name + (n ? " finishes " + ord(n + 1) + "!" : " wins the game!") }).join(" ");
@@ -29,7 +43,7 @@ const bonusText = () => G.settings.naming === "aloud" ? (G.bonus ? "✓ " : "") 
 function verdict(good) {
   const w = G.result.winner, T = G.teams[G.turn];
   return ends() || (G.result.bought ? T.name + " bought this tile." : G.result.right ? good
-    : w != null ? "Stolen by " + G.teams[w].name + "!" : "Not there. The card is gone.");
+    : w != null ? "Stolen by " + G.teams[w].name + "!" : G.settings.trial ? "Not there: +" + G.trial.cost + " seconds." : "Not there. The card is gone.");
 }
 function roundNews() {  // the last round, and extra songs when several are level
   if (!G.settings.equal || isPoints()) return "";
@@ -101,7 +115,7 @@ function winners() {
 
 /* typed artist and song: these fields are never redrawn, so typing isn't interrupted */
 let nameId = null, nameTimer;
-const canName = () => open_() && G.settings.sound && G.settings.naming !== "aloud" && (G.phase === "guess" || SPEAKER() != null);
+const canName = () => open_() && !G.settings.trial && G.settings.sound && G.settings.naming !== "aloud" && (G.phase === "guess" || SPEAKER() != null);
 const typing = () => G && !$("name").hidden && canName();
 function typed() {
   if (!typing()) return {};

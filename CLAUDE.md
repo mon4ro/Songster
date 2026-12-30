@@ -112,5 +112,6 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   fix is waiting for a real `mac_check.py` there. A classical search returned no results.
 - Solo mode, decided with the user: a **score run** is done (points mode for one player,
   `settings.solo`: +2 / +1 for a complete answer within 15 / 30 s of play, personal bests,
-  kept out of the leaderboard). Next: a **time trial** (reach 5, 7 or 10 tiles fast; a wrong
-  place costs 20 s; the score is the time). Answering on the screen or a phone, both.
+  kept out of the leaderboard), and so is a **time trial** (`settings.trial`: reach 5, 7 or
+  10 tiles; the seconds of play plus 20 s for each wrong place; the fewest seconds are the
+  best). Both are answered on the screen or a phone, and share the "Solo bests" table.

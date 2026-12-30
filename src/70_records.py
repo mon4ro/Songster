@@ -159,8 +159,8 @@ def leaderboard():
     counted = ("turns", "placed", "named", "stolen", "knew")
     table, shown, stopped = {}, 0, 0
     for g in games:
-        if g.get("solo"):  # a score run has its own table: one player always "wins" it
-            continue
+        if g.get("solo") or g.get("trial"):  # solo games have their own table: one player
+            continue                         # always "wins" them
         won = {}  # the names in this game, and whether they won it
         for p in g["players"]:
             if hidden(p["name"]):
@@ -201,32 +201,38 @@ def spelled(name):
     return name
 
 
-def solo_runs():
-    """(player's name, songs, points, when) of every finished score run, merged names joined."""
+def solo_runs(trial=False):
+    """(player's name, length, score, when) of every finished score run, or time trial (its
+    seconds), with merged names joined."""
     for g in RESULTS:
-        if g.get("solo") and not g.get("stopped") and g["players"]:
+        if (g.get("trial") if trial else g.get("solo")) and not g.get("stopped") and g["players"]:
             p = g["players"][0]
             if not hidden(p["name"]):
-                yield board_name(p["name"]), g["goal"], p.get("points", 0), g.get("time", 0)
+                yield (board_name(p["name"]), g["goal"],
+                       g.get("seconds", 0) if trial else p.get("points", 0), g.get("time", 0))
 
 
-def solo_best(name, goal):
-    """This player's best earlier score run of this length: {points, date} or None."""
-    mine = [(points, when) for who, songs, points, when in solo_runs()
-            if who.casefold() == board_name(name).casefold() and songs == goal]
+def solo_best(name, goal, trial=False):
+    """This player's best earlier run of this length: {points or seconds, date} or None.
+    A score run's best is the most points, a time trial's the fewest seconds."""
+    mine = [(score, when) for who, length, score, when in solo_runs(trial)
+            if who.casefold() == board_name(name).casefold() and length == goal]
     if not mine:
         return None
-    points, when = max(mine, key=lambda m: (m[0], -m[1]))  # the first time it was reached
-    return {"points": points, "date": time.strftime("%Y-%m-%d", time.localtime(when))}
+    score, when = min(mine, key=lambda m: (m[0] if trial else -m[0], m[1]))  # first reached
+    return {"seconds" if trial else "points": score,
+            "date": time.strftime("%Y-%m-%d", time.localtime(when))}
 
 
 def solo_table():
-    """[{name, best: {songs: {points, runs}}}]: personal bests of the score runs."""
+    """[{name, best: {songs: {points, runs}}, trial: {tiles: {seconds, runs}}}]."""
     table = {}
-    for who, songs, points, when in solo_runs():
-        row = table.setdefault(who.casefold(), {"name": who, "best": {}})
-        best = row["best"].setdefault(str(songs), {"points": points, "runs": 0})
-        best["points"], best["runs"] = max(best["points"], points), best["runs"] + 1
+    for trial, key, better in ((False, "best", max), (True, "trial", min)):
+        for who, length, score, when in solo_runs(trial):
+            row = table.setdefault(who.casefold(), {"name": who, "best": {}, "trial": {}})
+            unit = "seconds" if trial else "points"
+            best = row[key].setdefault(str(length), {unit: score, "runs": 0})
+            best[unit], best["runs"] = better(best[unit], score), best["runs"] + 1
     return sorted(table.values(), key=lambda r: r["name"].casefold())
 
 
@@ -353,6 +359,8 @@ def load_played():
 def kind_of(g):
     if g.get("solo"):
         name = "Score run, %d songs" % g["goal"]
+    elif g.get("trial"):
+        name = "Time trial, %d tiles" % g["goal"]
     elif g["game"] == "points":
         name = "Points, %d songs" % g["goal"]
     else:

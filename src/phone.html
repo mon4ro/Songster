@@ -148,6 +148,7 @@ function render() {
   head.append(btn((me.all ? "Everyone" : G.teams[me.i].name) + " ▾", () => setWho(null)));
   if (open_()) head.append(el("span", "clock"));
   if (isPoints()) head.append(el("b", "", me.all ? G.number + " / " + G.settings.goal : "Points: " + G.teams[me.i].points));
+  else if (G.settings.trial) head.append(el("b", "", trialTime()));
   else head.append(tokens(me.all ? G.teams[G.turn] : G.teams[me.i]));
   if (G.phase !== "won") { const b = btn("Ⅱ", () => act("freeze")); b.setAttribute("aria-label", "Pause the game"); head.append(b) }
   const out = [];
@@ -217,7 +218,7 @@ function turn(me, out) {
   if (mine && guess) {
     const x = el("div", "row"), skip = btn("Skip (1 token)", () => act("skip"), "quiet");
     x.style.marginTop = "18px"; skip.disabled = T.tokens < 1;
-    x.append(skip, btn("Doesn't play: swap", () => act("swap"), "quiet"));
+    x.append(...G.settings.trial ? [] : [skip], btn("Doesn't play: swap", () => act("swap"), "quiet"));
     if (T.tokens > 2) x.append(btn("Buy this tile (3 tokens)", () => act("buy"), "quiet"));
     $("after").append(x);
     const b = btn("Lock in", () => act("lock", typed()), "key");

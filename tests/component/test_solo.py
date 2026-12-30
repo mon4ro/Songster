@@ -131,3 +131,105 @@ class PersonalBests(ServerCase):
         self.assertEqual(self.g.solo_best("Aino", 10), {"points": 52, "date": when})
         self.assertIsNone(self.g.solo_best("Aino", 20))
         self.assertIsNone(self.g.solo_best("Liisa", 10))
+
+
+class TimeTrial(Case):
+    def setUp(self):
+        super().setUp()
+        self.silent_player()
+
+    def trial(self, goal=5):
+        game = self.g.Game.new(self.settings("Aino", sound=True, game="trial", goal=goal))
+        game.start_clock(120)
+        return game
+
+    def turn(self, game, after, right=True):
+        """Place the song after so many seconds of play, right or wrong."""
+        cards, year = game.active["cards"], game.d["song"]["year"]
+        good = [i for i in range(len(cards) + 1) if self.g.fits(cards, i, year)]
+        bad = [i for i in range(len(cards) + 1) if i not in good]
+        self.clock.sleep(after)
+        game.place({"gap": good[0] if right or not bad else bad[0]})
+        game.lock({})
+        if not right and not bad:      # every place was right: make it wrong by hand
+            game.active["cards"].pop()
+
+    def next(self, game):
+        game.next({})
+        game.start_clock(120)
+
+    def test_it_is_a_tile_game_for_one_player(self):
+        s = self.g.clean_settings(self.settings("Aino", game="trial", goal=7, tokens=2))
+        self.assertEqual((s["game"], s["trial"], s["goal"], s["tokens"], s["cards"], s["steal"]),
+                         ("lightning", True, 7, 0, 1, 0))
+        self.refuses("time trial is for one player", self.g.clean_settings,
+                     self.settings("Aino", "Mikko", game="trial", goal=5))
+        game = self.trial()
+        self.assertEqual(len(game.active["cards"]), 1)            # one tile to compare with
+
+    def test_the_time_and_the_cost_of_a_wrong_place(self):
+        game = self.trial()
+        self.turn(game, 12)
+        self.assertEqual(game.view()["trial"], {"seconds": 12.0, "wrong": 0, "total": 12.0, "cost": 20})
+        self.next(game)
+        self.turn(game, 8, right=False)
+        trial = game.view()["trial"]
+        self.assertEqual((trial["wrong"], trial["total"]), (1, 40.0))   # 12 + 8 + 20
+
+    def test_time_up_counts_the_whole_turn(self):
+        game = self.trial()
+        self.clock.sleep(120)
+        game.lock({}, time_up=True)
+        self.assertEqual(game.view()["trial"]["total"], 140.0)          # 120 + 20
+
+    def test_pauses_and_searches_dont_count(self):
+        game = self.trial()
+        self.clock.sleep(5)
+        game.freeze({})
+        self.clock.sleep(600)
+        game.unfreeze({})
+        self.turn(game, 3)
+        game.next({})
+        self.clock.sleep(30)                                            # looking for the song
+        game.start_clock(120)
+        self.turn(game, 4)
+        self.assertEqual(game.view()["trial"]["total"], 12.0)
+
+    def test_the_goal_ends_it_with_the_time(self):
+        game = self.trial(goal=3)
+        for n in range(2):
+            if n:
+                self.next(game)
+            self.turn(game, 10)
+        self.assertEqual(game.d["phase"], "won")
+        result = game.result()
+        self.assertEqual((result["trial"], result["seconds"]), (True, 20.0))
+        self.assertEqual(self.g.kind_of(result), "Time trial, 3 tiles")
+        self.assertIsNone(game.view()["best"])
+
+
+def trial_run(name, goal, seconds, when=1_798_000_000, stopped=False):
+    r = {"time": when, "game": "lightning", "goal": goal, "trial": True, "seconds": seconds,
+         "winner": name, "songs": goal, "players": [{"name": name, "tiles": goal, "turns": goal,
+                                                     "placed": goal, "place": 1}]}
+    if stopped:
+        r["stopped"] = True
+    return r
+
+
+class TrialBests(ServerCase):
+    files = {"results.json": [trial_run("Aino", 5, 95.5), trial_run("Aino", 5, 71.0, when=1_798_100_000),
+                              trial_run("Aino", 7, 140.0), trial_run("Mikko", 5, 40.0, stopped=True),
+                              run("Aino", 10, 41)]}
+
+    def test_the_fewest_seconds_are_the_best(self):
+        [aino] = self.ask("/api/state")[1]["setup"]["board"]["solo"]
+        self.assertEqual(aino["trial"], {"5": {"seconds": 71.0, "runs": 2},
+                                         "7": {"seconds": 140.0, "runs": 1}})
+        self.assertEqual(aino["best"], {"10": {"points": 41, "runs": 1}})
+        self.assertEqual(self.g.solo_best("Aino", 5, trial=True)["seconds"], 71.0)
+        self.assertIsNone(self.g.solo_best("Mikko", 5, trial=True))     # it was stopped
+
+    def test_trials_stay_out_of_the_leaderboard(self):
+        board = self.ask("/api/state")[1]["setup"]["board"]
+        self.assertEqual((board["rows"], board["games"]), ([], 0))
