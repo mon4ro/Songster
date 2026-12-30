@@ -5,8 +5,58 @@
 #
 # It checks this Mac one step at a time and says exactly what to do when something is
 # missing. Running it again is always safe: steps that are already done are skipped.
+#
+# On its own, outside a Songster folder, it first downloads the newest Songster into
+# ~/Songster (or the folder after --into) and sets that up. One line does it all:
+#   bash <(curl -fsSL https://raw.githubusercontent.com/mon4ro/Songster/main/setup_wizard.command)
 
-cd "$(dirname "$0")" || exit 1
+INTO="$HOME/Songster"
+if [ "$1" = "--into" ] && [ -n "$2" ]; then INTO="$2"; shift 2; fi
+cd "$(dirname "$0")" 2>/dev/null || cd "$HOME" || exit 1
+
+if [ ! -f songster.py ]; then  # ------------------------- not in a Songster folder: get one
+  REPO="https://github.com/mon4ro/Songster"
+  TAGS="${SONGSTER_UPDATE_TAGS:-https://api.github.com/repos/mon4ro/Songster/tags}"
+  FEED="${SONGSTER_UPDATE_FEED:-$REPO/tags.atom}"
+  echo "Songster isn't in this folder, so the newest Songster is downloaded first."
+  if [ -f "$INTO/songster.py" ]; then
+    echo "  Songster is already in $INTO: setting that one up."
+    exec bash "$INTO/setup_wizard.command" "$@"
+  fi
+  if [ -e "$INTO" ] && [ -n "$(ls -A "$INTO" 2>/dev/null)" ]; then
+    echo "  $INTO is there already, and isn't Songster. Move it away, or choose another"
+    echo "  folder:  bash setup_wizard.command --into ~/SongsterGame"
+    exit 1
+  fi
+  newest() {  # the newest tag like v1.2.3, from GitHub's API or else its feed
+    { curl -fsSL "$TAGS" 2>/dev/null; curl -fsSL "$FEED" 2>/dev/null; } |
+      grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' | sed 's/^v//' | sort -u -t. -k1,1n -k2,2n -k3,3n | tail -1
+  }
+  VERSION=$(newest)
+  if [ -z "$VERSION" ]; then
+    echo "  Couldn't ask GitHub for the newest Songster. Check the internet connection and"
+    echo "  try again."
+    exit 1
+  fi
+  ZIP="$REPO/archive/refs/tags/{tag}.zip"
+  [ -n "$SONGSTER_UPDATE_ZIP" ] && ZIP="$SONGSTER_UPDATE_ZIP"
+  MARK="{tag}"; ZIP="${ZIP//"$MARK"/v$VERSION}"
+  TMP=$(mktemp -d) || exit 1
+  echo "  Downloading Songster $VERSION into $INTO ..."
+  if ! curl -fsSL -o "$TMP/songster.zip" "$ZIP" || ! unzip -q "$TMP/songster.zip" -d "$TMP"; then
+    rm -rf "$TMP"
+    echo "  The download didn't work. Check the internet connection and try again."
+    exit 1
+  fi
+  TOP=$(find "$TMP" -mindepth 1 -maxdepth 1 -type d | head -1)
+  if [ ! -f "$TOP/songster.py" ]; then
+    rm -rf "$TMP"; echo "  What came from GitHub wasn't Songster. Try again later."; exit 1
+  fi
+  mkdir -p "$(dirname "$INTO")" && rm -rf "$INTO" && mv "$TOP" "$INTO" || exit 1
+  rm -rf "$TMP"
+  echo "  Done: Songster is in $INTO. To play later, double-click Songster.command there."
+  exec bash "$INTO/setup_wizard.command" "$@"
+fi
 PACKAGE="applemusic-mcp==0.25.1"   # does the clicking in Music; MIT licence
 SETTINGS="x-apple.systempreferences:com.apple.preference.security"
 CHECK_ONLY=""
@@ -36,7 +86,6 @@ step "1/7  This Mac"
 ok "macOS $(sw_vers -productVersion)"
 [ -d /System/Applications/Music.app ] || stop "The Music app wasn't found."
 ok "Music app"
-[ -f songster.py ] || stop "songster.py is missing. Keep this file in the Songster folder."
 # Files that came by AirDrop or a download are marked, and macOS then won't open
 # Songster.command with a double-click. This folder is wanted, so the mark goes.
 if [ -z "$CHECK_ONLY" ] && xattr -r . 2>/dev/null | grep -q com.apple.quarantine; then

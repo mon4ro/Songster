@@ -14,6 +14,13 @@ what to do), then the game page opens in the browser: put it on the TV, and play
 the QR code with their phones. If macOS asks whether Python may accept incoming
 connections, choose **Allow**, or the phones can't join.
 
+**Getting Songster onto a Mac:** paste this into Terminal. It downloads the newest
+Songster into a folder called Songster in your home folder, and sets it up:
+
+```
+bash <(curl -fsSL https://raw.githubusercontent.com/mon4ro/Songster/main/setup_wizard.command)
+```
+
 You need a Mac with the Music app and an **Apple Music** subscription (or Spotify), or a
 Windows PC with the **Spotify** app (Premium); a TV or the computer's own screen; and
 phones on the same Wi-Fi.

@@ -286,3 +286,65 @@ class From2_12(unittest.TestCase):
         self.assertEqual(left, ["README.md", "Songster.bat", "Songster.command", "data", "dev",
                                 "setup_wizard.command", "songs", "songster.py", "src", "tests",
                                 "tools"])
+
+
+@unittest.skipUnless(sys.platform == "darwin", "the wizard is for a Mac")
+class WizardOnItsOwn(Wizard):
+    """setup_wizard.command alone, outside Songster: it downloads the newest release first."""
+
+    def test_it_downloads_songster_then_sets_it_up(self):
+        import zipfile
+        tmp = os.path.dirname(self.folder)
+        new_zip = os.path.join(tmp, "v99.0.0.zip")
+        with zipfile.ZipFile(new_zip, "w") as z:  # GitHub's zip of a tag: one top folder
+            for root, _, names in os.walk(self.folder):
+                for n in names:
+                    path = os.path.join(root, n)
+                    rel = os.path.relpath(path, self.folder).replace(os.sep, "/")
+                    if not rel.startswith("lib/"):
+                        info = zipfile.ZipInfo("Songster-99.0.0/" + rel)
+                        info.external_attr = (os.stat(path).st_mode & 0o777) << 16
+                        with open(path, "rb") as f:
+                            z.writestr(info, f.read())
+        with open(os.path.join(tmp, "tags.json"), "w") as f:
+            f.write('[{"name": "v9.0.0"}, {"name": "v99.0.0"}, {"name": "v10.2.0"}]')
+        alone = os.path.join(tmp, "Downloads")
+        os.makedirs(alone)
+        shutil.copy2(os.path.join(self.folder, "setup_wizard.command"), alone)
+        target = os.path.join(tmp, "Games", "Songster")
+        env = dict(os.environ, PATH=FAKE_MAC + os.pathsep + os.path.dirname(sys.executable)
+                   + os.pathsep + os.environ["PATH"], SIM_CODE=FAKE_MAC,
+                   SIM_FILE=os.path.join(tmp, "sim.json"), PYTHONDONTWRITEBYTECODE="1",
+                   APPLEMUSIC_LEVEL="music", APPLEMUSIC_ALLOW_UI="1",
+                   SONGSTER_UPDATE_TAGS=pathlib.Path(tmp, "tags.json").as_uri(),
+                   SONGSTER_UPDATE_FEED=pathlib.Path(tmp, "no-feed.atom").as_uri(),
+                   SONGSTER_UPDATE_ZIP=pathlib.Path(tmp).as_uri() + "/{tag}.zip")
+        done = subprocess.run(["bash", os.path.join(alone, "setup_wizard.command"), "--into",
+                               target, "--check"], env=env, capture_output=True, text=True,
+                              timeout=300, stdin=subprocess.DEVNULL)
+        self.assertIn("Downloading Songster 99.0.0", done.stdout, done.stdout + done.stderr)
+        self.assertTrue(os.path.exists(os.path.join(target, "songster.py")), done.stdout + done.stderr)
+        self.assertTrue(os.access(os.path.join(target, "Songster.command"), os.X_OK), done.stdout)
+        self.assertIn("1/7  This Mac", done.stdout)           # and the setup went on there
+        # Run again: it finds the Songster it got, and doesn't download again.
+        again = subprocess.run(["bash", os.path.join(alone, "setup_wizard.command"), "--into",
+                                target, "--check"], env=env, capture_output=True, text=True,
+                               timeout=300, stdin=subprocess.DEVNULL)
+        self.assertIn("Songster is already in", again.stdout)
+        self.assertNotIn("Downloading", again.stdout)
+
+    def test_a_folder_that_isnt_songster_is_left_alone(self):
+        alone = os.path.join(os.path.dirname(self.folder), "Downloads")
+        os.makedirs(alone)
+        shutil.copy2(os.path.join(self.folder, "setup_wizard.command"), alone)
+        target = os.path.join(os.path.dirname(self.folder), "Mine")
+        os.makedirs(target)
+        with open(os.path.join(target, "notes.txt"), "w") as f:
+            f.write("mine")
+        done = subprocess.run(["bash", os.path.join(alone, "setup_wizard.command"), "--into", target],
+                              capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("isn't Songster", done.stdout)
+        self.assertEqual(os.listdir(target), ["notes.txt"])
+
+    test_every_step_passes = test_a_failing_test_stops_the_setup_and_says_what_to_send = None
