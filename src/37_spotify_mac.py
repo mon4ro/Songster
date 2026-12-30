@@ -24,6 +24,7 @@ class MacReader:
         for f, res, args in (
                 (ax.AXUIElementCreateApplication, P, [ctypes.c_int]),
                 (ax.AXUIElementCopyAttributeValue, ctypes.c_int, [P, P, ctypes.POINTER(P)]),
+                (ax.AXUIElementSetAttributeValue, ctypes.c_int, [P, P, P]),
                 (ax.AXIsProcessTrusted, ctypes.c_bool, []),
                 (cf.CFStringCreateWithCString, P, [P, ctypes.c_char_p, ctypes.c_uint32]),
                 (cf.CFStringGetCString, ctypes.c_bool, [P, ctypes.c_char_p, ctypes.c_long, ctypes.c_uint32]),
@@ -33,7 +34,7 @@ class MacReader:
                 (cf.CFArrayGetValueAtIndex, P, [P, ctypes.c_long]),
                 (cf.CFURLGetString, P, [P]), (cf.CFRelease, None, [P])):
             f.restype, f.argtypes = res, args
-        self.ax, self.cf, self.names = ax, cf, {}
+        self.ax, self.cf, self.names, self.asked = ax, cf, {}, set()
 
     def trusted(self):
         return bool(self.ax.AXIsProcessTrusted())
@@ -69,11 +70,24 @@ class MacReader:
             return []
         return [cf.CFArrayGetValueAtIndex(ref, i) for i in range(cf.CFArrayGetCount(ref))]
 
+    def ask_for_the_page(self, app, pid):
+        """Chrome-based apps like Spotify show their page to a reader only when asked, once
+        each time they start. Without it the window has no songs in it at all."""
+        if pid in self.asked:
+            return
+        true = self.c.c_void_p.in_dll(self.cf, "kCFBooleanTrue")
+        for name in ("AXManualAccessibility", "AXEnhancedUserInterface"):
+            self.ax.AXUIElementSetAttributeValue(app, self.name(name), true)
+        self.asked.add(pid)
+        time.sleep(1.0)  # the page is built for the reader
+
     def items(self, pid, limit=6000, seconds=3.0):
         """[(kind, name, address, None)] of the windows, in reading order, as spotify_rows()
         reads them: BUTTON and LINK as on Windows, and 0 for everything else."""
         kinds = {"AXButton": BUTTON, "AXLink": LINK}
-        app, began, out = self.ax.AXUIElementCreateApplication(pid), time.time(), []
+        app = self.ax.AXUIElementCreateApplication(pid)
+        self.ask_for_the_page(app, pid)
+        began, out = time.time(), []
         stack = [(w, 0) for w in self.kids(self.get(app, "AXWindows"))][::-1]
         while stack and len(out) < limit and time.time() - began < seconds:
             element, depth = stack.pop()
@@ -163,16 +177,19 @@ class MacSpotifySearcher(SpotifySearcher):
             self.screen.open(query)
         except RuntimeError as e:
             return False, [], str(e)
-        began, empty, last = time.time(), None, None
-        while time.time() - began < 9:
+        began, empty, last, seen = time.time(), None, None, 0
+        while time.time() - began < 12:
             time.sleep(0.3)
-            rows = spotify_rows(self.screen.items())
+            items = self.screen.items()
+            seen = len(items)
+            rows = spotify_rows(items)
             ids = [r["id"] for r in rows]
             if ids and ids == last and 2 * len(old & set(ids)) < len(ids):
                 self.ids = set(ids)
                 return True, rows, ""
             empty = None if ids else empty or time.time()
-            if empty and time.time() - empty > 3:
+            if empty and time.time() - empty > 5:
+                log("spotify results", query, "none in a window of %d elements" % seen)
                 return True, [], ""
             last = ids
         return False, [], "Spotify didn't show the results. Check that it is open and signed in."
