@@ -40,3 +40,4 @@ old/
 
 # What spotify_probe.py saw on a Windows machine
 spotify_probe.txt
+setup_tests.txt

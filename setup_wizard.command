@@ -30,7 +30,7 @@ echo "${B}Songster setup${N}"
 echo "This takes about 5 minutes. Read each step; it tells you if you need to do something."
 
 # ---------------------------------------------------------------- 1. the Mac
-step "1/6  This Mac"
+step "1/7  This Mac"
 [ "$(uname)" = "Darwin" ] || stop "Songster needs a Mac with the Music app."
 ok "macOS $(sw_vers -productVersion)"
 [ -d /System/Applications/Music.app ] || stop "The Music app wasn't found."
@@ -45,7 +45,7 @@ if [ -z "$CHECK_ONLY" ] && xattr -r . 2>/dev/null | grep -q com.apple.quarantine
 fi
 
 # ---------------------------------------------------------------- 2. Python
-step "2/6  Python 3.10 or newer"
+step "2/7  Python 3.10 or newer"
 find_python() {
   local p path
   for p in python3.14 python3.13 python3.12 python3.11 python3.10 python3 \
@@ -79,13 +79,18 @@ if ! "$PY" -c 'import urllib.request; urllib.request.urlopen("https://pypi.org",
     warn "Installing Python's certificates, so it can use the internet..."
     bash "$certs" >/dev/null 2>&1
   fi
-  "$PY" -c 'import urllib.request; urllib.request.urlopen("https://pypi.org", timeout=15)' 2>/dev/null \
-    || stop "Python can't reach the internet. Check the Wi-Fi and try again."
+  if "$PY" -c 'import urllib.request; urllib.request.urlopen("https://pypi.org", timeout=15)' 2>/dev/null; then
+    :
+  elif [ -n "$CHECK_ONLY" ]; then
+    warn "Python can't reach the internet (only checking, so going on)"
+  else
+    stop "Python can't reach the internet. Check the Wi-Fi and try again."
+  fi
 fi
 ok "Python can use the internet"
 
 # ---------------------------------------------------------------- 3. the clicking package
-step "3/6  The part that clicks Play in Music"
+step "3/7  The part that clicks Play in Music"
 if [ -d lib/applemusic_mcp ]; then
   ok "Already installed"
 elif [ -n "$CHECK_ONLY" ]; then
@@ -101,8 +106,25 @@ if [ -d lib/applemusic_mcp ]; then
     || stop "The lib folder is broken. Delete the lib folder and run this again."
 fi
 
-# ---------------------------------------------------------------- 4. Music and Apple Music
-step "4/6  Music and Apple Music"
+# ---------------------------------------------------------------- 4. Songster's own tests
+step "4/7  Songster's own tests"
+say "Over 400 small tests of the game's rules, songs, pages and saving (about 15 s)..."
+if "$PY" tests/run.py > setup_tests.txt 2>&1; then
+  ok "$(tail -1 setup_tests.txt)"
+else
+  bad "$(tail -1 setup_tests.txt)"
+  stop "Some of Songster's tests failed on this Mac. Send setup_tests.txt (in this folder)
+  to whoever gave you Songster."
+fi
+compat=$("$PY" songster.py --compat 2>&1); level=$?
+case $level in
+  0) ok "$compat" ;;
+  1) warn "$compat" ;;
+  *) stop "$compat" ;;
+esac
+
+# ---------------------------------------------------------------- 5. Music and Apple Music
+step "5/7  Music and Apple Music"
 say "If macOS asks whether Terminal may control Music, choose OK (or Allow)."
 answer=$(osascript -e 'tell application "Music" to get version' 2>&1)
 while [[ "$answer" == *"-1743"* || "$answer" == *"ot allowed"* || "$answer" == *"rror"* ]]; do
@@ -126,7 +148,7 @@ if [ -z "$CHECK_ONLY" ]; then
 fi
 
 # ---------------------------------------------------------------- 5. clicking permission
-step "5/6  Permission to click"
+step "6/7  Permission to click"
 clicking() { "$PY" -c 'import sys; sys.path.insert(0, "lib"); from applemusic_mcp import macperms; sys.exit(0 if macperms.accessibility() else 1)' 2>/dev/null; }
 name=$("$PY" -c 'import sys; sys.path.insert(0, "lib"); from applemusic_mcp import macperms; print(macperms.ui_permission())' 2>/dev/null)
 name=${name:-Accessibility}
@@ -147,23 +169,32 @@ until clicking; do
 done
 ok "Terminal may click ($name)"
 
-# ---------------------------------------------------------------- 6. a real test
-step "6/6  A real test"
+# ---------------------------------------------------------------- 7. a real test
+step "7/7  A real test with songs"
+checked=""
 if [ -n "$CHECK_ONLY" ]; then
   ok "Skipped (only checking)"
 elif yes "Play 4 songs as a test? Takes a minute: don't touch the mouse or keyboard."; then
   if "$PY" mac_check.py --allow-clicking; then
+    checked=1
     ok "Music, searching and clicking all work"
   else
-    bad "Something didn't work. mac_check.txt in this folder tells what: send it to whoever"
-    say "gave you Songster."
+    bad "Some songs didn't start."
+    stop "Send mac_check.txt (in this folder) to whoever gave you Songster: it tells why."
   fi
 else
-  warn "Skipped. Run it later with:  $PY mac_check.py --allow-clicking"
+  warn "Skipped. Run it later with:  \"\$(cat .python_path)\" mac_check.py --allow-clicking"
 fi
 
 echo
-echo "${G}${B}Songster is ready.${N}"
+if [ -n "$checked" ] && [ "$level" = 0 ]; then
+  echo "${G}${B}Songster should work on this Mac:${N} its tests pass, and songs started for real."
+elif [ -n "$checked" ]; then
+  echo "${G}${B}Songster should work on this Mac:${N} its tests pass and songs started for real,"
+  echo "  though this macOS and Music weren't tested before."
+else
+  echo "${Y}${B}Songster is set up,${N} and its tests pass. Songs weren't tried for real yet."
+fi
 echo "  To play: double-click Songster.command in this folder, or run ./Songster.command"
 echo "  - The first time, macOS may ask whether Python may accept incoming connections:"
 echo "    choose Allow, so phones can join."

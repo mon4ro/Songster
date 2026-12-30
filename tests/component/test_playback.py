@@ -583,6 +583,8 @@ class RealPackage(Case):
                 sys.path.insert(0, path)
                 self.addCleanup(sys.path.remove, path)
                 from applemusic_mcp import applescript, macperms
+                if not hasattr(applescript, "_PARSE_TOP_RESULTS_QUERY"):
+                    self.skipTest("the lib folder has the system tests' stand-in")
                 self.real, self.permissions = applescript, macperms
                 return
         self.skipTest("the lib folder isn't here")
@@ -592,7 +594,7 @@ class RealPackage(Case):
         from helpers import FakeMusic
         for name in ("ui_search_catalog", "_wait_for_top_results", "_parse_top_results",
                      "_ensure_music_frontmost", "_hover_with_nudge", "_jxa_mouse_click",
-                     "_jxa_mouse_double_click", "run_applescript"):
+                     "_jxa_mouse_double_click", "run_applescript", "_play_search_card"):
             real = inspect.signature(getattr(self.real, name))
             fake = inspect.signature(getattr(FakeMusic(self.g, self.clock), name))
             need = [p for p in real.parameters.values() if p.default is p.empty]

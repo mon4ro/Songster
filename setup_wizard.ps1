@@ -92,6 +92,17 @@ if (-not $Check) {
 if ($LASTEXITCODE -ne 0) { Stop-Setup "Python can't reach the internet. Check the connection and try again." }
 Ok "Python can use the internet"
 
+# ---------------------------------------------------------------- 2b. Songster's own tests
+Step "     Songster's own tests"
+Say "Over 400 small tests of the game's rules, songs, pages and saving (about 15 s)..."
+& $py tests\run.py *> setup_tests.txt
+$last = (Get-Content -LiteralPath setup_tests.txt -Tail 1)
+# They haven't been run on Windows before: a failure is reported, but doesn't stop the setup.
+if ($LASTEXITCODE -eq 0) { Ok $last } else {
+    Warn $last
+    Say "Send setup_tests.txt (in this folder) to whoever gave you Songster."
+}
+
 # ---------------------------------------------------------------- 3. media controls
 Step "3/6  The part that reads what Spotify plays"
 $have = Test-Path -LiteralPath "lib\winrt"

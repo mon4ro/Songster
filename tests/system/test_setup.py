@@ -1,0 +1,58 @@
+"""The setup wizard from start to end, on a copy of Songster and the stand-in Mac."""
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from helpers import ROOT
+
+FAKE_MAC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fake_mac")
+
+
+@unittest.skipUnless(sys.platform == "darwin", "the wizard is for a Mac")
+class Wizard(unittest.TestCase):
+    def setUp(self):
+        self.folder = os.path.join(tempfile.mkdtemp(prefix="songster"), "Songster")
+        self.addCleanup(shutil.rmtree, os.path.dirname(self.folder), True)
+        # The files of a zip or an update: those in git, as they are now.
+        try:
+            names = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=ROOT,
+                                   capture_output=True, text=True, check=True).stdout.split("\n")
+        except (OSError, subprocess.CalledProcessError):
+            self.skipTest("needs the project's git folder")
+        for name in filter(None, names):
+            target = os.path.join(self.folder, name)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            shutil.copy2(os.path.join(ROOT, name), target)
+        shutil.copytree(os.path.join(FAKE_MAC, "lib"), os.path.join(self.folder, "lib"))
+
+    def wizard(self):
+        env = dict(os.environ, PATH=FAKE_MAC + os.pathsep + os.path.dirname(sys.executable)
+                   + os.pathsep + os.environ["PATH"], SIM_CODE=FAKE_MAC,
+                   SIM_FILE=os.path.join(self.folder, "sim.json"), PYTHONDONTWRITEBYTECODE="1",
+                   APPLEMUSIC_LEVEL="music", APPLEMUSIC_ALLOW_UI="1")  # as the game sets them
+        return subprocess.run(["bash", os.path.join(self.folder, "setup_wizard.command"), "--check"],
+                              env=env, capture_output=True, text=True, timeout=300,
+                              stdin=subprocess.DEVNULL)
+
+    def test_every_step_passes(self):
+        done = self.wizard()
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        for step in ("1/7", "2/7", "3/7", "4/7", "5/7", "6/7", "7/7"):
+            self.assertIn(step, done.stdout)
+        self.assertRegex(done.stdout, r"✓ OK: \d+ tests .* 0 failed")
+        self.assertIn("Songster is set up", done.stdout)
+        self.assertNotIn("✗", done.stdout)
+
+    def test_a_failing_test_stops_the_setup_and_says_what_to_send(self):
+        with open(os.path.join(self.folder, "tests", "unit", "test_broken.py"), "w") as f:
+            f.write("import unittest\n\nclass B(unittest.TestCase):\n"
+                    "    def test_x(self):\n        self.fail('broken on this Mac')\n")
+        done = self.wizard()
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("Send setup_tests.txt", done.stdout)
+        with open(os.path.join(self.folder, "setup_tests.txt"), encoding="utf-8") as f:
+            self.assertIn("broken on this Mac", f.read())
+        self.assertNotIn("5/7", done.stdout)
