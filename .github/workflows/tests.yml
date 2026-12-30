@@ -1,0 +1,79 @@
+# Songster's tests on GitHub's own Macs and Windows PCs: after every push to main, for
+# every pull request and release tag, and by hand from the Actions tab.
+# Not here: the real Music app, Spotify and clicking. mac_check.py and spotify_check.py
+# check those on real computers.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests (${{ matrix.os }}, Python ${{ matrix.python }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+        python: ["3.10", "3.14"]   # the oldest Songster supports, and the newest
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Unit and component tests
+        run: python tests/run.py unit component
+
+  pages:
+    name: Pages and system (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Playwright (uses the Chrome that the machine has)
+        run: python -m pip install --quiet playwright
+      - name: The TV and phone pages in Chrome, and on a Mac the whole program
+        run: python tests/run.py all
+
+  checks:
+    name: Checks (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: songster.py matches src/, plain-ASCII wizard, no home folder paths
+        run: python tests/ci_checks.py
+      - name: The Mac scripts' syntax
+        if: runner.os == 'macOS'
+        run: for f in *.command; do bash -n "$f" || exit 1; done
+      - name: The Windows wizard parses in PowerShell 5
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile("$PWD\setup_wizard.ps1", [ref]$null, [ref]$errors)
+          if ($errors) { $errors | ForEach-Object { Write-Host $_ }; exit 1 }
+          Write-Host "setup_wizard.ps1 parses"

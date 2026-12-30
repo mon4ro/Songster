@@ -43,6 +43,11 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 - On Windows the unit, component and page tests pass; the Windows wizard still only warns
   when they fail.
 
+- **CI** (`.github/workflows/tests.yml`) runs on GitHub's Macs and Windows PCs after every
+  push: the tests with Python 3.10 and 3.14, the pages and system tests, and
+  `tests/ci_checks.py` (songster.py matches src/, plain-ASCII wizard, no home folder paths),
+  plus bash and PowerShell syntax checks. Before a release, it should be green for `main`.
+
 ## Checks on real machines
 
 - `mac_check.py --allow-clicking` plays 4 songs in the real Music app (`--anime`, with
