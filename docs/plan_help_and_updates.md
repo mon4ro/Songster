@@ -81,8 +81,11 @@ A plain email link can hold an address, a subject and text, but **not a file**.
 Build the last row first: it works everywhere. The others are extras, each kept only if it
 works on a real computer.
 
-**Where to send: open question.** GitHub's noreply address doesn't receive mail, and this
-repository is public. See "To decide".
+**Where to send:** a separate alias made only for reports (decided with the user), visible in
+this public repository and easy to close if spam comes. The user creates it and gives it when
+building starts: until then, no address in the code, and never the user's own. It is the one
+exception to "no e-mail addresses" in CLAUDE.md, so say so there when it's added. Keep it in
+one place in the code, so that it's easy to change.
 
 ### Test the sound
 The running Songster does it with its own `PLAYER`; a second copy would control the same app
@@ -121,8 +124,3 @@ Each step works on its own and is pushed separately.
 3. The starter, then "Update now" for real.
 4. The sound test.
 5. The updater's clean-up, needed before Release B.
-
-## To decide
-1. The address for reports: a separate alias made for this, visible to everybody in the
-   public repository and easy to close if spam comes; or one that is written on each
-   computer at setup and kept out of the repository.
