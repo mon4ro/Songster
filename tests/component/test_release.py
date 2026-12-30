@@ -49,9 +49,11 @@ class Release(unittest.TestCase):
         return subprocess.run(["git", *args], cwd=where or self.repo, capture_output=True,
                               text=True, check=True).stdout.strip()
 
-    def release(self, *args):
+    def release(self, *args, **stdin):
+        """Never with this terminal as its input: it would ask there, and wait for an answer."""
         return subprocess.run([sys.executable, os.path.join(self.repo, "release.py"), *args],
-                              cwd=self.repo, capture_output=True, text=True, timeout=120)
+                              cwd=self.repo, capture_output=True, text=True, timeout=120,
+                              **(stdin or {"input": ""}))
 
     def change(self, message):
         self.put("README.md", message)
@@ -60,6 +62,14 @@ class Release(unittest.TestCase):
 
     def on_github(self):
         return self.git("tag", "--list", where=self.github).split()
+
+    def test_nobody_to_answer(self):
+        """Windows takes the empty device for a terminal, so there the question is asked."""
+        done = self.release("first", stdin=subprocess.DEVNULL)
+        self.assertNotIn("Traceback", done.stderr)
+        if done.returncode:
+            self.assertIn("No release: nobody answered", done.stderr)
+            self.assertEqual(self.on_github(), [])
 
     def test_the_first_release_then_a_new_feature(self):
         done = self.release("first")

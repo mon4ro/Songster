@@ -98,7 +98,11 @@ def main(args):
         for n in notes:
             print("  - " + n)
     if sys.stdin.isatty() and "--yes" not in args:
-        if not input("Release them as %s? (y/n) " % new).strip().lower().startswith(("y", "k")):
+        try:
+            answer = input("Release them as %s? (y/n) " % new)
+        except EOFError:
+            raise SystemExit("No release: nobody answered. Add --yes to release without asking.")
+        if not answer.strip().lower().startswith(("y", "k")):
             raise SystemExit("No release.")
 
     changelog = read("CHANGELOG.md") if os.path.exists(os.path.join(HERE, "CHANGELOG.md")) else ""
