@@ -149,6 +149,17 @@ def search_words(query):
     return " ".join(re.findall(r"[^\W_]+", re.sub(r"['’]", "", query)))
 
 
+def page_words(items, at_most=12):
+    """The first texts on Spotify's page, to tell which page it shows."""
+    words = []
+    for kind, name, *_ in items:
+        if name and name not in words and len(name) < 60:
+            words.append(name)
+        if len(words) >= at_most:
+            break
+    return " | ".join(words)
+
+
 class MacSpotifyScreen:
     """Spotify's window: open a search, read what it shows, put it away."""
 
@@ -157,6 +168,7 @@ class MacSpotifyScreen:
         self.pid = pid or (lambda: spotify_pid())
         self.command = command or (lambda pid: started_with(pid))
         self.start = start or (lambda: start_spotify())
+        self.searched = False  # the first search of a game comes after a pause
 
     def readable(self):
         """Make sure that Spotify runs so that its search results can be read: started by
@@ -185,6 +197,9 @@ class MacSpotifyScreen:
     def open(self, query):
         self.readable()
         self.run('tell application "Spotify" to activate')
+        if not self.searched:  # Spotify coming to the front dropped the first search's link
+            time.sleep(1.5)
+            self.searched = True
         self.run('open location "spotify:search:%s"' % urllib.parse.quote(search_words(query), safe=""))
 
     def items(self):
@@ -242,7 +257,8 @@ class MacSpotifySearcher(SpotifySearcher):
             if empty and time.time() - empty > 5 and not again:
                 # The first search after Spotify starts can come up empty for a while: open
                 # it once more before it counts, or a song would be thought missing for good.
-                log("spotify results", query, "none yet in %d elements: searching again" % seen)
+                log("spotify results", query, "none yet in %d elements: searching again" % seen,
+                    "the page says: " + page_words(items))
                 again, empty = True, None
                 try:
                     self.screen.open(query)
@@ -250,7 +266,8 @@ class MacSpotifySearcher(SpotifySearcher):
                     return False, [], str(e)
                 continue
             if empty and time.time() - empty > 5:
-                log("spotify results", query, "none in a window of %d elements" % seen)
+                log("spotify results", query, "none in a window of %d elements" % seen,
+                    "the page says: " + page_words(items))
                 return True, [], ""
             last = ids
         # Each reading: elements / songs / songs shared with the last search, "=" if the same
