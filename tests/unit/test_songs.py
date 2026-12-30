@@ -100,9 +100,9 @@ class Anime(Case):
                           if (g, n) not in have], [])
         self.assertLessEqual(set(self.g.WELL_KNOWN), set(self.g.GENRES))
 
-    def test_in_the_mix_and_on_its_own(self):
+    def test_only_for_those_who_choose_it(self):
         g = self.g
-        self.assertTrue(g.clean_settings(self.settings())["genres"][g.ANIME])
+        self.assertFalse(g.clean_settings(self.settings())["genres"][g.ANIME])   # not by default
         picker = g.Picker(g.clean_settings(self.settings(finnish=0, genres={g.ANIME: 10})))
         self.assertEqual({picker.pick()["genre"] for _ in range(40)}, {g.ANIME})
 

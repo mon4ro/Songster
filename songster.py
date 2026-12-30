@@ -419,7 +419,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261230-191516"  # when this version was made
+BUILD = "20261230-191559"  # when this version was made
 RELEASE = "2.8.1"  # from the VERSION file: major.minor.patch, raised by release.py
 
 
@@ -682,7 +682,7 @@ ERAS = [("Before 1920", 0, 1919, 8), ("1920-49", 1920, 1949, 7), ("1950s", 1950,
         ("2020s", 2020, 9999, 3)]
 GENRES = {"pop": 25, "rock": 20, "indie": 8, "punk": 5, "metal": 10, "jazz": 10, "classical": 10,
           "hip-hop": 10, "soul/funk/disco": 10, "electronic": 5, "progressive": 5, "reggae/reggaeton": 5,
-          "anime/J-pop": 5, "lastenlaulut": 0}
+          "anime/J-pop": 0, "lastenlaulut": 0}  # 0: only for those who choose it
 KIDS = "lastenlaulut"  # its own game, and a slider at 0 for those who want some in others
 FILM = "film music"    # only in its own game: there you name the film and the composer
 ANIME = "anime/J-pop"  # its own list, with the anime that each song is from
@@ -4072,12 +4072,14 @@ const remember = box => { for (const r of box.children) r.was = +r.children[1].v
 moved($("gs"), "mode", false); moved($("es"), "era", true);
 
 const PARTY = {pop: 30, rock: 20, indie: 8, metal: 10, "hip-hop": 8, "soul/funk/disco": 12, electronic: 5, "reggae/reggaeton": 4};
+const ANIME = "anime/J-pop";  // not in the default, only in "A bit of everything" and its own mix
 const LESS_KNOWN = ["punk", "hip-hop", "electronic", "reggae/reggaeton"];  // genres that #known is about
 function setGenres() {
   const [name, times] = $("mode").value.split(","), g = {...S.genres};
+  if (name === "all") g[ANIME] = 5;
   if (name === "party") for (const k in g) g[k] = PARTY[k] || 0;
   $("known").value = name === "all" || LESS_KNOWN.includes(name) ? "" : "1";
-  if (times) g[name] = Math.min(60, g[name] * times);
+  if (times) g[name] = Math.min(60, (g[name] || 5) * times);
   sliders($("gs"), g);
 }
 function setEras() {
@@ -4165,7 +4167,7 @@ function fillSetup() {
     else {
       const same = (a, b) => Object.keys(b).every(k => (a[k] || 0) === b[k]);
       const was = {...last.genres}, old = !("indie" in was);  // from before indie: it was in rock, and nothing was left out
-      const untouched = old && Object.keys(was).every(k => was[k] === S.genres[k]);  // then the default, as it is now
+      const untouched = old && Object.keys(was).every(k => was[k] === (k === ANIME ? 5 : S.genres[k]));  // then the default, as it is now
       if (old) was.indie = Math.round((was.rock || 0) * S.genres.indie / S.genres.rock);
       const mode = untouched ? "" : [...$("mode").options].map(o => o.value).find(v => { if (["own", "kids", "film"].includes(v)) return false;
         $("mode").value = v; setGenres(); return same(was, vals($("gs"))) && !!last.known === !!$("known").value });

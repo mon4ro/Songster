@@ -335,7 +335,7 @@ class StartPage(PageCase):
             s = tv.evaluate("settings()")
             return s["known"], {k for k, v in s["genres"].items() if v}
         everything = set(self.g.GENRES) - {"lastenlaulut"}
-        self.assertEqual(chosen(), (True, everything))                     # the default
+        self.assertEqual(chosen(), (True, everything - {"anime/J-pop"}))                     # the default
         tv.select_option("#mode", "party")
         self.assertEqual(chosen(), (True, everything - {
             "punk", "jazz", "classical", "progressive", "anime/J-pop"}))
@@ -345,6 +345,8 @@ class StartPage(PageCase):
         self.assertFalse(chosen()[0])
         tv.select_option("#mode", "metal,4")
         self.assertTrue(chosen()[0])
+        tv.select_option("#mode", "anime/J-pop,6")
+        self.assertEqual(tv.evaluate("settings()")["genres"]["anime/J-pop"], 30)
         self.assertEqual(tv.evaluate(LAYOUT), [])
 
     def last(self, **settings):
@@ -355,7 +357,7 @@ class StartPage(PageCase):
         return tv.input_value("#mode"), s["known"], s["genres"]
 
     def test_the_last_games_music_comes_back(self):
-        for mode in ("", "party", "all", "metal,4", "indie,6"):
+        for mode in ("", "party", "all", "metal,4", "indie,6", "anime/J-pop,6"):
             tv = self.tv()
             tv.select_option("#mode", mode)
             s = tv.evaluate("settings()")
@@ -363,7 +365,7 @@ class StartPage(PageCase):
                              (mode, s["known"], s["genres"]))
 
     def test_a_game_from_before_indie(self):
-        old = {k: v for k, v in self.g.GENRES.items() if k != "indie"}
+        old = {k: v for k, v in self.g.GENRES.items() if k != "indie"} | {"anime/J-pop": 5}
         self.assertEqual(self.last(genres=old), ("", True, self.g.GENRES))
         mode, known, genres = self.last(genres=dict(old, jazz=0))          # their own mix
         self.assertEqual((mode, known, genres["jazz"], genres["indie"]), ("own", False, 0, 8))

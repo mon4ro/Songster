@@ -4,7 +4,7 @@ ERAS = [("Before 1920", 0, 1919, 8), ("1920-49", 1920, 1949, 7), ("1950s", 1950,
         ("2020s", 2020, 9999, 3)]
 GENRES = {"pop": 25, "rock": 20, "indie": 8, "punk": 5, "metal": 10, "jazz": 10, "classical": 10,
           "hip-hop": 10, "soul/funk/disco": 10, "electronic": 5, "progressive": 5, "reggae/reggaeton": 5,
-          "anime/J-pop": 5, "lastenlaulut": 0}
+          "anime/J-pop": 0, "lastenlaulut": 0}  # 0: only for those who choose it
 KIDS = "lastenlaulut"  # its own game, and a slider at 0 for those who want some in others
 FILM = "film music"    # only in its own game: there you name the film and the composer
 ANIME = "anime/J-pop"  # its own list, with the anime that each song is from
