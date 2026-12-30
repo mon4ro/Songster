@@ -109,6 +109,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <label><span>Music</span><select id="mode"><option value="">Full ensemble</option><option value="party">Party mix</option><option value="all">A bit of everything</option><option value="metal,4">Metalhead</option><option value="progressive,6">Prog head</option><option value="classical,4">Classicist</option><option value="jazz,4">Jazz club</option><option value="rock,2.5">Rocker</option><option value="indie,6">Indie kid</option><option value="punk,6">Punk</option><option value="pop,2.5">Pop fan</option><option value="hip-hop,4">Hip-hop head</option><option value="reggae/reggaeton,6">Reggae and reggaeton</option><option value="anime/J-pop,6">Anime and J-pop</option><option value="own">Own mix (below)</option><optgroup label="Games of their own"><option value="film">Film music: name the film and the composer</option><option value="kids">Lastenlaulut: children's songs</option></optgroup></select></label>
 <label><span>Region</span><select id="region"><option value="30">Finnish (30%)</option><option value="5">General (5% Finnish)</option><option value="60">Very Finnish (60%)</option><option value="0">No Finnish songs</option></select></label>
 <label><span>Songs</span><select id="level"><option value="easy">Big hits</option><option value="normal" selected>Mixed</option><option value="hard">Deep cuts too</option></select></label>
+<label><span>Years</span><select id="rising"><option value="">Any order</option><option value="grow">Harder towards the end</option></select></label>
 <label><span>On others' turns</span><select id="everyone"><option value="">Only stealing</option><option value="1">Pätemismode: name the song for half a token</option></select></label>
 <label><span>Screens</span><select id="screens"><option value="2">TV and computer</option><option value="1">Only one (hides the music app)</option></select></label>
 </div>
@@ -348,7 +349,7 @@ $("goal").onchange = () => { modeChanged(); soloHint() };
 $("region").onchange = $("level").onchange = $("known").onchange = $("history").onchange = preview;
 
 const NUMBERS = {turn: "turnTime", steal: "stealTime", tokens: "tokens", cards: "cards", finnish: "region", screens: "screens"};
-const TEXTS = ["naming", "earn", "history", "level", "start", "order"];
+const TEXTS = ["naming", "earn", "history", "level", "start", "order", "rising"];
 function settings() {
   const [game, goal] = $("goal").value.split(","), s = {game, goal: +goal, kids: special() === "kids", film: special() === "film",
     teams: [...$("names").children].filter(n => !n.hidden).map(n => n.value), sound: !!$("sound").value,

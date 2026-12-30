@@ -55,7 +55,7 @@ class TvWorks(PageCase):
                             ("level", "hard"), ("goal", "classic,7"), ("history", "players"),
                             ("turnTime", "45"), ("stealTime", "0"), ("tokens", "1"), ("cards", "0"),
                             ("earn", "names"), ("naming", "strict"), ("order", "random"), ("equal", ""),
-                            ("everyone", "1"),
+                            ("everyone", "1"), ("rising", "grow"),
                             ("screens", "1"), ("start", "middle")):
             tv.select_option("#" + name, value)
         tv.click("#begin")
@@ -66,7 +66,7 @@ class TvWorks(PageCase):
             "teams": ["Aino", "Mikko"], "sound": True, "finnish": 60, "level": "hard", "goal": 7,
             "game": "classic", "history": "players", "tokens": 1, "cards": 0, "earn": "names", "turn": 45, "steal": 0, "naming": "strict",
             "screens": 1, "start": "middle", "order": "random", "equal": False,
-            "everyone": True, "known": True})
+            "everyone": True, "known": True, "rising": "grow"})
         self.assertEqual((s["genres"]["metal"], s["genres"]["jazz"]), (40, 10))
         self.assertGreater(s["eras"]["2010s"], 7)
         self.assertEqual(s["eras"]["1950s"], 0)
@@ -660,3 +660,15 @@ class EveryIdOnce(PageCase):
                 break
             tv.wait_for_timeout(20)
         self.assertEqual(stopped, [0])
+
+
+class HarderTowardsTheEnd(PageCase):
+    def test_the_setting_is_sent_and_remembered(self):
+        tv = self.tv()
+        self.assertEqual(tv.input_value("#rising"), "")
+        tv.select_option("#rising", "grow")
+        self.assertEqual(tv.evaluate("settings().rising"), "grow")
+        self.g.LAST.update(self.settings("Aino", "Mikko", rising="grow"))  # as a game saves them
+        tv.reload()
+        tv.wait_for_function("S && S.last")
+        self.assertEqual(tv.input_value("#rising"), "grow")

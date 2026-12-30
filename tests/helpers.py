@@ -440,7 +440,7 @@ class Case(unittest.TestCase):
     def settings(self, *teams, **changes):
         g = self.g
         return dict({"teams": list(teams) or ["Aino", "Mikko"], "goal": 5, "game": "lightning",
-                     "finnish": 30, "sound": False, "level": "normal", "naming": "lenient",
+                     "finnish": 30, "sound": False, "level": "normal", "rising": "", "naming": "lenient",
                      "turn": 120, "steal": 15, "start": "beginning", "screens": 2,
                      "history": "never", "tokens": 0, "cards": 0,
                      "order": "listed", "equal": False, "genres": dict(g.GENRES),

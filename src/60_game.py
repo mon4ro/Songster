@@ -32,6 +32,7 @@ def clean_settings(raw):
          "earn": choice("earn", ("names",), "all"),  # names: also when the place was wrong
          "finnish": number(raw["finnish"], 0, 100), "sound": bool(raw["sound"]),
          "level": raw["level"] if raw["level"] in ("easy", "normal", "hard") else "normal",
+         "rising": choice("rising", ("grow",), ""),  # grow: the songs get harder to place
          "start": "middle" if raw.get("start") == "middle" else "beginning",
          "screens": 1 if raw.get("screens") == 1 else 2,
          "genres": {g: number(raw["genres"].get(g, 0), 0, 100) for g in GENRES},
@@ -55,6 +56,23 @@ def clean_settings(raw):
     if not any(s["genres"].values()) or not any(s["eras"].values()):
         raise Oops("Leave at least one genre and one era above zero.")
     return s
+
+
+def closeness(year, years):
+    """Years between a song and the nearest card: small is hard to place."""
+    return min(abs(year - y) for y in years) if years else 1000
+
+
+def choose_harder(options, years, progress, rng=None):
+    """The song for "Harder towards the end". Up to a third of the way any song; then the
+    allowed distance to the nearest card shrinks from 30 years to 3 at the goal. If none is
+    that close, the closest one."""
+    rng = rng or RNG
+    if not years or progress < 1 / 3:
+        return rng.choice(options)
+    allowed = 30 - (progress - 1 / 3) * 1.5 * 27
+    close = [s for s in options if closeness(s["year"], years) <= allowed]
+    return rng.choice(close) if close else min(options, key=lambda s: closeness(s["year"], years))
 
 
 def card(song):
@@ -138,10 +156,46 @@ class Game:
 
     def draw(self):
         """Choose a song. It counts as used only when it is played, see use()."""
-        song = Picker(self.d["settings"], self.d["picker"]).pick()
+        if self.d["settings"].get("rising") == "grow":
+            song = self.harder()
+        else:
+            song = Picker(self.d["settings"], self.d["picker"]).pick()
         if not song:
             raise Oops("No songs left for these settings. Add songs or loosen the settings.")
         return card(song)
+
+    HOW_MANY = 12  # songs to choose from, each drawn from the mix as usual
+
+    def harder(self):
+        """Harder towards the end: of a few songs from the usual mix, one whose year is close
+        to a card on the timeline of whoever's turn it is. Early on any of them can come;
+        near the goal only one within a few years of a card, so that the last songs aren't
+        free, like 1800 or 2025 beside a timeline from 1930 to 1990."""
+        trial = copy.deepcopy(self.d["picker"])
+        picker, options = Picker(self.d["settings"], trial), []
+        for _ in range(self.HOW_MANY):
+            song = picker.pick()
+            if not song:
+                break
+            options.append(song)
+        if not options:
+            return None
+        years = [c["year"] for c in self.turn_team().get("cards", [])]
+        song = choose_harder(options, years, self.progress())
+        self.d["picker"]["used"].append(song["id"])
+        self.d["picker"]["credits"] = trial["credits"]  # the mix stays as it was meant to
+        return song
+
+    def turn_team(self):
+        try:
+            return self.active or {}
+        except (TypeError, IndexError, KeyError):  # before the first turn
+            return {}
+
+    def progress(self):
+        """How far the player whose turn it is has come: 0 at the start, 1 at the goal."""
+        team = self.turn_team()
+        return min(1.0, len(team.get("cards", [])) / max(1, self.d["settings"]["goal"]))
 
     def use(self, song):
         HISTORY[song["id"]] = time.time()  # from now on it counts as used, whatever happens
