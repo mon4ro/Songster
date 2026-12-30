@@ -61,7 +61,10 @@ needed and plays a few songs as a test; then start the game with `Songster.bat`.
 
 ## If something doesn't work
 
-Run `./setup_wizard.command` again: it finds most problems. For problems with songs,
+Double-click `songster_report.command` (Windows: `songster_report.bat`). It makes
+**Songster report (date).txt** on the Desktop: send that file to whoever helps you. It
+tells what Songster saw on this computer, with players' names replaced by Player 1,
+Player 2... Running `./setup_wizard.command` again also finds most problems. For problems with songs,
 run the music check and send the file `mac_check.txt` it writes:
 
 ```

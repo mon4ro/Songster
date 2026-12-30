@@ -44,3 +44,6 @@ spotify_check.txt
 setup_tests.txt
 backups/
 update_tests.txt
+
+# Troubleshooting reports, if one was saved here instead of the Desktop
+Songster report *.txt

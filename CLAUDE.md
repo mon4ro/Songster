@@ -51,6 +51,10 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 - `spotify_check.py --allow-playing` (Windows): plays 4 songs in the real Spotify and writes
   `spotify_check.txt`; it stops if somebody else's music plays. When it passes, add the
   version to `TESTED_SPOTIFY`. (`spotify_probe.py`, which typed keys, isn't needed any more.)
+- `songster_report.py` (`songster_report.command` / `.bat`) writes one text file for
+  troubleshooting: versions, setup, tests, the end of game_log.txt and Songster's problem
+  files, with players' names, the user name, the phone key and local addresses taken out.
+  When a player sends one, read it first.
 - Nothing that clicks, types or plays music runs without the user's go-ahead.
 
 ## Setup and updates
