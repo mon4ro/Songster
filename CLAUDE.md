@@ -89,7 +89,9 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   Major: something old stops working (saved data, settings, setup must be run again).
 - Players get **releases only**: `update_songster.py` downloads the newest tag. `main` may
   hold unfinished work; push it freely, release when it's done and tested.
-- Release from one computer at a time, and only when the user asks for a release. **First
+- **Only the Windows PC makes releases** (decided with the user), and only when the user asks
+  for one. On the Mac: push to `main`, never run `release.py`; if the user asks for a release
+  there, say that it's made on the PC, and what should go in its notes. **First
   `git pull --rebase` and read `git log vLAST..HEAD`**: a release also carries what the
   other computer pushed. The notes must cover every commit, in words a player understands,
   and the version follows the biggest change in it (a new genre is minor, not patch).
