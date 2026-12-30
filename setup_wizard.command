@@ -36,6 +36,13 @@ ok "macOS $(sw_vers -productVersion)"
 [ -d /System/Applications/Music.app ] || stop "The Music app wasn't found."
 ok "Music app"
 [ -f songster.py ] || stop "songster.py is missing. Keep this file in the Songster folder."
+# Files that came by AirDrop or a download are marked, and macOS then won't open
+# Songster.command with a double-click. This folder is wanted, so the mark goes.
+if [ -z "$CHECK_ONLY" ] && xattr -r . 2>/dev/null | grep -q com.apple.quarantine; then
+  xattr -dr com.apple.quarantine . 2>/dev/null
+  chmod +x setup_wizard.command Songster.command 2>/dev/null
+  ok "Songster.command can be opened with a double-click"
+fi
 
 # ---------------------------------------------------------------- 2. Python
 step "2/6  Python 3.10 or newer"
