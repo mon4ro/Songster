@@ -20,6 +20,14 @@ class FakeSpotify:
         self.query, self.old, self.stale, self.reads = "", [], 0, 0
         self.id, self.playing, self.at, self.since = "", False, 0.0, 0.0
         self.misroute, self.log, self.hidden, self.trust = {}, [], False, True
+        self.readable, self.starts, self.quits = True, 0, 0  # started with the reader's option?
+
+    def command(self, pid):
+        return "/Applications/Spotify.app/Contents/MacOS/Spotify" + (
+            " --force-renderer-accessibility" if self.readable else "")
+
+    def start(self):
+        self.readable, self.starts = True, self.starts + 1
 
     def songs(self, query, *rows):
         """rows: (id, name, artist). What a search for this shows."""
@@ -42,6 +50,9 @@ class FakeSpotify:
             return ""
         words = code.removeprefix('tell application "Spotify" to ')
         if words == "activate":
+            return ""
+        if words == "quit":
+            self.quits += 1
             return ""
         if words.startswith('play track "spotify:track:'):
             tid = words.split("spotify:track:")[1].rstrip('"')
@@ -76,9 +87,12 @@ class FakeSpotify:
 
     def items(self, pid, limit=6000, seconds=3.0):
         """The player bar first, then the results; the last search's for a moment."""
+        if not self.readable:  # without the option: only the window's frame
+            return [(0, "", "", None)] * 17
         self.reads += 1
         bar = [(BUTTON, "Mute", "", None), (LINK, self.names.get(self.id, "x"), TRACK + (self.id or "none"), None)]
-        return bar + (self.old if self.reads <= self.stale else self.rows(self.query))
+        page = [(0, "", "", None)] * 120                            # the rest of the page
+        return bar + (self.old if self.reads <= self.stale else self.rows(self.query)) + page
 
     def trusted(self):
         return self.trust
@@ -89,7 +103,8 @@ class MacSpotify(Case):
         super().setUp()
         self.spotify = FakeSpotify(self.clock)
         self.app = self.g.MacSpotifyApp(run=self.spotify.run, reader=self.spotify,
-                                        installed=lambda: True, pid=lambda: 4242)
+                                        installed=lambda: True, pid=lambda: 4242,
+                                        command=self.spotify.command, start=self.spotify.start)
         self.g.PLAYER = self.player = self.g.Player(self.app)
         self.player.clicker = self.app.searcher()
 
@@ -144,6 +159,29 @@ class MacSpotify(Case):
         self.start(song)
         self.assertEqual(self.spotify.id, "right2")
         self.assertIn("Another song started", self.read("game_log.txt"))
+
+    def test_spotify_without_the_option_is_started_again_once(self):
+        """Spotify shows its page to a reader only when started with the Chrome option."""
+        song, query = self.song_and_query()
+        self.spotify.songs(query, ("right1", song["title"], song["artist"]))
+        self.spotify.readable = False
+        self.start(song)
+        self.assertEqual((self.spotify.quits, self.spotify.starts), (1, 1))
+        self.assertEqual(self.spotify.id, "right1")
+        self.assertIn("started again, so that its results can be read", self.read("game_log.txt"))
+        self.player.start(song, self.g.GAME.d["settings"])           # the next search: as it is
+        while not self.player.commands.empty():
+            self.player.obey(self.player.commands.get())
+        self.assertEqual((self.spotify.quits, self.spotify.starts), (1, 1))
+
+    def test_a_spotify_that_never_shows_its_page_is_told(self):
+        self.spotify.start = lambda: None                            # it doesn't come up
+        self.app.start = self.spotify.start
+        self.player.clicker = self.app.searcher()
+        song, query = self.song_and_query()
+        self.spotify.readable = False
+        self.start(song)
+        self.assertIn("Spotify didn't start", self.read("game_log.txt"))
 
     def test_milliseconds_and_jumps(self):
         self.spotify.songs("q", ("t1", "Song", "Band"))

@@ -7,6 +7,9 @@
 # Checked with spotify_mac_probe.py on macOS 26.6 with Spotify 1.3.
 
 SPOTIFY_MAC = ("/Applications/Spotify.app", os.path.expanduser("~/Applications/Spotify.app"))
+# Spotify shows its page to a reader only when started with this, a Chrome option: asking it
+# while it runs is refused (tried in spotify_mac_probe.py --ask-test, 2026-12-30).
+READABLE = "--force-renderer-accessibility"
 
 
 class MacReader:
@@ -127,14 +130,54 @@ def spotify_pid():
     return int(done.stdout.split()[0]) if done.stdout.split() else None
 
 
+def started_with(pid):
+    """How a process was started: its command line."""
+    try:
+        return subprocess.run(["ps", "-o", "command=", "-p", str(pid)], capture_output=True,
+                              text=True, timeout=10).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def start_spotify():
+    subprocess.run(["open", "-a", "Spotify", "--args", READABLE], capture_output=True, timeout=30)
+
+
 class MacSpotifyScreen:
     """Spotify's window: open a search, read what it shows, put it away."""
 
-    def __init__(self, reader=None, run=None, pid=None):
+    def __init__(self, reader=None, run=None, pid=None, command=None, start=None):
         self.reader, self.run = reader, run or (lambda code, timeout=20: osa(code, timeout))
         self.pid = pid or (lambda: spotify_pid())
+        self.command = command or (lambda pid: started_with(pid))
+        self.start = start or (lambda: start_spotify())
+
+    def readable(self):
+        """Make sure that Spotify runs so that its search results can be read: started by
+        Songster, or started again, once, if it runs without the option."""
+        pid = self.pid()
+        if pid and READABLE in self.command(pid):
+            return
+        if pid:
+            log("spotify", "started again, so that its results can be read")
+            try:
+                self.run('tell application "Spotify" to quit')
+            except RuntimeError:
+                pass
+            until = time.time() + 10
+            while self.pid() and time.time() < until:
+                time.sleep(0.3)
+        self.start()
+        until = time.time() + 20
+        while time.time() < until:  # running, and its window has more than a frame
+            time.sleep(0.5)
+            pid = self.pid()
+            if pid and self.reader and len(self.reader.items(pid, limit=300, seconds=1.0)) >= 100:
+                return
+        raise RuntimeError("Spotify didn't start. Open it, sign in, and try again.")
 
     def open(self, query):
+        self.readable()
         self.run('tell application "Spotify" to activate')
         self.run('open location "spotify:search:%s"' % urllib.parse.quote(query, safe=""))
 
@@ -220,9 +263,10 @@ class MacSpotifyApp:
     """The Spotify app on a Mac, by AppleScript. Offers the same methods as MusicApp."""
     name = "Spotify"
 
-    def __init__(self, run=None, reader=None, installed=None, pid=None):
+    def __init__(self, run=None, reader=None, installed=None, pid=None, command=None, start=None):
         self.run = run or (lambda code, timeout=20: osa(code, timeout))
         self.reader, self.pid = reader, pid or (lambda: spotify_pid())
+        self.command, self.start = command, start
         self.installed = installed or (lambda: any(os.path.isdir(p) for p in SPOTIFY_MAC))
 
     def tell(self, words, timeout=20):
@@ -294,7 +338,8 @@ class MacSpotifyApp:
             raise RuntimeError("Terminal isn't allowed to read Spotify's window. Turn it on in "
                                "System Settings > Privacy & Security > Accessibility, then "
                                "restart the game.")
-        return MacSpotifySearcher(MacSpotifyScreen(reader, self.run, self.pid), MacScripts(self.run))
+        return MacSpotifySearcher(MacSpotifyScreen(reader, self.run, self.pid, self.command, self.start),
+                                  MacScripts(self.run))
 
     def cover(self, searcher, *text):
         return Curtain(searcher, *text)
