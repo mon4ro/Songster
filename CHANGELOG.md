@@ -2,6 +2,17 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 2.12.0 (2026-12-30 21:51)
+
+- Help and updates on the start page (on the computer, not on phones)
+- Check for updates, and see what's new before updating
+- Update now: Songster closes, updates, checks itself and opens again; if anything goes wrong, the old version comes back and nothing is lost
+- Make a report: a file to send when something is wrong, without players' names, with Write an email and Show the file
+- Test the sound: plays 4 songs in the music app, about a minute
+- Close Songster, at the bottom of the start page; a game that is on stays saved
+- Songster.command and Songster.bat now start Songster through a small starter, which makes Update now possible
+- Later updates also take away files that Songster no longer uses
+
 ## 2.11.0 (2026-12-30 20:37)
 
 - Spotify on a Mac: when both Apple Music and Spotify are installed, choose on the start page where the sound comes from
