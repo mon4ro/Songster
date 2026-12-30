@@ -508,7 +508,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261230-234924"  # when this version was made
+BUILD = "20261231-000130"  # when this version was made
 RELEASE = "3.1.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -4213,7 +4213,8 @@ def check_updates(pressed=False):
                         news = u.news(r.read().decode("utf-8", "replace"), have, newest)
                 except (OSError, ValueError):
                     news = ["(What's new couldn't be read from GitHub.)"]
-            state.update(newest=u.shown(newest) if newest > have else "", news=news, checked=True)
+            state.update(newest=u.shown(newest) if newest > have else "", news=news, checked=True,
+                         have=u.shown(have) if have > (0, 0, 0) else "")
             log("update check", "newest %s, here %s" % (u.shown(newest), RELEASE))
         except (Oops, RuntimeError, OSError, ValueError) as e:
             state["error"] = "Couldn't check for updates." if pressed else ""
@@ -4263,7 +4264,8 @@ def help_info():
     return {"report": {"busy": r["busy"], "error": r["error"],
                        "zip": os.path.basename(r["zip"]) if r["zip"] else ""},
             "update": {"checking": u["checking"], "error": u["error"], "checked": u["checked"],
-                       "newest": u["newest"], "news": u["news"], "have": RELEASE,
+                       "newest": u["newest"], "news": u["news"],
+                       "have": u.get("have") or RELEASE,  # the installed one, as updates see it
                        "git": git_copy(), "result": u["result"], "updating": u["updating"]},
             "sound": HELP.get("sound")}
 

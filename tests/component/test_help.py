@@ -139,6 +139,11 @@ class Updates(ServerCase):
         self.assertEqual((u["newest"], u["have"], u["error"]), ("2.13.0", "2.12.0", ""))
         self.assertEqual(u["news"], ["## 2.13.0", "- Snow on the start page", "## 2.12.1", "- A fix"])
 
+    def test_you_have_is_the_installed_version(self):
+        self.g.RELEASE = "2.13.0"                 # the game says one thing,
+        u = self.check()                          # tools/VERSION another: updates go by that
+        self.assertEqual((u["have"], u["newest"]), ("2.12.0", "2.13.0"))
+
     def test_this_is_the_newest(self):
         with open(self.path("VERSION"), "w") as f:
             f.write("2.13.0\n")
