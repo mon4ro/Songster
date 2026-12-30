@@ -420,7 +420,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261230-200615"  # when this version was made
+BUILD = "20261230-201225"  # when this version was made
 RELEASE = "2.10.0"  # from the VERSION file: major.minor.patch, raised by release.py
 
 
@@ -2306,13 +2306,15 @@ class MacSpotifySearcher(SpotifySearcher):
             self.screen.open(query)
         except RuntimeError as e:
             return False, [], str(e)
-        began, empty, last, seen = time.time(), None, None, 0
+        began, empty, last, seen, tries = time.time(), None, None, 0, []
         while time.time() - began < 12:
             time.sleep(0.3)
             items = self.screen.items()
             seen = len(items)
             rows = spotify_rows(items)
             ids = [r["id"] for r in rows]
+            tries.append("%d/%d/%d%s" % (seen, len(ids), len(old & set(ids)),
+                                         "=" if ids and ids == last else ""))
             if ids and ids == last and 2 * len(old & set(ids)) < len(ids):
                 self.ids = set(ids)
                 return True, rows, ""
@@ -2321,6 +2323,10 @@ class MacSpotifySearcher(SpotifySearcher):
                 log("spotify results", query, "none in a window of %d elements" % seen)
                 return True, [], ""
             last = ids
+        # Each reading: elements / songs / songs shared with the last search, "=" if the same
+        # songs as the reading before. Tells what never settled.
+        log("spotify results", query, "never settled: " + " ".join(tries[-12:]),
+            "first: " + "; ".join(r["name"] for r in spotify_rows(self.screen.items())[:3]))
         return False, [], "Spotify didn't show the results. Check that it is open and signed in."
 
     def click(self, target):
