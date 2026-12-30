@@ -2,6 +2,11 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 2.10.0 (2026-12-30 19:25)
+
+- New in indie: The Crash, with six singles (Lauren Caught My Eye, Star, Sugared, New York, Still Alive and Big Ass Love)
+- Updating works again when update_songster is started from its own window: 2.9.0's tests waited for an answer there, so the update could fail and be undone
+
 ## 2.9.0 (2026-12-30 19:19)
 
 - Anime and J-pop are no longer in the default mix: they play in "A bit of everything", or when chosen on their own
