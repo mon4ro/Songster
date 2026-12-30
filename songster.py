@@ -453,7 +453,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261230-220501"  # when this version was made
+BUILD = "20261230-220727"  # when this version was made
 RELEASE = "2.12.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -4021,15 +4021,113 @@ def show_report():
     OPEN["it"](report_file(), reveal=True)
 
 
+def mail_app_handles_links(run=None):
+    """Is Apple Mail the Mac's app for email links (also when none was chosen)?"""
+    done = (run or subprocess.run)(["defaults", "read", "com.apple.LaunchServices/"
+                           "com.apple.launchservices.secure", "LSHandlers"],
+                          capture_output=True, text=True, timeout=10)
+    found = re.search(r'LSHandlerRoleAll = "([^"]+)";\s*LSHandlerURLScheme = mailto;',
+                      done.stdout or "")
+    return not found or found.group(1).lower() == "com.apple.mail"
+
+
+def as_text(value):
+    """A string for AppleScript."""
+    return '"%s"' % value.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def mail_on_mac(path, subject, body, run=None):
+    """A new message in Apple Mail with the file in it. False if Mail isn't the email app or
+    has no account: then the link and the folder are used."""
+    run = run or subprocess.run
+    if not mail_app_handles_links(run):
+        return False
+    accounts = run(["osascript", "-e", 'tell application "Mail" to count of accounts'],
+                              capture_output=True, text=True, timeout=60)
+    if accounts.returncode or not accounts.stdout.strip().isdigit() or not int(accounts.stdout):
+        return False
+    to = ("\n    make new to recipient at end of to recipients with properties {address:%s}"
+          % as_text(REPORT_TO)) if REPORT_TO else ""
+    script = """tell application "Mail"
+  set m to make new outgoing message with properties {subject:%s, content:%s, visible:true}
+  tell m%s
+    make new attachment with properties {file name:(POSIX file %s)} at after the last paragraph
+  end tell
+  activate
+end tell""" % (as_text(subject), as_text(body), to, as_text(path))
+    done = run(["osascript", "-e", script], capture_output=True, text=True, timeout=60)
+    return done.returncode == 0
+
+
+def mail_on_windows(path, subject, body):
+    """Simple MAPI: classic Outlook or Thunderbird opens a new message with the file in it.
+    False where no such email program is set up (new Outlook, email in a browser)."""
+    import ctypes
+    from ctypes import wintypes
+
+    class Recipient(ctypes.Structure):
+        _fields_ = [("reserved", wintypes.ULONG), ("kind", wintypes.ULONG),
+                    ("name", ctypes.c_char_p), ("address", ctypes.c_char_p),
+                    ("id_size", wintypes.ULONG), ("id", ctypes.c_void_p)]
+
+    class Attachment(ctypes.Structure):
+        _fields_ = [("reserved", wintypes.ULONG), ("flags", wintypes.ULONG),
+                    ("position", wintypes.ULONG), ("path", ctypes.c_char_p),
+                    ("name", ctypes.c_char_p), ("kind", ctypes.c_void_p)]
+
+    class Message(ctypes.Structure):
+        _fields_ = [("reserved", wintypes.ULONG), ("subject", ctypes.c_char_p),
+                    ("text", ctypes.c_char_p), ("kind", ctypes.c_char_p),
+                    ("date", ctypes.c_char_p), ("thread", ctypes.c_char_p),
+                    ("flags", wintypes.ULONG), ("sender", ctypes.c_void_p),
+                    ("recipient_count", wintypes.ULONG), ("recipients", ctypes.c_void_p),
+                    ("file_count", wintypes.ULONG), ("files", ctypes.c_void_p)]
+
+    code = "mbcs"
+    try:
+        mapi = ctypes.windll.LoadLibrary("mapi32.dll")
+        attachment = Attachment(0, 0, 0xFFFFFFFF, path.encode(code), os.path.basename(path).encode(code), None)
+        to = Recipient(0, 1, REPORT_TO.encode(code), ("SMTP:" + REPORT_TO).encode(code), 0, None)
+        message = Message(0, subject.encode(code, "replace"), body.encode(code, "replace"), None,
+                          None, None, 0, None, 1 if REPORT_TO else 0,
+                          ctypes.cast(ctypes.pointer(to), ctypes.c_void_p) if REPORT_TO else None,
+                          1, ctypes.cast(ctypes.pointer(attachment), ctypes.c_void_p))
+        MAPI_LOGON_UI, MAPI_DIALOG = 0x1, 0x8
+        result = mapi.MAPISendMail(0, 0, ctypes.byref(message), MAPI_LOGON_UI | MAPI_DIALOG, 0)
+    except (OSError, AttributeError, ValueError):
+        return False
+    return result in (0, 1)  # 0 sent or saved, 1 the player closed it: either way it opened
+
+
+def mail_with_file(path, subject, body):
+    """Opens a new message with the file in it where the computer's email program allows."""
+    try:
+        if sys.platform == "darwin":
+            return mail_on_mac(path, subject, body)
+        if sys.platform == "win32":
+            return mail_on_windows(path, subject, body)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        pass
+    return False
+
+
+MAIL = {"it": mail_with_file}
+
+
 def email_report():
-    """A new message with a subject and text; the file is shown beside it to drag in. An
-    email link can't hold a file, and Songster sends nothing: the player presses Send."""
+    """A new message with the report in it, where the email program lets Songster add it;
+    otherwise with a subject and text, and the file shown beside it to drag in (an email
+    link can't hold a file). Songster sends nothing: the player presses Send."""
     path = report_file()
     name = os.path.basename(path)
+    subject = name[:-4]
+    if MAIL["it"](path, subject, "Hello,\n\nHere is a report from Songster.\n\n"):
+        log("report email", "opened with the file in it")
+        return
     body = ("Hello,\n\nHere is a report from Songster. The file is %s: it is in the folder "
             "that opened beside this message. Please drag it into this message.\n\n" % name)
     OPEN["it"]("mailto:%s?subject=%s&body=%s" % (
-        REPORT_TO, urllib.parse.quote(name[:-4]), urllib.parse.quote(body)))
+        REPORT_TO, urllib.parse.quote(subject), urllib.parse.quote(body)))
     OPEN["it"](path, reveal=True)
 
 

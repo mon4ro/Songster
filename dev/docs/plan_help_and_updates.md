@@ -4,8 +4,7 @@ Agreed with the user on 2026-12-30. Order:
 
 **Status (2026-12-30, Mac):** building steps 1-5 are done and pushed, not released. Left:
 - the hand checks on both computers (below, under Tests), before Release A is released;
-- the email extras (Apple Mail / Simple MAPI with the zip attached); only the plain link
-  with the file shown beside it is built;
+- the email extras are built for 3.0.0 (Apple Mail, Simple MAPI), to try on real computers;
 - `REPORT_TO`, once the user gives the alias;
 - (done for 3.0.0: the checks and the page share the songs and the judging.)
 

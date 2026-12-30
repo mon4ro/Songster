@@ -100,8 +100,10 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 - `src/75_help.py`: the computer-only actions behind "Help and updates". Slow jobs run in a
   thread of their own (do() holds LOCK). `OPEN["it"]` opens files and links; tests replace it.
 - Report: `make_report()` in songster_report.py writes `reports/<date time>/` with cleaned
-  copies only, and a zip of it (the newest 10 stay). "Write an email" opens a mailto: link
-  with the subject and text (a link can't hold a file) and shows the zip beside it.
+  copies only, and a zip of it (the newest 10 stay). "Write an email" (`MAIL["it"]`; tests
+  replace it) attaches the zip in Apple Mail when Mail is the email app and has an account,
+  or by Simple MAPI on Windows (classic Outlook, Thunderbird; not yet tried on a real PC);
+  otherwise a mailto: link with the subject and text, and the zip shown beside it.
   `REPORT_TO` is empty until the user gives the alias for reports.
 - Update: Songster asks GitHub for the newest release once per start (in a thread) and with
   "Check for updates"; "What's new" comes from the new tag's CHANGELOG.md. **The starter**

@@ -225,3 +225,60 @@ class Closing(ServerCase):
     def test_only_on_the_computer(self):
         self.g.EXIT["it"] = lambda code: self.fail("a phone closed Songster")
         self.assertEqual(self.phone("/api/close", {})[0], 403)
+
+
+class MailWithTheFile(ServerCase):
+    """Apple Mail gets the report attached; otherwise the link and the folder, as before."""
+
+    HANDLERS = '''(
+        {
+        LSHandlerRoleAll = "%s";
+        LSHandlerURLScheme = mailto;
+    }
+)'''
+
+    def runner(self, handler="com.apple.mail", accounts="1", fails=False):
+        import types
+        self.ran = []
+
+        def run(cmd, **kw):
+            self.ran.append(cmd)
+            if cmd[0] == "defaults":
+                return types.SimpleNamespace(returncode=0, stdout=self.HANDLERS % handler if handler else "")
+            if "count of accounts" in cmd[-1]:
+                return types.SimpleNamespace(returncode=0, stdout=accounts + "\n")
+            return types.SimpleNamespace(returncode=1 if fails else 0, stdout="")
+        return run
+
+    def test_mail_with_an_account_gets_the_file(self):
+        ok = self.g.mail_on_mac("/x/Songster report.zip", 'A "report"', "Hello", self.runner())
+        self.assertTrue(ok)
+        script = self.ran[-1][-1]
+        self.assertIn('POSIX file "/x/Songster report.zip"', script)
+        self.assertIn('subject:"A \\"report\\""', script)
+        self.assertNotIn("to recipient", script)          # no address yet
+
+    def test_no_mail_account_or_another_email_app(self):
+        self.assertFalse(self.g.mail_on_mac("/x.zip", "s", "b", self.runner(accounts="0")))
+        self.assertFalse(self.g.mail_on_mac("/x.zip", "s", "b", self.runner(handler="com.google.chrome")))
+        self.assertFalse(self.g.mail_on_mac("/x.zip", "s", "b", self.runner(fails=True)))
+        self.assertTrue(self.g.mail_on_mac("/x.zip", "s", "b", self.runner(handler=None)))  # Mail by default
+
+    def test_write_an_email_uses_mail_when_it_can(self):
+        with open(self.path("songster_report.py"), "w") as f:
+            f.write(STAND_IN)
+        open(self.path("go"), "w").close()
+        opened, mailed = [], []
+        self.g.OPEN["it"] = lambda target, reveal=False: opened.append(target)
+        self.g.MAIL["it"] = lambda *a: mailed.append(a) or True
+        self.ask("/api/make_report", {})
+        end = time.time() + 5
+        while not self.ask("/api/state")[1]["setup"]["help"]["report"]["zip"] and time.time() < end:
+            time.sleep(0.02)
+        self.ask("/api/email_report", {})
+        self.assertEqual(len(mailed), 1)
+        self.assertTrue(mailed[0][0].endswith("Songster report 2026-12-31 10.00.zip"))
+        self.assertEqual(opened, [])                       # no link, no folder
+        self.g.MAIL["it"] = lambda *a: False
+        self.ask("/api/email_report", {})
+        self.assertTrue(opened[0].startswith("mailto:"))

@@ -407,6 +407,7 @@ class Case(unittest.TestCase):
         self.g.subprocess = types.SimpleNamespace(
             run=self.music.run, Popen=self.music.open_curtain, PIPE=real.PIPE,
             DEVNULL=real.DEVNULL, TimeoutExpired=real.TimeoutExpired)
+        self.g.MAIL["it"] = lambda *a: False  # tests never open the real email program
         self.g.PLAYER = self.g.Player(self.g.MusicApp())  # the stand-in Music, also on Windows
         self.player = self.g.PLAYER
         if self.clicking:
