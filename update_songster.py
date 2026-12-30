@@ -29,6 +29,9 @@ TAGS = os.environ.get("SONGSTER_UPDATE_TAGS",
 # If GitHub's API says no (it allows 60 questions an hour from one network), its feed of the
 # tags tells the same, without that limit.
 FEED = os.environ.get("SONGSTER_UPDATE_FEED", "https://github.com/mon4ro/Songster/tags.atom")
+# A release's own changelog, to tell what's new before anything is downloaded.
+NOTES = os.environ.get("SONGSTER_UPDATE_NOTES",
+                       "https://raw.githubusercontent.com/mon4ro/Songster/{tag}/CHANGELOG.md")
 ZIP = os.environ.get("SONGSTER_UPDATE_ZIP",
                      "https://github.com/mon4ro/Songster/archive/refs/tags/{tag}.zip")
 PORT = int(os.environ.get("SONGSTER_PORT", "8766"))

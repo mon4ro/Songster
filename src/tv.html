@@ -17,7 +17,7 @@ button.quiet{background:none;border-color:transparent;color:var(--soft);padding:
 #setup{max-width:860px;margin:0 auto;padding:44px 24px 70px}
 h1{font:700 52px/1 var(--year);margin:0 0 10px}
 h2{font-size:20px;margin:34px 0 10px}
-.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}#soundLine{margin:2px 0 6px}#helpBox textarea{width:min(640px,100%);font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}#reportInfo{color:var(--soft)}#soundPick{width:auto;min-height:36px;padding:4px 8px;font-size:15px}#soundState{color:var(--soft)}#soundLine.warn #soundState{color:var(--key)}
+.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}#soundLine{margin:2px 0 6px}#helpBox textarea{width:min(640px,100%);font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}#reportInfo,#updateInfo{color:var(--soft)}#newsList li.head{list-style:none;margin:8px 0 2px -18px;font-weight:700}#soundPick{width:auto;min-height:36px;padding:4px 8px;font-size:15px}#soundState{color:var(--soft)}#soundLine.warn #soundState{color:var(--key)}
 #names{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
 input[type=text],select,textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
@@ -153,6 +153,9 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <div id="mixBox" hidden><h2>Chosen and played</h2><p class="lead" id="playedInfo"></p><div class="sliders" id="played"></div></div>
 <p class="lead" style="margin-top:20px">For Excel: <a href="/games.csv" download>games.csv</a> and <a href="/songs_played.csv" download>songs_played.csv</a>. The same files are in the game's folder.<span id="waitInfo"></span></p></section>
 <section id="helpBox"><h2>Help and updates</h2>
+<p class="row"><span id="updateInfo" role="status"></span><button id="checkUpdates">Check for updates</button><button id="seeNews" class="key" hidden>See what's new</button></p>
+<div id="newsBox" hidden><h3 id="newsTitle"></h3><ul id="newsList"></ul>
+<div class="row"><button id="updateNow" class="key">Update now</button><button id="notNow">Not now</button></div><p id="updateSays" role="status"></p></div>
 <h3>Something wrong?</h3>
 <p class="lead">Write what you did and what happened, then make a report: a file to send to whoever helps you with Songster. Players' names are left out of it. Songster stays open, and sends nothing by itself.</p>
 <textarea id="said" rows="3" maxlength="4000" placeholder="What went wrong?" aria-label="What went wrong?"></textarea>
@@ -408,12 +411,40 @@ function helpInfo() {  // the start page's "Help and updates"
     : r.zip ? "Your report is ready: " + r.zip : "";
   $("reportDone").hidden = !r.zip || r.busy;
 }
+let newsOpen = false;
+function updateInfo() {
+  const u = (S.help || {}).update || {};
+  $("checkUpdates").disabled = !!u.checking;
+  $("updateInfo").textContent = u.checking ? "Checking for updates..." : u.error ? u.error
+    : u.newest ? "Songster " + u.newest + " is available (you have " + u.have + ")."
+    : u.checked ? "Songster " + u.have + " is the newest version." : "";
+  $("seeNews").hidden = !u.newest || newsOpen;
+  $("newsBox").hidden = !u.newest || !newsOpen;
+  if (u.newest) {
+    $("newsTitle").textContent = "What's new in Songster " + u.newest;
+    const list = $("newsList");
+    list.replaceChildren(...(u.news || []).map(line => {
+      const li = document.createElement("li");
+      if (line.startsWith("## ")) { li.className = "head"; li.textContent = line.slice(3) }
+      else li.textContent = line.replace(/^- /, "");
+      return li;
+    }));
+  }
+}
+$("checkUpdates").onclick = () => act("check_updates");
+$("seeNews").onclick = () => { newsOpen = true; $("updateSays").textContent = ""; updateInfo() };
+$("notNow").onclick = () => { newsOpen = false; updateInfo() };
+$("updateNow").onclick = async () => {
+  const r = await post("update_now", {}), j = await r.json().catch(() => ({}));
+  $("updateSays").textContent = j.error || j.message || "";
+};
 $("makeReport").onclick = () => act("make_report", {said: $("said").value});
 $("showReport").onclick = () => act("show_report");
 $("emailReport").onclick = () => act("email_report");
 function soundInfo() {
   soundLine();
   helpInfo();
+  updateInfo();
   $("build").textContent = $("build2").textContent = "Songster " + S.version;
   $("addInfo").hidden = !S.added.message; $("addInfo").textContent = S.added.message; $("addGo").disabled = S.added.busy;
   let t = S.message;

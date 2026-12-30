@@ -92,3 +92,87 @@ class Report(ServerCase):
         code, answer = self.ask("/api/make_report", {})
         self.assertEqual(code, 400)
         self.assertIn("songster_report.py is missing", answer["error"])
+
+
+class Updates(ServerCase):
+    """The update check asks GitHub (here: files) for the newest release, in a thread."""
+
+    CHANGELOG = ("# Changelog\n\n## 2.13.0 (2026-12-31)\n\n- Snow on the start page\n\n"
+                 "## 2.12.1 (2026-12-31)\n\n- A fix\n\n## 2.12.0 (2026-12-30)\n\n- Already here\n")
+
+    def setUp(self):
+        super().setUp()
+        import pathlib, shutil, json
+        here = os.path.dirname(os.path.abspath(__file__))
+        shutil.copy(os.path.join(here, "..", "..", "update_songster.py"), self.path("update_songster.py"))
+        with open(self.path("VERSION"), "w") as f:
+            f.write("2.12.0\n")
+        os.makedirs(self.path("gh/v2.13.0"))
+        with open(self.path("gh/tags.json"), "w") as f:
+            json.dump([{"name": "v2.13.0"}, {"name": "v2.12.0"}], f)
+        with open(self.path("gh/v2.13.0/CHANGELOG.md"), "w") as f:
+            f.write(self.CHANGELOG)
+        base = pathlib.Path(self.path("gh")).as_uri()
+        self.env = {"SONGSTER_UPDATE_TAGS": base + "/tags.json",
+                    "SONGSTER_UPDATE_FEED": base + "/none.atom",
+                    "SONGSTER_UPDATE_NOTES": base + "/{tag}/CHANGELOG.md"}
+        from unittest import mock
+        patcher = mock.patch.dict(os.environ, self.env)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.g.RELEASE = "2.12.0"
+
+    def update(self):
+        return self.ask("/api/state")[1]["setup"]["help"]["update"]
+
+    def check(self):
+        self.assertEqual(self.ask("/api/check_updates", {})[0], 200)
+        end = time.time() + 5
+        while self.update()["checking"] and time.time() < end:
+            time.sleep(0.02)
+        return self.update()
+
+    def test_a_newer_release_and_whats_new_since_this_one(self):
+        u = self.check()
+        self.assertEqual((u["newest"], u["have"], u["error"]), ("2.13.0", "2.12.0", ""))
+        self.assertEqual(u["news"], ["## 2.13.0", "- Snow on the start page", "## 2.12.1", "- A fix"])
+
+    def test_this_is_the_newest(self):
+        with open(self.path("VERSION"), "w") as f:
+            f.write("2.13.0\n")
+        u = self.check()
+        self.assertEqual((u["newest"], u["checked"], u["news"]), ("", True, []))
+
+    def test_no_internet_is_told_only_when_pressed(self):
+        os.remove(self.path("gh/tags.json"))
+        self.assertEqual(self.check()["error"], "Couldn't check for updates.")
+        self.g.HELP["update"]["error"] = ""
+        self.g.check_updates()                      # by itself, at the start
+        end = time.time() + 5
+        while self.g.HELP["update"]["checking"] and time.time() < end:
+            time.sleep(0.02)
+        self.assertEqual(self.update()["error"], "")
+
+    def test_a_strange_answer(self):
+        with open(self.path("gh/tags.json"), "w") as f:
+            f.write("<html>rate limited</html>")
+        self.assertEqual(self.check()["error"], "Couldn't check for updates.")
+
+    def test_notes_that_cant_be_read(self):
+        os.remove(self.path("gh/v2.13.0/CHANGELOG.md"))
+        u = self.check()
+        self.assertEqual(u["newest"], "2.13.0")
+        self.assertEqual(u["news"], ["(What's new couldn't be read from GitHub.)"])
+
+    def test_update_now_says_how_and_waits_for_the_game(self):
+        code, answer = self.ask("/api/update_now", {})
+        self.assertEqual(code, 400)
+        self.assertIn("double-click update_songster", answer["error"])
+        self.ask("/api/new", self.settings("Aino", "Mikko"))
+        self.assertEqual(self.ask("/api/update_now", {})[1]["error"], "Finish or end the game first.")
+        os.makedirs(self.path(".git"))
+        self.assertIn("git pull", self.ask("/api/update_now", {})[1]["error"])
+
+    def test_only_on_the_computer(self):
+        for action in ("check_updates", "update_now"):
+            self.assertEqual(self.phone("/api/" + action, {})[0], 403, action)

@@ -587,3 +587,20 @@ class HelpAndUpdates(PageCase):
             tv.wait_for_timeout(20)
         self.assertTrue(opened[0][0].startswith("mailto:"))
         self.assertEqual(tv.evaluate(LAYOUT), [])
+
+    def test_an_update_and_whats_new(self):
+        self.g.HELP["update"].update(newest="2.13.0", checked=True,
+                                     news=["## 2.13.0", "- Snow on the start page", "## 2.12.1", "- A fix"])
+        self.g.RELEASE = "2.12.0"
+        tv = self.tv()
+        tv.wait_for_selector("text=Songster 2.13.0 is available (you have 2.12.0).")
+        self.assertTrue(tv.is_hidden("#newsBox"))
+        tv.click("#seeNews")
+        self.assertTrue(tv.is_visible("text=Snow on the start page"))
+        self.assertEqual(tv.locator("#newsList li.head").all_inner_texts(), ["2.13.0", "2.12.1"])
+        tv.click("#updateNow")
+        tv.wait_for_selector("#updateSays:has-text('double-click update_songster')")
+        tv.click("#notNow")
+        self.assertTrue(tv.is_hidden("#newsBox"))
+        self.assertTrue(tv.is_visible("#seeNews"))
+        self.assertEqual(tv.evaluate(LAYOUT), [])

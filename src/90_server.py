@@ -5,7 +5,7 @@ PAGE = r"""@@PAGE@@"""
 PHONE = r"""@@PHONE@@"""
 
 ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app", "make_report",
-               "show_report", "email_report"}
+               "show_report", "email_report", "check_updates", "update_now"}
 
 
 def changed():
@@ -130,6 +130,10 @@ class Handler(BaseHTTPRequestHandler):
             show_report()
         elif action == "email_report":
             email_report()
+        elif action == "check_updates":
+            check_updates(pressed=True)
+        elif action == "update_now":
+            update_now()
         elif action == "sound" and GAME:
             control_sound(r["do"])
         elif GAME and action in GAME.ACTIONS:
@@ -310,6 +314,8 @@ def main():
     address = "http://localhost:%d" % PORT
     look_at_app()
     threading.Thread(target=watch_app, daemon=True).start()
+    if "--no-update-check" not in sys.argv[1:]:
+        check_updates()  # once per start, in its own thread
     ok, COMPAT["text"] = compatibility(PLAYER.app)
     COMPAT["ok"] = ok
     print("Songster %s" % version_text())

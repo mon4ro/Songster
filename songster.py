@@ -38,6 +38,7 @@ import threading
 import time
 import unicodedata
 import urllib.parse
+import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -420,7 +421,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261230-204504"  # when this version was made
+BUILD = "20261230-204943"  # when this version was made
 RELEASE = "2.11.0"  # from the VERSION file: major.minor.patch, raised by release.py
 
 
@@ -3883,7 +3884,8 @@ def shopping_list(raw):
 # do() holds LOCK, so a job under it would stop the game for everybody.
 
 REPORT_TO = ""  # the address for reports, an alias that the user gives: only here, nowhere else
-HELP = {"report": {"busy": False, "zip": "", "error": ""}}
+HELP = {"report": {"busy": False, "zip": "", "error": ""},
+        "update": {"checking": False, "newest": "", "news": [], "error": "", "checked": False}}
 
 
 def helper_script(name):
@@ -3964,11 +3966,61 @@ def email_report():
     OPEN["it"](path, reveal=True)
 
 
+def git_copy():
+    """The developers' own copy: it is updated with git pull."""
+    return os.path.isdir(os.path.join(HERE, ".git"))
+
+
+def check_updates(pressed=False):
+    """Asks GitHub for the newest release, in a thread. Without an answer it says nothing,
+    unless "Check for updates" was pressed."""
+    state = HELP["update"]
+    if state["checking"]:
+        return
+    state.update(checking=True, error="")
+
+    def work():
+        try:
+            u = helper_script("update_songster")
+            have = u.installed(HERE)
+            newest, tag = u.newest_release(u.TAGS, u.FEED)
+            news = []
+            if newest > have:
+                try:
+                    with urllib.request.urlopen(u.NOTES.format(tag=tag), timeout=30) as r:
+                        news = u.news(r.read().decode("utf-8", "replace"), have, newest)
+                except (OSError, ValueError):
+                    news = ["(What's new couldn't be read from GitHub.)"]
+            state.update(newest=u.shown(newest) if newest > have else "", news=news, checked=True)
+            log("update check", "newest %s, here %s" % (u.shown(newest), RELEASE))
+        except (Oops, RuntimeError, OSError, ValueError) as e:
+            state["error"] = "Couldn't check for updates." if pressed else ""
+            log("update check failed", str(e))
+        finally:
+            state["checking"] = False
+            changed()
+    threading.Thread(target=work, daemon=True).start()
+
+
+def update_now():
+    """Until the starter can do it, says how to update."""
+    if git_copy():
+        raise Oops("This is a git copy of Songster: update it with git pull.")
+    if GAME and GAME.d["phase"] != "won":
+        raise Oops("Finish or end the game first.")
+    script = "update_songster.bat" if sys.platform == "win32" else "update_songster.command"
+    raise Oops("To update: close Songster (Ctrl + C in its window), then double-click %s in "
+               "the Songster folder." % script)
+
+
 def help_info():
     """What the start page shows: never whole paths, which hold the user's name."""
-    r = HELP["report"]
+    r, u = HELP["report"], HELP["update"]
     return {"report": {"busy": r["busy"], "error": r["error"],
-                       "zip": os.path.basename(r["zip"]) if r["zip"] else ""}}
+                       "zip": os.path.basename(r["zip"]) if r["zip"] else ""},
+            "update": {"checking": u["checking"], "error": u["error"], "checked": u["checked"],
+                       "newest": u["newest"], "news": u["news"], "have": RELEASE,
+                       "git": git_copy()}}
 # ---------- phones ----------
 
 def qr_svg(text):
@@ -4104,7 +4156,7 @@ button.quiet{background:none;border-color:transparent;color:var(--soft);padding:
 #setup{max-width:860px;margin:0 auto;padding:44px 24px 70px}
 h1{font:700 52px/1 var(--year);margin:0 0 10px}
 h2{font-size:20px;margin:34px 0 10px}
-.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}#soundLine{margin:2px 0 6px}#helpBox textarea{width:min(640px,100%);font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}#reportInfo{color:var(--soft)}#soundPick{width:auto;min-height:36px;padding:4px 8px;font-size:15px}#soundState{color:var(--soft)}#soundLine.warn #soundState{color:var(--key)}
+.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}#soundLine{margin:2px 0 6px}#helpBox textarea{width:min(640px,100%);font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}#reportInfo,#updateInfo{color:var(--soft)}#newsList li.head{list-style:none;margin:8px 0 2px -18px;font-weight:700}#soundPick{width:auto;min-height:36px;padding:4px 8px;font-size:15px}#soundState{color:var(--soft)}#soundLine.warn #soundState{color:var(--key)}
 #names{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
 input[type=text],select,textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
@@ -4240,6 +4292,9 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <div id="mixBox" hidden><h2>Chosen and played</h2><p class="lead" id="playedInfo"></p><div class="sliders" id="played"></div></div>
 <p class="lead" style="margin-top:20px">For Excel: <a href="/games.csv" download>games.csv</a> and <a href="/songs_played.csv" download>songs_played.csv</a>. The same files are in the game's folder.<span id="waitInfo"></span></p></section>
 <section id="helpBox"><h2>Help and updates</h2>
+<p class="row"><span id="updateInfo" role="status"></span><button id="checkUpdates">Check for updates</button><button id="seeNews" class="key" hidden>See what's new</button></p>
+<div id="newsBox" hidden><h3 id="newsTitle"></h3><ul id="newsList"></ul>
+<div class="row"><button id="updateNow" class="key">Update now</button><button id="notNow">Not now</button></div><p id="updateSays" role="status"></p></div>
 <h3>Something wrong?</h3>
 <p class="lead">Write what you did and what happened, then make a report: a file to send to whoever helps you with Songster. Players' names are left out of it. Songster stays open, and sends nothing by itself.</p>
 <textarea id="said" rows="3" maxlength="4000" placeholder="What went wrong?" aria-label="What went wrong?"></textarea>
@@ -4700,12 +4755,40 @@ function helpInfo() {  // the start page's "Help and updates"
     : r.zip ? "Your report is ready: " + r.zip : "";
   $("reportDone").hidden = !r.zip || r.busy;
 }
+let newsOpen = false;
+function updateInfo() {
+  const u = (S.help || {}).update || {};
+  $("checkUpdates").disabled = !!u.checking;
+  $("updateInfo").textContent = u.checking ? "Checking for updates..." : u.error ? u.error
+    : u.newest ? "Songster " + u.newest + " is available (you have " + u.have + ")."
+    : u.checked ? "Songster " + u.have + " is the newest version." : "";
+  $("seeNews").hidden = !u.newest || newsOpen;
+  $("newsBox").hidden = !u.newest || !newsOpen;
+  if (u.newest) {
+    $("newsTitle").textContent = "What's new in Songster " + u.newest;
+    const list = $("newsList");
+    list.replaceChildren(...(u.news || []).map(line => {
+      const li = document.createElement("li");
+      if (line.startsWith("## ")) { li.className = "head"; li.textContent = line.slice(3) }
+      else li.textContent = line.replace(/^- /, "");
+      return li;
+    }));
+  }
+}
+$("checkUpdates").onclick = () => act("check_updates");
+$("seeNews").onclick = () => { newsOpen = true; $("updateSays").textContent = ""; updateInfo() };
+$("notNow").onclick = () => { newsOpen = false; updateInfo() };
+$("updateNow").onclick = async () => {
+  const r = await post("update_now", {}), j = await r.json().catch(() => ({}));
+  $("updateSays").textContent = j.error || j.message || "";
+};
 $("makeReport").onclick = () => act("make_report", {said: $("said").value});
 $("showReport").onclick = () => act("show_report");
 $("emailReport").onclick = () => act("email_report");
 function soundInfo() {
   soundLine();
   helpInfo();
+  updateInfo();
   $("build").textContent = $("build2").textContent = "Songster " + S.version;
   $("addInfo").hidden = !S.added.message; $("addInfo").textContent = S.added.message; $("addGo").disabled = S.added.busy;
   let t = S.message;
@@ -5514,7 +5597,7 @@ draw(); poll(); setInterval(poll, 1000);
 </script></body></html>"""
 
 ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app", "make_report",
-               "show_report", "email_report"}
+               "show_report", "email_report", "check_updates", "update_now"}
 
 
 def changed():
@@ -5639,6 +5722,10 @@ class Handler(BaseHTTPRequestHandler):
             show_report()
         elif action == "email_report":
             email_report()
+        elif action == "check_updates":
+            check_updates(pressed=True)
+        elif action == "update_now":
+            update_now()
         elif action == "sound" and GAME:
             control_sound(r["do"])
         elif GAME and action in GAME.ACTIONS:
@@ -5819,6 +5906,8 @@ def main():
     address = "http://localhost:%d" % PORT
     look_at_app()
     threading.Thread(target=watch_app, daemon=True).start()
+    if "--no-update-check" not in sys.argv[1:]:
+        check_updates()  # once per start, in its own thread
     ok, COMPAT["text"] = compatibility(PLAYER.app)
     COMPAT["ok"] = ok
     print("Songster %s" % version_text())

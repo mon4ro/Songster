@@ -38,6 +38,7 @@ import threading
 import time
 import unicodedata
 import urllib.parse
+import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 

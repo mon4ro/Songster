@@ -4,7 +4,8 @@
 # do() holds LOCK, so a job under it would stop the game for everybody.
 
 REPORT_TO = ""  # the address for reports, an alias that the user gives: only here, nowhere else
-HELP = {"report": {"busy": False, "zip": "", "error": ""}}
+HELP = {"report": {"busy": False, "zip": "", "error": ""},
+        "update": {"checking": False, "newest": "", "news": [], "error": "", "checked": False}}
 
 
 def helper_script(name):
@@ -85,8 +86,58 @@ def email_report():
     OPEN["it"](path, reveal=True)
 
 
+def git_copy():
+    """The developers' own copy: it is updated with git pull."""
+    return os.path.isdir(os.path.join(HERE, ".git"))
+
+
+def check_updates(pressed=False):
+    """Asks GitHub for the newest release, in a thread. Without an answer it says nothing,
+    unless "Check for updates" was pressed."""
+    state = HELP["update"]
+    if state["checking"]:
+        return
+    state.update(checking=True, error="")
+
+    def work():
+        try:
+            u = helper_script("update_songster")
+            have = u.installed(HERE)
+            newest, tag = u.newest_release(u.TAGS, u.FEED)
+            news = []
+            if newest > have:
+                try:
+                    with urllib.request.urlopen(u.NOTES.format(tag=tag), timeout=30) as r:
+                        news = u.news(r.read().decode("utf-8", "replace"), have, newest)
+                except (OSError, ValueError):
+                    news = ["(What's new couldn't be read from GitHub.)"]
+            state.update(newest=u.shown(newest) if newest > have else "", news=news, checked=True)
+            log("update check", "newest %s, here %s" % (u.shown(newest), RELEASE))
+        except (Oops, RuntimeError, OSError, ValueError) as e:
+            state["error"] = "Couldn't check for updates." if pressed else ""
+            log("update check failed", str(e))
+        finally:
+            state["checking"] = False
+            changed()
+    threading.Thread(target=work, daemon=True).start()
+
+
+def update_now():
+    """Until the starter can do it, says how to update."""
+    if git_copy():
+        raise Oops("This is a git copy of Songster: update it with git pull.")
+    if GAME and GAME.d["phase"] != "won":
+        raise Oops("Finish or end the game first.")
+    script = "update_songster.bat" if sys.platform == "win32" else "update_songster.command"
+    raise Oops("To update: close Songster (Ctrl + C in its window), then double-click %s in "
+               "the Songster folder." % script)
+
+
 def help_info():
     """What the start page shows: never whole paths, which hold the user's name."""
-    r = HELP["report"]
+    r, u = HELP["report"], HELP["update"]
     return {"report": {"busy": r["busy"], "error": r["error"],
-                       "zip": os.path.basename(r["zip"]) if r["zip"] else ""}}
+                       "zip": os.path.basename(r["zip"]) if r["zip"] else ""},
+            "update": {"checking": u["checking"], "error": u["error"], "checked": u["checked"],
+                       "newest": u["newest"], "news": u["news"], "have": RELEASE,
+                       "git": git_copy()}}
