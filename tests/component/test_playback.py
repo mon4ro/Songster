@@ -629,6 +629,8 @@ class Anime(Sound):
         self.obey()
         self.assertNotEqual(self.player.loaded, song["id"])
         self.assertEqual(self.read("game_log.txt").count("click failed | TUYU - Loser Girl"), 2)
+        self.assertIn("didn't start (Music showed 'Loser Girl', playing, at 0.0 s)",
+                      self.read("game_log.txt"))
 
     def test_the_full_song_before_a_tv_size_or_a_new_recording(self):
         g = self.g

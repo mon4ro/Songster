@@ -416,7 +416,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261230-130516"  # when this version was made
+BUILD = "20261230-132359"  # when this version was made
 
 # Film music: film | composer | premiere | what the piece is called | other names of the film |
 # others who may be named as the composer. Only pieces with a name of their own are here: a
@@ -1369,17 +1369,23 @@ end tell""" % (self.app._SCROLL_AREA, number, body))
             return "The click didn't go through."
         if self.started(target["name"]):
             return ""
-        return "The song didn't start." if button else "Music didn't show a Play button."
+        if not button:
+            return "Music didn't show a Play button."
+        return "The song didn't start (Music showed %s)." % self.seen
 
     def started(self, name):
         """Is this song playing, and moving forward? A track that Apple Music can't stream
         here stays at 0:00, though Music says that it plays."""
         until, first = time.time() + 6, None
+        self.seen = "nothing"  # what Music showed, for the log when it didn't start
         while time.time() < until:
             time.sleep(0.25)
             try:
-                if plain(name) in plain(PLAYER.app.now_playing()) and PLAYER.app.is_playing():
+                now, on = PLAYER.app.now_playing(), PLAYER.app.is_playing()
+                self.seen = "%r, %s" % (now, "playing" if on else "not playing")
+                if plain(name) in plain(now) and on:
                     at = PLAYER.app.position()
+                    self.seen += ", at %s s" % at
                     if at is None:
                         return True  # Music doesn't say: trust the state, as before
                     if first is not None and at > first:
