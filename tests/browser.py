@@ -11,6 +11,8 @@ except ImportError:
     sync_playwright = None
 CHROME = next((p for p in (
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    *(os.path.join(os.environ.get(k, ""), "Google", "Chrome", "Application", "chrome.exe")
+      for k in ("ProgramFiles", "LOCALAPPDATA")),
     shutil.which("google-chrome"), shutil.which("chromium")) if p and os.path.exists(p)), None)
 
 

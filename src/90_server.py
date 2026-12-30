@@ -220,6 +220,12 @@ KEY = ""
 JOIN = {"url": "", "qr": ""}
 
 
+class GameServer(ThreadingHTTPServer):
+    daemon_threads = True
+    # On Windows, "reuse" would let a second Songster start on the same port.
+    allow_reuse_address = sys.platform != "win32"
+
+
 def main():
     global GAME, KEY
     if "--compat" in sys.argv[1:]:  # for the setup wizard: 0 tested, 1 not yet, 2 won't work
@@ -236,10 +242,9 @@ def main():
         if GAME.d["phase"] == "steal" and GAME.d["settings"]["steal"]:
             GAME.d["deadline"] = time.time() + GAME.d["settings"]["steal"] * SPEED
     try:
-        server = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
+        server = GameServer(("0.0.0.0", PORT), Handler)
     except OSError:
         sys.exit("Port %d is in use. Is Songster already running?" % PORT)
-    server.daemon_threads = True
     KEY = phone_key()
     JOIN["url"] = "http://%s:%d/p?k=%s" % (lan_address(), PORT, KEY)
     JOIN["qr"] = qr_svg(JOIN["url"])
@@ -257,10 +262,12 @@ def main():
     print("Songster %s" % version_text())
     if ok is not True:
         print(COMPAT["text"])
-    print("Songster is running at %s (open it on this Mac)\nPhones: scan the QR code on "
-          "the page.\nIf macOS asks about Music or incoming connections, allow them.\n"
-          "Press Ctrl + C to stop." % address)
-    if PLAYER.clicker is None:
+    asks = ("If Windows asks about the network, allow private networks, or phones can't join."
+            if sys.platform == "win32" else
+            "If macOS asks about Music or incoming connections, allow them.")
+    print("Songster is running at %s (open it on this computer)\nPhones: scan the QR code on "
+          "the page.\n%s\nPress Ctrl + C to stop." % (address, asks))
+    if PLAYER.clicker is None and ok is not False:
         print("Only songs in your library can play. For all songs, start with --allow-clicking.")
     if "--no-browser" not in sys.argv:
         webbrowser.open(address)

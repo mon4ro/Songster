@@ -18,7 +18,7 @@ class SpotifyApp:
         return {}  # Spotify's songs are all searched for
 
     def searcher(self):
-        raise RuntimeError(self.problem())
+        return None  # nothing can search yet: the game starts, with titles shown
 
     def cover(self, searcher, *text):
         return contextlib.nullcontext()

@@ -16,7 +16,7 @@ class Restart(Case):
         """Run main() until Ctrl + C, which comes at once."""
         server = mock.Mock()
         server.serve_forever.side_effect = KeyboardInterrupt
-        self.g.ThreadingHTTPServer = lambda *a: server
+        self.g.GameServer = lambda *a: server
         self.g.threading.Thread = mock.Mock()
         self.g.webbrowser = mock.Mock()
         self.g.lan_address = lambda: "192.168.1.5"
@@ -77,11 +77,29 @@ class Restart(Case):
         self.assertIsNone(self.g.GAME)
 
     def test_the_port_is_taken(self):
-        self.g.ThreadingHTTPServer = mock.Mock(side_effect=OSError)
+        self.g.GameServer = mock.Mock(side_effect=OSError)
         self.assertRaisesRegex(SystemExit, "already running", self.g.main)
 
+    def test_a_second_songster_on_the_same_port_is_refused(self):
+        """Windows lets two programs share a port unless told not to."""
+        first = self.g.GameServer(("127.0.0.1", 0), self.g.Handler)
+        self.addCleanup(first.server_close)
+        with self.assertRaises(OSError):
+            self.g.GameServer(first.server_address, self.g.Handler).server_close()
+
+    def test_windows_starts_without_sound(self):
+        """Songster.bat always asks for clicking: that mustn't stop the game from starting."""
+        self.g.PLAYER = self.g.Player(self.g.SpotifyApp())
+        with mock.patch.object(self.g.sys, "platform", "win32"):
+            text = self.main("--allow-clicking", "--no-browser")
+        self.assertIn("Songster is running", text)
+        self.assertIn("Titles shown", text)
+        self.assertIsNone(self.g.PLAYER.clicker)
+        self.assertNotIn("Mac", text)
+        self.assertNotIn("start with --allow-clicking", text)
+
     def test_clicking_needs_the_lib_folder(self):
-        self.g.ThreadingHTTPServer = mock.Mock()
+        self.g.GameServer = mock.Mock()
         with mock.patch.object(sys, "argv", ["x", "--allow-clicking"]), \
                 mock.patch.dict(sys.modules, {"applemusic_mcp": None}), mock.patch.dict(os.environ):
             path = list(sys.path)

@@ -4,6 +4,7 @@ import importlib.util
 import io
 import json
 import os
+import pathlib
 import shutil
 import socket
 import stat
@@ -52,7 +53,7 @@ class Update(unittest.TestCase):
     def put(self, name, text):
         path = os.path.join(self.folder, name)
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8") as f:
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
 
     def releases(self, *names):
@@ -76,7 +77,7 @@ class Update(unittest.TestCase):
                 info = zipfile.ZipInfo(top + name)
                 info.external_attr = (0o100755 if name in executable else 0o100644) << 16
                 z.writestr(info, text)
-        return "file://" + path
+        return pathlib.Path(path).as_uri()
 
     def update(self, passes=True, **kw):
         def tests(folder):
@@ -119,6 +120,7 @@ class Update(unittest.TestCase):
         self.assertIn("the update was undone", said)
         self.assertIn("update_tests.txt", said)
 
+    @unittest.skipIf(os.name == "nt", "Windows has no runnable mark on files")
     def test_scripts_stay_runnable(self):
         self.update()
         mode = os.stat(os.path.join(self.folder, "setup_wizard.command")).st_mode
@@ -179,13 +181,13 @@ class Update(unittest.TestCase):
         self.assertIn("git pull", said)
 
     def test_a_bad_download_changes_nothing(self):
-        for url in (self.zip({"something.py": "x"}), "file://" + os.path.join(self.tmp, "none.zip")):
+        for url in (self.zip({"something.py": "x"}), pathlib.Path(self.tmp, "none.zip").as_uri()):
             code, said = self.update(url=url)
             self.assertEqual(code, 1, said)
             self.assertEqual(self.get("songster.py"), OLD["songster.py"])
         with open(os.path.join(self.tmp, "page.zip"), "w") as f:
             f.write("<html>Not Found</html>")
-        code, said = self.update(url="file://" + os.path.join(self.tmp, "page.zip"))
+        code, said = self.update(url=pathlib.Path(self.tmp, "page.zip").as_uri())
         self.assertIn("wasn't a Songster version", said)
 
     def test_the_real_tests_run_in_the_updated_folder(self):

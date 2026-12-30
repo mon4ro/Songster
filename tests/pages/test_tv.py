@@ -305,10 +305,11 @@ class StartPage(PageCase):
         tv = self.tv()
         tv.select_option("#region", "0")
         tv.select_option("#era", "80s")
-        tv.wait_for_function("/from the 1980s/.test($('mixInfo').textContent)")
         mix = self.g.Picker(self.g.clean_settings(dict(tv.evaluate("settings()"), teams=["x"]))).mix()
-        row = tv.locator("#es .sl", has_text="1980s").inner_text()
-        self.assertIn("%d%%" % (100 * mix["era"]["1980s"] + 0.5), row)
+        # The first mix may mention the 1980s too: wait for this one's own share.
+        tv.locator("#es .sl", has_text="1980s").filter(
+            has_text="%d%%" % (100 * mix["era"]["1980s"] + 0.5)).wait_for()
+        self.assertIn("from the 1980s", tv.inner_text("#mixInfo"))
         self.assertGreater(mix["era"]["1980s"], 0.4)
         self.assertNotIn("Finnish", tv.inner_text("#mixInfo"))
 

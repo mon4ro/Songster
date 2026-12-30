@@ -34,7 +34,8 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 - On the Mac the project uses `.venv/bin/python` (Homebrew Python blocks global installs).
 - `tests/helpers.py` has `FakeMusic`, a stand-in Music app; tests never touch the real one.
 - **A fixed bug gets a test that fails without the fix**: check that it does.
-- The tests haven't been run on Windows yet; the Windows wizard only warns when they fail.
+- On Windows the unit, component and page tests pass; the Windows wizard still only warns
+  when they fail.
 
 ## Checks on real machines
 
@@ -89,11 +90,10 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 
 ## Open
 
-- Windows: `setup_wizard.bat` ran for the first time on 2026-12-30. It went through, but
-  7 of Songster's tests failed on Windows (see `setup_tests.txt` on the PC): fix those first.
-  Also seen: `.\setup_wizard.bat` doesn't work in Git Bash (use `./setup_wizard.bat` or
-  PowerShell), and step 4's "press Enter" wait was easy to miss. Then build `SpotifyApp` from
-  `spotify_probe.txt`.
+- Windows: `setup_wizard.bat` ran for the first time on 2026-12-30; the 7 tests that failed
+  are fixed, and the game runs with titles shown, no sound. Also seen: `.\setup_wizard.bat`
+  doesn't work in Git Bash (use `./setup_wizard.bat` or PowerShell), and step 4's "press
+  Enter" wait was easy to miss. Next: `SpotifyApp`.
 - macOS 27 with Music 1.7: search results are cards, pressed by their Apple Music id. The
   fix is waiting for a real `mac_check.py` there. A classical search returned no results.
 - Solo mode, decided with the user: a **score run** is done (points mode for one player,

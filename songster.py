@@ -417,7 +417,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261230-174721"  # when this version was made
+BUILD = "20261230-175116"  # when this version was made
 RELEASE = "2.4.0"  # from the VERSION file: major.minor.patch, raised by release.py
 
 
@@ -1557,7 +1557,7 @@ class SpotifyApp:
         return {}  # Spotify's songs are all searched for
 
     def searcher(self):
-        raise RuntimeError(self.problem())
+        return None  # nothing can search yet: the game starts, with titles shown
 
     def cover(self, searcher, *text):
         return contextlib.nullcontext()
@@ -3209,7 +3209,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <label><span>Region</span><select id="region"><option value="30">Finnish (30%)</option><option value="5">General (5% Finnish)</option><option value="60">Very Finnish (60%)</option><option value="0">No Finnish songs</option></select></label>
 <label><span>Songs</span><select id="level"><option value="easy">Big hits</option><option value="normal" selected>Mixed</option><option value="hard">Deep cuts too</option></select></label>
 <label><span>On others' turns</span><select id="everyone"><option value="">Only stealing</option><option value="1">Pätemismode: name the song for half a token</option></select></label>
-<label><span>Screens</span><select id="screens"><option value="2">TV and Mac</option><option value="1">Only one (hides Music)</option></select></label>
+<label><span>Screens</span><select id="screens"><option value="2">TV and computer</option><option value="1">Only one (hides Music)</option></select></label>
 </div>
 <p id="modeInfo" class="lead" style="margin-top:16px" hidden></p>
 <div id="fine"><h2>Genres and eras</h2>
@@ -3232,7 +3232,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 </div></details>
 <button class="key" id="begin">Start game</button>
 <h2>Phones</h2>
-<div class="sound phones"><div class="qr" id="qr1"></div><div><p>Scan to use a phone as the controller. One phone can be passed around, or each team can use its own.</p><p>The phone must be on the same Wi-Fi as this Mac. You can also play with just this page.</p><p id="link" style="color:var(--soft);overflow-wrap:anywhere"></p></div></div>
+<div class="sound phones"><div class="qr" id="qr1"></div><div><p>Scan to use a phone as the controller. One phone can be passed around, or each team can use its own.</p><p>The phone must be on the same Wi-Fi as this computer. You can also play with just this page.</p><p id="link" style="color:var(--soft);overflow-wrap:anywhere"></p></div></div>
 <h2>Sound</h2>
 <div class="sound"><p id="soundInfo" role="status"></p>
 <div class="row" id="libRow"><button id="rescan">Check my library again</button><button id="copy">Copy 200 songs to add</button></div>
@@ -3470,7 +3470,7 @@ async function send(action, body = {}) {
     const r = await post(action, G && !["new", "quit"].includes(action) ? {round: G.round, ...body} : body), d = await r.json();
     if (!r.ok) { oops(d.error); return }
     $("oops").hidden = true; take(d); return d;
-  } catch (e) { oops("Lost contact with the game. Is it still running in Terminal?") }
+  } catch (e) { oops("Lost contact with the game. Is Songster still running on the computer?") }
   finally { busy = false }
 }
 async function act(action, body) { const d = await send(action, body); if (d) draw(); return d }
@@ -3489,7 +3489,7 @@ async function refresh() {
     take(d);
     if (first) fillSetup();
     draw();
-  } catch (e) { if (!lost) oops("Lost contact with the game. Is it still running in Terminal?"); lost = true }
+  } catch (e) { if (!lost) oops("Lost contact with the game. Is Songster still running on the computer?"); lost = true }
 }
 
 /* ---- the start page: names ---- */
@@ -3643,7 +3643,7 @@ function soundInfo() {
   let t = S.message;
   if (!t && S.clicking) t = "Any song can play: the game finds it in your Music app and clicks Play. Leave the mouse and keyboard alone while it does that.";
   else if (!t) t = S.playable ? S.playable + " songs are in your Music library and can play (" + S.finnish + " Finnish)." : "None of the songs are in your Music library. Start the game with --allow-clicking to play any song, or play with titles shown.";
-  $("soundInfo").textContent = (S.compat ? S.compat + " " : "") + t + " Using " + S.source + (S.source.startsWith("your") ? " of " + S.songs + " songs." : ".") + (S.facts ? " " + S.facts + " songs have a fact from Wikipedia." : "");
+  $("soundInfo").textContent = (S.compat && S.compat !== t ? S.compat + " " : "") + t + " Using " + S.source + (S.source.startsWith("your") ? " of " + S.songs + " songs." : ".") + (S.facts ? " " + S.facts + " songs have a fact from Wikipedia." : "");
   $("rescan").disabled = S.scanning; $("libRow").hidden = S.clicking;
   $("qr1").innerHTML = $("qr2").innerHTML = S.join.qr; $("link").textContent = $("link2").textContent = S.join.url;
   if (!touched) $("sound").value = S.playable >= 20 ? "1" : "";
@@ -3965,7 +3965,7 @@ details{margin-top:22px;color:var(--soft)}summary{padding:8px 0}
 <script>
 let G, N = {state: "idle"}, rev = -1, busy = false, stealer = null, started = false, who = null, ownOpen = false, oopsTimer;
 const KEY = new URLSearchParams(location.search).get("k") || "";
-const NO_CONTACT = "No contact with the game. Same Wi-Fi as the Mac?";
+const NO_CONTACT = "No contact with the game. Same Wi-Fi as the computer?";
 /* ---- used by both pages ---- */
 const $ = id => document.getElementById(id);
 function el(tag, cls, text) {
@@ -4642,6 +4642,12 @@ KEY = ""
 JOIN = {"url": "", "qr": ""}
 
 
+class GameServer(ThreadingHTTPServer):
+    daemon_threads = True
+    # On Windows, "reuse" would let a second Songster start on the same port.
+    allow_reuse_address = sys.platform != "win32"
+
+
 def main():
     global GAME, KEY
     if "--compat" in sys.argv[1:]:  # for the setup wizard: 0 tested, 1 not yet, 2 won't work
@@ -4658,10 +4664,9 @@ def main():
         if GAME.d["phase"] == "steal" and GAME.d["settings"]["steal"]:
             GAME.d["deadline"] = time.time() + GAME.d["settings"]["steal"] * SPEED
     try:
-        server = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
+        server = GameServer(("0.0.0.0", PORT), Handler)
     except OSError:
         sys.exit("Port %d is in use. Is Songster already running?" % PORT)
-    server.daemon_threads = True
     KEY = phone_key()
     JOIN["url"] = "http://%s:%d/p?k=%s" % (lan_address(), PORT, KEY)
     JOIN["qr"] = qr_svg(JOIN["url"])
@@ -4679,10 +4684,12 @@ def main():
     print("Songster %s" % version_text())
     if ok is not True:
         print(COMPAT["text"])
-    print("Songster is running at %s (open it on this Mac)\nPhones: scan the QR code on "
-          "the page.\nIf macOS asks about Music or incoming connections, allow them.\n"
-          "Press Ctrl + C to stop." % address)
-    if PLAYER.clicker is None:
+    asks = ("If Windows asks about the network, allow private networks, or phones can't join."
+            if sys.platform == "win32" else
+            "If macOS asks about Music or incoming connections, allow them.")
+    print("Songster is running at %s (open it on this computer)\nPhones: scan the QR code on "
+          "the page.\n%s\nPress Ctrl + C to stop." % (address, asks))
+    if PLAYER.clicker is None and ok is not False:
         print("Only songs in your library can play. For all songs, start with --allow-clicking.")
     if "--no-browser" not in sys.argv:
         webbrowser.open(address)

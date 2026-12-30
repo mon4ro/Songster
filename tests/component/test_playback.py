@@ -700,7 +700,8 @@ class PlayerApps(Sound):
             player.scan(self.g.SONGS)
             self.assertIn("isn't ready yet", player.setup_message)
             self.assertFalse(player.can_play(next(iter(self.g.SONGS))))
-        self.assertIsInstance(self.g.player_app(), self.g.MusicApp)
+        with mock.patch.object(self.g.sys, "platform", "darwin"):
+            self.assertIsInstance(self.g.player_app(), self.g.MusicApp)
 
     def test_the_game_goes_through_the_app(self):
         """Pausing, jumping and resuming reach Music only through MusicApp."""

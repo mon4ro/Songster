@@ -38,7 +38,7 @@ def build():
                        ("@@PHONE@@", pages["phone"])):
         assert code.count(mark) == 1, mark
         code = code.replace(mark, text)
-    with open(os.path.join(HERE, "songster.py"), "w", encoding="utf-8") as f:
+    with open(os.path.join(HERE, "songster.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write(code)
 
 
