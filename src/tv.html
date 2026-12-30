@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Songster</title><link rel="icon" href="data:,">
+<style>
+/*@@SHARED_CSS@@*/
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:18px/1.45 var(--text)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 18px}
+button:hover:not(:disabled){border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+button.key{background:var(--key);border-color:var(--key);color:#2a2008;font-weight:700}
+button.quiet{background:none;border-color:transparent;color:var(--soft);padding:8px 10px}
+:focus-visible{outline:3px solid var(--key);outline-offset:3px}
+#oops{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);max-width:90vw;background:var(--bad);color:#33100a;padding:12px 20px;border-radius:10px;font-weight:600;z-index:9}
+/* setup */
+#setup{max-width:860px;margin:0 auto;padding:44px 24px 70px}
+h1{font:700 52px/1 var(--year);margin:0 0 10px}
+h2{font-size:20px;margin:34px 0 10px}
+.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}
+#names{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+input[type=text],select,textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+label{display:block}label>span{display:block;color:var(--soft);font-size:15px;margin-bottom:4px}
+details{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;color:var(--soft)}#fixNames select{width:auto;min-width:190px;flex:0 1 auto}#fixNames .lead{margin:8px 0 12px}#fixList{padding-left:20px}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:6px 44px;margin-top:6px}.sliders h3{font-size:16px;margin:14px 0 8px;color:var(--soft);font-weight:500}#era{margin-bottom:6px}
+.sl{display:grid;grid-template-columns:168px 1fr 44px;gap:12px;align-items:center;font-size:16px;min-height:30px}
+.sl label{display:flex;gap:9px;align-items:center;cursor:pointer}.sl label>span{margin:0;color:inherit;font-size:16px}.sl input[type=checkbox]{width:18px;height:18px;accent-color:var(--key);flex:none}
+.sl b{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}.sl:has(input:disabled){color:var(--soft)}.sl input:disabled{opacity:.35}
+input[type=range]{accent-color:var(--key);width:100%}
+a{color:var(--key)}#mixInfo{max-width:none}
+.pair{display:grid;grid-template-columns:140px 1fr 70px;gap:12px;align-items:center;font-size:15px;margin:7px 0}.pair b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}.bars{display:grid;gap:2px}.bars i{display:block;height:8px;border-radius:0 4px 4px 0;min-width:1px}.did{background:var(--key)}.aim{background:#8c7f9a}
+.sound{background:var(--panel);border-radius:14px;padding:18px 20px}
+.sound p{margin:0 0 12px}.sound p:last-child{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#begin{font-size:22px;padding:14px 34px;margin-top:30px}
+#time{font-size:58px;height:58px;margin:0 0 8px}
+.board{overflow-x:auto}.board table{border-collapse:collapse;width:100%}.board th,.board td{padding:7px 14px 7px 0;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.board th{color:var(--soft);font-weight:500;font-size:15px}.board th:first-child,.board td:first-child{text-align:left}
+#stage .board{margin:0 auto 18px;max-width:640px}
+/* table */
+#table{min-height:100vh;display:flex;flex-direction:column;padding:18px 28px 24px}
+#teams{display:flex;gap:12px;flex-wrap:wrap}
+.team{flex:1 1 170px;border:1px solid var(--line);border-radius:12px;padding:9px 14px;min-width:0}
+.team.on{background:var(--panel);border-color:var(--key)}
+.team .n{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.team .n span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.team .n b{font:700 24px/1.1 var(--year);white-space:nowrap}.team .n small{color:var(--soft);font-size:15px}
+#goOnAsk{font-size:21px;font-weight:600;margin:14px 0 0}#places{font-size:19px;margin:12px 0 0}
+.yrs{color:var(--soft);font:500 16px/1.3 var(--year);font-variant-numeric:tabular-nums}
+#stage{flex:1;display:grid;place-items:center;text-align:center;padding:8px 0;min-height:300px}
+#turn{font-size:22px;color:var(--soft);margin:0}
+#ask{font:700 46px/1.1 var(--year);margin:2px 0 10px}
+#disc{width:112px;height:112px;border-radius:50%;padding:0;border:0;background:radial-gradient(circle,var(--bg) 0 7px,var(--key) 8px 34px,#120e18 35px 46px,#2b2435 47px 48px,#120e18 49px 55px,#2b2435 56px 57px,#120e18 58px);position:relative;display:block;margin:0 auto 16px}
+#disc::after{content:"";position:absolute;inset:0;margin:auto;width:0;height:0;border:solid transparent;border-width:13px 0 13px 21px;border-left-color:#2a2008;left:5px}
+#disc.wait{animation:beat 1.1s ease-in-out infinite}#disc.wait::after{display:none}
+@keyframes beat{50%{opacity:.45}}
+#join{position:fixed;inset:0;background:rgba(18,13,24,.93);display:grid;place-items:center;text-align:center;z-index:5}
+.qr svg{display:block;width:100%;height:auto;border-radius:12px}
+#join .qr{width:min(56vh,70vw);margin:0 auto 18px}#join p{font-size:24px;margin:0 0 6px}#join small{color:var(--soft);font-size:18px;overflow-wrap:anywhere}#join button{margin-top:18px}
+.phones{display:flex;gap:22px;align-items:center;flex-wrap:wrap}.phones .qr{width:170px;flex:none}.phones>div:last-child{flex:1 1 280px}
+#note{min-height:27px;color:var(--soft);margin:0 0 12px}#note.bad{color:var(--bad)}
+#disc.go{animation:spin 1.8s linear infinite}#disc.go::after{border:solid #2a2008;border-width:0 6px;width:18px;height:22px;left:0}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){#disc.go,#disc.wait{animation:none}}
+.big{font:700 96px/1 var(--year);font-variant-numeric:tabular-nums;margin-bottom:.24em}
+.name{font-size:32px;font-weight:650;line-height:1.2;max-width:24ch;margin:6px auto 0;overflow-wrap:anywhere}
+.by{font-size:21px;color:var(--soft);margin:2px 0 14px}
+.say{font-size:24px;font-weight:650;margin:0 0 16px}
+#stage .row{justify-content:center}
+#name{width:min(620px,100%);margin:0 auto 18px;text-align:center}#name p{color:var(--soft);margin:0 0 8px}#name .row{flex-wrap:nowrap}#name input{min-width:0}
+.naming p{margin:0 0 4px;font-size:19px}.naming{margin-bottom:16px}
+#lineName{color:var(--soft);margin:0 0 8px;text-align:center}
+.news{color:var(--key);margin:8px 0;font-size:18px}.say+.news{margin-top:-8px}#stage .fact{margin:16px auto 0}
+@media(min-width:1001px){#stage .fact{position:absolute;left:0;bottom:0;width:min(290px,24vw);text-align:left;margin:0;font-size:15px}}.scores{margin:0 auto 16px;font-size:18px}
+#line.many{gap:4px}#line.many .card{min-width:58px;padding:8px 6px 10px}#line.many .card b{font-size:25px}#line.many .card span{font-size:12px}#line.many .card small{font-size:11px}#line.many .gap{flex:0 1 26px;min-width:14px}#line.many .gap.me,#line.many .gap.st{flex:0 0 66px}
+#stage{position:relative}#missed{position:absolute;right:0;bottom:0;width:min(290px,24vw);text-align:left;color:var(--soft);opacity:.9;font-size:17px;line-height:1.4}
+@media(max-width:1000px){#missed{position:static;width:auto;margin-top:16px}}
+#missed b{display:block;font-weight:600;margin-bottom:3px}#missed div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#missed i{font:600 16px/1.3 var(--year);margin-right:7px}
+#line{display:flex;align-items:stretch;justify-content:safe center;gap:6px;overflow-x:auto;padding:4px 4px 12px}
+.card{flex:0 1 132px;min-width:92px;border-radius:10px;padding:10px 10px 12px;color:#1f1826;background:var(--c);min-height:136px;display:flex;flex-direction:column}
+.card b{font:700 36px/1 var(--year);font-variant-numeric:tabular-nums;margin-bottom:auto}
+.card span{font-size:14px;line-height:1.25;font-weight:650;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card small{font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.new{box-shadow:0 0 0 4px var(--ink)}
+.gap{flex:0 0 44px;min-height:136px;padding:0;border:2px dashed var(--line);background:none;color:var(--soft);font-size:24px;display:grid;place-items:center;align-content:center;gap:4px}
+.gap.me{flex-basis:104px;border:2px solid var(--key);background:var(--key);color:#2a2008}
+.gap.st{flex-basis:92px;border:2px solid var(--ink);color:var(--ink)}
+.gap em{font:600 14px/1.15 var(--text);overflow-wrap:anywhere;padding:0 4px}
+.gap.right{border-color:var(--good);background:var(--good);color:#0e2a19}
+#steal{min-height:46px;margin-top:4px;justify-content:center}
+#steal .on{border-color:var(--key);box-shadow:inset 0 0 0 1px var(--key)}
+#foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:10px}
+/* a laptop's window: everything still fits without scrolling */
+@media(max-height:900px) and (min-width:701px){#table{padding-top:12px;padding-bottom:8px}#turn{font-size:19px}#ask{font-size:36px}#disc{width:80px;height:80px;margin-bottom:6px;background:radial-gradient(circle,var(--bg) 0 5px,var(--key) 6px 25px,#120e18 26px 33px,#2b2435 34px 35px,#120e18 36px)}
+#stage>div:first-child{position:relative}#time:has(+#disc){position:absolute;right:calc(50% + 62px);top:92px;margin:0}#note{margin-bottom:6px}#name{margin-bottom:8px}#name p{margin-bottom:4px}#lineName{margin-bottom:4px}
+.big{font-size:80px}#wonBoard{max-height:220px;overflow:auto}.card,.gap{min-height:118px}#steal{min-height:0}#foot{margin-top:2px}}
+@media(max-width:700px){#table{padding:12px}#ask{font-size:34px}.big{font-size:72px}.name{font-size:25px}h1{font-size:42px}.sliders{grid-template-columns:1fr}#line{justify-content:flex-start}}
+</style></head><body>
+<main id="setup" hidden>
+<h1>Songster</h1>
+<p class="lead">Hear a song and place it on a timeline by year.</p>
+<h2>Who's playing?</h2><div id="names"></div>
+<h2>Game</h2>
+<div class="grid">
+<label><span>Game</span><select id="goal"><optgroup label="Lightning"><option value="lightning,3">Lightning: 3 tiles</option><option value="lightning,5" selected>Lightning: 5 tiles</option></optgroup><optgroup label="Classic"><option value="classic,7">Classic: 7 tiles</option><option value="classic,10">Classic: 10 tiles</option><option value="classic,15">Classic: 15 tiles</option></optgroup><optgroup label="Pistemoodi: everyone guesses every song"><option value="points,10">Points: 10 songs</option><option value="points,15">Points: 15 songs</option><option value="points,20">Points: 20 songs</option></optgroup></select></label>
+<label><span>Music</span><select id="mode"><option value="">Balanced</option><option value="metal,4">Metalhead</option><option value="progressive,6">Prog head</option><option value="classical,4">Classicist</option><option value="jazz,4">Jazz club</option><option value="rock,2.5">Rocker</option><option value="punk,6">Punk</option><option value="pop,2.5">Pop fan</option><option value="hip-hop,4">Hip-hop head</option><option value="reggae/reggaeton,6">Reggae and reggaeton</option><option value="anime/J-pop,6">Anime and J-pop</option><option value="own">Own mix (below)</option><optgroup label="Games of their own"><option value="film">Film music: name the film and the composer</option><option value="kids">Lastenlaulut: children's songs</option></optgroup></select></label>
+<label><span>Region</span><select id="region"><option value="30">Finnish (30%)</option><option value="5">General (5% Finnish)</option><option value="60">Very Finnish (60%)</option><option value="0">No Finnish songs</option></select></label>
+<label><span>Songs</span><select id="level"><option value="easy">Big hits</option><option value="normal" selected>Mixed</option><option value="hard">Deep cuts too</option></select></label>
+<label><span>On others' turns</span><select id="everyone"><option value="">Only stealing</option><option value="1">Pätemismode: name the song for half a token</option></select></label>
+<label><span>Screens</span><select id="screens"><option value="2">TV and Mac</option><option value="1">Only one (hides Music)</option></select></label>
+</div>
+<p id="modeInfo" class="lead" style="margin-top:16px" hidden></p>
+<div id="fine"><h2>Genres and eras</h2>
+<p class="lead" id="mixInfo" role="status"></p>
+<div class="sliders"><div><h3>Genres</h3><div id="gs"></div></div>
+<div><h3>Eras</h3><select id="era" aria-label="Eras"><option value="all">Everything</option><option value="oldies">Oldies: before the 1970s</option><option value="60s70s">60s and 70s</option><option value="80s">80s lover (80-luvun fani)</option><option value="90s">90s kid (90-luvun lapsi)</option><option value="2000s">2000s</option><option value="new">New music</option><option value="own">Own mix</option></select><div id="es"></div></div></div></div>
+<details id="more"><summary>More settings: times, tokens, order of play</summary>
+<div class="grid" style="margin-top:14px">
+<label><span>First player</span><select id="order"><option value="start">Drawn, then as listed</option><option value="random">Whole order drawn</option><option value="listed">As listed</option></select></label>
+<label><span>End of the game</span><select id="equal"><option value="1">Everyone gets equal turns</option><option value="">The first to the goal wins at once</option></select></label>
+<label><span>Time per turn</span><select id="turnTime"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">1 minute</option><option value="90">1.5 minutes</option><option value="120" selected>2 minutes</option><option value="180">3 minutes</option><option value="0">The whole song</option></select></label>
+<label><span>Time to steal</span><select id="stealTime"><option value="10">10 seconds</option><option value="15" selected>15 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="0">No limit</option></select></label>
+<label><span>Cards at the start</span><select id="cards"><option value="1">1 (classic rules)</option><option value="0">None</option></select></label>
+<label><span>Tokens at the start</span><select id="tokens"><option value="2">2 (classic rules)</option><option value="1">1</option><option value="0">None</option></select></label>
+<label><span>A token is earned for</span><select id="earn"><option value="all">Place, artist and song</option><option value="names">Artist and song (classic rules)</option></select></label>
+<label><span>Naming the song</span><select id="naming"><option value="lenient">Typed, lenient</option><option value="strict">Typed, strict</option><option value="aloud">Said aloud</option></select></label>
+<label><span>Songs played before</span><select id="history"><option value="never">Avoid all of them</option><option value="players">Avoid if a player has heard it</option><option value="all">Include all (new group)</option></select></label>
+<label><span>Play with</span><select id="sound"><option value="1">Sound</option><option value="">Titles shown, no sound</option></select></label>
+<label><span>Start songs from</span><select id="start"><option value="beginning">The beginning</option><option value="middle">The middle</option></select></label>
+</div></details>
+<button class="key" id="begin">Start game</button>
+<h2>Phones</h2>
+<div class="sound phones"><div class="qr" id="qr1"></div><div><p>Scan to use a phone as the controller. One phone can be passed around, or each team can use its own.</p><p>The phone must be on the same Wi-Fi as this Mac. You can also play with just this page.</p><p id="link" style="color:var(--soft);overflow-wrap:anywhere"></p></div></div>
+<h2>Sound</h2>
+<div class="sound"><p id="soundInfo" role="status"></p>
+<div class="row" id="libRow"><button id="rescan">Check my library again</button><button id="copy">Copy 200 songs to add</button></div>
+<p id="copyInfo" hidden style="margin-top:12px"></p><textarea id="listBox" rows="5" hidden aria-label="Songs to add"></textarea></div>
+<h2>Add an artist</h2>
+<form class="sound" id="addForm" autocomplete="off"><p>Adds the artist's best-known songs to your list, or just one if you name it.</p><div class="grid"><input type="text" id="addArtist" maxlength="80" placeholder="Artist" aria-label="Artist to add"><input type="text" id="addTitle" maxlength="80" placeholder="Song (optional)" aria-label="Song to add"><select id="addGenre" aria-label="Genre"></select><button id="addGo">Add</button></div><p id="addInfo" role="status" style="margin-top:12px" hidden></p></form>
+<section id="boardBox" hidden><h2>Leaderboard</h2><div class="board" id="board"></div>
+<details id="fixNames"><summary>Fix names: merge a typo or an alias, hide test players</summary>
+<p class="lead">The games stay saved as they were played, so every change can be undone.</p>
+<div class="row"><select id="fixFrom" aria-label="Name to merge"></select><span>is the same player as</span><select id="fixInto" aria-label="Name to keep"></select><button id="fixMerge">Merge</button></div>
+<div class="row" style="margin-top:10px"><select id="fixRename" aria-label="Name to change"></select><span>is now called</span><input type="text" id="fixTo" maxlength="40" placeholder="New name" aria-label="New name" style="width:190px"><button id="fixRenameBtn">Rename</button></div>
+<div class="row" style="margin-top:10px"><select id="fixHide" aria-label="Name to hide"></select><button id="fixHideBtn">Hide from the leaderboard</button></div>
+<ul id="fixList"></ul></details>
+<h2>Games</h2><div class="board" id="games"></div><button class="quiet" id="allGames" hidden>Show all games</button>
+<div id="mixBox" hidden><h2>Chosen and played</h2><p class="lead" id="playedInfo"></p><div class="sliders" id="played"></div></div>
+<p class="lead" style="margin-top:20px">For Excel: <a href="/games.csv" download>games.csv</a> and <a href="/songs_played.csv" download>songs_played.csv</a>. The same files are in the game's folder.<span id="waitInfo"></span></p></section>
+<p id="build" style="color:var(--soft);font-size:14px;margin-top:40px"></p>
+</main>
+<main id="table" hidden>
+<div id="teams"></div>
+<div id="stage"></div><div id="missed" hidden></div>
+<!--@@SHARED_NAME@@-->
+<p id="lineName"></p><div id="line"></div><div id="steal" class="row"></div>
+<div id="foot"><div class="row" id="fl"></div><div class="row"><span id="build2" style="color:var(--soft);font-size:13px"></span><button class="quiet" id="quit">End game</button></div></div>
+</main>
+<!--@@SHARED_BOXES@@-->
+<div id="join" hidden><div><div class="qr" id="qr2"></div><p>Scan to join with a phone</p><small id="link2"></small><br><button id="closeJoin">Close</button></div></div>
+
+<script>
+let S, G, N = {state: "idle"}, rev = -1, lost = false, stealer = null, busy = false, phones = false, oopsTimer;
+const SPEAKER = () => isPoints() ? 0 : null, BY = () => "TV page";
+/*@@SHARED@@*/
+
+/* ---- talking with the game ---- */
+function oops(m) { $("oops").textContent = m; $("oops").hidden = false; clearTimeout(oopsTimer); oopsTimer = setTimeout(() => $("oops").hidden = true, 6000) }
+const post = (action, body) => fetch("/api/" + action, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+const keep = b => post("name", b).catch(() => {});
+async function REPORT(b) { const d = await send("report", b); if (d) draw(); return d }
+async function send(action, body = {}) {
+  if (busy) return;
+  busy = true;
+  try {
+    const r = await post(action, G && !["new", "quit"].includes(action) ? {round: G.round, ...body} : body), d = await r.json();
+    if (!r.ok) { oops(d.error); return }
+    $("oops").hidden = true; take(d); return d;
+  } catch (e) { oops("Lost contact with the game. Is it still running in Terminal?") }
+  finally { busy = false }
+}
+async function act(action, body) { const d = await send(action, body); if (d) draw(); return d }
+function take(d) {
+  if (d.version !== "@VERSION@") { location.reload(); return }
+  S = d.setup; G = d.game; N = d.sound; rev = d.rev; phones = d.phones; gotTime();
+}
+async function refresh() {
+  if (busy) return;
+  try {
+    const d = await (await fetch("/api/state?rev=" + rev)).json();
+    lost = false;
+    if (busy) return;
+    if (!("game" in d)) { if (d.phones !== phones) { phones = d.phones; draw() } return }
+    const first = !S;
+    take(d);
+    if (first) fillSetup();
+    draw();
+  } catch (e) { if (!lost) oops("Lost contact with the game. Is it still running in Terminal?"); lost = true }
+}
+
+/* ---- the start page: names ---- */
+for (let i = 0; i < 8; i++) {
+  const n = el("input");
+  n.type = "text"; n.maxLength = 18; n.placeholder = i < 2 ? "Player or team " + (i + 1) : "Add another";
+  n.setAttribute("aria-label", "Player or team " + (i + 1)); $("names").append(n);
+}
+function trimNames() {
+  const all = [...$("names").children];
+  let last = 1;
+  all.forEach((n, i) => { if (n.value.trim()) last = i + 1 });
+  all.forEach((n, i) => n.hidden = i > Math.max(1, last));
+}
+$("names").oninput = trimNames;
+
+/* ---- genres and eras: a tick box, a slider and the share it leads to ---- */
+const ERA_MIXES = {oldies: [10, 12, 20, 30, 8, 0, 0, 0, 0, 0], "60s70s": [0, 0, 8, 40, 40, 10, 0, 0, 0, 0],
+  "80s": [0, 0, 0, 5, 15, 50, 15, 5, 0, 0], "90s": [0, 0, 0, 0, 5, 15, 50, 18, 5, 0],
+  "2000s": [0, 0, 0, 0, 0, 5, 18, 50, 18, 5], new: [0, 0, 0, 0, 0, 0, 3, 15, 45, 45]};
+function sliders(box, values) {
+  box.replaceChildren(...Object.entries(values).map(([k, v]) => {
+    const row = el("div", "sl"), tick = el("input"), slide = el("input"), name = el("label");
+    tick.type = "checkbox"; tick.checked = v > 0;
+    slide.type = "range"; slide.min = 1; slide.max = 60; slide.value = v || S.genres[k] || S.eras[k] || 10; slide.dataset.k = k;
+    slide.setAttribute("aria-label", k + ": how much"); slide.disabled = !v;
+    name.append(tick, el("span", "", k));
+    row.append(name, slide, el("b"));
+    return row }));
+}
+const vals = box => Object.fromEntries([...box.children].map(r =>
+  [r.children[1].dataset.k, r.querySelector("[type=checkbox]").checked ? +r.children[1].value : 0]));
+let drag = null;  // the values when the slider was grabbed
+function moved(box, select, sticky) {
+  box.addEventListener("input", e => {
+    const row = e.target.closest(".sl"), rows = [...box.children], at = rows.indexOf(row), slide = row.children[1];
+    if (e.target.type === "checkbox") slide.disabled = !e.target.checked;
+    else if (sticky) {  // the neighbouring eras come along: by half, and those next to them by a quarter
+      if (!drag || drag.at !== at) drag = {at, was: rows.map(r => +(r.was ?? r.children[1].value))};
+      const step = +slide.value - drag.was[at];
+      for (const [far, part] of [[1, .5], [2, .25]]) for (const n of [at - far, at + far])
+        if (rows[n] && !rows[n].children[1].disabled)
+          rows[n].children[1].value = Math.round(drag.was[n] + step * part);
+    }
+    $(select).value = "own"; preview();
+  });
+  box.addEventListener("change", () => { drag = null; remember(box) });
+}
+const remember = box => { for (const r of box.children) r.was = +r.children[1].value };
+moved($("gs"), "mode", false); moved($("es"), "era", true);
+
+function setGenres() {
+  const [name, times] = $("mode").value.split(","), g = {...S.genres};
+  if (times) g[name] = Math.min(60, g[name] * times);
+  sliders($("gs"), g);
+}
+function setEras() {
+  const mix = ERA_MIXES[$("era").value];
+  sliders($("es"), Object.fromEntries(Object.entries(S.eras).map(([k, v], i) => [k, mix ? mix[i] : v])));
+  remember($("es"));
+}
+$("era").onchange = () => { if ($("era").value !== "own") setEras(); preview() };
+
+/* what the choices lead to, asked from the game itself */
+let previewTimer;
+function preview() { clearTimeout(previewTimer); previewTimer = setTimeout(showMix, 200) }
+async function showMix() {
+  if (special() || G) return;
+  let mix;
+  try { const r = await post("mix", settings()), d = await r.json(); if (!r.ok) { $("mixInfo").textContent = d.error; return } mix = d.mix } catch (e) { return }
+  const share = (part, k) => mix[part][k] || 0;
+  for (const [box, part] of [["gs", "genre"], ["es", "era"]]) for (const r of $(box).children)
+    r.children[2].textContent = Math.round(100 * share(part, r.children[1].dataset.k)) + "%";
+  const none = Object.entries(vals($("gs"))).filter(([k, v]) => v && !share("genre", k)).map(([k]) => k);
+  const most = (part, n) => Object.entries(mix[part]).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, Math.round(20 * v)]).filter(x => x[1]).slice(0, n);
+  const says = list => listed(list.map(([k, n]) => n + " " + k));
+  $("mixInfo").textContent = !most("genre", 1).length ? "No songs can play with these choices."
+    : "Of 20 songs, about " + says(most("genre", 4)) + "; by era about " + says(most("era", 4).map(([k, n]) => [/^\d{4}s$/.test(k) ? "from the " + k : "from " + k.replace("B", "b"), n]))
+      + (mix.region.FI ? ". " + (Math.round(20 * mix.region.FI) || "Hardly any") + " Finnish." : ".")
+      + (none.length ? " No songs in these eras or in your list: " + listed(none) + "." : "");
+}
+
+/* ---- modes that decide some settings by themselves ---- */
+const special = () => ["kids", "film"].includes($("mode").value) ? $("mode").value : "";
+const pointsMode = () => $("goal").value.startsWith("points");
+let before = null;  // the length and the way of naming, before the children's game changed them
+function modeChanged() {
+  const m = special(), kids = m === "kids", points = pointsMode();
+  const show = (id, on) => $(id).closest("label").hidden = !on;
+  if (kids && !before) {
+    before = [$("goal").value, $("naming").value];
+    if (!before[0].startsWith("lightning")) $("goal").value = "lightning,5";
+    $("naming").value = "aloud";
+  } else if (!kids && before) { [$("goal").value, $("naming").value] = before; before = null }
+  for (const o of $("goal").options) o.disabled = kids && !o.value.startsWith("lightning");
+  for (const id of ["region", "level"]) show(id, !m);
+  $("fine").hidden = !!m;
+  const p = pointsMode();
+  for (const id of ["everyone", "order", "equal", "stealTime", "cards", "tokens", "earn"]) show(id, !p);
+  for (const o of $("naming").options) o.disabled = p && o.value === "aloud";
+  if (p && $("naming").value === "aloud") $("naming").value = "lenient";
+  const info = [];
+  if (kids) info.push(S.kids + " Finnish children's songs. This game is always Lightning, with 3 or 5 tiles.");
+  if (m === "film") info.push("Music from " + S.films + " films. Name the film and its composer; the year is the film's premiere.");
+  if (p) info.push("Everyone guesses every song at the same time, each with a phone: right place 3 points, one place off 1, artist 1, song 1.");
+  $("modeInfo").textContent = info.join(" "); $("modeInfo").hidden = !info.length;
+}
+$("mode").onchange = () => { modeChanged(); if (!special() && $("mode").value !== "own") setGenres(); preview() };
+$("goal").onchange = modeChanged;
+$("region").onchange = $("level").onchange = $("history").onchange = preview;
+
+const NUMBERS = {turn: "turnTime", steal: "stealTime", tokens: "tokens", cards: "cards", finnish: "region", screens: "screens"};
+const TEXTS = ["naming", "earn", "history", "level", "start", "order"];
+function settings() {
+  const [game, goal] = $("goal").value.split(","), s = {game, goal: +goal, kids: special() === "kids", film: special() === "film",
+    teams: [...$("names").children].filter(n => !n.hidden).map(n => n.value), sound: !!$("sound").value,
+    equal: !!$("equal").value, everyone: !!$("everyone").value, genres: vals($("gs")), eras: vals($("es"))};
+  for (const k in NUMBERS) s[k] = +$(NUMBERS[k]).value;
+  for (const k of TEXTS) s[k] = $(k).value;
+  return s;
+}
+/* the start page as it was in the last game */
+function fillSetup() {
+  const last = S.last || {}, set = (id, v) => { if ([...$(id).options].some(o => o.value === String(v))) $(id).value = v };
+  let teams = last.teams;
+  if (!teams) try { teams = JSON.parse(localStorage.songster || localStorage.songGame || "{}").teams } catch (e) {}
+  (teams || []).forEach((n, i) => $("names").children[i].value = n);
+  setGenres(); setEras();
+  if (last.game) {
+    for (const k in NUMBERS) set(NUMBERS[k], last[k]);
+    for (const k of TEXTS) set(k, last[k]);
+    set("goal", last.game + "," + last.goal);
+    $("equal").value = last.equal === false ? "" : "1"; $("everyone").value = last.everyone ? "1" : "";
+    if (last.kids || last.film) { $("mode").value = last.kids ? "kids" : "film"; if (last.kids) before = ["lightning,5", "lenient"] }
+    else {
+      const same = (a, b) => Object.keys(b).every(k => (a[k] || 0) === b[k]);
+      if (!same(last.genres, vals($("gs")))) { sliders($("gs"), Object.fromEntries(Object.keys(S.genres).map(k => [k, last.genres[k] || 0]))); $("mode").value = "own" }
+      if (!same(last.eras, vals($("es")))) { sliders($("es"), last.eras); remember($("es")); $("era").value = "own" }
+    }
+  }
+  modeChanged(); preview();
+}
+
+/* ---- sound, adding artists ---- */
+let touched = false;
+$("sound").onchange = () => touched = true;
+function soundInfo() {
+  $("build").textContent = $("build2").textContent = "Build " + S.build;
+  $("addInfo").hidden = !S.added.message; $("addInfo").textContent = S.added.message; $("addGo").disabled = S.added.busy;
+  let t = S.message;
+  if (!t && S.clicking) t = "Any song can play: the game finds it in your Music app and clicks Play. Leave the mouse and keyboard alone while it does that.";
+  else if (!t) t = S.playable ? S.playable + " songs are in your Music library and can play (" + S.finnish + " Finnish)." : "None of the songs are in your Music library. Start the game with --allow-clicking to play any song, or play with titles shown.";
+  $("soundInfo").textContent = t + " Using " + S.source + (S.source.startsWith("your") ? " of " + S.songs + " songs." : ".") + (S.facts ? " " + S.facts + " songs have a fact from Wikipedia." : "");
+  $("rescan").disabled = S.scanning; $("libRow").hidden = S.clicking;
+  $("qr1").innerHTML = $("qr2").innerHTML = S.join.qr; $("link").textContent = $("link2").textContent = S.join.url;
+  if (!touched) $("sound").value = S.playable >= 20 ? "1" : "";
+}
+$("addGenre").append(...["pop", "rock", "punk", "metal", "progressive", "jazz", "classical", "hip-hop", "soul/funk/disco", "electronic", "reggae/reggaeton", "anime/J-pop", "iskelmä", "lastenlaulut"].map(g => { const o = el("option", "", g); o.value = g; return o }));
+$("addForm").onsubmit = async e => { e.preventDefault();
+  if (await act("add", {artist: $("addArtist").value, title: $("addTitle").value, genre: $("addGenre").value})) $("addArtist").value = $("addTitle").value = "" };
+$("rescan").onclick = () => act("scan");
+$("copy").onclick = async () => {
+  const d = await send("list", {...settings(), teams: ["x"]});
+  if (!d) return;
+  const b = $("listBox"), c = $("copyInfo"), a = el("a", "", "Tune My Music");
+  let ok = true;
+  b.value = d.list; c.hidden = false;
+  try { await navigator.clipboard.writeText(d.list) } catch (e) { ok = false; b.hidden = false }
+  a.href = "https://www.tunemymusic.com/transfer/freetext-to-apple-music"; a.target = "_blank"; a.rel = "noopener";
+  c.replaceChildren(ok ? d.list.split("\n").length + " songs copied. Paste them into " : "Copy the list below and paste it into ", a, ", which makes an Apple Music playlist from it. Then check your library again.");
+};
+$("begin").onclick = () => act("new", settings());
+
+/* ---- leaderboard, games and what was played ---- */
+function rows(head, lines) {
+  const t = el("table");
+  for (const [cells, tag] of [[head, "th"], ...lines.map(l => [l, "td"])]) { const r = el("tr"); cells.forEach(c => r.append(el(tag, "", c))); t.append(r) }
+  return t;
+}
+const percent = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
+const board = () => rows(["Name", "Wins", "Games", ...S.board.stopped ? ["Unfinished"] : [], "Right place", "Songs named", "Steals", "Knew on others' turns"],
+  S.board.rows.map(p => [p.name, p.wins, p.games, ...S.board.stopped ? [p.stopped || ""] : [], percent(p.placed, p.turns), p.named, p.stolen, p.knew]));
+let shownFor = null, everyGame = false, namesFor = null;
+function showNames() {
+  const b = S.board, names = b.rows.map(p => p.name).sort((x, y) => x.localeCompare(y));
+  const now = JSON.stringify([names, b.hidden, b.merged]);
+  if (namesFor === now) return;  // a choice being made stays
+  namesFor = now;
+  for (const id of ["fixFrom", "fixInto", "fixRename", "fixHide"]) {
+    const none = el("option", "", "Choose a name"); none.value = "";
+    $(id).replaceChildren(none, ...names.map(n => { const o = el("option", "", n); o.value = n; return o }));
+  }
+  const undo = (text, name, label) => { const li = el("li", "", text + " "); li.append(btn(label, () => act("names", {restore: name}), "quiet")); return li };
+  $("fixList").replaceChildren(...b.merged.map(([old, now]) => undo(old + " is shown as " + now + ".", old, "Undo")),
+    ...b.hidden.map(n => undo(n + " is hidden.", n, "Show again")));
+}
+$("fixMerge").onclick = () => act("names", {merge: $("fixFrom").value, into: $("fixInto").value});
+$("fixHideBtn").onclick = () => act("names", {hide: $("fixHide").value});
+$("fixRenameBtn").onclick = async () => { if (await act("names", {rename: $("fixRename").value, to: $("fixTo").value})) $("fixTo").value = "" };
+async function showStatistics() {
+  $("boardBox").hidden = !S.board.games && !S.board.hidden.length && !S.board.merged.length;
+  showNames();
+  $("board").hidden = !S.board.games;
+  if (!S.board.games) return;
+  $("board").replaceChildren(board());
+  const now = S.board.games + "/" + everyGame;
+  if (shownFor === now) return;
+  shownFor = now;
+  let d;
+  try { d = await (await fetch("/api/statistics")).json() } catch (e) { shownFor = null; return }
+  $("games").replaceChildren(rows(["Date", "Start", "Length", "Game", "Songs", "Result"], d.games.slice(0, everyGame ? 1e4 : 8).map(g =>
+    [g.date, g.start, g.minutes == null ? "" : g.minutes + " min", g.kind, g.songs || "", (g.stopped ? "Not finished: " : "") + g.players.map(p => p.name + " " + p.score).join(", ")])));
+  $("allGames").hidden = everyGame || d.games.length <= 8;
+  $("waitInfo").textContent = d.wait == null ? "" : " Songs have started in " + d.wait + " s on average.";
+  $("mixBox").hidden = !d.mix.songs;
+  if (d.mix.songs) {
+    $("playedInfo").textContent = d.mix.songs + " songs in games with known settings. Yellow: played. Grey: what the settings aimed at.";
+    $("played").replaceChildren(...["genre", "era"].map(part => bars(d.mix.rows[part], d.mix.songs)));
+  }
+}
+function bars(list, songs) {
+  const box = el("div"), most = Math.max(1, ...list.flatMap(r => [r[1], r[2]]));
+  for (const [name, chosen, played] of list) {
+    const r = el("div", "pair"), b = el("div", "bars");
+    for (const [n, cls] of [[played, "did"], [chosen, "aim"]]) { const x = el("i", cls); x.style.width = 100 * n / most + "%"; b.append(x) }
+    r.append(el("span", "", name), b, el("b", "", played + " / " + Math.round(chosen)));
+    r.title = name + ": " + played + " played, " + chosen + " expected of " + songs;
+    box.append(r);
+  }
+  return box;
+}
+$("allGames").onclick = () => { everyGame = true; showStatistics() };
+
+/* ---- the table ---- */
+const sound = what => act("sound", {do: what});
+function play() { if (G && G.settings.sound) sound(N.state === "playing" ? "pause" : "play") }
+$("closeJoin").onclick = () => $("join").hidden = true;
+const missedBox = $("missed");
+function cardEl(c, isNew) {
+  const e = el("div", "card" + (isNew ? " new" : ""));
+  e.style.setProperty("--c", col(c.year)); e.append(el("b", "", c.year), el("span", "", c.title), el("small", "", c.artist));
+  e.title = c.artist + " – " + c.title;
+  return e;
+}
+function draw() {
+  $("setup").hidden = !!G; $("table").hidden = !G;
+  $("build2").textContent = "Build " + S.build;
+  if (G) { if (open_() || !stealer) stealer = isPoints() || G.phase !== "steal" || !G.thieves.includes(stealer) ? null : stealer; $("missed").hidden = true }
+  nameForm(!phones && (!G || !isPoints())); pausedBox();
+  if (!G) { trimNames(); soundInfo(); showStatistics(); return }
+  if (isPoints()) drawPoints(); else drawTurn();
+  tick();
+}
+function stageSound(box, buttons) {  // the record, its state and the buttons beside the main one
+  const on = N.state === "playing", wait = N.state === "searching", bad = N.state === "error", d = withId(btn("", play, on ? "go" : wait ? "wait" : ""), "disc");
+  d.setAttribute("aria-label", on ? "Pause" : "Play");
+  box.append(d, withId(el("p", bad ? "bad" : "", wait ? "Finding the next song..." : bad ? N.message + " Press play to try again." : ""), "note"));
+  const sides = [btn("From the start", () => sound("restart")), btn("Jump ahead 30 s", () => sound("ahead"))];
+  if (wait || G.phase === "steal") sides.forEach(b => b.style.visibility = "hidden");
+  buttons.unshift(sides[0]); buttons.push(sides[1]);
+}
+function rowOf(buttons, id) { const r = el("div", "row"); r.append(...buttons); if (id) r.id = id; return r }
+const endButtons = () => [btn("Rematch", () => act("rematch"), "key"), btn("New game", () => act("quit"))];
+function answerHead(box) { const s = G.song; box.append(el("div", "big", s.year), el("div", "name", s.title), el("div", "by", s.artist + " · " + s.genre + (s.anime ? " · " + s.anime : ""))) }
+function footer(...buttons) {
+  $("fl").replaceChildren(btn("Phones", () => $("join").hidden = false, "quiet"),
+    ...(G.phase === "won" ? [] : [btn("Pause", () => act("freeze"), "quiet")]), ...buttons,
+    ...(open_() ? [] : [btn("Report this song", openReport, "quiet")]));
+}
+const swapButton = () => btn("Doesn't play: swap it", () => act("swap"), "quiet");
+
+function drawTurn() {
+  const T = G.teams[G.turn], guess = G.phase === "guess", steal = G.phase === "steal", s = G.song, box = el("div");
+  $("teams").replaceChildren(...G.teams.map((t, i) => {
+    const e = el("div", "team" + (i === G.turn ? " on" : "")), n = el("div", "n"), b = el("b", "", t.cards.length), at = G.places.indexOf(i);
+    b.append(el("small", "", "/" + G.settings.goal)); n.append(el("span", "", t.name), b);
+    e.append(n, at >= 0 ? el("div", "tok", ord(at + 1) + " place") : tokens(t));
+    if (G.teams.length > 1) e.append(el("div", "yrs", t.cards.map(c => c.year).join("  ")));
+    return e }));
+  if (guess || steal) {
+    box.append(withId(el("p", "", own(T.name) + " turn"), "turn"));
+    if (!G.settings.sound) box.append(el("div", "name", s.title), el("div", "by", s.artist));
+    box.append(withId(el("p", "", stealer != null ? G.teams[stealer].name + ": where does it really go?" : steal ? G.gap == null ? "Time's up! Anyone stealing?" : "Anyone stealing?"
+      : T.cards.length ? "Where does this song go?" : "Your first tile"), "ask"), withId(el("div", "clock"), "time"));
+    const main = steal ? btn("Reveal now", () => act("reveal"), "key") : btn("Lock in", () => act("lock", phones ? {} : typed()), "key"), buttons = [main];
+    main.disabled = guess && G.gap == null;
+    if (G.settings.sound) stageSound(box, buttons);
+    box.append(rowOf(buttons));
+    if (roundNews()) box.append(el("p", "news", roundNews()));
+  } else {
+    const w = G.result.winner, won = G.phase === "won";
+    answerHead(box);
+    box.append(el("p", "say " + (w != null ? "good" : "no"), verdict("Right! " + T.name + " keeps the card.")));
+    if (roundNews()) box.append(el("p", "news", roundNews()));
+    box.append(namingResult());
+    if (won && G.can_go_on) box.append(withId(el("p", "", "Do you want to continue with the remaining players?"), "goOnAsk"),
+      rowOf([btn("Continue: play for " + nextPlace() + " place", () => act("go_on"), "key"), btn("Rematch", () => act("rematch")), btn("End here", () => act("quit"))]));
+    else if (won) {
+      if (G.teams.length > 2) box.append(withId(el("p", "", order()), "places"));
+      const b = withId(el("div", "board"), "wonBoard"); b.append(board());
+      box.append(b, rowOf(endButtons()));
+    } else {
+      const b = btn(bonusText(), () => act("bonus"));
+      b.setAttribute("aria-pressed", G.bonus); if (G.bonus) b.style.borderColor = "var(--good)";
+      box.append(rowOf([...(earns() ? [b] : []), btn("Next song", () => act("next"), "key")]));
+    }
+  }
+  $("stage").replaceChildren(box, open_() ? "" : factBox(), missedBox);
+  drawLine(T);
+  drawMissed(T);
+  $("steal").replaceChildren(...(steal ? G.thieves : []).map(i => { const t = G.teams[i];
+    return G.steals.some(x => x.team === i) ? btn("Cancel " + own(t.name) + " steal", () => act("unsteal", {team: i}))
+      : btn(stealer === i ? t.name + ": click a place" : G.passed.includes(i) ? t.name + " doesn't steal" : t.name + " steals (1 token)", () => { stealer = stealer === i ? null : i; draw() }, stealer === i ? "on" : "") }));
+  const skip = btn("Skip song (1 token)", () => act("skip"), "quiet");
+  skip.disabled = T.tokens < 1;
+  footer(...(guess ? [skip, swapButton(), ...(T.tokens > 2 ? [btn("Buy this tile (3 tokens)", () => act("buy"), "quiet")] : [])] : []));
+}
+function drawLine(T) {
+  const items = [], open = open_(), steal = G.phase === "steal", s = G.song, cards = open ? T.cards : T.cards.filter(c => c.id !== s.id || !G.result.right);
+  $("lineName").textContent = own(T.name) + " timeline";
+  for (let i = 0; i <= cards.length; i++) {
+    const mine = G.gap === i, thief = G.steals.find(x => x.gap === i), wins = thief && G.result && G.result.winner === thief.team;
+    if (open) {
+      const g = btn("", () => act("place", stealer != null ? {gap: i, team: stealer} : {gap: i}).then(d => { if (d && stealer != null) { stealer = null; draw() } }), "gap" + (mine ? " me" : thief ? " st" : ""));
+      g.setAttribute("aria-label", !cards.length ? "First tile" : i === 0 ? "Before " + cards[0].year : i === cards.length ? "After " + cards[i - 1].year : "Between " + cards[i - 1].year + " and " + cards[i].year);
+      if (mine || thief) g.append("?", el("em", "", mine ? cards.length ? T.name : "First tile" : G.teams[thief.team].name)); else g.append("+");
+      g.disabled = steal && (mine || stealer == null || !!(thief && thief.team !== stealer));
+      if (mine || thief) g.style.opacity = 1;
+      items.push(g);
+    } else if (mine && G.result.right) items.push(cardEl(s, true));
+    else if (mine || thief) {
+      const g = el("div", "gap " + (mine ? "me" : "st") + (wins ? " right" : ""));
+      g.style.borderRadius = "10px"; g.append(wins ? "✓" : "✕", el("em", "", mine ? T.name : G.teams[thief.team].name));
+      items.push(g);
+    }
+    if (i < cards.length) items.push(cardEl(cards[i]));
+  }
+  $("line").replaceChildren(...items);
+  $("line").classList.toggle("many", cards.length > 7);
+}
+function drawMissed(T) {
+  const all = T.missed || [];
+  missedBox.hidden = !all.length;
+  missedBox.replaceChildren(el("b", "", "Missed (" + all.length + ")"), ...all.slice(-8).reverse().map(m => {
+    const r = el("div"); r.append(el("i", "", m.year), m.title + " – " + m.artist);
+    r.title = m.artist + " – " + m.title + (m.stolen ? " (stolen by " + m.stolen + ")" : "");
+    return r }));
+}
+
+/* points mode: one shared timeline, answers from the phones */
+function drawPoints() {
+  const open = G.phase === "guess", s = G.song, box = el("div");
+  $("teams").replaceChildren(...G.teams.map((t, i) => {
+    const e = el("div", "team" + (open && G.locked[i] ? " on" : "")), n = el("div", "n");
+    n.append(el("span", "", t.name), el("b", "", t.points));
+    e.append(n, el("div", "tok", open ? G.locked[i] ? "✓ Ready" : "Thinking..." : "+" + G.scores[i].points));
+    return e }));
+  if (open) {
+    box.append(withId(el("p", "", "Song " + G.number + " of " + G.settings.goal), "turn"));
+    if (!G.settings.sound) box.append(el("div", "name", s.title), el("div", "by", s.artist));
+    box.append(withId(el("p", "", "Where does this song go?"), "ask"), withId(el("div", "clock"), "time"));
+    const buttons = [btn("Reveal now", () => act("reveal"), "key")];
+    if (G.settings.sound) stageSound(box, buttons);
+    box.append(rowOf(buttons));
+    if (!phones) box.append(el("p", "news", "Everyone answers with a phone: press Phones and scan the code."));
+  } else {
+    answerHead(box);
+    if (G.phase === "won") box.append(el("p", "say good", winners()));
+    box.append(scoreTable(), rowOf(G.phase === "won" ? endButtons() : [btn("Next song", () => act("next"), "key")]));
+  }
+  $("stage").replaceChildren(box, open ? "" : factBox());
+  $("lineName").textContent = "The timeline";
+  $("line").replaceChildren(...G.line.map(c => cardEl(c, !open && c.id === s.id)));
+  $("line").classList.toggle("many", G.line.length > 7);
+  $("steal").replaceChildren();
+  footer(...(open ? [swapButton()] : []));
+}
+
+twice("quit", "End game", () => act("quit"));
+addEventListener("keydown", e => {
+  if (!G || G.paused || !$("report").hidden || /^(INPUT|SELECT)$/.test(document.activeElement.tagName) || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  const guess = G.phase === "guess" && !isPoints(), idle = document.activeElement === document.body || !document.activeElement;
+  if (e.key === " ") { e.preventDefault(); play() }
+  else if (guess && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+    e.preventDefault();
+    const n = G.teams[G.turn].cards.length, d = e.key === "ArrowLeft" ? -1 : 1;
+    act("place", {gap: G.gap == null ? d < 0 ? 0 : n : Math.max(0, Math.min(n, G.gap + d))});
+  } else if (e.key === "Enter" && idle) {
+    if (guess && G.gap != null) act("lock", phones ? {} : typed());
+    else if (G.phase === "revealed") act("next");
+  } else if (e.key === "Escape") $("join").hidden = true;
+});
+refresh(); setInterval(refresh, 1000);
+</script></body></html>

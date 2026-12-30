@@ -1,0 +1,13 @@
+:root{--bg:#221c2b;--panel:#2f2739;--line:#50445e;--ink:#f6f0e6;--soft:#bfb2c6;--key:#ffcf5c;--good:#8fdcae;--bad:#ff9d8a;
+--year:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;--text:"Avenir Next",Avenir,Roboto,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.good{color:var(--good)}.near{color:var(--key)}.no{color:var(--bad)}
+.tok{color:var(--key);font-size:15px;white-space:nowrap}.tok i{color:var(--line);font-style:normal;letter-spacing:2px}.tok u{text-decoration:none;letter-spacing:2px}.tok b{color:var(--ink);font-weight:600;margin-right:6px}
+.clock{font:700 1em/1 var(--year);font-variant-numeric:tabular-nums}.clock.low{color:var(--bad)}
+.fact{color:var(--ink);font-size:16px;line-height:1.4;max-width:64ch}.fact small{color:var(--soft);display:block;font-size:13px}.fact a{color:inherit}
+.scores{border-collapse:collapse}.scores td,.scores th{padding:5px 14px 5px 0;text-align:left;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.scores th{color:var(--soft);font-weight:500;font-size:14px}.scores td.sum{font:700 22px/1 var(--year);text-align:right}.scores th.sum{text-align:right}.scores tr.me td{color:var(--key)}
+#paused{position:fixed;inset:0;background:rgba(18,13,24,.95);display:grid;place-items:center;text-align:center;z-index:3;padding:20px}#paused h2{font:700 54px/1.1 var(--year);margin:0 0 8px}#paused p{color:var(--soft);margin:0 0 22px}#paused .row{justify-content:center}
+#report{position:fixed;inset:0;background:rgba(18,13,24,.94);display:grid;place-items:center;padding:16px;z-index:4;overflow:auto}
+#report form{width:min(560px,100%)}#report h2{margin:0 0 4px;font-size:24px}#report p{color:var(--soft);margin:0 0 14px}#report input{width:100%}#report .row{margin-top:12px}
+#kinds{display:grid;gap:8px;margin-bottom:12px}#kinds button{text-align:left;width:100%}#kinds .on{border-color:var(--key);box-shadow:inset 0 0 0 1px var(--key)}

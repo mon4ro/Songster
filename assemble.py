@@ -1,0 +1,38 @@
+"""Puts the parts in src/ together into songster.py, the one file that is installed."""
+import datetime
+import glob
+import os
+import zoneinfo
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def read(*path):
+    with open(os.path.join(HERE, *path), encoding="utf-8") as f:
+        return f.read()
+
+
+def build():
+    code = "".join(read(p) for p in sorted(glob.glob(os.path.join(HERE, "src", "*.py"))))
+    songs = read("src", "built_in_songs.txt").strip()
+    pages = {}
+    for name in ("tv", "phone"):
+        page = read("src", name + ".html").strip()
+        for mark, part in (("/*@@SHARED_CSS@@*/", "shared.css"), ("/*@@SHARED@@*/", "shared.js"),
+                           ("<!--@@SHARED_NAME@@-->", "shared_name.html"),
+                           ("<!--@@SHARED_BOXES@@-->", "shared_boxes.html")):
+            assert page.count(mark) == 1, (name, mark)
+            page = page.replace(mark, read("src", part).strip())
+        pages[name] = page
+    assert '"""' not in "".join(pages.values())
+    stamp = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Helsinki")).strftime("%Y%m%d-%H%M%S")
+    for mark, text in (("@@BUILD@@", stamp), ("@@SONGS@@", songs), ("@@PAGE@@", pages["tv"]),
+                       ("@@PHONE@@", pages["phone"])):
+        assert code.count(mark) == 1, mark
+        code = code.replace(mark, text)
+    with open(os.path.join(HERE, "songster.py"), "w", encoding="utf-8") as f:
+        f.write(code)
+
+
+if __name__ == "__main__":
+    build()

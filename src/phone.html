@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Songster</title><link rel="icon" href="data:,">
+<style>
+/*@@SHARED_CSS@@*/
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Avenir Next",Avenir,Roboto,system-ui,sans-serif;min-height:100vh;min-height:100dvh;padding:0 16px 120px;touch-action:manipulation}
+button{font:inherit;color:inherit;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 16px;min-height:48px}
+button:disabled{opacity:.45}button.key{background:var(--key);border-color:var(--key);color:#2a2008;font-weight:700}
+button.quiet{background:none;border-color:transparent;color:var(--soft);font-size:15px}
+:focus-visible{outline:3px solid var(--key);outline-offset:2px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0}
+header button{padding:6px 12px;min-height:40px;font-size:15px}header>*{flex:none}header>button:first-child{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:380px){header .tok u,header .tok i{display:none}}
+h1{font:700 34px/1.1 var(--year);margin:8px 0 4px;overflow-wrap:anywhere}
+.sub{color:var(--soft);margin:0 0 14px}.sub.bad{color:var(--bad)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 auto}
+.stack{display:grid;gap:10px}
+.news{color:var(--key);margin:0 0 14px}.fact{margin:18px 0 0}.scores{width:100%;font-size:15px}.scores td,.scores th{padding-right:8px}
+#line{display:grid;gap:7px;margin-top:16px}
+.card{display:flex;align-items:center;gap:14px;background:var(--c);color:#1f1826;border-radius:12px;padding:8px 14px;min-height:54px}
+.card b{font:700 30px/1 var(--year);font-variant-numeric:tabular-nums;flex:none}
+.card span{font-size:15px;line-height:1.2;min-width:0;overflow-wrap:anywhere}.card small{display:block;font-size:14px}
+.card.new{box-shadow:0 0 0 3px var(--ink)}
+.gap{width:100%;border:2px dashed var(--line);background:none;color:var(--soft);min-height:46px;padding:6px}
+.gap.me{border:2px solid var(--key);background:var(--key);color:#2a2008;font-weight:700}
+.gap.st{border:2px solid var(--ink);color:var(--ink);font-weight:600}
+.gap.off{min-height:0;height:8px;padding:0;border:0}
+#name{margin-top:20px}#name p{color:var(--soft);margin:0 0 8px}#name .row{display:grid;gap:8px}
+input{width:100%;font:inherit;font-size:18px;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:50px}
+.naming{margin:0 0 14px}.naming p{margin:0 0 4px;overflow-wrap:anywhere}
+.big{font:700 84px/1 var(--year);font-variant-numeric:tabular-nums;margin-top:10px}
+.name{font-size:25px;font-weight:650;line-height:1.2;overflow-wrap:anywhere}
+.say{font-size:20px;font-weight:650;margin:10px 0 16px}
+.on{border-color:var(--good)!important}
+#bar button+button{margin-top:10px}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+#bar button{width:100%;font-size:20px;min-height:58px}
+#oops{position:fixed;left:16px;right:16px;bottom:100px;background:var(--bad);color:#33100a;padding:12px 16px;border-radius:12px;font-weight:600;z-index:3}
+#report .row{display:grid}header .clock{font-size:34px}
+.missed{color:var(--soft);opacity:.7;font-size:14px;margin-top:16px}.missed b{font-weight:600}.missed p{margin:3px 0 0;overflow-wrap:anywhere}
+details{margin-top:22px;color:var(--soft)}summary{padding:8px 0}
+*{-webkit-tap-highlight-color:transparent}
+</style></head><body>
+<header id="head"></header><main id="main"></main><!--@@SHARED_NAME@@--><div id="after"></div><div id="bar" hidden></div><!--@@SHARED_BOXES@@-->
+<script>
+let G, N = {state: "idle"}, rev = -1, busy = false, stealer = null, started = false, who = null, ownOpen = false, oopsTimer;
+const KEY = new URLSearchParams(location.search).get("k") || "";
+const NO_CONTACT = "No contact with the game. Same Wi-Fi as the Mac?";
+/*@@SHARED@@*/
+
+/* ---- this phone ---- */
+try { who = JSON.parse(localStorage.songsterWho || localStorage.songWho || "null") } catch (e) {}
+function setWho(w) {
+  who = w; stealer = null;
+  try { localStorage.songsterWho = JSON.stringify(w) } catch (e) {}
+  draw(); scrollTo(0, 0);
+}
+/* null: not chosen; {all: 1}: one phone for everyone; {i: 2}: the third player */
+function holder() {
+  if (!who || !G) return null;
+  if (who.all) return {all: 1};
+  const i = G.teams.findIndex(t => t.name === who.team);
+  return i < 0 ? null : {i};
+}
+/* in points mode: whose answer is given with this phone now? */
+function answering() {
+  const me = holder();
+  if (!me) return null;
+  if (!me.all) return me.i;
+  if (stealer == null || G.locked && G.locked[stealer]) { const i = (G.locked || []).indexOf(false); stealer = i < 0 ? null : i }
+  return stealer;
+}
+/* who names the song with this phone, if it isn't simply the player at turn */
+function SPEAKER() {
+  if (isPoints()) return answering();
+  const me = holder();
+  return me && !me.all && me.i !== G.turn && G.settings.everyone ? me.i : null;
+}
+const BY = () => who ? who.all ? "shared phone" : who.team : "phone";
+async function REPORT(b) {
+  try { take(await call("/api/report", b)); draw(); return true }
+  catch (e) { oops(e.said ? e.message : NO_CONTACT) }
+}
+const keep = b => call("/api/name", b).catch(() => {});
+
+/* the game's messages */
+function oops(m) { $("oops").textContent = m; $("oops").hidden = false; clearTimeout(oopsTimer); oopsTimer = setTimeout(() => $("oops").hidden = true, 5000) }
+function take(d) {
+  if (d.version !== "@VERSION@") { location.reload(); return }
+  const round = G && G.round, phase = G && G.phase;
+  G = d.game; N = d.sound; rev = d.rev; started = true; gotTime();
+  if (!G || G.round !== round) stealer = null;
+  if (G && (G.round !== round || G.phase !== phase)) setTimeout(() => scrollTo(0, 0));
+}
+async function call(path, body) {
+  const o = {headers: {"X-Key": KEY}};
+  if (body) { o.method = "POST"; o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(body) }
+  const r = await fetch(path, o), d = await r.json();
+  if (!r.ok) throw Object.assign(new Error(d.error), {said: 1});
+  return d;
+}
+async function act(action, b = {}) {
+  if (busy) return;
+  busy = true;
+  try { take(await call("/api/" + action, {round: G.round, ...b})); $("oops").hidden = true; draw(); return true }
+  catch (e) { oops(e.said ? e.message : NO_CONTACT) }
+  finally { busy = false }
+}
+let quietErr = 0;
+async function poll() {
+  if (busy || document.hidden) return;
+  try { const d = await call("/api/state?rev=" + rev); quietErr = 0; if (!busy && "game" in d) { take(d); draw() } }
+  catch (e) { if (e.said || ++quietErr === 3) oops(e.said ? e.message : NO_CONTACT) }
+}
+
+/* ---- drawing ---- */
+let form = false;  // does this screen have the fields for artist and song?
+function draw() { form = false; render(); nameForm(form); tick(); pausedBox() }
+function card(c, isNew) {
+  const e = el("div", "card" + (isNew ? " new" : "")), s = el("span", "", c.title);
+  e.style.setProperty("--c", col(c.year)); s.append(el("small", "", c.artist)); e.append(el("b", "", c.year), s);
+  return e;
+}
+function missed(t) {
+  const b = el("div", "missed");
+  if (!(t.missed || []).length) return b;
+  b.append(el("b", "", "Missed"));
+  for (const m of t.missed.slice().reverse())
+    b.append(el("p", "", m.year + "  " + m.title + " – " + m.artist + (m.stolen ? " (stolen by " + m.stolen + ")" : "")));
+  return b;
+}
+const between = (cards, i) => !cards.length ? "First tile" : i === 0 ? "Before " + cards[0].year
+  : i === cards.length ? "After " + cards[i - 1].year : "Between " + cards[i - 1].year + " and " + cards[i].year;
+const bottom = (...buttons) => { $("bar").append(...buttons); $("bar").hidden = false };
+
+function render() {
+  const head = $("head"), main = $("main");
+  $("bar").hidden = true; $("bar").replaceChildren(); head.replaceChildren(); $("after").replaceChildren();
+  if (!started) return main.replaceChildren(el("h1", "", "Connecting..."));
+  if (!G) return main.replaceChildren(el("h1", "", "Welcome to Songster"), el("p", "sub", "You're in. Waiting for the game to start on the TV."));
+  const me = holder();
+  if (!me) {
+    const s = el("div", "stack");
+    G.teams.forEach(t => s.append(btn(t.name, () => setWho({team: t.name}))));
+    if (G.teams.length > 1) s.append(btn("One phone for everyone", () => setWho({all: 1}), "key"));
+    return main.replaceChildren(el("h1", "", "Who's holding this phone?"), el("p", "sub", "You can change this at any time."), s);
+  }
+  head.append(btn((me.all ? "Everyone" : G.teams[me.i].name) + " ▾", () => setWho(null)));
+  if (open_()) head.append(el("span", "clock"));
+  if (isPoints()) head.append(el("b", "", me.all ? G.number + " / " + G.settings.goal : "Points: " + G.teams[me.i].points));
+  else head.append(tokens(me.all ? G.teams[G.turn] : G.teams[me.i]));
+  if (G.phase !== "won") { const b = btn("Ⅱ", () => act("freeze")); b.setAttribute("aria-label", "Pause the game"); head.append(b) }
+  const out = [];
+  if (isPoints()) open_() ? pointsGuess(me, out) : pointsAnswer(me, out);
+  else { open_() ? turn(me, out) : answer(me, out); ownTimeline(me, out) }
+  main.replaceChildren(...out);
+}
+
+function soundRow() {
+  const r = el("div", "row"), on = N.state === "playing";
+  r.append(btn(on ? "Pause" : "Play", () => act("sound", {do: on ? "pause" : "play"})),
+    btn("From start", () => act("sound", {do: "restart"})), btn("+30 s", () => act("sound", {do: "ahead"})));
+  if (N.state === "searching") for (const b of r.children) b.disabled = true;
+  return r;
+}
+const songState = () => !G.settings.sound ? "" : N.state === "error" ? N.message : N.state === "searching" ? "Finding the next song..." : "";
+function titles(out) { if (!G.settings.sound) out.push(el("div", "name", G.song.title), el("p", "sub", G.song.artist)) }
+
+/* somebody's turn: the guess, and stealing */
+function turn(me, out) {
+  const T = G.teams[G.turn], guess = G.phase === "guess", steal = !guess, mine = me.all || me.i === G.turn, snd = G.settings.sound;
+  if (!steal || stealer != null && !G.thieves.includes(stealer)) stealer = null;
+  const could = !me.all && steal && G.thieves.includes(me.i), passed = could && G.passed.includes(me.i);
+  const thief = me.all ? stealer : could ? me.i : null, inn = could && G.steals.some(x => x.team === me.i);
+  const finished = !me.all && G.places.includes(me.i) ? "You finished " + ord(G.places.indexOf(me.i) + 1) + ". The others play on." : "";
+  let head, sub;
+  if (guess) {
+    head = me.all ? G.teams.length > 1 ? "Phone to " + T.name : "Where does it go?" : mine ? "Your turn" : own(T.name) + " turn";
+    sub = finished || songState() || (!T.cards.length ? mine ? "Your first tile: any song fits." : T.name + " gets a first tile."
+      : mine ? "Tap the place where the song belongs, then lock it in." : T.name + " is choosing. You can steal after that.");
+  } else {
+    const names = G.steals.map(x => G.teams[x.team].name);
+    head = me.all ? stealer != null ? G.teams[stealer].name + ": where does it go?" : "Anyone stealing?" : mine ? "Locked in" : could ? "Steal it?" : own(T.name) + " turn";
+    sub = me.all ? stealer != null ? "Tap a free place." : "Others can steal for 1 token."
+      : mine ? names.length ? "Stealing: " + names.join(", ") : "The others can steal now."
+      : inn ? "Your steal is in. Tap another free place to move it."
+      : passed ? "You're not stealing. Tap a free place if you change your mind."
+      : could ? (G.gap == null ? T.name + " ran out of time. " : "") + "Tap a free place to steal for 1 token."
+      : finished || "No tokens, so you can't steal this time.";
+  }
+  out.push(el("h1", "", head), el("p", "sub" + (N.state === "error" && snd && guess ? " bad" : ""), sub));
+  if (roundNews()) out.push(el("p", "news", roundNews()));
+  titles(out);
+  if (mine && snd && guess) out.push(soundRow());
+  if (me.all && steal) {
+    const r = el("div", "row");
+    for (const i of G.thieves) { const t = G.teams[i];
+      r.append(G.steals.some(x => x.team === i) ? btn("Cancel " + own(t.name) + " steal", () => act("unsteal", {team: i}))
+        : btn(t.name + " steals", () => { stealer = stealer === i ? null : i; draw() }, stealer === i ? "on" : "")) }
+    out.push(r);
+  }
+  const line = withId(el("div"), "line");
+  for (let i = 0; i <= T.cards.length; i++) {
+    const at = G.gap === i, s = G.steals.find(x => x.gap === i), mySteal = s && s.team === thief;
+    const text = at ? (T.cards.length ? T.name : "First tile") + (steal ? " (locked)" : mine ? " ✓" : "")
+      : s ? G.teams[s.team].name + " steals" : between(T.cards, i);
+    const g = btn(text, () => guess ? act("place", {gap: i}) : mySteal ? act("unsteal", {team: thief})
+      : act("place", {gap: i, team: thief}).then(() => { if (me.all) { stealer = null; draw() } }), "gap" + (at ? " me" : s ? " st" : ""));
+    g.disabled = !(guess ? mine : thief != null && !at && (!s || mySteal));
+    if (at || s) g.style.opacity = 1;
+    line.append(g);
+    if (i < T.cards.length) line.append(card(T.cards[i]));
+  }
+  form = mine ? guess : SPEAKER() != null;
+  if (form && !mine) $("after").append(line); else out.push(line);  // the fields come before a long timeline
+  $("after").append(missed(T));
+  if (mine && guess) {
+    const x = el("div", "row"), skip = btn("Skip (1 token)", () => act("skip"), "quiet");
+    x.style.marginTop = "18px"; skip.disabled = T.tokens < 1;
+    x.append(skip, btn("Doesn't play: swap", () => act("swap"), "quiet"));
+    if (T.tokens > 2) x.append(btn("Buy this tile (3 tokens)", () => act("buy"), "quiet"));
+    $("after").append(x);
+    const b = btn("Lock in", () => act("lock", typed()), "key");
+    b.disabled = G.gap == null; bottom(b);
+  }
+  if (steal && me.all) bottom(btn("Reveal", () => act("reveal"), "key"));
+  if (could && !passed && !inn) bottom(btn("No steal", () => act("no_steal", {team: me.i})));
+}
+
+function theSong(out) {
+  const s = G.song;
+  out.push(el("div", "big", s.year), el("div", "name", s.title), el("p", "sub", s.artist + " · " + s.genre + (s.anime ? " · " + s.anime : "")));
+}
+function reportButton() { const b = btn("Report this song", openReport, "quiet"); b.style.marginTop = "12px"; return b }
+const again = () => btn("Rematch: same players and settings", () => act("rematch"), "key");
+
+function answer(me, out) {
+  const w = G.result.winner, T = G.teams[G.turn], mine = me.all || me.i === G.turn;
+  theSong(out);
+  out.push(el("p", "say " + (w == null ? "no" : me.all || w === me.i ? "good" : ""), verdict(T.name + " got it right.")));
+  if (roundNews()) out.push(el("p", "news", roundNews()));
+  out.push(namingResult());
+  if (G.phase === "won" && G.can_go_on) {
+    out.push(el("p", "sub", "Do you want to continue with the remaining players?"));
+    bottom(btn("Continue for " + nextPlace() + " place", () => act("go_on"), "key"), btn("End here", () => act("quit")));
+  } else if (G.phase === "won") {
+    if (G.teams.length > 2) out.push(el("p", "sub", order()));
+    out.push(el("p", "sub", "Or start a new game on the TV.")); bottom(again());
+  } else if (mine) {
+    if (earns()) { const b = btn(bonusText(), () => act("bonus"), G.bonus ? "on" : ""); b.style.width = "100%"; out.push(b) }
+    bottom(btn("Next song", () => act("next"), "key"));
+  } else out.push(el("p", "sub", T.name + " starts the next song."));
+  out.push(factBox(), reportButton());
+}
+
+function ownTimeline(me, out) {
+  if (me.all || open_() && me.i === G.turn && G.phase === "guess" || G.phase === "steal" && me.i === G.turn) return;
+  const t = G.teams[me.i], d = el("details"), l = withId(el("div", "stack"), "own");
+  d.open = ownOpen; d.ontoggle = () => ownOpen = d.open;
+  if (!t.cards.length && !(t.missed || []).length) d.hidden = true;
+  d.append(el("summary", "", "Your timeline (" + t.cards.length + " of " + G.settings.goal + ")"), l);
+  t.cards.forEach(c => l.append(card(c))); l.append(missed(t));
+  out.push(d);
+}
+
+/* points mode: everyone answers every song */
+let mineId = null, places = {};  // what was chosen with this phone; the game keeps it secret from others
+function chosen(i, gap) {
+  const id = G.began + "/" + G.round;
+  if (id !== mineId) { mineId = id; places = {};
+    try { const old = JSON.parse(localStorage.songsterPlaces || "{}"); if (old.id === id) places = old.places } catch (e) {} }
+  if (gap === undefined) return places[i];
+  places[i] = gap;
+  try { localStorage.songsterPlaces = JSON.stringify({id, places}) } catch (e) {}
+}
+function pointsGuess(me, out) {
+  const i = answering(), waiting = G.teams.filter((t, n) => !G.locked[n]).map(t => t.name), locked = i == null || G.locked[i];
+  const name = i == null ? "" : G.teams[i].name;
+  out.push(el("h1", "", locked ? "Locked in" : me.all && G.teams.length > 1 ? "Phone to " + name : "Where does it go?"));
+  out.push(el("p", "sub" + (N.state === "error" ? " bad" : ""), songState()
+    || (locked ? "Still thinking: " + listed(waiting) + "." : "Song " + G.number + " of " + G.settings.goal + ". Tap the right place: 3 points, one place off: 1 point.")));
+  titles(out);
+  if (G.settings.sound) out.push(soundRow());
+  const line = withId(el("div"), "line"), at = i == null ? null : chosen(i);
+  G.line.forEach((c, n) => line.append(gap(n), card(c)));
+  line.append(gap(G.line.length));
+  function gap(n) {
+    const g = btn(at === n ? name + " ✓" : between(G.line, n),
+      () => act("place", {team: i, gap: n}).then(ok => { if (ok) { chosen(i, n); draw() } }), "gap" + (at === n ? " me" : ""));
+    g.disabled = locked; if (at === n) g.style.opacity = 1;
+    return g;
+  }
+  $("after").append(line);
+  form = !locked;
+  const x = el("div", "row"); x.style.marginTop = "18px";
+  if (!me.all && locked) x.append(btn("Change my answer", () => act("unlock", {team: i})));
+  x.append(btn("Doesn't play: swap", () => act("swap"), "quiet")); $("after").append(x);
+  if (!locked) { const b = btn("Lock in", () => act("lock", {team: i, ...typed()}), "key"); b.disabled = at == null; bottom(b) }
+}
+function pointsAnswer(me, out) {
+  theSong(out);
+  const won = G.phase === "won", s = me.all ? null : G.scores[me.i];
+  if (won) out.push(el("p", "say good", winners()));
+  if (s) {
+    out.push(el("p", "say " + (s.points ? "good" : "no"), "+" + s.points + (s.points === 1 ? " point" : " points")));
+    const b = el("div", "naming");
+    if (s.place === 1) b.append(el("p", "near", "≈ One place off"));
+    for (const [ok, text] of [...(s.place === 1 ? [] : [[s.place, s.place ? "Right place" : s.gap == null ? "No place chosen" : "Wrong place"]]), ...marks(s)])
+      b.append(el("p", ok ? "good" : "no", (ok ? "✓ " : "✗ ") + text));
+    out.push(b);
+  }
+  out.push(scoreTable(me.all ? null : me.i), factBox(), reportButton());
+  if (won) bottom(again()); else bottom(btn("Next song", () => act("next"), "key"));
+}
+
+document.addEventListener("visibilitychange", poll);
+draw(); poll(); setInterval(poll, 1000);
+</script></body></html>

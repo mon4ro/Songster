@@ -1,0 +1,39 @@
+# What each Mac makes for itself
+.python_path
+lib/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+*.tmp
+
+# The games played on this Mac: players' names, results and logs stay private
+game_save.json
+game_history.json
+game_heard.json
+game_log.txt
+results.json
+players.json
+played.json
+last_settings.json
+phone_key.txt
+reports.json
+bad_songs.json
+not_found_songs.json
+extra_songs.json
+games.csv
+songs_played.csv
+
+# Reports with this Mac's details
+mac_check.txt
+play_test_result.txt
+song_test_data.json
+song_test_results.csv
+
+# Big or easily remade: songs.csv comes from songs.json, wiki_texts.json is the
+# Wikipedia cache of build_facts.py (12 MB)
+songs.csv
+wiki_texts.json
+
+# Old copies kept on this Mac only
+old/

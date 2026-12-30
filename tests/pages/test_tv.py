@@ -1,0 +1,412 @@
+"""The TV page in a real browser."""
+from browser import LAYOUT, OVERLAPS, PageCase
+
+
+class TvLooks(PageCase):
+    def test_every_situation_fits_the_screen(self):
+        tv = self.tv()
+        for phase in ("guess", "steal", "revealed", "won"):
+            for cards, missed, long in ((0, 0, 0), (1, 1, 0), (5, 3, 1), (9, 12, 1), (18, 8, 0)):
+                if phase == "steal" and not cards:
+                    continue
+                with self.subTest(phase=phase, cards=cards, missed=missed, long=long):
+                    self.show(self.a_game("Aino", "Mikko", "Maximilian Pitkäni", "D", cards=cards,
+                                          missed=missed, phase=phase, long=long), tv)
+                    self.assertEqual(tv.evaluate(LAYOUT), [])
+
+    def test_no_scrolling_during_a_game(self):
+        """On a laptop too, with everything that a turn can show."""
+        tv = self.tv()
+        for phase in ("guess", "steal", "revealed"):
+            for cards in (0, 4, 9, 18):
+                for phones in (False, True):
+                    if phase == "steal" and not cards:
+                        continue
+                    game = self.a_game("Aino", "Mikko", "Liisa", cards=cards, missed=5, phase=phase)
+                    game.d["deadline"] = self.g.time.time() + 100
+                    self.g.PHONE_SEEN = self.g.time.time() if phones else 0
+                    self.show(game, tv)
+                    with self.subTest(phase=phase, cards=cards, phones=phones):
+                        self.assertLessEqual(
+                            tv.evaluate("document.documentElement.scrollHeight"), 780)
+                        self.assertEqual(tv.evaluate(OVERLAPS), [])
+
+    def test_a_small_window(self):
+        tv = self.tv(800, 900)
+        self.assertEqual(tv.evaluate(LAYOUT), [])
+        self.show(self.a_game("Aino", "Mikko", cards=6, missed=6), tv)
+        self.assertEqual(tv.evaluate(LAYOUT), [])
+
+    def test_names_are_text_not_code(self):
+        tv = self.tv()
+        self.show(self.a_game("<img src=x>", "B"), tv)
+        self.assertIn("<img src=x>", tv.inner_text("#teams"))
+        self.assertEqual(tv.locator("#teams img").count(), 0)
+
+
+class TvWorks(PageCase):
+    def test_settings_reach_the_game(self):
+        tv = self.tv()
+        tv.locator("#names input").nth(0).fill("Aino")
+        tv.locator("#names input").nth(1).fill("Mikko")
+        for name, value in (("sound", "1"), ("region", "60"), ("mode", "metal,4"), ("era", "new"),
+                            ("level", "hard"), ("goal", "classic,7"), ("history", "players"),
+                            ("turnTime", "45"), ("stealTime", "0"), ("tokens", "1"), ("cards", "0"),
+                            ("earn", "names"), ("naming", "strict"), ("order", "random"), ("equal", ""),
+                            ("everyone", "1"),
+                            ("screens", "1"), ("start", "middle")):
+            tv.select_option("#" + name, value)
+        tv.click("#begin")
+        tv.wait_for_selector("#table")
+        s = dict(self.g.GAME.d["settings"])
+        self.assertFalse(s.pop("kids") or s.pop("film"))
+        self.assertEqual({k: s[k] for k in s if k not in ("genres", "eras")}, {
+            "teams": ["Aino", "Mikko"], "sound": True, "finnish": 60, "level": "hard", "goal": 7,
+            "game": "classic", "history": "players", "tokens": 1, "cards": 0, "earn": "names", "turn": 45, "steal": 0, "naming": "strict",
+            "screens": 1, "start": "middle", "order": "random", "equal": False,
+            "everyone": True})
+        self.assertEqual((s["genres"]["metal"], s["genres"]["jazz"]), (40, 10))
+        self.assertGreater(s["eras"]["2010s"], 7)
+        self.assertEqual(s["eras"]["1950s"], 0)
+
+    def test_the_childrens_game(self):
+        tv = self.tv()
+        tv.locator("#names input").nth(0).fill("Aino")
+        tv.select_option("#goal", "classic,15")
+        tv.select_option("#naming", "strict")
+        tv.select_option("#mode", "kids")
+        tv.wait_for_selector("text=50 Finnish children's songs")
+        self.assertEqual(tv.input_value("#goal"), "lightning,5")
+        self.assertEqual(tv.eval_on_selector_all("#goal option:not(:disabled)",
+                                                 "o => o.map(x => x.value)"),
+                         ["lightning,3", "lightning,5"])
+        for hidden in ("#region", "#era", "#level", "#fine"):
+            self.assertFalse(tv.is_visible(hidden), hidden)
+        self.assertEqual(tv.evaluate(LAYOUT), [])
+        tv.select_option("#mode", "metal,4")                  # and back
+        self.assertEqual((tv.input_value("#goal"), tv.input_value("#naming")),
+                         ("classic,15", "strict"))
+        self.assertTrue(tv.is_visible("#region") and tv.is_visible("#fine"))
+        tv.select_option("#mode", "kids")
+        tv.select_option("#goal", "lightning,3")
+        tv.click("#begin")
+        tv.wait_for_selector("#table")
+        d = self.g.GAME.d
+        self.assertEqual((d["settings"]["kids"], d["settings"]["goal"], d["settings"]["naming"]),
+                         (True, 3, "aloud"))
+        self.assertEqual(d["song"]["genre"], "lastenlaulut")
+
+    def test_every_choice_on_the_page_is_known_to_the_game(self):
+        """A choice that the game doesn't know would quietly become the default."""
+        tv = self.tv()
+        tv.locator("#names input").nth(0).fill("Aino")
+        for name, key, read in (("turnTime", "turn", int), ("stealTime", "steal", int),
+                                ("tokens", "tokens", int), ("cards", "cards", int), ("earn", "earn", str),
+                                ("history", "history", str), ("naming", "naming", str),
+                                ("screens", "screens", int), ("start", "start", str),
+                                ("level", "level", str), ("region", "finnish", int),
+                                ("order", "order", str)):
+            for value in tv.eval_on_selector_all("#%s option" % name, "o => o.map(x => x.value)"):
+                tv.select_option("#" + name, value)
+                self.assertEqual(self.g.clean_settings(tv.evaluate("settings()"))[key], read(value))
+
+    def test_the_page_starts_with_the_classic_rules(self):
+        tv = self.tv()
+        tv.locator("#names input").nth(0).fill("Aino")
+        tv.click("#begin")
+        tv.wait_for_selector("#table")
+        team = self.g.GAME.d["teams"][0]
+        self.assertEqual((team["tokens"], len(team["cards"])), (2, 1))
+        self.assertEqual(tv.locator("#line .card").count(), 1)
+
+    def test_an_error_is_shown(self):
+        tv = self.tv()
+        tv.click("#begin")
+        tv.wait_for_selector("text=Add at least one player")
+
+    def test_the_build_number_is_on_both_screens(self):
+        tv = self.tv()
+        self.assertEqual(tv.inner_text("#build"), "Build " + self.g.BUILD)
+        self.show(self.a_game("A", "B"), tv)
+        tv.reload()                                      # also when opened during a game
+        tv.wait_for_selector("text=Build " + self.g.BUILD)
+
+    def test_a_round_with_a_steal(self):
+        tv = self.tv()
+        game = self.a_game("Aino", "Mikko", cards=2)
+        game.d["song"]["year"] = 2025
+        self.show(game, tv)
+        self.assertTrue(tv.is_disabled("text=Lock in"))
+        tv.locator("#line .gap").nth(0).click()
+        tv.wait_for_selector(".gap.me")
+        tv.click("text=Lock in")
+        tv.click("text=Mikko steals (1 token)")
+        tv.locator("#line .gap").nth(2).click()
+        tv.wait_for_selector("text=Stolen by Mikko!")
+        tv.wait_for_selector("#missed >> text=Missed (1)")          # there and visible
+        self.assertIn("2025", tv.inner_text("#missed"))
+        tv.click("text=Next song")
+        tv.wait_for_selector("text=Mikko's turn")
+
+    def test_playing_on_for_the_next_places(self):
+        tv = self.tv()
+        self.show(self.a_game("Aino", "Mikko", "Liisa", cards=3, goal=4, phase="won"), tv)
+        tv.wait_for_selector("text=Aino wins the game!")
+        tv.wait_for_selector("text=Do you want to continue with the remaining players?")
+        self.assertEqual(tv.evaluate(OVERLAPS), [])
+        tv.click("text=Continue: play for 2nd place")
+        tv.wait_for_selector("text=Mikko's turn")
+        self.assertIn("1st place", tv.inner_text("#teams"))
+        game = self.g.GAME
+        game.active["cards"] = [dict(game.d["song"], id=str(y), year=y) for y in (1, 2, 3)]
+        game.place({"gap": 3})
+        game.lock({})
+        if game.d["phase"] == "steal":
+            game.reveal({})
+        self.show(game, tv)
+        tv.wait_for_selector("text=Mikko finishes 2nd!")
+        self.assertIn("3rd Liisa", tv.inner_text("#places"))
+        tv.click("text=New game")
+        tv.wait_for_selector("#begin")
+
+    def test_buying_a_tile(self):
+        tv = self.tv()
+        game = self.a_game("Aino", "Mikko", cards=3)
+        self.show(game, tv)
+        self.assertFalse(tv.is_visible("text=Buy this tile"))
+        game.active["tokens"] = 5
+        self.show(game, tv)
+        self.assertEqual(tv.evaluate(LAYOUT) + tv.evaluate(OVERLAPS), [])
+        tv.click("text=Buy this tile (3 tokens)")
+        tv.wait_for_selector("text=Aino bought this tile.")
+        self.assertFalse(tv.is_visible("text=+1 token"))
+
+    def test_typed_names_are_sent_with_the_lock(self):
+        tv = self.tv()
+        game = self.a_game("Aino", "Mikko", cards=0)
+        song = game.d["song"]
+        self.show(game, tv)
+        tv.fill("#nA", song["artist"])
+        tv.fill("#nT", song["title"])
+        tv.click("text=Lock in")
+        tv.wait_for_selector("text=✓ Artist")
+        tv.wait_for_selector("text=✓ Song")
+        self.assertTrue(self.g.GAME.d["bonus"])
+
+    def test_typing_is_not_disturbed_by_news(self):
+        tv = self.tv()
+        self.show(self.a_game("Aino", "Mikko"), tv)
+        tv.fill("#nA", "Half a na")
+        self.g.changed()
+        self.update(tv)
+        self.assertEqual(tv.input_value("#nA"), "Half a na")
+        self.assertEqual(tv.evaluate("document.activeElement.id"), "nA")
+
+    def test_keyboard(self):
+        tv = self.tv()
+        self.show(self.a_game("Aino", "Mikko", cards=3), tv)
+        tv.keyboard.press("ArrowLeft")
+        tv.wait_for_function("G.gap === 0")
+        tv.keyboard.press("ArrowRight")
+        tv.wait_for_function("G.gap === 1")
+        tv.keyboard.press("Enter")
+        tv.wait_for_function("G.phase === 'steal'")
+
+    def test_the_sound_states(self):
+        tv = self.tv()
+        self.show(self.a_game("Aino", "Mikko"), tv)
+        for state, message, wanted in (("searching", "", "Finding the next song"),
+                                       ("error", "Music is closed.", "Press play to try again")):
+            self.player.set(state, message)
+            self.update(tv)
+            self.assertIn(wanted, tv.inner_text("#note"))
+
+    def test_the_countdown(self):
+        tv = self.tv()
+        game = self.a_game("Aino", "Mikko")
+        game.d["deadline"] = self.g.time.time() + 65
+        self.show(game, tv)
+        self.assertRegex(tv.inner_text("#time"), r"^1:0[45]$")
+
+    def test_pause_and_end(self):
+        tv = self.tv()
+        self.show(self.a_game("Aino", "Mikko"), tv)
+        tv.click('#fl >> text="Pause"')
+        tv.wait_for_selector("#paused h2")
+        tv.click("text=Continue")
+        tv.wait_for_selector("#paused", state="hidden")
+        tv.click("#quit")
+        self.assertIsNotNone(self.g.GAME)
+        tv.click("#quit")
+        tv.wait_for_selector("#begin")
+        self.assertIsNone(self.g.GAME)
+
+    def test_a_report(self):
+        tv = self.tv()
+        self.show(self.a_game("Aino", "Mikko", phase="revealed"), tv)
+        tv.click("text=Report this song")
+        tv.click("text=Another title should be accepted")
+        tv.fill("#repText", "Toinen nimi")
+        tv.click("#repSend")
+        tv.wait_for_selector("#report", state="hidden")
+        entry = self.read("reports.json")["reports"][0]
+        self.assertEqual((entry["details"], entry["by"]), ("Toinen nimi", "TV page"))
+        self.assertIn("title", entry["problem"])
+
+    def test_lost_contact(self):
+        tv = self.tv()
+        tv.route("**/api/**", lambda route: route.abort())
+        tv.evaluate("refresh()")
+        tv.wait_for_selector("text=Lost contact")
+
+    def test_an_update_reloads_the_page(self):
+        tv = self.tv()
+        tv.evaluate("window.old = 1")
+        self.g.VERSION = "newer"
+        self.g.changed()
+        tv.evaluate("refresh()")
+        tv.wait_for_function("window.old === undefined")
+
+    def test_adding_an_artist(self):
+        asked = []
+        self.g.add_artist = lambda *a: (asked.append(a), self.g.ADDED.update(
+            message="Added 2 songs", busy=False), self.g.changed())
+        tv = self.tv()
+        tv.fill("#addArtist", "Dirty Loops")
+        tv.select_option("#addGenre", "jazz")
+        tv.click("#addGo")
+        tv.wait_for_selector("text=Added 2 songs")
+        self.assertEqual(asked, [("Dirty Loops", "jazz", "")])
+
+
+class StartPage(PageCase):
+    def test_a_neighbouring_era_comes_along(self):
+        tv = self.tv()
+        eras = "vals($('es'))"
+        was = tv.evaluate(eras)
+        tv.locator("#es [data-k='1980s']").fill(str(was["1980s"] + 20))
+        now = tv.evaluate(eras)
+        self.assertEqual({k: now[k] - was[k] for k in was if now[k] != was[k]},
+                         {"1960s": 5, "1970s": 10, "1980s": 20, "1990s": 10, "2000s": 5})
+        self.assertEqual(tv.input_value("#era"), "own")
+
+    def test_an_era_that_is_off_stays_off(self):
+        tv = self.tv()
+        tv.locator("#es .sl", has_text="1970s").locator("[type=checkbox]").uncheck()
+        tv.locator("#es [data-k='1980s']").fill("50")
+        s = tv.evaluate("settings()")
+        self.assertEqual((s["eras"]["1970s"], s["eras"]["1980s"]), (0, 50))
+        tv.locator("#gs .sl", has_text="jazz").locator("[type=checkbox]").uncheck()
+        self.assertEqual(tv.evaluate("settings()")["genres"]["jazz"], 0)
+        self.assertEqual(tv.input_value("#mode"), "own")
+
+    def test_the_text_tells_what_comes(self):
+        tv = self.tv()
+        tv.select_option("#region", "0")
+        tv.select_option("#era", "80s")
+        tv.wait_for_function("/from the 1980s/.test($('mixInfo').textContent)")
+        mix = self.g.Picker(self.g.clean_settings(dict(tv.evaluate("settings()"), teams=["x"]))).mix()
+        row = tv.locator("#es .sl", has_text="1980s").inner_text()
+        self.assertIn("%d%%" % (100 * mix["era"]["1980s"] + 0.5), row)
+        self.assertGreater(mix["era"]["1980s"], 0.4)
+        self.assertNotIn("Finnish", tv.inner_text("#mixInfo"))
+
+    def test_points_and_film_hide_what_they_do_not_use(self):
+        tv = self.tv()
+        tv.select_option("#naming", "aloud")
+        tv.select_option("#goal", "points,15")
+        for hidden in ("#tokens", "#cards", "#earn", "#stealTime", "#order", "#equal", "#everyone"):
+            self.assertFalse(tv.is_visible(hidden), hidden)
+        self.assertEqual(tv.input_value("#naming"), "lenient")
+        tv.select_option("#mode", "film")
+        self.assertFalse(tv.is_visible("#fine") or tv.is_visible("#region"))
+        self.assertIn("film's premiere", tv.inner_text("#modeInfo"))
+        self.assertEqual(tv.evaluate(LAYOUT), [])
+        tv.locator("#names input").nth(0).fill("Aino")
+        tv.click("#begin")
+        tv.wait_for_selector("text=Song 1 of 15")
+        self.assertEqual(self.g.GAME.d["song"]["genre"], "film music")
+
+    def test_everything_is_as_in_the_last_game(self):
+        tv = self.tv()
+        tv.locator("#names input").nth(0).fill("Aino")
+        tv.locator("#names input").nth(1).fill("Mikko")
+        for name, value in (("goal", "classic,10"), ("region", "60"), ("turnTime", "45"),
+                            ("equal", ""), ("everyone", "1"), ("era", "90s"), ("mode", "metal,4")):
+            tv.select_option("#" + name, value)
+        tv.locator("#gs [data-k='jazz']").fill("33")
+        sent = tv.evaluate("settings()")
+        tv.click("#begin")
+        tv.wait_for_selector("#table")
+        self.phone("/api/quit", {})
+        again = self.tv()
+        self.assertEqual(again.evaluate("settings()"), sent)
+
+    def test_games_and_statistics(self):
+        self.g.RESULTS += [{"began": 1_798_000_000 + i * 9000, "time": 1_798_002_400 + i * 9000,
+                            "game": "classic", "goal": 7, "songs": 30, "winner": "Aino",
+                            "mix": {"genre": {"pop": 0.5, "rock": 0.5}, "era": {"1980s": 1},
+                                    "region": {"INT": 1}},
+                            "players": [dict(name=n, turns=9, placed=5, named=2, stolen=1, knew=0,
+                                             tiles=t, points=0, place=p)
+                                        for n, t, p in (("Aino", 7, 1), ("Mikko", 4, 2))]}
+                           for i in range(10)]
+        self.g.PLAYED.append({"game": 1_798_000_000, "round": 1, "genre": "pop", "era": "1980s",
+                              "region": "INT", "wait": 4.5})
+        tv = self.tv()
+        tv.wait_for_selector("#games td")
+        self.assertEqual(tv.locator("#games tr").count(), 9)
+        self.assertIn("40 min", tv.inner_text("#games"))
+        self.assertIn("Aino 7, Mikko 4", tv.inner_text("#games"))
+        self.assertIn("4.5 s", tv.inner_text("#waitInfo"))
+        self.assertIn("1 / 1", tv.inner_text("#played"))
+        self.assertEqual(tv.evaluate(LAYOUT), [])
+        tv.click("text=Show all games")
+        tv.wait_for_function("document.querySelectorAll('#games tr').length === 11")
+
+
+class FixNames(PageCase):
+    files = {"results.json": [
+        {"time": 1798470000 + i, "game": "lightning", "goal": 5, "winner": w, "songs": 8,
+         "players": [{"name": n, "turns": 4, "placed": 3} for n in names]}
+        for i, (w, names) in enumerate([("test1", ["test1", "Aino"]), ("Aino", ["Aino", "Mikko"]),
+                                        ("Ainoo", ["Ainoo", "Mikko"])])]}
+
+    def names(self, tv):
+        return tv.eval_on_selector_all("#board tr", "r => r.slice(1).map(x => x.cells[0].textContent)")
+
+    def test_merge_hide_and_undo(self):
+        tv = self.tv()
+        tv.click("#fixNames summary")
+        tv.select_option("#fixFrom", "Ainoo")
+        tv.select_option("#fixInto", "Aino")
+        tv.click("#fixMerge")
+        tv.wait_for_selector("#fixList >> text=Ainoo is shown as Aino.")
+        tv.select_option("#fixHide", "test1")
+        tv.click("#fixHideBtn")
+        tv.wait_for_selector("#fixList >> text=test1 is hidden.")
+        self.assertEqual(self.names(tv), ["Aino", "Mikko"])
+        self.assertEqual(tv.evaluate(LAYOUT), [])
+        tv.click("#fixList li:has-text('test1') button")
+        tv.wait_for_function("[...document.querySelectorAll('#board td')].some(c => c.textContent === 'test1')")
+        self.assertEqual(sorted(self.names(tv)), ["Aino", "Mikko", "test1"])
+
+    def test_rename(self):
+        tv = self.tv()
+        tv.click("#fixNames summary")
+        tv.select_option("#fixRename", "Mikko")
+        tv.fill("#fixTo", "Mikko K")
+        tv.click("#fixRenameBtn")
+        tv.wait_for_selector("#fixList >> text=Mikko is shown as Mikko K.")
+        self.assertIn("Mikko K", self.names(tv))
+        self.assertEqual(tv.input_value("#fixTo"), "")
+
+    def test_everyone_hidden_can_still_be_undone(self):
+        tv = self.tv()
+        tv.click("#fixNames summary")
+        for name in ("test1", "Aino", "Mikko", "Ainoo"):
+            tv.select_option("#fixHide", name)
+            tv.click("#fixHideBtn")
+            tv.wait_for_selector("#fixList >> text=%s is hidden." % name)
+        self.assertFalse(tv.is_hidden("#boardBox"))
+        self.assertTrue(tv.is_hidden("#board"))

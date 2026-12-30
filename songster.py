@@ -1,0 +1,4434 @@
+#!/usr/bin/env python3
+"""
+Songster: place songs on a timeline by year.
+
+Run:   python3.13 songster.py --allow-clicking
+Stop:  Ctrl + C   (an unfinished game is kept)
+
+The game runs on this Mac: show its page on the TV and join with phones by
+scanning the QR code (same Wi-Fi).
+
+Sound comes from your own Music app and Apple Music subscription. With
+--allow-clicking the game searches songs in Music and clicks Play for you, so
+any song can play; Terminal needs the Accessibility permission for that, and the
+"lib" folder made by setup_wizard.command (Python 3.10 or newer). Without it, only songs
+already in your library play.
+
+Uses songs.json from build_songs.py if it is in the same folder, otherwise a
+built-in list of 300 songs.
+"""
+import contextlib
+import copy
+import csv
+import functools
+import hashlib
+import io
+import json
+import os
+import queue
+import random
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import threading
+import time
+import unicodedata
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PORT = int(os.environ.get("SONGSTER_PORT", "8766"))
+SAVE_FILE = os.path.join(HERE, "game_save.json")       # the game in progress
+HISTORY_FILE = os.path.join(HERE, "game_history.json")  # when each song was played
+BAD_FILE = os.path.join(HERE, "bad_songs.json")         # songs you threw out
+MISSING_FILE = os.path.join(HERE, "not_found_songs.json")  # not found in Apple Music
+KEY_FILE = os.path.join(HERE, "phone_key.txt")          # lets phones rejoin after a restart
+HEARD_FILE = os.path.join(HERE, "game_heard.json")      # which players have heard which song
+EXTRA_FILE = os.path.join(HERE, "extra_songs.json")     # songs of the artists you added
+RESULTS_FILE = os.path.join(HERE, "results.json")       # finished games, for the leaderboard
+NAMES_FILE = os.path.join(HERE, "players.json")         # names merged or hidden on the leaderboard
+REPORTS_FILE = os.path.join(HERE, "reports.json")       # problems reported during games
+CORRECTIONS_FILE = os.path.join(HERE, "corrections.json")  # fixes made from the reports
+PLAYED_FILE = os.path.join(HERE, "played.json")         # every song that was played to its answer
+SETTINGS_FILE = os.path.join(HERE, "last_settings.json")  # to fill the start page
+FACTS_FILE = os.path.join(HERE, "facts.json")           # from build_facts.py
+LOG_FILE = os.path.join(HERE, "game_log.txt")           # what was drawn and when
+SPEED = float(os.environ.get("SONGSTER_SPEED", "1"))    # for testing: makes time limits shorter
+RNG = random.SystemRandom()
+
+BUILT_IN = """
+INT|classical|1725|1|Antonio Vivaldi|The Four Seasons: Spring
+INT|classical|1721|2|Johann Sebastian Bach|Brandenburg Concerto No. 3
+INT|classical|1787|1|Wolfgang Amadeus Mozart|Eine kleine Nachtmusik
+INT|classical|1808|1|Ludwig van Beethoven|Symphony No. 5
+INT|classical|1815|3|Franz Schubert|Erlkönig
+INT|classical|1832|2|Frédéric Chopin|Nocturne in E-flat major, Op. 9 No. 2
+INT|classical|1856|2|Richard Wagner|Ride of the Valkyries
+INT|classical|1866|1|Johann Strauss II|The Blue Danube
+INT|classical|1875|1|Georges Bizet|Carmen: Habanera
+INT|classical|1875|1|Edvard Grieg|In the Hall of the Mountain King
+INT|classical|1892|1|Pyotr Ilyich Tchaikovsky|Dance of the Sugar Plum Fairy
+INT|classical|1893|2|Antonín Dvořák|Symphony No. 9 "From the New World"
+INT|classical|1888|2|Erik Satie|Gymnopédie No. 1
+INT|classical|1894|3|Claude Debussy|Prélude à l'après-midi d'un faune
+INT|classical|1902|3|Gustav Mahler|Symphony No. 5: Adagietto
+INT|classical|1913|3|Igor Stravinsky|The Rite of Spring
+INT|classical|1914|2|Gustav Holst|The Planets: Mars
+INT|classical|1924|2|George Gershwin|Rhapsody in Blue
+INT|classical|1928|1|Maurice Ravel|Boléro
+INT|classical|1935|2|Sergei Prokofiev|Romeo and Juliet: Dance of the Knights
+INT|classical|1936|1|Carl Orff|Carmina Burana: O Fortuna
+INT|jazz|1928|3|Louis Armstrong|West End Blues
+INT|jazz|1929|3|Fats Waller|Ain't Misbehavin'
+INT|jazz|1931|2|Cab Calloway|Minnie the Moocher
+INT|jazz|1937|3|Django Reinhardt|Minor Swing
+INT|jazz|1938|2|Ella Fitzgerald|A-Tisket, A-Tasket
+INT|jazz|1939|1|Glenn Miller|In the Mood
+INT|jazz|1939|2|Billie Holiday|Strange Fruit
+INT|jazz|1939|3|Coleman Hawkins|Body and Soul
+INT|jazz|1941|2|Duke Ellington|Take the "A" Train
+INT|jazz|1956|2|Ella Fitzgerald|Cheek to Cheek
+INT|jazz|1958|3|John Coltrane|Blue Train
+INT|jazz|1959|3|Art Blakey|Moanin'
+INT|jazz|1959|1|Dave Brubeck|Take Five
+INT|jazz|1959|2|Miles Davis|So What
+INT|jazz|1959|3|Charles Mingus|Goodbye Pork Pie Hat
+INT|jazz|1964|1|Stan Getz|The Girl from Ipanema
+INT|jazz|1964|2|Herbie Hancock|Cantaloupe Island
+INT|jazz|1965|1|Nina Simone|Feeling Good
+INT|jazz|1966|3|Wayne Shorter|Speak No Evil
+INT|jazz|1977|3|Weather Report|Birdland
+INT|jazz|2002|1|Norah Jones|Don't Know Why
+INT|pop|1939|1|Judy Garland|Over the Rainbow
+INT|pop|1942|1|Bing Crosby|White Christmas
+INT|pop|1956|2|Harry Belafonte|Banana Boat (Day-O)
+INT|pop|1956|2|Doris Day|Que Sera, Sera
+INT|pop|1958|1|Domenico Modugno|Nel blu, dipinto di blu
+INT|pop|1959|3|Édith Piaf|Milord
+INT|pop|1963|2|The Ronettes|Be My Baby
+INT|pop|1965|2|The Mamas & the Papas|California Dreamin'
+INT|pop|1966|2|The Beach Boys|Good Vibrations
+INT|pop|1966|3|Dusty Springfield|You Don't Have to Say You Love Me
+INT|pop|1967|3|The Turtles|Happy Together
+INT|pop|1968|1|The Beatles|Hey Jude
+INT|pop|1969|1|Frank Sinatra|My Way
+INT|pop|1971|1|John Lennon|Imagine
+INT|pop|1973|1|Dolly Parton|Jolene
+INT|pop|1973|3|Carly Simon|You're So Vain
+INT|pop|1976|1|ABBA|Dancing Queen
+INT|pop|1978|2|Boney M.|Rasputin
+INT|pop|1981|2|Soft Cell|Tainted Love
+INT|pop|1982|1|Michael Jackson|Billie Jean
+INT|pop|1982|1|Toto|Africa
+INT|pop|1983|1|Cyndi Lauper|Girls Just Want to Have Fun
+INT|pop|1984|2|Alphaville|Forever Young
+INT|pop|1984|1|Madonna|Like a Virgin
+INT|pop|1985|1|a-ha|Take On Me
+INT|pop|1985|2|Kate Bush|Running Up That Hill
+INT|pop|1986|3|Bananarama|Venus
+INT|pop|1987|1|Rick Astley|Never Gonna Give You Up
+INT|pop|1987|3|Pet Shop Boys|It's a Sin
+INT|pop|1993|2|Ace of Base|The Sign
+INT|pop|1996|1|Spice Girls|Wannabe
+INT|pop|1996|3|The Cardigans|Lovefool
+INT|pop|1997|2|Natalie Imbruglia|Torn
+INT|pop|1997|1|Aqua|Barbie Girl
+INT|pop|1998|1|Britney Spears|...Baby One More Time
+INT|pop|1998|2|Cher|Believe
+INT|pop|1998|3|Des'ree|Life
+INT|pop|2001|1|Kylie Minogue|Can't Get You Out of My Head
+INT|pop|2003|1|Beyoncé|Crazy in Love
+INT|pop|2004|3|Kelly Clarkson|Since U Been Gone
+INT|pop|2006|2|Amy Winehouse|Rehab
+INT|pop|2007|3|Robyn|With Every Heartbeat
+INT|pop|2008|1|Lady Gaga|Poker Face
+INT|pop|2008|2|Coldplay|Viva la Vida
+INT|pop|2010|1|Adele|Rolling in the Deep
+INT|pop|2011|2|Carly Rae Jepsen|Call Me Maybe
+INT|pop|2012|1|PSY|Gangnam Style
+INT|pop|2013|3|Lorde|Royals
+INT|pop|2017|1|Ed Sheeran|Shape of You
+INT|pop|2019|2|Billie Eilish|bad guy
+INT|pop|2022|2|Harry Styles|As It Was
+INT|pop|2023|1|Miley Cyrus|Flowers
+INT|rock|1954|1|Bill Haley & His Comets|Rock Around the Clock
+INT|rock|1955|2|Little Richard|Tutti Frutti
+INT|rock|1957|1|Elvis Presley|Jailhouse Rock
+INT|rock|1957|3|The Crickets|That'll Be the Day
+INT|rock|1958|1|Chuck Berry|Johnny B. Goode
+INT|rock|1964|2|The Animals|The House of the Rising Sun
+INT|rock|1964|3|The Kinks|You Really Got Me
+INT|rock|1965|1|The Rolling Stones|(I Can't Get No) Satisfaction
+INT|rock|1965|2|Bob Dylan|Like a Rolling Stone
+INT|rock|1967|2|The Doors|Light My Fire
+INT|rock|1967|2|The Jimi Hendrix Experience|Purple Haze
+INT|rock|1967|3|Cream|Sunshine of Your Love
+INT|rock|1967|2|Procol Harum|A Whiter Shade of Pale
+INT|rock|1968|1|Steppenwolf|Born to Be Wild
+INT|rock|1969|2|Creedence Clearwater Revival|Fortunate Son
+INT|rock|1971|1|Led Zeppelin|Stairway to Heaven
+INT|rock|1972|2|David Bowie|Starman
+INT|rock|1973|3|Lynyrd Skynyrd|Free Bird
+INT|rock|1975|1|Queen|Bohemian Rhapsody
+INT|rock|1975|2|Bruce Springsteen|Born to Run
+INT|rock|1976|1|Eagles|Hotel California
+INT|rock|1976|2|Ramones|Blitzkrieg Bop
+INT|rock|1977|2|Fleetwood Mac|Dreams
+INT|rock|1977|3|Television|Marquee Moon
+INT|rock|1979|1|Pink Floyd|Another Brick in the Wall, Part 2
+INT|rock|1978|3|The Undertones|Teenage Kicks
+INT|rock|1980|1|AC/DC|Back in Black
+INT|rock|1985|2|Dire Straits|Money for Nothing
+INT|rock|1986|1|Bon Jovi|Livin' on a Prayer
+INT|rock|1986|1|Europe|The Final Countdown
+INT|rock|1987|2|U2|With or Without You
+INT|rock|1988|3|Pixies|Where Is My Mind?
+INT|rock|1991|1|Nirvana|Smells Like Teen Spirit
+INT|rock|1991|2|R.E.M.|Losing My Religion
+INT|rock|1994|3|Weezer|Buddy Holly
+INT|rock|1995|1|Oasis|Wonderwall
+INT|rock|2003|1|The White Stripes|Seven Nation Army
+INT|rock|2003|2|The Killers|Mr. Brightside
+INT|rock|2004|2|Franz Ferdinand|Take Me Out
+INT|rock|2004|3|Arcade Fire|Rebellion (Lies)
+INT|rock|2012|2|Imagine Dragons|Radioactive
+INT|rock|2013|2|Arctic Monkeys|Do I Wanna Know?
+INT|metal|1970|1|Black Sabbath|Paranoid
+INT|metal|1978|3|Judas Priest|Exciter
+INT|metal|1979|3|Motörhead|Overkill
+INT|metal|1980|2|Ozzy Osbourne|Crazy Train
+INT|metal|1982|1|Iron Maiden|The Number of the Beast
+INT|metal|1982|3|Venom|Black Metal
+INT|metal|1983|2|Dio|Holy Diver
+INT|metal|1986|1|Metallica|Master of Puppets
+INT|metal|1986|2|Slayer|Raining Blood
+INT|metal|1986|3|Megadeth|Peace Sells
+INT|metal|1987|3|Helloween|Future World
+INT|metal|1991|1|Metallica|Enter Sandman
+INT|metal|1992|2|Pantera|Walk
+INT|metal|1992|1|Rage Against the Machine|Killing in the Name
+INT|metal|1994|3|Emperor|I Am the Black Wizards
+INT|metal|1996|2|Sepultura|Roots Bloody Roots
+INT|metal|2000|1|Linkin Park|In the End
+INT|metal|2001|1|System of a Down|Chop Suey!
+INT|metal|2001|2|Rammstein|Sonne
+INT|metal|2015|3|Ghost|Cirice
+INT|metal|2023|3|Sleep Token|The Summoning
+INT|soul/funk/disco|1961|1|Ben E. King|Stand by Me
+INT|soul/funk/disco|1965|1|James Brown|I Got You (I Feel Good)
+INT|soul/funk/disco|1966|2|The Supremes|You Can't Hurry Love
+INT|soul/funk/disco|1967|1|Aretha Franklin|Respect
+INT|soul/funk/disco|1968|2|Marvin Gaye|I Heard It Through the Grapevine
+INT|soul/funk/disco|1968|2|Otis Redding|(Sittin' On) The Dock of the Bay
+INT|soul/funk/disco|1971|2|Isaac Hayes|Theme From Shaft
+INT|soul/funk/disco|1972|1|Stevie Wonder|Superstition
+INT|soul/funk/disco|1972|2|Bill Withers|Lean on Me
+INT|soul/funk/disco|1972|3|Curtis Mayfield|Superfly
+INT|soul/funk/disco|1975|3|Parliament|Give Up the Funk (Tear the Roof Off the Sucker)
+INT|soul/funk/disco|1977|1|Bee Gees|Stayin' Alive
+INT|soul/funk/disco|1978|2|Chic|Le Freak
+INT|soul/funk/disco|1978|1|Gloria Gaynor|I Will Survive
+INT|soul/funk/disco|1980|2|Kool & the Gang|Celebration
+INT|soul/funk/disco|1982|2|Marvin Gaye|Sexual Healing
+INT|soul/funk/disco|1986|3|Cameo|Word Up!
+INT|soul/funk/disco|1994|3|TLC|Waterfalls
+INT|soul/funk/disco|1998|3|Lauryn Hill|Doo Wop (That Thing)
+INT|soul/funk/disco|2014|1|Mark Ronson|Uptown Funk
+INT|soul/funk/disco|2021|3|Silk Sonic|Leave the Door Open
+INT|hip-hop|1979|2|The Sugarhill Gang|Rapper's Delight
+INT|hip-hop|1982|3|Grandmaster Flash & The Furious Five|The Message
+INT|hip-hop|1986|2|Run-D.M.C.|Walk This Way
+INT|hip-hop|1988|2|N.W.A|Straight Outta Compton
+INT|hip-hop|1989|3|Public Enemy|Fight the Power
+INT|hip-hop|1990|1|MC Hammer|U Can't Touch This
+INT|hip-hop|1992|2|Dr. Dre|Nuthin' but a "G" Thang
+INT|hip-hop|1993|3|Wu-Tang Clan|C.R.E.A.M.
+INT|hip-hop|1994|3|Nas|N.Y. State of Mind
+INT|hip-hop|1995|1|Coolio|Gangsta's Paradise
+INT|hip-hop|1995|2|2Pac|California Love
+INT|hip-hop|1997|3|The Notorious B.I.G.|Hypnotize
+INT|hip-hop|2002|1|Eminem|Lose Yourself
+INT|hip-hop|2003|1|OutKast|Hey Ya!
+INT|hip-hop|2003|2|50 Cent|In da Club
+INT|hip-hop|2003|3|JAY-Z|99 Problems
+INT|hip-hop|2004|3|Madvillain|All Caps
+INT|hip-hop|2010|3|Kanye West|Runaway
+INT|hip-hop|2015|2|Drake|Hotline Bling
+INT|hip-hop|2017|2|Kendrick Lamar|HUMBLE.
+INT|hip-hop|2021|2|Lil Nas X|INDUSTRY BABY
+INT|electronic|1977|2|Donna Summer|I Feel Love
+INT|electronic|1978|2|Kraftwerk|The Model
+INT|electronic|1983|2|New Order|Blue Monday
+INT|electronic|1989|3|Black Box|Ride on Time
+INT|electronic|1993|1|Haddaway|What Is Love
+INT|electronic|1996|2|The Prodigy|Firestarter
+INT|electronic|1997|2|Daft Punk|Around the World
+INT|electronic|2007|3|Justice|D.A.N.C.E.
+INT|electronic|2011|1|Avicii|Levels
+INT|electronic|2012|2|Swedish House Mafia|Don't You Worry Child
+INT|electronic|2021|3|Fred again..|Marea (We've Lost Dancing)
+FI|iskelmä|1929|3|Georg Malmstén|Särkynyt onni
+FI|iskelmä|1939|2|Viljo Vesterinen|Säkkijärven polkka
+FI|iskelmä|1951|2|Tapio Rautavaara|Isoisän olkihattu
+FI|iskelmä|1953|3|Olavi Virta|Täysikuu
+FI|iskelmä|1955|3|Annikki Tähti|Muistatko Monrepos'n
+FI|iskelmä|1956|3|Brita Koivunen|Suklaasydän
+FI|iskelmä|1960|2|Olavi Virta|Hopeinen kuu
+FI|iskelmä|1961|3|Laila Kinnunen|Valoa ikkunassa
+FI|iskelmä|1962|1|Reijo Taipale|Satumaa
+FI|iskelmä|1964|2|Katri Helena|Puhelinlangat laulaa
+FI|iskelmä|1966|1|Irwin Goodman|Ei tippa tapa
+FI|iskelmä|1967|2|Kirka|Hetki lyö
+FI|iskelmä|1973|3|Marion|Tom Tom Tom
+FI|iskelmä|1978|1|Armi ja Danny|Tahdon olla sulle hellä
+FI|iskelmä|1978|3|Vesa-Matti Loiri|Lapin kesä
+FI|iskelmä|1982|2|Juha Vainio|Vanhojapoikia viiksekkäitä
+FI|iskelmä|1982|1|Paula Koivuniemi|Aikuinen nainen
+FI|iskelmä|1986|3|Topi Sorsakoski & Agents|Surujen kitara
+FI|iskelmä|1988|1|Kirka|Surun pyyhit silmistäni
+FI|iskelmä|1992|1|Katri Helena|Anna mulle tähtitaivas
+FI|iskelmä|1995|2|Jari Sillanpää|Satulinna
+FI|pop|1993|1|Kaija Koo|Kuka keksi rakkauden
+FI|pop|1994|3|Taikapeili|Jos sulla on toinen
+FI|pop|1995|2|Aikakone|Odota
+FI|pop|1995|1|Movetron|Romeo ja Julia
+FI|pop|1999|2|Nylon Beat|Viimeinen
+FI|pop|1999|2|Maija Vilkkumaa|Satumaa-tango
+FI|pop|2003|1|PMMP|Rusketusraidat
+FI|pop|2005|2|PMMP|Matkalaulu
+FI|pop|2007|2|Jenni Vartiainen|Ihmisten edessä
+FI|pop|2009|3|Chisu|Baden-Baden
+FI|pop|2009|2|Anna Puu|C'est la vie
+FI|pop|2009|3|Samuli Putro|Elämä on juhla
+FI|pop|2010|1|Jenni Vartiainen|Missä muruseni on
+FI|pop|2010|1|Arttu Wiskari|Mökkitie
+FI|pop|2014|2|Haloo Helsinki!|Beibi
+FI|pop|2015|1|Antti Tuisku|Peto on irti
+FI|pop|2015|2|Sanni|2080-luvulla
+FI|pop|2016|3|Vesala|Tequila
+FI|pop|2019|2|BEHM|Hei rakas
+FI|pop|2020|2|Erika Vikman|Cicciolina
+FI|pop|2023|1|Käärijä|Cha Cha Cha
+FI|rock|1974|2|Hurriganes|Get On
+FI|rock|1980|1|Juice Leskinen|Viidestoista yö
+FI|rock|1980|2|Hassisen Kone|Rappiolla
+FI|rock|1980|1|Pelle Miljoona|Moottoritie on kuuma
+FI|rock|1981|3|Hanoi Rocks|Tragedy
+FI|rock|1982|1|Eppu Normaali|Murheellisten laulujen maa
+FI|rock|1984|1|Dingo|Autiotalo
+FI|rock|1985|2|Eppu Normaali|Vuonna '85
+FI|rock|1988|2|Leevi and the Leavings|Pohjois-Karjala
+FI|rock|1989|2|Popeda|Pitkä kuuma kesä
+FI|rock|1990|2|Neljä Ruusua|Juppihippipunkkari
+FI|rock|1992|3|Kolmas Nainen|Valehtelisin jos väittäisin
+FI|rock|1994|3|CMX|Ruoste
+FI|rock|1997|2|Don Huonot|Hyvää yötä ja huomenta
+FI|rock|1997|2|Ultra Bra|Minä suojelen sinua kaikelta
+FI|rock|1998|2|Apulanta|Mitä kuuluu
+FI|rock|1999|1|HIM|Join Me in Death
+FI|rock|1999|2|Zen Café|Todella kaunis
+FI|rock|2003|1|The Rasmus|In the Shadows
+FI|rock|2003|1|Yö|Rakkaus on lumivalkoinen
+FI|rock|2003|2|Egotrippi|Matkustaja
+FI|rock|2004|3|Poets of the Fall|Late Goodbye
+FI|rock|2005|3|Disco Ensemble|We Might Fall Apart
+FI|rock|2006|2|Sunrise Avenue|Fairytale Gone Bad
+FI|rock|2013|2|J. Karjalainen|Mennyt mies
+FI|metal|1994|3|Amorphis|Black Winter Day
+FI|metal|1995|3|Sentenced|Nepenthe
+FI|metal|1999|3|Sonata Arctica|FullMoon
+FI|metal|1999|2|Children of Bodom|Downfall
+FI|metal|2000|2|Apocalyptica|Path
+FI|metal|2000|2|Stratovarius|Hunting High and Low
+FI|metal|2004|1|Nightwish|Nemo
+FI|metal|2005|3|Stam1na|Edessäni
+FI|metal|2006|1|Lordi|Hard Rock Hallelujah
+FI|hip-hop|1990|2|Raptori|Oi Beibi
+FI|hip-hop|2000|2|Fintelligens|Voittamaton
+FI|hip-hop|2009|2|Petri Nygård|Selvä päivä
+FI|hip-hop|2010|3|Paleface|Helsinki - Shangri-La
+FI|hip-hop|2013|1|Cheek|Timantit on ikuisia
+FI|hip-hop|2013|3|Elastinen|Eteen ja ylös
+FI|hip-hop|2014|2|JVG|Tarkenee
+FI|electronic|1998|3|JS16|Stomp to My Beat
+FI|electronic|1999|1|Darude|Sandstorm
+FI|electronic|1999|1|Bomfunk MC's|Freestyler
+FI|classical|1899|1|Jean Sibelius|Finlandia
+FI|classical|1903|2|Jean Sibelius|Valse triste
+FI|classical|1904|2|Jean Sibelius|Violin Concerto
+FI|classical|1972|3|Einojuhani Rautavaara|Cantus Arcticus
+"""
+
+# Lastenlaulut: the year when the song first came out, on a record or on television. Old
+# singing games like Hämä-hämähäkki are left out: nobody knows a fair year for them.
+KIDS_SONGS = """
+Georg Malmstén|Jänöjussin mäenlasku|1952
+Georg Malmstén|Lasten liikennelaulu|1955
+Tapio Rautavaara|Päivänsäde ja menninkäinen|1949
+Brita Koivunen|Saku Sammakko|1961
+Eveliina Pokela|Mörri-Möykky|1965
+Mörkö|Mörkö se lähti piiriin|1980
+Rölli|Tässä tulee Rölli|1985
+Rölli|Sammakoiden kuoro|1986
+Rölli|Häläpäti-laulu|1986
+Rölli|Rölli lentää|1986
+Rölli|Omituisten otusten kerho|1987
+Fröbelin Palikat|Huugi-guugi|1991
+Fröbelin Palikat|Jumppalaulu|1991
+Fröbelin Palikat|Leijonan metsästys|1991
+Fröbelin Palikat|Hämähäkki-rock|1991
+Fröbelin Palikat|Robotti-rock|1991
+Fröbelin Palikat|Sutsisatsi|1993
+Fröbelin Palikat|Autot vanhanaikaiset|1993
+Fröbelin Palikat|Sätkyukko|1994
+Fröbelin Palikat|Hedelmäsalaatti|1994
+Fröbelin Palikat|Hippulat vinkumaan|1996
+Fröbelin Palikat|Kapteeni käskee|1996
+Fröbelin Palikat|Viisi ilmapalloa|1996
+Fröbelin Palikat|Me merirosvot|1998
+Fröbelin Palikat|Leikimme ja loikimme|1998
+Benny Törnroos|Käy Muumilaaksoon|1991
+Benny Törnroos|Hei Muumit|1991
+Ella Lahtinen|Lounatuulen laulu|1992
+Pentti Rasinkangas|Mennään hiljaa|1993
+Smurffit|Smurffit on täällä taas|1996
+Smurffit|Smurffijengi|1996
+Smurffit|Tähdet yllä Smurffimaan|1996
+Smurffit|Länkkärismurffi|1996
+Ella ja Aleksi|Lenni Lokinpoikanen|2004
+Ella ja Aleksi|MC Koppakuoriainen|2004
+Ella ja Aleksi|Kolme muskettisopulia|2005
+Ella ja Aleksi|Nuijapäät|2005
+Ella ja Aleksi|Kakkaa lumella|2008
+Risto Räppääjä|Hei, Nuudelipää|2008
+Risto Räppääjä|Ei hassumpaa|2008
+Risto Räppääjä|Oon hattarasi sun|2008
+Samuel Shipway|Liukas Lennart|2013
+Hevisaurus|Jurahevin kuninkaat|2009
+Hevisaurus|Viimeinen mammutti|2009
+Hevisaurus|Hirmuliskojen yö|2010
+Hevisaurus|Kurajuhlat|2010
+Hevisaurus|Räyh!|2011
+Hevisaurus|Juranoid!|2015
+Hevisaurus|100|2019
+Pikku Papun Orkesteri|Höllää pöllö|2016
+"""
+
+BUILD = "20261230-112941"  # when this version was made
+
+# Film music: film | composer | premiere | what the piece is called | other names of the film |
+# others who may be named as the composer. Only pieces with a name of their own are here: a
+# search for "Main Title" would find the wrong film.
+FILM_MUSIC = """
+Modern Times|Charlie Chaplin|1936|Smile|Nykyaika
+Gone with the Wind|Max Steiner|1939|Tara's Theme|Tuulen viemää
+Laura|David Raksin|1944|Laura
+Spellbound|Miklós Rózsa|1945|Spellbound|Noiduttu
+The Third Man|Anton Karas|1949|Third Man Theme|Kolmas mies
+High Noon|Dimitri Tiomkin|1952|High Noon|Sheriffi
+Limelight|Charlie Chaplin|1952|Limelight|Parrasvalot
+La Strada|Nino Rota|1954|La Strada|Tie
+The Bridge on the River Kwai|Malcolm Arnold|1957|River Kwai March|Kwai-joen silta
+Vertigo|Bernard Herrmann|1958|Vertigo Prelude|Punainen kyynel
+The Big Country|Jerome Moross|1958|The Big Country
+North by Northwest|Bernard Herrmann|1959|North by Northwest|Vaarallinen romanssi
+Ben-Hur|Miklós Rózsa|1959|Parade of the Charioteers
+Psycho|Bernard Herrmann|1960|The Murder|Psyko
+The Magnificent Seven|Elmer Bernstein|1960|The Magnificent Seven|Seitsemän rohkeaa miestä
+Exodus|Ernest Gold|1960|Exodus
+La Dolce Vita|Nino Rota|1960|La Dolce Vita|Ihana elämä
+Breakfast at Tiffany's|Henry Mancini|1961|Breakfast at Tiffany's|Aamiainen Tiffanylla
+The Guns of Navarone|Dimitri Tiomkin|1961|The Guns of Navarone|Navaronen tykit
+Lawrence of Arabia|Maurice Jarre|1962|Lawrence of Arabia|Arabian Lawrence
+To Kill a Mockingbird|Elmer Bernstein|1962|To Kill a Mockingbird|Kuin surmaisi satakielen
+The Great Escape|Elmer Bernstein|1963|The Great Escape|Suuri pakoretki
+The Pink Panther|Henry Mancini|1963|The Pink Panther Theme|Vaaleanpunainen pantteri
+A Fistful of Dollars|Ennio Morricone|1964|A Fistful of Dollars|Kourallinen dollareita
+Zorba the Greek|Mikis Theodorakis|1964|Zorba's Dance|Kerro minulle Zorbas;Zorba
+Doctor Zhivago|Maurice Jarre|1965|Lara's Theme|Tohtori Živago
+For a Few Dollars More|Ennio Morricone|1965|For a Few Dollars More|Vain muutaman dollarin tähden
+Born Free|John Barry|1966|Born Free
+A Man and a Woman|Francis Lai|1966|Un homme et une femme|Mies ja nainen;Un homme et une femme
+The Good, the Bad and the Ugly|Ennio Morricone|1966|The Good, the Bad and the Ugly|Hyvät, pahat ja rumat
+Once Upon a Time in the West|Ennio Morricone|1968|Once Upon a Time in the West|Huuliharppukostaja
+Bullitt|Lalo Schifrin|1968|Bullitt
+Romeo and Juliet|Nino Rota|1968|Romeo Juliet|Romeo ja Julia
+Where Eagles Dare|Ron Goodwin|1968|Where Eagles Dare
+On Her Majesty's Secret Service|John Barry|1969|On Her Majesty's Secret Service|Hänen majesteettinsa salaisessa palveluksessa
+Midnight Cowboy|John Barry|1969|Midnight Cowboy|Keskiyön cowboy
+Love Story|Francis Lai|1970|Love Story
+Shaft|Isaac Hayes|1971|Theme from Shaft
+The Godfather|Nino Rota|1972|The Godfather Waltz|Kummisetä
+Enter the Dragon|Lalo Schifrin|1973|Enter the Dragon
+Papillon|Jerry Goldsmith|1973|Papillon|Vanki nimeltä Papillon
+Amarcord|Nino Rota|1973|Amarcord
+Chinatown|Jerry Goldsmith|1974|Love Theme from Chinatown
+Jaws|John Williams|1975|Theme from Jaws|Tappajahai
+Rocky|Bill Conti|1976|Gonna Fly Now
+Taxi Driver|Bernard Herrmann|1976|Taxi Driver|Taksikuski
+The Omen|Jerry Goldsmith|1976|Ave Satani|Ennustus
+Star Wars|John Williams|1977|Star Wars|Tähtien sota;A New Hope;Uusi toivo
+Close Encounters of the Third Kind|John Williams|1977|Close Encounters|Kolmannen asteen yhteys;Close Encounters
+Superman|John Williams|1978|Superman|Teräsmies
+Midnight Express|Giorgio Moroder|1978|Chase|Keskiyön pikajuna
+Halloween|John Carpenter|1978|Halloween Theme
+The Empire Strikes Back|John Williams|1980|Imperial March|Imperiumin vastaisku;Star Wars;Tähtien sota
+Raiders of the Lost Ark|John Williams|1981|Raiders March|Kadonneen aarteen metsästäjät;Indiana Jones
+Chariots of Fire|Vangelis|1981|Chariots of Fire|Tulivaunut
+Das Boot|Klaus Doldinger|1981|Das Boot|Sukellusvene U-96
+Escape from New York|John Carpenter|1981|Escape from New York|Pako New Yorkista
+Blade Runner|Vangelis|1982|Blade Runner
+E.T. the Extra-Terrestrial|John Williams|1982|Flying|E.T.
+Conan the Barbarian|Basil Poledouris|1982|Anvil of Crom|Conan barbaari;Conan
+Merry Christmas, Mr. Lawrence|Ryuichi Sakamoto|1983|Merry Christmas Mr. Lawrence
+Local Hero|Mark Knopfler|1983|Going Home
+Beverly Hills Cop|Harold Faltermeyer|1984|Axel F|Beverly Hills kyttä
+Once Upon a Time in America|Ennio Morricone|1984|Deborah's Theme|Suuri gangsterisota
+The Terminator|Brad Fiedel|1984|Terminator Theme|Terminator tuhoaja
+Back to the Future|Alan Silvestri|1985|Back to the Future|Paluu tulevaisuuteen
+Out of Africa|John Barry|1985|Out of Africa|Minun Afrikkani
+The Mission|Ennio Morricone|1986|Gabriel's Oboe
+Top Gun|Harold Faltermeyer|1986|Top Gun Anthem
+The Last Emperor|Ryuichi Sakamoto|1987|The Last Emperor|Viimeinen keisari
+The Big Blue|Éric Serra|1988|The Big Blue Overture|Suuri sininen;Le Grand Bleu
+Cinema Paradiso|Ennio Morricone|1988|Cinema Paradiso
+My Neighbor Totoro|Joe Hisaishi|1988|My Neighbor Totoro|Naapurini Totoro;Totoro
+Batman|Danny Elfman|1989|The Batman Theme
+Edward Scissorhands|Danny Elfman|1990|Ice Dance|Saksikäsi Edward
+Dances with Wolves|John Barry|1990|The John Dunbar Theme|Tanssii susien kanssa
+Home Alone|John Williams|1990|Somewhere in My Memory|Yksin kotona
+The Last of the Mohicans|Trevor Jones|1992|Promentory|Viimeinen mohikaani
+1492: Conquest of Paradise|Vangelis|1992|Conquest of Paradise|Paratiisin valloitus
+Bram Stoker's Dracula|Wojciech Kilar|1992|Vampire Hunters|Dracula
+Jurassic Park|John Williams|1993|Jurassic Park
+Schindler's List|John Williams|1993|Schindler's List|Schindlerin lista
+The Piano|Michael Nyman|1993|The Heart Asks Pleasure First
+The Nightmare Before Christmas|Danny Elfman|1993|This Is Halloween|Painajainen ennen joulua
+Forrest Gump|Alan Silvestri|1994|Forrest Gump
+The Lion King|Hans Zimmer|1994|This Land|Leijonakuningas
+The Shawshank Redemption|Thomas Newman|1994|Shawshank Redemption|Rita Hayworth - avain pakoon
+Braveheart|James Horner|1995|For the Love of a Princess
+Toy Story|Randy Newman|1995|You've Got a Friend in Me
+Titanic|James Horner|1997|Hymn to the Sea
+Princess Mononoke|Joe Hisaishi|1997|The Legend of Ashitaka|Prinsessa Mononoke
+Life Is Beautiful|Nicola Piovani|1997|La vita è bella|Kaunis elämä;La vita è bella
+Saving Private Ryan|John Williams|1998|Hymn to the Fallen|Pelastakaa sotamies Ryan
+The Thin Red Line|Hans Zimmer|1998|Journey to the Line|Veteen piirretty viiva
+American Beauty|Thomas Newman|1999|Any Other Name
+Kikujiro|Joe Hisaishi|1999|Summer
+Gladiator|Hans Zimmer|2000|Now We Are Free|Gladiaattori|Lisa Gerrard
+Requiem for a Dream|Clint Mansell|2000|Lux Aeterna|Unelmien sielunmessu
+Crouching Tiger, Hidden Dragon|Tan Dun|2000|Crouching Tiger Hidden Dragon|Hiipivä tiikeri, piilotettu lohikäärme
+Amélie|Yann Tiersen|2001|Comptine d'un autre été
+Harry Potter and the Philosopher's Stone|John Williams|2001|Hedwig's Theme|Harry Potter;Harry Potter ja viisasten kivi
+The Lord of the Rings: The Fellowship of the Ring|Howard Shore|2001|Concerning Hobbits|The Lord of the Rings;Taru sormusten herrasta;Sormuksen ritarit
+Spirited Away|Joe Hisaishi|2001|One Summer's Day|Henkien kätkemä
+Monsters, Inc.|Randy Newman|2001|Monsters, Inc.|Monsterit Oy
+Catch Me If You Can|John Williams|2002|Catch Me If You Can|Ota kiinni jos saat
+Pirates of the Caribbean: The Curse of the Black Pearl|Klaus Badelt|2003|He's a Pirate|Pirates of the Caribbean;Mustan helmen kirous|Hans Zimmer
+Howl's Moving Castle|Joe Hisaishi|2004|Merry-Go-Round of Life|Liikkuva linna
+The Incredibles|Michael Giacchino|2004|The Incredits|Ihmeperhe
+Pride & Prejudice|Dario Marianelli|2005|Dawn|Ylpeys ja ennakkoluulo
+Brokeback Mountain|Gustavo Santaolalla|2005|The Wings
+The Da Vinci Code|Hans Zimmer|2006|Chevaliers de Sangreal|Da Vinci -koodi
+Casino Royale|David Arnold|2006|The Name's Bond
+Atonement|Dario Marianelli|2007|Briony|Sovitus
+Ratatouille|Michael Giacchino|2007|Ratatouille|Rottatouille
+The Dark Knight|Hans Zimmer|2008|Why So Serious?|Yön ritari;Batman|James Newton Howard
+Slumdog Millionaire|A.R. Rahman|2008|Jai Ho|Slummien miljonääri
+WALL-E|Thomas Newman|2008|Define Dancing
+Twilight|Carter Burwell|2008|Bella's Lullaby|Houkutus
+Up|Michael Giacchino|2009|Married Life|Kohti korkeuksia
+Avatar|James Horner|2009|Becoming One of the People
+Inception|Hans Zimmer|2010|Time
+How to Train Your Dragon|John Powell|2010|Test Drive|Näin koulutat lohikäärmeesi
+The Social Network|Trent Reznor & Atticus Ross|2010|Hand Covers Bruise||Trent Reznor;Atticus Ross
+The Avengers|Alan Silvestri|2012|The Avengers
+Man of Steel|Hans Zimmer|2013|Flight|Superman
+Interstellar|Hans Zimmer|2014|Cornfield Chase
+The Grand Budapest Hotel|Alexandre Desplat|2014|Mr. Moustafa
+The Theory of Everything|Jóhann Jóhannsson|2014|Cambridge, 1963|Kaiken teoria
+Mad Max: Fury Road|Junkie XL|2015|Brothers in Arms|Mad Max|Tom Holkenborg
+La La Land|Justin Hurwitz|2016|Mia & Sebastian's Theme
+Black Panther|Ludwig Göransson|2018|Wakanda
+Joker|Hildur Guðnadóttir|2019|Bathroom Dance
+Dune|Hans Zimmer|2021|Paul's Dream|Dyyni
+Oppenheimer|Ludwig Göransson|2023|Can You Hear the Music
+"""
+
+
+# Anime and J-pop: artist | title | year | the anime it is from | other titles | other artists.
+# The other names are those that people type, and those that Apple Music uses in Finland,
+# like "Where Our Blue Is" for Ao no Sumika. Checked in Apple Music's Finnish catalogue;
+# years are the first release, from MusicBrainz and Apple Music. The JoJo songs aren't in
+# Apple Music in Finland: they play only from your own library, or in games without sound.
+ANIME_SONGS = """
+Ikimonogakari|Blue Bird|2008|Naruto Shippuden||いきものがかり
+Masatoshi Ono|departure!|2011|Hunter × Hunter||
+Yugo Kanno|Il vento d'oro|2018|JoJo's Bizarre Adventure: Golden Wind|Giorno's Theme;Golden Wind|
+Coda|Fighting Gold|2018|JoJo's Bizarre Adventure: Golden Wind||
+Hiroaki Tominaga|JoJo ~Sono Chi no Sadame~|2012|JoJo's Bizarre Adventure|Sono Chi no Sadame|Tommy Tominaga
+TUYU|Compared Child|2020||Kuraberarekko|ツユ
+TUYU|I'm Getting On the Bus to the Other World, See Ya!|2020||Ano Yo Iki no Bus ni Notte Saraba|ツユ
+TUYU|Loser Girl|2020|||ツユ
+Linked Horizon|Guren no Yumiya|2013|Attack on Titan|Crimson Bow and Arrow|
+Linked Horizon|Shinzo wo Sasageyo!|2017|Attack on Titan|Shinzou wo Sasageyo!;Dedicate Your Hearts|
+SiM|The Rumbling|2022|Attack on Titan||
+Shinsei Kamattechan|Boku no Sensou|2020|Attack on Titan|My War|
+TK from Ling tosite sigure|unravel|2014|Tokyo Ghoul||TK
+LiSA|Gurenge|2019|Demon Slayer||
+LiSA|homura|2020|Demon Slayer: Mugen Train||
+LiSA|crossing field|2012|Sword Art Online||
+Aimer|Zankyosanka|2021|Demon Slayer|Zankyōsanka|
+Eir Aoi|IGNITE|2014|Sword Art Online II||
+Eve|Kaikai Kitan|2020|Jujutsu Kaisen||
+Tatsuya Kitani|Ao no Sumika|2023|Jujutsu Kaisen|Where Our Blue Is|
+King Gnu|SPECIALZ|2023|Jujutsu Kaisen||
+ALI|LOST IN PARADISE|2020|Jujutsu Kaisen||
+YOASOBI|Idol|2023|Oshi no Ko|アイドル|
+YOASOBI|Yoru ni Kakeru|2019||Racing into the Night|
+Kenshi Yonezu|KICK BACK|2022|Chainsaw Man||
+Kenshi Yonezu|Peace Sign|2017|My Hero Academia||
+Kenshi Yonezu|Lemon|2018|||
+DAOKO|Uchiage Hanabi|2017|Fireworks|Uchiagehanabi|Kenshi Yonezu
+Official HIGE DANdism|Mixed Nuts|2022|Spy × Family||Higedan
+Official HIGE DANdism|Pretender|2019|||Higedan
+Creepy Nuts|Bling-Bang-Bang-Born|2024|Mashle||
+Mrs. GREEN APPLE|Inferno|2019|Fire Force||
+RADWIMPS|Zenzenzense|2016|Your Name|Zen Zen Zense|
+RADWIMPS|Sparkle|2016|Your Name||
+Yoko Takahashi|A Cruel Angel's Thesis|1995|Neon Genesis Evangelion|The Cruel Angel's Thesis;Zankoku na Tenshi no Teeze|
+SEATBELTS|Tank!|1998|Cowboy Bebop||Yoko Kanno
+YUI|again|2009|Fullmetal Alchemist: Brotherhood||
+YUI|Rolling Star|2007|Bleach||
+L'Arc~en~Ciel|READY STEADY GO|2004|Fullmetal Alchemist||
+ASIAN KUNG-FU GENERATION|Rewrite|2004|Fullmetal Alchemist||AKFG
+ASIAN KUNG-FU GENERATION|Haruka Kanata|2003|Naruto|Haruka Kanata 2024 version|AKFG
+Porno Graffitti|Melissa|2003|Fullmetal Alchemist||
+Sukima Switch|Golden Time Lover|2009|Fullmetal Alchemist: Brotherhood|Golden Time Rubber|Sukimaswitch
+Goose house|Hikaru Nara|2014|Your Lie in April||
+KANA-BOON|Silhouette|2014|Naruto Shippuden||
+FLOW|GO!!!|2004|Naruto||
+FLOW|Sign|2010|Naruto Shippuden||
+little by little|Kanashimi wo Yasashisa ni|2003|Naruto|Kanashimi wo Yasashisani ni|
+Hiroshi Kitadani|We Are!|1999|One Piece||Kitadani Hiroshi
+Ado|New Genesis|2022|One Piece Film: Red|Shin Jidai|
+Ado|Usseewa|2020|||
+Hironobu Kageyama|CHA-LA HEAD-CHA-LA|1989|Dragon Ball Z||
+JAM Project|THE HERO!!|2015|One-Punch Man|THE HERO!!: Ikareru Kobushi ni Hi o Tsukero|
+Make-Up|Pegasus Fantasy|1986|Saint Seiya||
+JUDY AND MARY|Sobakasu|1996|Rurouni Kenshin||
+supercell|Kimi no Shiranai Monogatari|2009|Bakemonogatari|Kimino Shiranai Monogatari|
+Aya Hirano|Hare Hare Yukai|2006|The Melancholy of Haruhi Suzumiya||Hirano Aya
+Minami|Kawaki wo Ameku|2019|Domestic Girlfriend|Crying for Rain|
+UNISON SQUARE GARDEN|Sugar Song to Bitter Step|2015|Blood Blockade Battlefront|Sugar Song and Bitter Step|
+THE ORAL CIGARETTES|Kyouran Hey Kids!!|2015|Noragami Aragoto||
+Kanako Ito|Hacking to the Gate|2011|Steins;Gate||Ito Kanako
+fripSide|only my railgun|2009|A Certain Scientific Railgun||
+ORANGE RANGE|Asterisk|2005|Bleach||
+HIGH and MIGHTY COLOR|Ichirin no Hana|2006|Bleach||
+Azumi Inoue|Tonari no Totoro|1988|My Neighbor Totoro|My Neighbor Totoro – Ending Theme Song;My Neighbor Totoro|Joe Hisaishi
+Youmi Kimura|Itsumo Nando Demo|2001|Spirited Away|Always With Me|木村弓
+Kyu Sakamoto|Ue o Muite Arukō|1961||Sukiyaki|
+Mariya Takeuchi|Plastic Love|1984|||
+Miki Matsubara|Mayonaka no Door ~Stay With Me|1979||Stay With Me|
+Hikaru Utada|First Love|1999|||Utada Hikaru;Utada
+Kyary Pamyu Pamyu|PONPONPON|2011|||
+Fujii Kaze|Shinunoga E-Wa|2020|||
+"""
+ERAS = [("Before 1920", 0, 1919, 8), ("1920-49", 1920, 1949, 7), ("1950s", 1950, 1959, 7),
+        ("1960s", 1960, 1969, 13), ("1970s", 1970, 1979, 15), ("1980s", 1980, 1989, 16),
+        ("1990s", 1990, 1999, 14), ("2000s", 2000, 2009, 10), ("2010s", 2010, 2019, 7),
+        ("2020s", 2020, 9999, 3)]
+GENRES = {"pop": 25, "rock": 20, "punk": 5, "metal": 10, "jazz": 10, "classical": 10, "hip-hop": 10,
+          "soul/funk/disco": 10, "electronic": 5, "progressive": 5, "reggae/reggaeton": 5,
+          "anime/J-pop": 5, "lastenlaulut": 0}
+KIDS = "lastenlaulut"  # its own game, and a slider at 0 for those who want some in others
+FILM = "film music"    # only in its own game: there you name the film and the composer
+ANIME = "anime/J-pop"  # its own list, with the anime that each song is from
+FINNISH = {"iskelmä": 25, "pop": 25, "rock": 25, "punk": 4, "metal": 10, "hip-hop": 8,
+           "electronic": 4, "classical": 3, "jazz": 3, "soul/funk/disco": 3,
+           "progressive": 3, "reggae/reggaeton": 4}
+MAX_TOKENS = 5
+
+
+def era_of(year):
+    return next(name for name, a, b, _ in ERAS if a <= year <= b)
+
+
+def plain(text):
+    """Lower case, no accents, no bracketed parts, letters and digits only."""
+    full = unicodedata.normalize("NFKD", (text or "").replace("&", " and ")).casefold()
+    full = "".join(c for c in full if not unicodedata.combining(c))
+    short = re.sub(r"[(\[].*?[)\]]", " ", full)
+    short = re.sub(r"\s[-–]\s.*(remaster|version|mono|stereo|single).*$", " ", short)
+
+    def squash(t):
+        return "".join(c for c in t if c.isalnum())
+    return squash(short) or squash(full)
+
+
+def short_name(name):
+    """"The Animals" and "Animals" are the same."""
+    p = plain(name)
+    return p[3:] if p.startswith("the") and len(p) > 5 else p
+
+
+def words(text):
+    text = unicodedata.normalize("NFKD", text or "").casefold()
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    return set(re.findall(r"[^\W_]+", re.sub(r"['’]", "", text)))
+
+
+@functools.lru_cache(maxsize=None)
+def title_key(title):
+    """The same for "Song", "Song (Live)", "Song - 2006 Mix" and "Song, Pt. 2"."""
+    if ": " in title:
+        return plain(title)
+    short = re.split(r"\s[-–/]\s", re.sub(r"\s*[(\[].*?[)\]]", "", title))[0]
+    return plain(re.sub(r",?\s+(part|pt\.?)\s+\w+$", "", short, flags=re.I)) or plain(title)
+
+
+def read_json(path, default):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def write_json(path, value):
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(value, f, ensure_ascii=False)
+    os.replace(tmp, path)
+
+
+# ---------- songs ----------
+
+def region_of(s):
+    return "FI" if s["country"] == "FI" or s["genre"] == KIDS else "INT"
+
+
+def load_songs():
+    songs, source = [], "300 built-in songs"
+    indexed = read_json(os.path.join(HERE, "songs.json"), [])
+    if len(indexed) >= 200:
+        source = "your indexed list"
+        groups = {}
+        for s in indexed:
+            s = dict(s, region=region_of(s))
+            groups.setdefault((s["region"], s["genre"], era_of(s["year"])), []).append(s)
+        for group in groups.values():  # fame compared within genre and era
+            group.sort(key=lambda s: -s["listeners"])
+            for i, s in enumerate(group):
+                s["fame"] = 0.7 if s["genre"] == "classical" else 1 - i / len(group)
+                songs.append(s)
+    else:
+        for line in BUILT_IN.strip().splitlines():
+            region, genre, year, tier, artist, title = line.split("|")
+            songs.append({"artist": artist, "title": title, "year": int(year), "genre": genre,
+                          "region": region, "fame": {"1": 1.0, "2": 0.6, "3": 0.25}[tier]})
+    for s in read_json(EXTRA_FILE, []):
+        songs.append(dict(s, region=region_of(s), fame=0.8))
+    for line in KIDS_SONGS.strip().splitlines():
+        artist, title, year = line.split("|")
+        songs.append({"artist": artist, "title": title, "year": int(year), "genre": KIDS,
+                      "region": "FI", "fame": 0.8})
+    for line in ANIME_SONGS.strip().splitlines():
+        artist, title, year, anime, titles, artists = line.split("|")
+        songs.append({"artist": artist, "title": title, "year": int(year), "genre": ANIME,
+                      "region": "INT", "fame": 0.8, "anime": anime,
+                      "titles": [n for n in titles.split(";") if n],
+                      "artists": [n for n in artists.split(";") if n]})
+    for line in FILM_MUSIC.strip().splitlines():
+        film, composer, year, piece, names, others = (line + "||").split("|")[:6]
+        songs.append({"artist": composer, "title": film, "year": int(year), "genre": FILM,
+                      "region": "INT", "fame": 0.8, "track": piece,
+                      "titles": [n for n in names.split(";") if n],
+                      "artists": [composer.split()[-1]] + [n for n in others.split(";") if n]})
+    fixes = read_json(CORRECTIONS_FILE, {})
+    for s in songs:
+        s["id"] = s["artist"] + " - " + s["title"] + " (film)" * (s["genre"] == FILM)
+        fix = fixes.get(s["id"], {})
+        s["year"] = int(fix.get("year", s["year"]))
+        s["genre"] = fix.get("genre", s["genre"])
+        s["also_artists"] = s.pop("artists", []) + list(fix.get("artists", []))
+        s["also_titles"] = s.pop("titles", []) + list(fix.get("titles", []))
+        s["era"] = era_of(s["year"])
+        s["kids"] = s["genre"] == KIDS
+    # The same song can be listed under several names, like "Song" and "Song - 2006 Mix".
+    # Keep the best known one, with the earliest year.
+    kept = {}
+    for s in sorted(songs, key=lambda s: (s["kids"], -s["fame"])):
+        if fixes.get(s["id"], {}).get("remove"):
+            continue
+        same = kept.setdefault((s["genre"] == FILM, short_name(s["artist"]),
+                                title_key(s["title"])), s)
+        same["kids"] |= s["kids"]  # a grown-ups' song can be a children's song too
+        if same is not s and s["genre"] != "classical" and s["year"] < same["year"]:
+            if "year" not in fixes.get(same["id"], {}):
+                same["year"], same["era"] = s["year"], s["era"]
+    return {s["id"]: s for s in kept.values()}, source
+
+
+# ---------- the Music app ----------
+
+SCAN = r"""
+function run() {
+  const music = Application('Music'), out = [], seen = {};
+  function take(list, where) {
+    const t = list.tracks, ids = t.persistentID();
+    if (!ids.length) return;
+    const n = t.name(), a = t.artist(), c = t.composer(), b = t.album(), d = t.duration();
+    for (let i = 0; i < ids.length; i++) {
+      if (seen[ids[i]]) continue;
+      seen[ids[i]] = 1;
+      out.push([ids[i], where, n[i], a[i], c[i], b[i], d[i]]);
+    }
+  }
+  take(music.libraryPlaylists[0], '');
+  const lists = music.userPlaylists();
+  for (const p of lists) {
+    try { if (!p.smart() && p.specialKind() === 'none') take(p, p.persistentID()); } catch (e) {}
+  }
+  return JSON.stringify(out);
+}
+"""
+
+PLAY = """
+on run argv
+  set trackID to item 1 of argv
+  set listID to item 2 of argv
+  set startAt to (item 3 of argv) as integer
+  tell application "Music"
+    if listID is "" then
+      set t to first track of library playlist 1 whose persistent ID is trackID
+    else
+      set t to first track of (first user playlist whose persistent ID is listID) whose persistent ID is trackID
+    end if
+    play t
+    if startAt > 0 then
+      try
+        set player position to startAt
+      end try
+    end if
+  end tell
+end run
+"""
+
+
+class Player:
+    """Plays songs in the Music app, one command at a time, in the background."""
+
+    def __init__(self):
+        self.tracks = {}      # song id -> (track id, playlist id, title, artist): your library
+        self.clicker = None   # finds and starts any other song, if you allow clicking
+        self.setup_message = ""
+        self.scanning = False
+        self.state = "idle"   # idle, searching, playing, paused or error
+        self.message = ""
+        self.loaded = None    # the song that Music has ready
+        self.wanted = None    # the song the game asked for last
+        self.misses = []      # songs not found, in a row
+        self.failures = 0     # songs that wouldn't start, in a row
+        self.timer = None
+        self.found = (None, [])  # the next song's search results, on Music's screen now
+        self.asked = 0.0      # when the game asked for the song
+        self.commands = queue.Queue()
+        self.guard = threading.Lock()
+        self.busy = threading.Lock()  # held while a command is carried out
+        self.closing = False          # Songster is stopping: no more commands
+
+    def can_play(self, song_id):
+        return song_id in self.tracks or (self.clicker is not None and song_id not in MISSING)
+
+    def script(self, code, *args, js=False, timeout=30):
+        cmd = ["osascript"] + (["-l", "JavaScript"] if js else []) + ["-e", code] + list(args)
+        try:
+            done = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            raise RuntimeError("The Music app didn't answer. Open it and try again.")
+        if done.returncode:
+            error = done.stderr.strip()
+            if "-1743" in error or "not allowed" in error.lower():
+                error = ("macOS blocked access to Music. Allow it in System Settings > "
+                         "Privacy & Security > Automation, under Terminal.")
+            raise RuntimeError(error)
+        return done.stdout.strip()
+
+    def tell(self, words):
+        return self.script('tell application "Music" to ' + words)
+
+    def number(self, words):
+        try:
+            return float(self.tell(words).replace(",", "."))  # Finnish decimal comma
+        except (RuntimeError, ValueError):
+            return None
+
+    def scan(self, songs):
+        """Which songs are in the library? Those start faster, without clicking."""
+        if not shutil.which("osascript"):
+            self.setup_message = "Sound needs a Mac with the Music app."
+            return
+        with self.guard:
+            if self.scanning:
+                return
+            self.scanning = True
+        try:
+            rows = json.loads(self.script(SCAN, js=True, timeout=600))
+            self.tracks = match(songs, rows)
+            self.setup_message = ""
+        except (RuntimeError, ValueError) as e:
+            self.setup_message = str(e)
+        self.scanning = False
+        changed()
+
+    # Called by the game; these return at once.
+
+    def start(self, song, settings):
+        self.wanted, self.asked = song["id"], time.time()
+        self.set("searching")
+        self.commands.put(("start", song, settings))
+
+    def prepare(self, song, settings, answer):
+        """Search for the next song while the players look at this answer."""
+        if self.clicker and song["id"] not in self.tracks:
+            self.commands.put(("prepare", song, settings, answer))
+
+    def order(self, *command):
+        self.commands.put(command)
+
+    # Everything below runs in the background thread.
+
+    def set(self, state, message=""):
+        self.state, self.message = state, message
+        changed()
+
+    def work(self):
+        while True:
+            command = self.commands.get()
+            with self.busy:
+                self.obey(command)
+
+    def obey(self, command):
+        if self.closing:
+            return
+        try:
+            getattr(self, "do_" + command[0])(*command[1:])
+        except Exception as e:  # a failed song must never stop the game
+            self.set("error", str(e) or repr(e))
+
+    def do_start(self, song, settings):
+        if song["id"] != self.wanted:  # the game has moved on already
+            return self.moved_on()
+        self.stop_timer()
+        self.loaded = None
+        ready = self.found[1] if self.found[0] == song["id"] else []
+        self.found = (None, [])
+        if song["id"] in self.tracks:
+            track, playlist, *label = self.tracks[song["id"]]
+            self.script(PLAY, track, playlist, "0")
+        elif self.clicker:
+            self.tell("pause")
+            one = settings["screens"] == 1
+            with Curtain(self.clicker, next_player(song)) if one else contextlib.nullcontext():
+                began = time.time()
+                found, problem = self.clicker.play_found(ready), ""
+                if not found:
+                    ready = []
+                    found, problem = self.clicker.play(song, began + 15)
+                if found and problem and time.time() - began < 13:  # one more try
+                    found, problem = self.clicker.play(song, began + 15)
+            if song["id"] != self.wanted:
+                self.tell("pause")
+                return self.moved_on()
+            if not found:
+                self.tell("pause")
+                self.misses.append(song["id"])
+                if len(self.misses) < 5:
+                    return replace_missing(song["id"], problem)
+                self.forgive()
+                raise RuntimeError("Five songs in a row weren't found. Check that Music is "
+                                   "signed in and online, then try again.")
+            if problem:  # it is in Apple Music, but wouldn't start: play something else
+                self.tell("pause")
+                self.failures += 1
+                if self.failures < 3:
+                    return replace_missing(song["id"], problem, remember=False)
+                self.failures = 0
+                raise RuntimeError("Three songs in a row wouldn't start. " + problem)
+            label = self.clicker.label
+        else:
+            raise RuntimeError("This song isn't in your Music library.")
+        self.misses, self.failures = [], 0
+        self.loaded = song["id"]
+        if settings["start"] == "middle":
+            length = self.number("get duration of current track") or 180
+            self.tell("set player position to %d" % (length * 0.35))
+        log("playing", song["id"], "%.1f s" % (time.time() - self.asked),
+            "found in advance" if ready else "")
+        song_started(song["id"], self.playing(), *label)
+
+    def do_prepare(self, song, settings, answer):
+        for _ in range(3):
+            if not is_queued(song["id"]) or song["id"] in self.tracks:
+                return
+            if settings["screens"] == 1:  # let everyone see the answer first
+                until = time.time() + 5 * SPEED
+                while time.time() < until:
+                    time.sleep(0.2)
+                    if not is_queued(song["id"]):
+                        return
+                with Curtain(self.clicker, *answer):
+                    options, problem = self.clicker.find(song)
+            else:
+                options, problem = self.clicker.find(song)
+            if options:
+                self.misses, self.found = [], (song["id"], options)
+                return
+            if problem != "not found":
+                return  # the search failed: it is tried again when the song's turn comes
+            self.misses.append(song["id"])
+            if len(self.misses) >= 5:
+                return self.forgive()
+            song = replace_queued(song["id"], problem)
+            if not song:
+                return
+
+    def forgive(self):
+        """So many missing songs in a row can't be true: don't blame the songs."""
+        for i in self.misses:
+            MISSING.pop(i, None)
+        write_json(MISSING_FILE, MISSING)
+        self.misses = []
+
+    def moved_on(self):
+        if self.wanted is None:
+            self.set("idle")
+
+    def playing(self):
+        """Stop just before the end, or Music would go on to another song."""
+        length = self.number("get duration of current track") or 180
+        left = max(1, length - (self.number("get player position") or 0) - 2)
+        self.stop_timer()
+        self.timer = threading.Timer(left, self.order, ("pause",))
+        self.timer.daemon = True
+        self.timer.start()
+        self.set("playing")
+        return left
+
+    def close(self):
+        """Ctrl + C: the music stops, and no command still waiting starts it again."""
+        self.closing = True
+        self.stop_timer()
+        self.busy.acquire(timeout=5)  # one under way may finish first, but not for long
+        self.tell("pause")
+
+    def stop_timer(self):
+        if self.timer:
+            self.timer.cancel()
+            self.timer = None
+
+    def do_pause(self):
+        self.stop_timer()
+        self.tell("pause")
+        if self.state == "playing":
+            self.set("paused")
+
+    def do_resume(self):
+        if self.loaded and self.loaded == self.wanted:
+            self.tell("play")
+            self.playing()
+
+    def do_move(self, seconds):
+        """Jump ahead, or back to the start when seconds is 0."""
+        if not self.loaded or self.loaded != self.wanted:
+            return
+        length = self.number("get duration of current track") or 180
+        now = self.number("get player position") or 0
+        target = 0 if not seconds else (now + seconds) % max(1, length - 20)
+        self.tell("set player position to %d" % target)
+        self.tell("play")
+        self.playing()
+
+
+# ---------- songs outside the library: search and click in Music ----------
+
+SONG_WORDS = {"song", "kappale", "låt"}  # Music's label in English, Finnish, Swedish
+OTHER_VERSION = re.compile(r"\b(live|mix|remix|edit|edition|karaoke|instrumental|acoustic|demo|"
+                           r"cover|tribute|rerecorded|re-recorded|unreleased|update|sped|slowed)\b",
+                           re.I)
+
+# Whole numbers only: with Finnish settings macOS writes 512.5 as "512,5".
+CENTER = """
+                            set {x, y} to position of %s
+                            set {w, h} to size of %s
+                            set cx to (x + w / 2) div 1
+                            set cy to (y + h / 2) div 1
+                            return (cx as text) & "|" & (cy as text) & "|" & d"""
+
+
+FRONT = 'tell application "System Events" to name of first process whose frontmost is true'
+
+CURTAIN = r"""
+ObjC.import('AppKit');
+function run(argv) {
+  const app = $.NSApplication.sharedApplication;
+  app.setActivationPolicy(1);  // no Dock icon, and it never takes the focus
+  const colour = (r, g, b) => $.NSColor.colorWithSRGBRedGreenBlueAlpha(r / 255, g / 255, b / 255, 1);
+  const windows = [], screens = $.NSScreen.screens;
+  for (let i = 0; i < screens.count; i++) {
+    const f = screens.objectAtIndex(i).frame;
+    const w = $.NSWindow.alloc.initWithContentRectStyleMaskBackingDefer(f, 0, 2, false);
+    w.level = 1000;               // above every other window
+    w.ignoresMouseEvents = true;  // clicks go through to Music underneath
+    w.collectionBehavior = 1 | 16 | 256;  // on every desktop, also over full screen
+    w.backgroundColor = colour(34, 28, 43);
+    const add = (text, size, y, c, bold) => {
+      const t = $.NSTextField.labelWithString(text);
+      t.font = bold ? $.NSFont.boldSystemFontOfSize(size) : $.NSFont.systemFontOfSize(size);
+      t.textColor = c;
+      t.alignment = 1;  // centred
+      t.frame = $.NSMakeRect(0, f.size.height * y, f.size.width, size * 1.5);
+      w.contentView.addSubview(t);
+    };
+    add(argv[0], 54, 0.52, colour(246, 240, 230), true);
+    add(argv[1], 26, 0.44, colour(191, 178, 198), false);
+    w.orderFrontRegardless;
+    windows.push(w);
+  }
+  $.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.dateWithTimeIntervalSinceNow(30));
+}
+"""
+
+
+class Curtain:
+    """One screen only: hides Music, and so the song's title, while the game searches."""
+
+    def __init__(self, clicker, title, text="Finding the next song..."):
+        self.clicker, self.texts = clicker, [title, text]
+
+    def __enter__(self):
+        ok, front = self.clicker.app.run_applescript(FRONT)
+        self.front = front.strip() if ok and '"' not in front else ""
+        self.process = subprocess.Popen(
+            ["osascript", "-l", "JavaScript", "-e", CURTAIN] + self.texts,
+            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        time.sleep(0.6)
+        if self.process.poll() is not None:
+            log("curtain failed", self.process.stderr.read().decode(errors="replace").strip())
+        return self
+
+    def __exit__(self, *error):
+        self.clicker.hide()
+        if self.front and self.front != "Music":
+            self.clicker.app.run_applescript('tell application "System Events" to set frontmost '
+                                             'of process "%s" to true' % self.front)
+        time.sleep(0.4)
+        self.process.terminate()  # lift the curtain when the game is in front again
+
+
+class Clicker:
+    """Uses the click functions of applemusic-mcp (MIT licence), Music app only."""
+
+    def __init__(self):
+        if sys.version_info < (3, 10):
+            raise RuntimeError("Clicking needs Python 3.10 or newer. Start the game with "
+                               "python3.13, like the playback test.")
+        os.environ["APPLEMUSIC_LEVEL"] = "music"  # no logins, no network
+        os.environ["APPLEMUSIC_ALLOW_UI"] = "1"   # you allowed it with --allow-clicking
+        sys.path.insert(0, os.path.join(HERE, "lib"))
+        try:
+            from applemusic_mcp import applescript, macperms
+        except ImportError:
+            raise RuntimeError("The lib folder is missing. Run ./setup_wizard.command in the "
+                               "game's folder once.")
+        self.app = applescript
+        self.label = ("", "")  # how Music names the song that was clicked
+        if macperms.accessibility() is False:
+            raise RuntimeError("Terminal isn't allowed to click. Turn it on in System Settings > "
+                               "Privacy & Security > %s, then restart the game."
+                               % macperms.ui_permission())
+
+    def find(self, song):
+        """(the results that are this song, best first; what went wrong or "")"""
+        title, options, results = plain_title(song["title"]), [], []
+        queries = [song["artist"] + " " + title]
+        if song["genre"] == FILM:
+            film = title.split(": ")[0]
+            queries = ["%s %s" % (song["artist"], song["track"])
+                       + (" " + film) * (not words(film) <= words(song["track"]))]
+        if song["genre"] == KIDS and " " in title:  # not on Apple Music? Then by anyone.
+            queries.append(title + " lastenlaulu")
+        if song["genre"] == ANIME and song["also_titles"]:  # by the name Music gives it
+            queries.append(song["artist"] + " " + plain_title(song["also_titles"][0]))
+        for n, query in enumerate(queries):
+            ok, results, why = self.app.ui_search_catalog(self.typeable(query))
+            if not ok:
+                log("search failed", song["id"], why)
+                return [], "Couldn't search in Music: " + why
+            results = self.settled(results)
+            options = self.matches(results, song, any_artist=n > 0)
+            if options:
+                break
+        if not options:
+            log("not found", song["id"], "results: " + "; ".join(
+                "%s [%s]" % (r["name"], " / ".join(self.kind_and_artist(r))) for r in results[:8]))
+        return options, "" if options else "not found"
+
+    def play(self, song, until=float("inf")):
+        """(found in Apple Music?, what went wrong or "")"""
+        options, problem = self.find(song)
+        if not options:
+            return problem != "not found", problem
+        until = min(until, time.time() + 12)  # the curtain lasts only 30 s
+        for target in options[:3]:  # often the same song on several albums
+            if time.time() > until:
+                break
+            problem = self.click(target)
+            if not problem:
+                break
+            log("click failed", song["id"], "row %d: %s" % (target["index"], target["name"]), problem)
+        return True, problem
+
+    def play_found(self, options):
+        """Click a song that was searched for in advance, if it is still on the screen."""
+        return bool(options) and not self.click(options[0])
+
+    def settled(self, results):
+        """Wait until Music has stopped adding and moving search results."""
+        for _ in range(5):
+            time.sleep(0.35)
+            ok, raw = self.app._wait_for_top_results()
+            latest = self.app._parse_top_results(raw) if ok and raw else results
+            if [r["name"] for r in latest] == [r["name"] for r in results]:
+                return latest
+            results = latest
+        return results
+
+    @staticmethod
+    def typeable(text):
+        """Keep Finnish letters; drop accents that the keyboard may lack."""
+        out = []
+        for c in text.replace("’", "'").replace("‐", "-"):
+            if c.lower() not in "åäö":
+                c = "".join(x for x in unicodedata.normalize("NFKD", c)
+                            if not unicodedata.combining(x))
+            out.append(c)
+        return "".join(out)
+
+    @staticmethod
+    def kind_and_artist(result):
+        """Music labels a row like "Song · Rick Astley", with varying spaces."""
+        label = "%s · %s" % (result["type"], result.get("artist", ""))
+        label = "".join(c for c in label if unicodedata.category(c) != "Cf")
+        parts = [p.strip(" ,\ufffc") for p in re.split(r"\s*[·•∙‧・]\s*", label)]
+        parts = [p for p in parts if p] + ["", ""]
+        return parts[0], parts[1]
+
+    def matches(self, results, song, any_artist=False):
+        """The results that are this song, best first."""
+        options = []
+        for order, r in enumerate(results):
+            kind, theirs = self.kind_and_artist(r)
+            if kind.casefold() not in SONG_WORDS or not theirs:
+                continue
+            if song["genre"] == "classical":  # listed under the performer
+                if not work_words(song)[1] <= words(r["name"]):
+                    continue
+            elif song["genre"] == FILM:
+                if not is_film_piece(song, r["name"], theirs):
+                    continue
+            elif song["genre"] == ANIME:  # Music names many of them its own way
+                titles = {plain(n) for n in [song["title"]] + song["also_titles"]}
+                artists = [a for a in map(short_name, [song["artist"]] + song["also_artists"]) if a]
+                b = short_name(theirs)
+                if plain(r["name"]) not in titles or not any(a in b or b in a for a in artists):
+                    continue
+            else:
+                a, b = short_name(song["artist"]), short_name(theirs)
+                if (plain(r["name"]) != plain(song["title"])
+                        or not (a in b or b in a
+                                or any_artist and not OTHER_VERSION.search(theirs))):
+                    continue
+            other = bool(OTHER_VERSION.search(r["name"])) and not OTHER_VERSION.search(song["title"])
+            name = song.get("track") or song["title"]
+            options.append((other, r["name"].casefold() != name.casefold(), order, r))
+        options.sort(key=lambda o: o[:3])  # a live version only if there is nothing better
+        return [o[3] for o in options if o[0] == options[0][0]]
+
+    def ask_row(self, number, body):
+        ok, text = self.app.run_applescript("""
+tell application "System Events"
+    tell process "Music"
+        set topResults to list 1 of list 1 of %s
+        set idx to 0
+        repeat with e in (every UI element of topResults)
+            try
+                if (class of e as text) is "UI element" then
+                    set d to description of e
+                    if d is not "Top Results" and d is not "group" then
+                        set idx to idx + 1
+                        if idx is %d then
+%s
+                        end if
+                    end if
+                end if
+            end try
+        end repeat
+        return "NOT_FOUND"
+    end tell
+end tell""" % (self.app._SCROLL_AREA, number, body))
+        spot = re.fullmatch(r"\s*(-?\d+)\|(-?\d+)\|(.*)", text or "", re.S)
+        return (int(spot[1]), int(spot[2]), spot[3]) if ok and spot else None
+
+    def click(self, target):
+        """Point at the result, wait for its Play button, click. "" when it plays."""
+        app, number = self.app, target["index"]
+        self.label = (target["name"], self.kind_and_artist(target)[1])
+        ok, front = app.run_applescript(FRONT)
+        if not ok or front.strip() != "Music":  # it takes a second, so only when needed
+            app._ensure_music_frontmost()
+        row = self.ask_row(number, CENTER % ("e", "e"))
+        if not row:
+            return "Couldn't find the song's place on the screen."
+        if not plain(row[2]).startswith(plain(target["name"])):  # may go on "..., Song · Artist"
+            return "The search results moved."
+        button = None
+        for _ in range(3):
+            app._hover_with_nudge(*row[:2])
+            until = time.time() + 1.2
+            while not button and time.time() < until:
+                time.sleep(0.1)
+                button = self.ask_row(number, CENTER % ("checkbox 1 of e", "checkbox 1 of e"))
+            if button:
+                break
+        if button:
+            sent = app._jxa_mouse_click(*button[:2])
+        else:  # some rows show no Play button, but a double-click plays them
+            sent = app._jxa_mouse_double_click(*row[:2])
+        if not sent:
+            return "The click didn't go through."
+        if self.started(target["name"]):
+            return ""
+        return "The song didn't start." if button else "Music didn't show a Play button."
+
+    def started(self, name):
+        """Is this song playing, and moving forward?"""
+        until = time.time() + 6
+        while time.time() < until:
+            time.sleep(0.25)
+            try:
+                if (plain(name) in plain(PLAYER.tell("get name of current track"))
+                        and "playing" in PLAYER.tell("get player state")):
+                    return True
+            except RuntimeError:
+                pass  # nothing is loaded yet
+        return False
+
+    def hide(self):
+        """One screen only: put Music away so that it doesn't show the title."""
+        self.app.run_applescript('tell application "System Events" to '
+                                 'set visible of process "Music" to false')
+
+
+def plain_title(title):
+    """Search text without "(2011 Remaster)" and the like."""
+    return re.sub(r"\s[(\[].*$", "", title) or title
+
+
+def next_player(song):
+    with LOCK:
+        return GAME.on_stage() if GAME and GAME.d["song"]["id"] == song["id"] else "Songster"
+
+
+def queue_next():
+    """The answer is on the screen: choose the next song now and look for it."""
+    d = GAME.d if GAME else None
+    if (not d or d["phase"] != "revealed" or d.get("queued") or not d["settings"]["sound"]
+            or d["settings"]["screens"] == 1 and time.time() - PHONE_SEEN > 15):
+        return  # one screen and no phones: a cover would only hide the buttons
+    try:
+        d["queued"] = GAME.draw()
+    except Oops:
+        return  # said when they ask for the next song
+    song = d["song"]
+    PLAYER.prepare(d["queued"], d["settings"], [
+        "%d" % song["year"], "%s \u2013 %s" % (song["artist"], song["title"])])
+
+
+def is_queued(song_id):
+    with LOCK:
+        return bool(GAME) and (GAME.d.get("queued") or {}).get("id") == song_id
+
+
+def replace_queued(song_id, reason):
+    """Apple Music doesn't have the next song: choose another before anyone notices."""
+    with LOCK:
+        MISSING[song_id] = reason
+        write_json(MISSING_FILE, MISSING)
+        if not is_queued(song_id):
+            return None
+        try:
+            GAME.d["queued"] = GAME.draw()
+        except Oops:
+            GAME.d["queued"] = None
+        write_json(SAVE_FILE, GAME.d)
+        return GAME.d["queued"]
+
+
+def replace_missing(song_id, reason, remember=True):
+    """The song can't be played: draw another. Remember it if Apple Music doesn't have it."""
+    global GAME
+    with LOCK:
+        if remember:
+            MISSING[song_id] = reason
+            write_json(MISSING_FILE, MISSING)
+        if not GAME or GAME.d["phase"] != "guess" or GAME.d["song"]["id"] != song_id:
+            return
+        trial = open_game(copy.deepcopy(GAME.d))
+        try:
+            trial.next_song()
+        except Oops as e:
+            PLAYER.set("error", str(e))
+            return
+        trial.d["round"] = GAME.d["round"]  # same turn: nobody heard the other song
+        trial.d["paused"] = GAME.d.get("paused")
+        GAME = trial
+        write_json(SAVE_FILE, GAME.d)
+        PLAYER.start(GAME.d["song"], GAME.d["settings"])
+
+
+UNWANTED = re.compile(r"\b(live|karaoke|remix|tribute|cover|instrumental|demo|acoustic)\b", re.I)
+
+
+def work_words(song):
+    """What a recording of a classical work must mention."""
+    name = song["artist"].split()
+    surname = words(name[-2] if name[-1] in ("I", "II") else name[-1])
+    return surname, words(song["title"].split(": ")[-1]) - {"the", "a", "in", "no", "of", "op"}
+
+
+def is_film_piece(song, name, artist):
+    """Is this the piece from the film, by its composer?"""
+    need = words(song["track"]) - {"the", "a", "of", "from", "theme", "in"}
+    composer = [words(n) for n in [song["artist"].split()[-1]] + song["also_artists"][1:]]
+    return (need or words(song["track"])) <= words(name) and any(
+        c <= words(artist) for c in composer)
+
+
+def match(songs, rows):
+    """Find each song among the library tracks."""
+    by_title = {}
+    for r in rows:
+        by_title.setdefault(short_name(r[2]), []).append(r)
+    found = {}
+
+    for s in songs.values():
+        options = []
+        if s["genre"] == "classical":
+            surname, need = work_words(s)
+            for r in rows:
+                if need <= words(r[2]) and surname & (words(r[4]) | words(r[3]) | words(r[2])):
+                    options.append(r)
+        elif s["genre"] == FILM:
+            options = [r for r in rows if is_film_piece(s, r[2], r[3])]
+        else:
+            artist = short_name(s["artist"])
+            for r in by_title.get(short_name(s["title"]), []):
+                theirs = short_name(r[3])
+                if theirs and (artist in theirs or theirs in artist):
+                    options.append(r)
+        if options:
+            wanted = (s.get("track") or s["title"]).casefold()
+            best = min(options, key=lambda r: (
+                bool(UNWANTED.search("%s %s" % (r[2], r[5]))) and not UNWANTED.search(wanted),
+                r[2].casefold() != wanted, len(r[2])))
+            found[s["id"]] = (best[0], best[1], best[2], best[3])
+    return found
+
+
+# ---------- choosing songs ----------
+
+def deal(credits, weights):
+    """Pick a key so that shares hold over a game, not only on average."""
+    total = sum(weights.values())
+    for k, w in weights.items():
+        if k not in credits:
+            credits[k] = RNG.uniform(-0.5, 0.5)
+        credits[k] += w / total
+    chosen = max(weights, key=lambda k: credits[k] + RNG.uniform(0, 0.3))
+    credits[chosen] -= 1
+    return chosen
+
+
+class Picker:
+    def __init__(self, settings, state=None):
+        self.set = settings
+        self.state = state if state is not None else {"credits": {}, "used": []}
+
+    def allowed(self):
+        songs = [s for i, s in SONGS.items() if i not in BAD]
+        if self.set["sound"]:
+            songs = [s for s in songs if PLAYER.can_play(s["id"])]
+        if self.set["level"] == "easy":
+            songs = [s for s in songs if s["fame"] >= 0.5]
+        return songs
+
+    def genre(self, song):
+        return KIDS if song["kids"] and self.set["genres"].get(KIDS) else song["genre"]
+
+    def genre_weight(self, region, genre):
+        chosen = self.set["genres"]
+        if region == "INT" or genre == KIDS:
+            return chosen.get(genre, 0)
+        # Finnish songs have their own mix; the sliders scale it.
+        key = "pop" if genre == "iskelmä" else genre
+        return FINNISH.get(genre, 0) * chosen.get(key, 0) / GENRES[key]
+
+    def unheard(self, pool):
+        """Without songs from earlier games, as far as the settings say so."""
+        order = sorted(HISTORY, key=HISTORY.get)
+        latest, avoid = order[-100:], self.set.get("history", "never")
+        if avoid == "never":
+            heard = HISTORY
+        elif avoid == "players":  # songs that someone playing now has heard before
+            now = {n.casefold() for n in self.set["teams"]}
+            heard = {i for i, names in HEARD.items() if now & set(names)} | set(latest[-30:])
+        else:  # everything goes, except what was played just now
+            heard = set(latest)
+        titles = {title_key(SONGS[i]["title"]) for i in latest if i in SONGS}  # covers too
+        return [s for s in pool if s["id"] not in heard
+                and (title_key(s["title"]) not in titles or s["genre"] == "classical")]
+
+    def shares(self):
+        return {"FI": self.set["finnish"] / 100, "INT": 1 - self.set["finnish"] / 100}
+
+    def pool(self, allowed=None):
+        """The songs that these settings let through."""
+        used, shares = set(self.state["used"]), self.shares()
+        return [s for s in (allowed or self.allowed()) if s["id"] not in used
+                and shares[s["region"]] > 0
+                and self.genre_weight(s["region"], self.genre(s)) > 0
+                and self.set["eras"].get(s["era"], 0) > 0]
+
+    def era_weights(self, genre, pool):
+        """Only eras in which the genre exists, and more of those in which there is much of it."""
+        count = {}
+        for s in pool:
+            count[s["era"]] = count.get(s["era"], 0) + 1
+        power = 1 if genre == "classical" else 0.5
+        return {e: self.set["eras"][e] * n ** power for e, n in count.items()}
+
+    def mix(self):
+        """What share of the songs should be of each genre, era and region."""
+        out, groups, pool = {"region": {}, "genre": {}, "era": {}}, {}, self.pool()
+        for s in self.unheard(pool) or pool:
+            groups.setdefault(s["region"], {}).setdefault(self.genre(s), []).append(s)
+        whole = sum(w for r, w in self.shares().items() if r in groups)
+        for region, genres in groups.items():
+            of_region = self.shares()[region] / whole
+            out["region"][region] = round(of_region, 4)
+            weights = {g: self.genre_weight(region, g) for g in genres}
+            for genre, songs in genres.items():
+                part = of_region * weights[genre] / sum(weights.values())
+                out["genre"][genre] = round(out["genre"].get(genre, 0) + part, 4)
+                eras = self.era_weights(genre, songs)
+                for era, w in eras.items():
+                    out["era"][era] = round(
+                        out["era"].get(era, 0) + part * w / sum(eras.values()), 4)
+        return out
+
+    def pick(self, allowed=None):
+        shares, pool = self.shares(), self.pool(allowed)
+        if not pool:
+            return None
+        fresh = self.unheard(pool)  # a small genre may run out: then others are played
+        all_heard = not fresh
+        pool = fresh or pool
+        credits = self.state["credits"]
+        region = deal(credits.setdefault("region", {}),
+                      {r: w for r, w in shares.items() if any(s["region"] == r for s in pool)})
+        pool = [s for s in pool if s["region"] == region]
+        genre = deal(credits.setdefault("genre " + region, {}),
+                     {g: self.genre_weight(region, g) for g in map(self.genre, pool)})
+        pool = [s for s in pool if self.genre(s) == genre]
+        if all_heard:  # then those heard longest ago come back first
+            pool.sort(key=lambda s: HISTORY.get(s["id"], 0))
+            pool = pool[:max(1, len(pool) // 3)]
+        # Genre first, then an era in which that genre exists.
+        era = deal(credits.setdefault("era %s %s" % (region, genre), {}),
+                   self.era_weights(genre, pool))
+        pool = [s for s in pool if s["era"] == era]
+        # Prefer other artists than lately, then fame.
+        recent = {SONGS[i]["artist"] for i in self.state["used"][-25:] if i in SONGS}
+        fresh = [s for s in pool if s["artist"] not in recent] or pool
+        lean = {"easy": lambda f: f * f, "normal": lambda f: 0.2 + f,
+                "hard": lambda f: 1.0}[self.set["level"]]
+        song = RNG.choices(fresh, [lean(s["fame"]) for s in fresh])[0]
+        self.state["used"].append(song["id"])
+        return song
+
+
+# ---------- checking typed answers ----------
+
+LETTERS = str.maketrans({"ø": "o", "æ": "ae", "ß": "ss", "ł": "l", "đ": "d", "ð": "d",
+                         "þ": "th", "$": "s", "&": " and ", "+": " and "})
+FEATURING = re.compile(r"[\s(\[]+(feat|ft|featuring)\b.*$", re.I)
+
+
+def answer_words(text):
+    """Words without capitals, accents, punctuation, featured artists or a first "the"."""
+    text = FEATURING.sub("", (text or "").replace("‐", "-")).casefold().translate(LETTERS)
+    text = "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
+    found = re.findall(r"[^\W_]+", re.sub(r"['’`´.]", "", text))
+    return found[1:] if len(found) > 1 and found[0] == "the" else found
+
+
+def typos(a, b, limit):
+    """Wrong, missing, extra or swapped letters between a and b, up to limit + 1."""
+    if abs(len(a) - len(b)) > limit:
+        return limit + 1
+    before, row = None, list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        now = [i]
+        for j, y in enumerate(b, 1):
+            cost = min(row[j] + 1, now[j - 1] + 1, row[j - 1] + (x != y))
+            if before and j > 1 and x == b[j - 2] and a[i - 2] == y:
+                cost = min(cost, before[j - 2] + 1)
+            now.append(cost)
+        before, row = row, now
+    return min(row[-1], limit + 1)
+
+
+def slack(length):
+    """How many typos a name of this many letters may have."""
+    return 0 if length < 4 else 1 if length < 8 else 2 if length < 13 else 3
+
+
+def distance(a, b):
+    """Typos if they are few enough, otherwise None. Numbers must be right."""
+    if re.sub(r"\D", "", a) != re.sub(r"\D", "", b):
+        return None
+    limit = slack(min(len(a), len(b)))
+    d = typos(a, b, limit)
+    return d if d <= limit else None
+
+
+def runs(name):
+    """Every row of neighbouring words, joined: "new york city" -> "newyork"..."""
+    return ["".join(name[i:j]) for i in range(len(name)) for j in range(i + 1, len(name) + 1)]
+
+
+def best_run(answer, name):
+    found = [d for d in (distance(answer, r) for r in runs(name)) if d is not None]
+    return min(found) if found else None
+
+
+def artist_words(name):
+    found = answer_words(name)
+    return found[:-1] if len(found) > 1 and found[-1] in ("i", "ii") else found  # Strauss II
+
+
+def right_artist(answer, artist, lenient):
+    a, name = artist_words(answer), artist_words(artist)
+    typed, full = "".join(a), "".join(name)
+    if not typed or typed == full:
+        return bool(typed)
+    if not lenient or typed in ARTISTS:  # in ARTISTS: that is somebody else's name
+        return False
+    if distance(typed, full) is not None or sorted(a) == sorted(name):
+        return True
+    if len(full) >= 4 and full in runs(a):  # "Mark Ronson and Bruno Mars"
+        return True
+    # A part, like "Springsteen", counts if it fits only this artist in the song list.
+    if len(typed) < 4:
+        return False
+    mine = best_run(typed, name)
+    if mine is None:
+        return False
+    for other, theirs in ARTISTS.items():
+        if other != full:
+            d = best_run(typed, theirs)
+            if d is not None and d <= mine:
+                return False
+    return True
+
+
+def any_artist(answer, song, lenient):
+    return any(right_artist(answer, n, lenient) for n in [song["artist"]] + song["also_artists"])
+
+
+def any_title(answer, song, lenient):
+    return any(right_title(answer, n, lenient) for n in [song["title"]] + song["also_titles"])
+
+
+def other_artists(song, name, credit):
+    """Featured and joint artists, from how Music labels the song."""
+    found = []
+    for text in (name, credit):
+        match = re.search(r"[\s(\[](?:feat|ft|featuring)\b\.?\s*([^)\]]+)", text, re.I)
+        if match:
+            found += re.split(r"\s*(?:,|&|\band\b)\s*", match[1])
+    lead = FEATURING.sub("", credit)
+    if song["genre"] == FILM:
+        return []  # the orchestra isn't the composer
+    if song["genre"] != "classical" and answer_words(lead) != answer_words(song["artist"]):
+        found += re.split(r"\s*(?:,|&)\s*", lead)  # "Mark Ronson & Bruno Mars"
+    own = answer_words(song["artist"])
+    return [n for n in dict.fromkeys(x.strip() for x in found) if n and answer_words(n) != own]
+
+
+def title_forms(title):
+    """Ways to say the whole title: with or without brackets and "Part 2"."""
+    bare = re.sub(r"\s*[(\[].*?[)\]]\s*", " ", title).strip() or title
+    forms = [title, bare, re.sub(r",?\s+(part|pt\.?)\s+\w+$", "", bare, flags=re.I)]
+    if ": " in bare:
+        forms.append(bare.split(": ")[-1])  # the movement or aria
+    return forms
+
+
+def right_title(answer, title, lenient):
+    a = answer_words(answer)
+    typed = "".join(a)
+    if not typed:
+        return False
+    whole = [answer_words(f) for f in title_forms(title)]
+    if typed in ["".join(w) for w in whole]:
+        return True
+    if not lenient or typed in TITLES:
+        return False
+    if ": " in title:
+        whole.append(answer_words(title.split(": ")[0]))  # "The Four Seasons"
+    whole += [answer_words(n) for n in re.findall(r'"([^"]+)"', title)]  # "Moonlight"
+    for w in whole:
+        full = "".join(w)
+        if distance(typed, full) is not None or (len(full) >= 4 and full in runs(a)):
+            return True
+        # Neighbouring words that make up at least half of the title.
+        if len(typed) >= 4 and any(len(r) * 2 >= len(full) and distance(typed, r) is not None
+                                   for r in runs(w)):
+            return True
+    return False
+
+
+# ---------- the game ----------
+
+class Oops(Exception):
+    pass
+
+
+def clean_settings(raw):
+    def number(v, low, high):
+        return max(low, min(high, int(v)))
+    names = [str(n).strip()[:18] for n in raw["teams"] if str(n).strip()][:8]
+    if not names:
+        raise Oops("Add at least one player or team.")
+    if len({n.casefold() for n in names}) < len(names):
+        raise Oops("Two teams have the same name.")
+    def choice(key, allowed, default):
+        return raw.get(key) if raw.get(key) in allowed else default
+    s = {"teams": names, "goal": number(raw["goal"], 2, 20),
+         "history": choice("history", ("players", "all"), "never"),
+         "game": choice("game", ("lightning", "points"), "classic"),
+         "order": choice("order", ("random", "listed"), "start"),  # start: a random first player
+         "equal": raw.get("equal") is not False,      # every round is played to its end
+         "everyone": raw.get("everyone") is True,     # others may name the song too
+         "naming": choice("naming", ("strict", "aloud"), "lenient"),
+         "turn": choice("turn", (0, 15, 30, 45, 60, 90, 120, 180), 120),   # seconds, 0 = full song
+         "steal": choice("steal", (0, 10, 15, 20, 30), 15),          # seconds, 0 = no limit
+         "tokens": choice("tokens", (0, 1), 2), "cards": choice("cards", (0,), 1),  # at the start
+         "earn": choice("earn", ("names",), "all"),  # names: also when the place was wrong
+         "finnish": number(raw["finnish"], 0, 100), "sound": bool(raw["sound"]),
+         "level": raw["level"] if raw["level"] in ("easy", "normal", "hard") else "normal",
+         "start": "middle" if raw.get("start") == "middle" else "beginning",
+         "screens": 1 if raw.get("screens") == 1 else 2,
+         "genres": {g: number(raw["genres"].get(g, 0), 0, 100) for g in GENRES},
+         "eras": {e[0]: number(raw["eras"].get(e[0], 0), 0, 100) for e in ERAS}}
+    s["kids"] = raw.get("kids") is True
+    s["film"] = raw.get("film") is True and not s["kids"]
+    if s["film"]:
+        s.update(finnish=0, level="normal", genres=dict.fromkeys(GENRES, 0) | {FILM: 10},
+                 eras={e[0]: 10 for e in ERAS})
+    if s["game"] == "points" and s["naming"] == "aloud":
+        s["naming"] = "lenient"  # everyone answers at the same time
+    if s["kids"]:  # always a short game, with nothing but children's songs
+        s.update(game="lightning", goal=3 if s["goal"] <= 3 else 5, finnish=100, level="normal",
+                 genres=dict.fromkeys(GENRES, 0) | {KIDS: 10},
+                 eras={e[0]: e[3] for e in ERAS})
+    if not any(s["genres"].values()) or not any(s["eras"].values()):
+        raise Oops("Leave at least one genre and one era above zero.")
+    return s
+
+
+def card(song):
+    """What a game keeps of a song."""
+    return {k: copy.copy(song[k]) for k in
+            ("id", "artist", "title", "year", "genre", "also_artists", "also_titles", "track",
+             "anime")
+            if k in song}
+
+
+def fits(cards, gap, year):
+    return ((gap == 0 or cards[gap - 1]["year"] <= year)
+            and (gap == len(cards) or year <= cards[gap]["year"]))
+
+
+def add_card(team, song):
+    team["cards"].append(song)
+    team["cards"].sort(key=lambda c: c["year"])
+
+
+def blank_team(name, tokens=0):
+    return {"name": name, "cards": [], "missed": [], "tokens": tokens, "half": 0, "points": 0,
+            "stats": {"turns": 0, "placed": 0, "named": 0, "stolen": 0, "knew": 0}}
+
+
+def open_game(data):
+    """A saved game, or a copy to try a move on."""
+    return (PointsGame if data["settings"].get("game") == "points" else Game)(data)
+
+
+class Game:
+    """One turn: guess (the team at turn), steal (the others), revealed."""
+    SECRET = {"picker", "before", "before_rest", "before_places", "deadline", "queued", "mix"}
+    UNDO = ("places", "lap", "tied", "songs")  # besides the teams, for a song that was no good
+
+    def __init__(self, data):
+        self.d = data
+        if "places" not in data:  # teams that have finished, the winner first
+            data["places"] = [data["result"]["winner"]] if data.get("phase") == "won" else []
+        if "lap" not in data:     # saved by an older version
+            n = len(data["teams"])
+            data.update(lap=[], tied=[], songs=0, first=(data["turn"] + 1) % n)
+
+    @staticmethod
+    def new(raw):
+        settings = clean_settings(raw)
+        names = list(settings["teams"])
+        if settings["order"] == "random":
+            RNG.shuffle(names)
+        first = RNG.randrange(len(names)) if settings["order"] == "start" else 0
+        game = open_game({
+            "settings": settings, "picker": {"credits": {}, "used": []}, "places": [], "tied": [],
+            "began": int(time.time()), "songs": 0, "mix": Picker(settings).mix(),
+            "teams": [blank_team(n, settings["tokens"]) for n in names],
+            "first": first, "turn": first, "lap": []})
+        log("NEW GAME", ", ".join(names), settings["game"], settings["goal"], SOURCE)
+        game.begin()
+        return game
+
+    def begin(self):
+        self.d["lap"] = self.round_order()[1:]
+        for team in self.d["teams"] * self.d["settings"]["cards"]:
+            add_card(team, self.use(self.draw()))
+        self.next_song()
+
+    @property
+    def active(self):
+        return self.d["teams"][self.d["turn"]]
+
+    @property
+    def remaining(self):
+        return [i for i in range(len(self.d["teams"])) if i not in self.d["places"]]
+
+    def round_order(self):
+        """Those still playing, from the player who started the game."""
+        n = len(self.d["teams"])
+        return sorted(self.remaining, key=lambda i: (i - self.d["first"]) % n)
+
+    def can_go_on(self):
+        return self.d["phase"] == "won" and len(self.remaining) > 1
+
+    def draw(self):
+        """Choose a song. It counts as used only when it is played, see use()."""
+        song = Picker(self.d["settings"], self.d["picker"]).pick()
+        if not song:
+            raise Oops("No songs left for these settings. Add songs or loosen the settings.")
+        return card(song)
+
+    def use(self, song):
+        HISTORY[song["id"]] = time.time()  # from now on it counts as used, whatever happens
+        write_json(HISTORY_FILE, HISTORY)
+        HEARD[song["id"]] = sorted(set(HEARD.get(song["id"], []))
+                                   | {t["name"].casefold() for t in self.d["teams"]})
+        write_json(HEARD_FILE, HEARD)
+        log("song", song["id"], song["year"], song["genre"])
+        return song
+
+    def freeze(self, r):
+        """A break: the clock and the music stop until someone continues."""
+        if self.d.get("paused"):
+            return
+        end = self.d["deadline"]
+        self.d["paused"] = {"left": end and max(3, end - time.time()),
+                            "music": PLAYER.state in ("playing", "searching")}
+        self.d["deadline"] = None
+        PLAYER.order("pause")
+
+    def unfreeze(self, r):
+        was, self.d["paused"] = self.d.get("paused"), None
+        if not was:
+            return
+        if was["left"]:
+            self.d["deadline"] = time.time() + was["left"]
+        elif (self.d["phase"] == "guess" and self.d["settings"]["sound"]
+                and PLAYER.loaded == self.d["song"]["id"]):
+            self.start_clock(self.d.get("seconds") or 180)  # it was found during the break
+        if was["music"]:
+            PLAYER.order("resume")
+
+    def next_song(self):
+        self.d["round"] = self.d.get("round", 0) + 1
+        song = self.d.pop("queued", None) or self.draw()  # queued: found during the last answer
+        self.d.update(song=self.use(song), phase="guess", guesses={}, others=[], steals=[],
+                      passed=[], result=None,
+                      gap=None if self.active["cards"] else 0, naming=None,
+                      bonus=False, before=None, deadline=None, paused=None)
+        if not self.d["settings"]["sound"]:  # with sound, the clock starts with the song
+            self.start_clock(60)
+
+    def start_clock(self, song_seconds):
+        seconds = self.d["settings"]["turn"] or song_seconds
+        self.d["deadline"] = time.time() + seconds * SPEED
+
+    def need(self, *phases):
+        if self.d.get("paused"):
+            raise Oops("The game is paused.")
+        if self.d["phase"] not in phases:
+            raise Oops("That isn't possible right now.")
+
+    # What the players can do:
+
+    def place(self, r):
+        gap, who = int(r["gap"]), r.get("team")
+        if not 0 <= gap <= len(self.active["cards"]):
+            raise Oops("No such place.")
+        if who is None:
+            self.need("guess")
+            self.d["gap"] = gap
+            return
+        self.need("steal")
+        who = int(who)
+        if who not in self.thieves():
+            raise Oops("This team can't steal now.")
+        others = [s for s in self.d["steals"] if s["team"] != who]
+        if gap == self.d["gap"] or gap in [s["gap"] for s in others]:
+            raise Oops("That place is taken. Pick another.")
+        self.d["steals"] = others + [{"team": who, "gap": gap}]
+        self.d["passed"] = [i for i in self.d["passed"] if i != who]
+        self.all_answered()
+
+    def thieves(self):
+        """Others who still play and have a token, if there is a tile to steal around."""
+        if not self.active["cards"]:
+            return []
+        return [i for i in self.d["tied"] or self.remaining
+                if i != self.d["turn"] and self.d["teams"][i]["tokens"] > 0]
+
+    def all_answered(self):
+        done = {s["team"] for s in self.d["steals"]} | set(self.d["passed"])
+        free = len(self.active["cards"]) + 1 - len({s["gap"] for s in self.d["steals"]})
+        if self.d["gap"] is not None:
+            free -= 1
+        if set(self.thieves()) <= done or not free:
+            self.reveal({})
+
+    def unsteal(self, r):
+        self.need("steal")
+        self.d["steals"] = [s for s in self.d["steals"] if s["team"] != int(r["team"])]
+
+    def no_steal(self, r):
+        self.need("steal")
+        who = int(r["team"])
+        self.unsteal(r)
+        self.d["passed"] = sorted(set(self.d["passed"]) | {who})
+        self.all_answered()
+
+    def name(self, r):
+        """Keep what a team has typed; it is checked at the reveal."""
+        typed = {k: str(r.get(k) or "").strip()[:80] for k in ("artist", "title")}
+        who = r.get("team")
+        if who is None or int(who) == self.d["turn"]:
+            self.need("guess")
+            self.d["naming"] = typed
+            return
+        self.need("guess", "steal")
+        if not self.d["settings"].get("everyone") or not 0 <= int(who) < len(self.d["teams"]):
+            raise Oops("Only the player whose turn it is can name this song.")
+        self.d["guesses"][str(int(who))] = typed
+
+    def lock(self, r, time_up=False):
+        """The team at turn is done. Nothing can be changed after this."""
+        self.need("guess")
+        if "artist" in r:
+            self.name(r)
+        if self.d["gap"] is None and not time_up:
+            raise Oops("Choose a place first.")
+        self.d["phase"], self.d["deadline"] = "steal", None
+        if self.d["settings"]["steal"]:
+            self.d["deadline"] = time.time() + self.d["settings"]["steal"] * SPEED
+        self.all_answered()
+
+    def checked(self, typed):
+        """The typed artist and title, marked right or wrong. None if nothing was typed."""
+        song, settings = self.d["song"], self.d["settings"]
+        if (settings["naming"] == "aloud" or not settings["sound"]
+                or not typed or not (typed["artist"] or typed["title"])):
+            return None
+        lenient = settings["naming"] == "lenient"
+        return dict(typed, artist_ok=any_artist(typed["artist"], song, lenient),
+                    title_ok=any_title(typed["title"], song, lenient))
+
+    def check_others(self):
+        """Those who weren't at turn: half a token for both the artist and the song."""
+        self.d["others"] = []
+        for i, typed in sorted(self.d.get("guesses", {}).items()):
+            found = self.checked(typed)
+            if found:
+                self.d["others"].append(dict(found, team=int(i)))
+                if found["artist_ok"] and found["title_ok"]:
+                    team = self.d["teams"][int(i)]
+                    team["stats"]["knew"] = team["stats"].get("knew", 0) + 1
+                    if team["tokens"] < MAX_TOKENS:
+                        team["half"] = team.get("half", 0) + 1
+                        if team["half"] == 2:
+                            team["tokens"], team["half"] = team["tokens"] + 1, 0
+
+    def reveal(self, r):
+        self.need("steal")
+        self.d["naming"] = self.checked(self.d["naming"])
+        d, song, cards, winner = self.d, self.d["song"], list(self.active["cards"]), None
+        self.remember()
+        for s in d["steals"]:
+            d["teams"][s["team"]]["tokens"] -= 1
+        if d["gap"] is not None and fits(cards, d["gap"], song["year"]):
+            winner = d["turn"]
+        else:
+            winner = next((s["team"] for s in d["steals"] if fits(cards, s["gap"], song["year"])),
+                          None)
+        if winner is not None:
+            d["teams"][winner]["stats"]["placed" if winner == d["turn"] else "stolen"] += 1
+        self.settle(winner)
+
+    def remember(self):
+        """So that a bad song can be undone."""
+        self.d["before"] = copy.deepcopy(self.d["teams"])
+        self.d["before_rest"] = {k: copy.deepcopy(self.d[k]) for k in self.UNDO}
+
+    def buy(self, r):
+        """The classic trade: 3 tokens for a tile, without guessing. It uses the turn."""
+        self.need("guess")
+        if self.active["tokens"] < 3:
+            raise Oops("A tile costs 3 tokens.")
+        self.remember()
+        self.active["tokens"] -= 3
+        cards, year = self.active["cards"], self.d["song"]["year"]
+        self.d.update(naming=None, gap=next(i for i in range(len(cards) + 1)
+                                            if fits(cards, i, year)))
+        self.settle(self.d["turn"], bought=True)
+
+    def settle(self, winner, bought=False):
+        """Show the answer: this team, if any, gets the tile."""
+        d, song = self.d, self.d["song"]
+        d["songs"] = d.get("songs", 0) + 1
+        self.check_others()
+        if winner is not None:
+            add_card(d["teams"][winner], song)
+        self.active["stats"]["turns"] += 1
+        if winner != d["turn"]:
+            self.active.setdefault("missed", []).append(
+                dict({k: song[k] for k in ("artist", "title", "year")},
+                     stolen=None if winner is None else d["teams"][winner]["name"]))
+        d["result"] = {"winner": winner, "right": winner == d["turn"], "bought": bought}
+        d["bonus"] = bool(self.may_earn() and d["naming"]
+                          and d["naming"]["artist_ok"] and d["naming"]["title_ok"])
+        d["phase"], d["deadline"] = "revealed", None
+        before = len(d["places"])
+        d["no_turn"] = []  # left out of this round: they can't reach the goal any more
+        if d["settings"].get("equal"):
+            self.drop_hopeless()
+            if not d["lap"]:
+                self.judge()
+        elif winner is not None and len(d["teams"][winner]["cards"]) >= d["settings"]["goal"]:
+            self.finish(winner)
+        d["finished"] = d["places"][before:]  # by this song
+        if d["places"] and len(self.remaining) == 1:  # nobody left to play against
+            d["places"] += self.remaining
+            d["tied"] = []
+        if d["places"] and (not before or not self.remaining):
+            d["phase"] = "won"
+        log("reveal", song["id"], "winner:", "-" if winner is None else d["teams"][winner]["name"])
+
+    def finish(self, who):
+        self.d["places"].append(who)
+        self.d["lap"] = [i for i in self.d["lap"] if i != who]
+
+    def drop_hopeless(self):
+        """Once somebody has enough tiles, the rest of the round is played only by those
+        who can still get there: a tile on their own turn, and a steal on each turn before."""
+        d, goal = self.d, self.d["settings"]["goal"]
+        if not any(len(d["teams"][i]["cards"]) >= goal for i in self.remaining):
+            return
+        keep = []
+        for i in d["lap"]:
+            if len(d["teams"][i]["cards"]) + len(keep) + 1 >= goal:
+                keep.append(i)
+            else:
+                d["no_turn"].append(i)
+                log("no turn", d["teams"][i]["name"], "can't reach %d tiles" % goal)
+        d["lap"] = keep
+
+    def judge(self):
+        """Everyone has had the same number of turns. Has somebody finished?
+
+        The most tiles win. If several have as many, only they play another round.
+        """
+        d = self.d
+        d["tied"] = []
+        while self.remaining:
+            tiles = {i: len(d["teams"][i]["cards"]) for i in self.remaining}
+            most = max(tiles.values())
+            best = [i for i in self.remaining if tiles[i] == most]
+            if most < d["settings"]["goal"]:
+                break
+            if len(best) > 1:
+                d["tied"] = best
+                break
+            self.finish(best[0])
+
+    def may_earn(self):
+        """A token takes the artist and the song and, unless set otherwise, the place too."""
+        result = self.d["result"]
+        return not result["bought"] and (
+            result["right"] or self.d["settings"].get("earn") == "names")
+
+    def bonus(self, r):
+        """The players overrule the answer check."""
+        self.need("revealed", "won")
+        if not self.may_earn():
+            raise Oops("A token needs the right place too.")
+        self.d["bonus"] = not self.d["bonus"]
+
+    def pay_bonus(self):
+        if self.d["bonus"]:
+            self.active["tokens"] = min(MAX_TOKENS, self.active["tokens"] + 1)
+            self.active["stats"]["named"] += 1
+            self.d["bonus"] = False
+
+    def next(self, r):
+        self.need("revealed")
+        self.pay_bonus()
+        if not self.d["lap"]:  # a new round
+            self.d["lap"] = [i for i in self.round_order()
+                             if not self.d["tied"] or i in self.d["tied"]]
+        self.d["turn"] = self.d["lap"].pop(0)
+        self.next_song()
+
+    def go_on(self, r):
+        """There is a winner; the others play on for the next places."""
+        self.need("won")
+        if not self.can_go_on():
+            raise Oops("There is nobody left to play on.")
+        self.d["phase"] = "revealed"
+        self.next(r)
+
+    def skip(self, r):
+        self.need("guess")
+        if self.active["tokens"] < 1:
+            raise Oops("Skipping costs a token, and there are none left.")
+        self.next_song()
+        self.active["tokens"] -= 1
+
+    def swap(self, r):
+        """Free replacement, for songs that don't play."""
+        self.need("guess")
+        self.next_song()
+
+    def bad(self, r):
+        """Throw the song out for good, undo this round and draw another."""
+        self.need("revealed", "won")
+        BAD[self.d["song"]["id"]] = str(r.get("reason") or "reported")[:40]
+        write_json(BAD_FILE, BAD)
+        self.d["teams"] = self.d["before"]
+        self.d.update(self.d.get("before_rest") or {"places": []})
+        self.next_song()
+
+    ACTIONS = {"freeze", "unfreeze", "place", "name", "lock", "unsteal", "no_steal", "reveal",
+               "bonus", "next", "skip", "swap", "bad", "buy", "go_on"}
+    NEW_SONG = {"new", "rematch", "next", "skip", "swap", "bad", "go_on"}  # these start a song
+
+    def result(self):
+        """This game for the leaderboard."""
+        final = open_game(copy.deepcopy(self.d))
+        final.pay_bonus()
+        d, s = final.d, final.d["settings"]
+        places = final.standings()
+        return {"began": int(d.get("began") or 0), "time": int(time.time()), "game": s["game"],
+                "goal": s["goal"], "kids": s.get("kids", False), "film": s.get("film", False),
+                "songs": d.get("songs", 0), "mix": d.get("mix"),
+                "winner": " & ".join(d["teams"][i]["name"] for i, n in places.items() if n == 1),
+                "players": [dict(t["stats"], name=t["name"], tiles=len(t["cards"]),
+                                 points=t.get("points", 0), place=places.get(i))
+                            for i, t in enumerate(d["teams"])]}
+
+    def standings(self):
+        """{team: place} of those who have one."""
+        return {i: n for n, i in enumerate(self.d["places"], 1)}
+
+    def on_stage(self):
+        """Whose turn it is, for the cover on a single screen."""
+        name = self.active["name"]
+        return name + ("' turn" if name.endswith("s") else "'s turn")
+
+    def view(self):
+        d = {k: v for k, v in self.d.items() if k not in self.SECRET}
+        d["standings"] = self.standings()
+        d["can_go_on"] = self.can_go_on()
+        if d["phase"] in ("guess", "steal"):
+            d["naming"] = None  # what they typed is theirs until the reveal
+            d["guesses"] = {}
+            # Keep the song secret, even from a curious browser console.
+            d["song"] = None if d["settings"]["sound"] else dict(d["song"], year=None)
+        else:
+            d["fact"] = FACTS.get(d["song"]["id"])
+        d["thieves"] = self.thieves() if d["phase"] == "steal" else []
+        d["paused"] = bool(d.get("paused"))
+        if self.d.get("paused") and self.d["paused"]["left"]:
+            d["left"] = self.d["paused"]["left"]
+        elif self.d["deadline"]:
+            d["left"] = max(0, self.d["deadline"] - time.time())
+        return d
+
+
+class PointsGame(Game):
+    """Pistemoodi: everyone places every song on one shared timeline, for points."""
+    UNDO = ("places", "line", "songs")
+    ACTIONS = {"freeze", "unfreeze", "place", "name", "lock", "unlock", "reveal", "next", "swap",
+               "bad"}
+    PLACE, NEAR, NAME = 3, 1, 1  # points for the right place, one place off, artist or song
+
+    @property
+    def active(self):
+        """The shared timeline stands in for the team at turn."""
+        return {"name": "Everyone", "cards": self.d["line"], "tokens": 0}
+
+    def begin(self):
+        self.d.update(line=[], turn=None, number=1)
+        add_card({"cards": self.d["line"]}, self.use(self.draw()))  # something to compare with
+        self.next_song()
+
+    def next_song(self):
+        super().next_song()
+        self.d["answers"] = [{"gap": None, "artist": "", "title": "", "locked": False}
+                             for _ in self.d["teams"]]
+
+    def answer(self, r):
+        self.need("guess")
+        who = int(r["team"])
+        if not 0 <= who < len(self.d["teams"]):
+            raise Oops("No such player.")
+        return self.d["answers"][who]
+
+    def open_answer(self, r):
+        a = self.answer(r)
+        if a["locked"]:
+            raise Oops("Your answer is locked.")
+        return a
+
+    def place(self, r):
+        a, gap = self.open_answer(r), int(r["gap"])
+        if not 0 <= gap <= len(self.d["line"]):
+            raise Oops("No such place.")
+        a["gap"] = gap
+
+    def name(self, r):
+        self.open_answer(r).update({k: str(r.get(k) or "").strip()[:80]
+                                    for k in ("artist", "title")})
+
+    def lock(self, r, time_up=False):
+        if time_up:
+            return self.reveal(r)
+        a = self.open_answer(r)
+        if "artist" in r:
+            self.name(r)
+        if a["gap"] is None:
+            raise Oops("Choose a place first.")
+        a["locked"] = True
+        if all(x["locked"] for x in self.d["answers"]):
+            self.reveal({})
+
+    def unlock(self, r):
+        """Change an answer while others are still thinking."""
+        self.answer(r)["locked"] = False
+
+    def reveal(self, r):
+        self.need("guess")
+        self.remember()
+        d, line, year = self.d, self.d["line"], self.d["song"]["year"]
+        right = [g for g in range(len(line) + 1) if fits(line, g, year)]
+        d["scores"], d["songs"] = [], d["songs"] + 1
+        for team, a in zip(d["teams"], d["answers"]):
+            named = self.checked(a) or {"artist_ok": False, "title_ok": False}
+            off = None if a["gap"] is None else min(abs(a["gap"] - g) for g in right)
+            score = {"gap": a["gap"], "artist": a["artist"], "title": a["title"],
+                     "place": {0: self.PLACE, 1: self.NEAR}.get(off, 0),
+                     "artist_ok": named["artist_ok"], "title_ok": named["title_ok"]}
+            score["points"] = score["place"] + self.NAME * (score["artist_ok"] + score["title_ok"])
+            d["scores"].append(score)
+            team["points"] += score["points"]
+            team["stats"]["turns"] += 1
+            team["stats"]["placed"] += off == 0
+            team["stats"]["named"] += score["artist_ok"] and score["title_ok"]
+        add_card({"cards": line}, d["song"])
+        d.update(phase="revealed", deadline=None,
+                 result={"winner": None, "right": False, "bought": False})
+        if d["number"] >= d["settings"]["goal"]:
+            d["phase"] = "won"
+            d["places"] = sorted(range(len(d["teams"])), key=lambda i: -d["teams"][i]["points"])
+        log("reveal", d["song"]["id"], "points:", " ".join(str(x["points"]) for x in d["scores"]))
+
+    def next(self, r):
+        self.need("revealed")
+        self.d["number"] += 1
+        self.next_song()
+
+    def pay_bonus(self):
+        pass
+
+    def thieves(self):
+        return []
+
+    def can_go_on(self):
+        return False
+
+    def standings(self):
+        """Players with as many points share a place."""
+        points = [t["points"] for t in self.d["teams"]]
+        return {i: 1 + sum(p > points[i] for p in points) for i in self.d["places"]}
+
+    def on_stage(self):
+        return "Song %d of %d" % (self.d["number"], self.d["settings"]["goal"])
+
+    def view(self):
+        d = super().view()
+        d["locked"] = [a["locked"] for a in self.d["answers"]]
+        d["answers"] = None  # the others can look only after the reveal
+        return d
+
+
+# ---------- the clock, reports, results and the log ----------
+
+def log(*what):
+    try:
+        with open(LOG_FILE, "a", encoding="utf-8") as f:
+            f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + " | ".join(str(w) for w in what) + "\n")
+    except OSError:
+        pass
+
+
+def song_started(song_id, seconds, name="", credit=""):
+    """The song can be heard now, so the turn begins."""
+    with LOCK:
+        if not GAME or GAME.d["song"]["id"] != song_id:
+            return
+        song = GAME.d["song"]
+        for n in other_artists(song, name, credit):
+            if n not in song["also_artists"]:
+                song["also_artists"].append(n)
+        GAME.d["seconds"] = max(20, seconds)
+        song["wait"] = round(time.time() - PLAYER.asked, 1)
+        if GAME.d.get("paused"):
+            PLAYER.order("pause")
+        elif GAME.d["phase"] == "guess" and GAME.d["deadline"] is None:
+            GAME.start_clock(max(20, seconds))
+        write_json(SAVE_FILE, GAME.d)
+        changed()
+
+
+def clock():
+    while True:
+        time.sleep(0.2)
+        check_time()
+
+
+def check_time():
+    """End the turn, or the stealing, when the time is up."""
+    global GAME
+    with LOCK:
+        d = GAME.d if GAME else None
+        # A moment's grace, so that a phone can send the last letters typed.
+        if not d or not d["deadline"] or time.time() < d["deadline"] + 0.8 * min(1, SPEED * 5):
+            return
+        trial = open_game(copy.deepcopy(d))
+        if d["phase"] == "guess":
+            trial.lock({}, time_up=True)
+        elif d["phase"] == "steal":
+            trial.reveal({})
+        GAME = trial
+        queue_next()
+        write_json(SAVE_FILE, GAME.d)
+        changed()
+
+
+KINDS = {"year": "wrong year", "artist": "another artist should be accepted",
+         "title": "another title should be accepted", "recording": "wrong song or version played",
+         "unknown": "nobody knows it", "other": "other"}
+ABOUT = ("Problems reported by players of Songster. To fix them, write corrections.json in the "
+         "same folder: {song id: {\"year\": 1984, \"genre\": \"pop\", \"artists\": [\"other accepted "
+         "artist\"], \"titles\": [\"other accepted title\"], \"remove\": true}}, with only the keys "
+         "that change. Check reported years against a reliable source first. A song listed in "
+         "bad_songs.json stays out until it is deleted from there.")
+
+
+def report(r):
+    song = SONGS[r["id"]]
+    kind = r["kind"] if r["kind"] in KINDS else "other"
+    saved = read_json(REPORTS_FILE, None) or {"about": ABOUT, "reports": []}
+    entry = {"time": time.strftime("%Y-%m-%d %H:%M"), "problem": KINDS[kind],
+             "details": str(r.get("text") or "").strip()[:300], "by": str(r.get("by") or "")[:30],
+             "song": {k: song[k] for k in ("id", "artist", "title", "year", "genre", "region")},
+             "fixed": False}
+    if GAME and GAME.d["song"]["id"] == song["id"]:
+        entry["typed"] = GAME.d["naming"] or GAME.d.get("scores")
+        entry["also_accepted"] = GAME.d["song"]["also_artists"]
+    if PLAYER.clicker and PLAYER.loaded == song["id"]:
+        entry["music_app_label"] = " / ".join(PLAYER.clicker.label)
+    saved["reports"].append(entry)
+    write_json(REPORTS_FILE, saved)
+
+
+ADDED = {"message": "", "busy": False}
+
+
+def add_artist(name, genre, title):
+    """Look up an artist like build_songs.py does, and add their best-known songs."""
+    ADDED.update(message="Looking up %s. This can take a minute..." % name, busy=True)
+    changed()
+    try:
+        message = find_songs(name, genre, title)
+    except (Exception, SystemExit) as e:  # whatever happens, it must be possible to try again
+        message = "Couldn't look up %s: %s" % (name, e)
+    ADDED.update(message=message, busy=False)
+    changed()
+
+
+def find_songs(name, genre, title):
+    try:
+        import build_songs as index
+    except ImportError:
+        return "build_songs.py must be in the same folder as Songster."
+    index.save_cache = lambda: None  # leave the indexer's own files alone
+    ask, until = getattr(index, "_ask", index.raw_request), time.time() + 180
+    index._ask = ask
+
+    def ask_in_time(url, body):
+        if time.time() > until:
+            raise RuntimeError("the music database is too busy, try again later.")
+        return ask(url, body)
+    index.raw_request = ask_in_time
+    artist = index.find_artist(name, False)
+    if not artist:
+        return "MusicBrainz doesn't know %s. Check the spelling." % name
+    rows = [[title, 0]] if title else index.top_songs(artist)[:12]
+    years = index.first_years(artist, [t for t, _ in rows]) if rows else []
+    if genre == "iskelmä" and artist["country"] != "FI":
+        genre = "pop"
+    found = [{"artist": name, "title": t, "year": y, "genre": genre,
+              "country": artist["country"], "listeners": n}
+             for (t, n), y in zip(rows, years) if y]
+    with LOCK:
+        have = {(short_name(s["artist"]), title_key(s["title"])) for s in SONGS.values()}
+        new = [s for s in found if (short_name(name), title_key(s["title"])) not in have]
+        write_json(EXTRA_FILE, read_json(EXTRA_FILE, []) + new)
+        for s in new:
+            s = dict(s, id=s["artist"] + " - " + s["title"], era=era_of(s["year"]), fame=0.8,
+                     region=region_of(s), kids=genre == KIDS, also_artists=[], also_titles=[])
+            SONGS[s["id"]] = s
+            TITLES.update("".join(answer_words(f)) for f in title_forms(s["title"])[:2])
+        ARTISTS["".join(artist_words(name))] = artist_words(name)
+    log("added", name, genre, len(new))
+    if not new:
+        return "No new songs found for %s." % name + (" The list already has them." if found else "")
+    return "Added %d song%s by %s: %s" % (len(new), "s" * (len(new) > 1), name, ", ".join(
+        "%s (%d)" % (s["title"], s["year"]) for s in new))
+
+
+def is_winner(p, g):
+    return p.get("place") == 1 or p["name"] == g["winner"]
+
+
+def board_name(name):
+    """The name that a player is counted under: a merged name goes where it was merged."""
+    merged, seen = {k.casefold(): v for k, v in NAMES["merged"].items()}, set()
+    while name.casefold() in merged and name.casefold() not in seen:
+        seen.add(name.casefold())
+        name = merged[name.casefold()]
+    return name
+
+
+def hidden(name):
+    return board_name(name).casefold() in {n.casefold() for n in NAMES["hidden"]}
+
+
+def leaderboard():
+    """The players of all games, with merged names together and hidden ones left out.
+    The games themselves stay as they were played, so all of it can be undone."""
+    games = RESULTS + ([GAME.result()] if GAME and GAME.d["places"] else [])
+    counted = ("turns", "placed", "named", "stolen", "knew")
+    table, shown, stopped = {}, 0, 0
+    for g in games:
+        won = {}  # the names in this game, and whether they won it
+        for p in g["players"]:
+            if hidden(p["name"]):
+                continue
+            name = board_name(p["name"])
+            row = table.setdefault(name.casefold(), dict.fromkeys(
+                ("games", "wins", "stopped") + counted, 0))
+            row["name"] = name
+            if name.casefold() not in won:  # two aliases in one game count once
+                row["stopped" if g.get("stopped") else "games"] += 1
+            if is_winner(p, g) and not won.get(name.casefold()):
+                row["wins"] += 1
+            won[name.casefold()] = won.get(name.casefold()) or is_winner(p, g)
+            for k in counted:
+                row[k] += p.get(k, 0)
+        shown += bool(won)
+        stopped += bool(won) and bool(g.get("stopped"))
+    rows = sorted(table.values(), key=lambda x: (-x["wins"], -x["wins"] / max(1, x["games"]),
+                                                 -x["placed"] / max(1, x["turns"])))
+    return {"rows": rows, "games": shown, "stopped": stopped, "hidden": sorted(NAMES["hidden"], key=str.casefold),
+            "merged": sorted([[old, new] for old, new in NAMES["merged"].items()],
+                             key=lambda m: m[0].casefold())}
+
+
+def forget(name):
+    """Undo what was done to this name: it counts on its own again."""
+    NAMES["merged"] = {k: v for k, v in NAMES["merged"].items() if k.casefold() != name.casefold()}
+    NAMES["hidden"] = [n for n in NAMES["hidden"] if n.casefold() != name.casefold()]
+
+
+def spelled(name):
+    """The name as the games have it, for a name typed in another case."""
+    for g in RESULTS[::-1]:
+        for p in g["players"]:
+            if board_name(p["name"]).casefold() == name.casefold():
+                return board_name(p["name"])
+    return name
+
+
+def change_names(r):
+    """Merge two names of one player, rename one, hide one, or undo any of it."""
+    if "rename" in r:
+        old, new = str(r["rename"]).strip()[:40], " ".join(str(r["to"]).split())[:40]
+        if not old or not new or old == new:
+            raise Oops("Choose a name and type the new one.")
+        if new.casefold() != old.casefold():
+            if board_name(new).casefold() == old.casefold():
+                forget(new)  # an alias of this player becomes the name
+            new = spelled(board_name(new))
+        forget(old)
+        NAMES["merged"][old] = new
+    elif "merge" in r:
+        old, new = str(r["merge"]).strip()[:40], str(r["into"]).strip()[:40]
+        if not old or not new or old.casefold() == new.casefold():
+            raise Oops("Choose two different names.")
+        if board_name(new).casefold() == old.casefold():
+            raise Oops("%s is already merged into %s." % (new, old))
+        new = spelled(board_name(new))
+        forget(old)
+        NAMES["merged"][old] = new
+    elif "hide" in r:
+        name = spelled(board_name(str(r["hide"]).strip()[:40]))
+        if not name:
+            raise Oops("Choose a name.")
+        if not hidden(name):
+            NAMES["hidden"].append(name)
+    elif "restore" in r:
+        forget(str(r["restore"]))
+    else:
+        raise Oops("Not found")
+    write_json(NAMES_FILE, NAMES)
+
+
+def store_result():
+    """The game ends now, also when the others play on and stop halfway."""
+    leave(played_song(GAME) if GAME else None)
+    if GAME and (GAME.d["places"] or GAME.d.get("songs")):  # stopped early: kept, but marked
+        RESULTS.append(dict(GAME.result(), **{"stopped": True} if not GAME.d["places"] else {}))
+        write_json(RESULTS_FILE, RESULTS)
+    if GAME and GAME.d.get("songs"):
+        write_tables()
+
+
+# Every song that was played to its answer, and what became of it.
+
+def played_song(game):
+    """What to remember of the song on the screen. None before its answer."""
+    d = game.d
+    if d["phase"] not in ("revealed", "won") or not d.get("result"):
+        return None
+    song, result, names = d["song"], d["result"], [t["name"] for t in d["teams"]]
+    entry = {"game": d.get("began", 0), "time": int(time.time()), "round": d["round"],
+             "wait": song.get("wait"), "region": SONGS.get(song["id"], {}).get("region", ""),
+             "era": era_of(song["year"])}
+    entry.update({k: song[k] for k in ("id", "artist", "title", "year", "genre")})
+    if d["turn"] is None:
+        entry["points"] = {n: x["points"] for n, x in zip(names, d["scores"])}
+    else:
+        entry.update(player=names[d["turn"]], right=result["right"], bought=result["bought"],
+                     winner="" if result["winner"] is None else names[result["winner"]],
+                     named=d["bonus"], knew=[names[x["team"]] for x in d.get("others", [])
+                                             if x["artist_ok"] and x["title_ok"]])
+    return entry
+
+
+def leave(entry):
+    """The game goes on to something else: this song's story is over."""
+    if entry and (entry["game"], entry["round"]) not in {
+            (p["game"], p["round"]) for p in PLAYED[-3:]}:
+        PLAYED.append(entry)
+        write_json(PLAYED_FILE, PLAYED)
+
+
+def read_old_log():
+    """Games from before there was a list of songs: the log has most of it."""
+    games, played, drawn = [], [], {}
+    try:
+        with open(LOG_FILE, encoding="utf-8") as f:
+            lines = [x.rstrip("\n") for x in f]
+    except OSError:
+        return games, played
+    for line in lines:
+        try:
+            when = int(time.mktime(time.strptime(line[:19], "%Y-%m-%d %H:%M:%S")))
+        except ValueError:
+            continue
+        what = line[20:].split(" | ")
+        if what[0] == "NEW GAME" and len(what) > 3:
+            games.append({"began": when, "names": sorted(what[1].split(", ")), "songs": 0})
+        elif what[0] == "song" and len(what) == 4 and what[2].isdigit():
+            artist, _, title = what[1].partition(" - ")
+            year = int(what[2])
+            drawn[what[1]] = {"id": what[1], "artist": artist, "title": title, "year": year,
+                              "genre": what[3], "era": era_of(year), "region": SONGS.get(
+                                  what[1], {}).get("region", "")}
+        elif what[0] == "reveal" and len(what) > 1 and what[1] in drawn and games:
+            games[-1]["songs"] += 1
+            played.append(dict(drawn[what[1]], game=games[-1]["began"], time=when,
+                               round=games[-1]["songs"],
+                               winner="" if what[-1] == "-" else what[-1]))
+    return games, played
+
+
+def load_played():
+    """All played songs. The first time, also fill in when the earlier games began."""
+    if os.path.exists(PLAYED_FILE):
+        return read_json(PLAYED_FILE, [])
+    games, played = read_old_log()
+    for r in RESULTS:
+        mine = [g for g in games if g["began"] <= r["time"]
+                and g["names"] == sorted(p["name"] for p in r["players"])]
+        if mine and not r.get("began"):
+            r.update(began=mine[-1]["began"], songs=mine[-1]["songs"])
+    if played:
+        write_json(PLAYED_FILE, played)
+        write_json(RESULTS_FILE, RESULTS)
+    return played
+
+
+def kind_of(g):
+    if g["game"] == "points":
+        name = "Points, %d songs" % g["goal"]
+    else:
+        name = "%s, %d tiles" % (g["game"].capitalize(), g["goal"])
+    return (name + " (children)" * bool(g.get("kids")) + " (film music)" * bool(g.get("film"))
+            + " (stopped)" * bool(g.get("stopped")))
+
+
+def games_list():
+    """Finished games, the latest first."""
+    out = []
+    for g in RESULTS[::-1]:
+        began = g.get("began")
+        players = sorted(g["players"], key=lambda p: (
+            p.get("place") or 99, -p.get("points", 0), -p.get("tiles", 0)))
+        score = "points" if g["game"] == "points" else "tiles"
+        out.append({"date": time.strftime("%Y-%m-%d", time.localtime(began or g["time"])),
+                    "start": time.strftime("%H:%M", time.localtime(began)) if began else "",
+                    "minutes": round((g["time"] - began) / 60) if began else None,
+                    "kind": kind_of(g), "songs": g.get("songs") or None, "winner": g["winner"],
+                    "stopped": bool(g.get("stopped")),
+                    "players": [{"name": p["name"], "score": p.get(score, 0),
+                                 "place": p.get("place")} for p in players]})
+    return out
+
+
+def played_mix():
+    """What was chosen and what was played, in games where the settings are known."""
+    known = [g for g in RESULTS if g.get("mix") and not g.get("kids") and not g.get("film")]
+    if GAME and GAME.d.get("mix") and not (GAME.d["settings"]["kids"]
+                                           or GAME.d["settings"].get("film")):
+        known = known + [GAME.d]
+    chosen, played = {}, {}
+    began = {g.get("began"): g for g in known}
+    songs = [p for p in PLAYED if p["game"] in began]
+    for p in songs:
+        for what in ("genre", "era", "region"):
+            count = played.setdefault(what, {})
+            count[p[what]] = count.get(p[what], 0) + 1
+            for name, part in began[p["game"]]["mix"][what].items():
+                total = chosen.setdefault(what, {})
+                total[name] = total.get(name, 0) + part
+    order = {"genre": list(dict.fromkeys(list(GENRES) + list(FINNISH))),
+             "era": [e[0] for e in ERAS], "region": ["INT", "FI"]}
+    return {"songs": len(songs), "all": len(PLAYED), "rows": {
+        what: [[n, round(chosen[what].get(n, 0), 1), played[what].get(n, 0)] for n in names
+               if n in chosen[what] or n in played[what]]
+        for what, names in order.items() if songs}}
+
+
+def statistics():
+    waits = [p["wait"] for p in PLAYED[-100:] if p.get("wait") is not None]
+    return {"board": leaderboard(), "games": games_list(), "mix": played_mix(),
+            "wait": round(sum(waits) / len(waits), 1) if waits else None}
+
+
+def table(rows):
+    """For Excel with Finnish settings: semicolons, and a mark that says UTF-8."""
+    out = io.StringIO()
+    csv.writer(out, delimiter=";", lineterminator="\r\n").writerows(rows)
+    return "\ufeff" + out.getvalue()
+
+
+def games_table():
+    rows = [["date", "start", "minutes", "game", "songs", "winner", "player", "place", "score",
+             "turns", "right place", "songs named", "steals", "knew on others' turns"]]
+    for g, shown in zip(RESULTS[::-1], games_list()):
+        for p in g["players"]:
+            score = p.get("points", 0) if g["game"] == "points" else p.get("tiles", 0)
+            rows.append([shown["date"], shown["start"], shown["minutes"], shown["kind"],
+                         shown["songs"], g["winner"], p["name"], p.get("place"), score,
+                         p["turns"], p["placed"], p["named"], p["stolen"], p.get("knew", 0)])
+    return table(rows)
+
+
+def songs_table():
+    rows = [["game", "round", "time", "artist", "song", "year", "era", "genre", "region", "player",
+             "right place", "tile went to", "named", "knew too", "points", "seconds to start"]]
+    for p in PLAYED:
+        at = time.localtime(p["time"])
+        rows.append([time.strftime("%Y-%m-%d %H:%M", time.localtime(p["game"])), p["round"],
+                     time.strftime("%H:%M:%S", at), p["artist"], p["title"], p["year"], p["era"],
+                     p["genre"], p["region"], p.get("player", ""),
+                     {True: "yes", False: "no"}.get(p.get("right"), ""), p.get("winner", ""),
+                     {True: "yes", False: "no"}.get(p.get("named"), ""),
+                     ", ".join(p.get("knew", [])),
+                     ", ".join("%s %d" % x for x in p.get("points", {}).items()),
+                     "" if p.get("wait") is None else str(p["wait"]).replace(".", ",")])
+    return table(rows)
+
+
+TABLES = {"games.csv": games_table, "songs_played.csv": songs_table}
+
+
+def write_tables():
+    for name, make in TABLES.items():
+        try:
+            with open(os.path.join(HERE, name), "w", encoding="utf-8", newline="") as f:
+                f.write(make())
+        except OSError as e:  # Excel may have it open; the next game writes it again
+            log("could not write", name, e)
+
+
+def setup_info():
+    playable = [s for i, s in SONGS.items() if i not in BAD and PLAYER.can_play(i)]
+    return {"source": SOURCE, "songs": len(SONGS), "playable": len(playable),
+            "finnish": sum(s["region"] == "FI" for s in playable),
+            "clicking": PLAYER.clicker is not None, "message": PLAYER.setup_message,
+            "scanning": PLAYER.scanning, "join": JOIN, "board": leaderboard(), "added": ADDED,
+            "last": LAST,
+            "build": BUILD,
+            "kids": sum(s["kids"] for s in SONGS.values()),
+            "films": sum(s["genre"] == FILM for s in SONGS.values()), "facts": len(FACTS),
+            "genres": GENRES, "eras": {e[0]: e[3] for e in ERAS}}
+
+
+def shopping_list(raw):
+    """A balanced list of songs that are not in the library yet."""
+    settings = dict(clean_settings(dict(raw, teams=["x"])), sound=False)
+    picker = Picker(settings)
+    allowed = [s for s in picker.allowed() if s["id"] not in PLAYER.tracks]
+    lines = []
+    while len(lines) < 200:
+        song = picker.pick(allowed) if allowed else None
+        if not song:
+            break
+        lines.append(song["artist"] + " - " + song["title"])
+    return "\n".join(lines)
+
+
+# ---------- phones ----------
+
+def qr_svg(text):
+    """A QR code (version 3, level L, up to 53 characters) as SVG."""
+    data = text.encode()
+    if len(data) > 53:
+        return ""
+    bits = "0100" + format(len(data), "08b") + "".join(format(b, "08b") for b in data)
+    bits += "0" * min(4, 440 - len(bits))
+    bits += "0" * (-len(bits) % 8)
+    code = [int(bits[i:i + 8], 2) for i in range(0, len(bits), 8)]
+    code += [236, 17] * 55
+    code = code[:55]
+    exp, log, x = [0] * 512, [0] * 256, 1  # arithmetic for the error correction
+    for i in range(255):
+        exp[i] = exp[i + 255] = x
+        log[x] = i
+        x = x << 1 ^ (285 if x > 127 else 0)
+    gen = [1]
+    for i in range(15):
+        gen = [(exp[log[a] + i] if a else 0) ^ b for a, b in zip([0] + gen, gen + [0])]
+    rest = code + [0] * 15
+    for i in range(55):
+        if rest[i]:
+            f = log[rest[i]]
+            for j, g in enumerate(gen):
+                if g:
+                    rest[i + j] ^= exp[log[g] + f]
+    stream = "".join(format(b, "08b") for b in code + rest[55:]) + "0" * 7
+
+    n = 29
+    grid = [[None] * n for _ in range(n)]
+
+    def square(row, col, size, dark):
+        for r in range(row, row + size):
+            for c in range(col, col + size):
+                if 0 <= r < n and 0 <= c < n:
+                    grid[r][c] = dark
+    for r, c in ((0, 0), (0, n - 7), (n - 7, 0)):
+        square(r - 1, c - 1, 9, 0)
+        square(r, c, 7, 1)
+        square(r + 1, c + 1, 5, 0)
+        square(r + 2, c + 2, 3, 1)
+    square(20, 20, 5, 1)
+    square(21, 21, 3, 0)
+    square(22, 22, 1, 1)
+    for i in range(8, n - 8):
+        grid[6][i] = grid[i][6] = 1 - i % 2
+    grid[n - 8][8] = 1
+    form = "111011111000100"  # level L, mask 0
+    near = [(8, i) for i in (0, 1, 2, 3, 4, 5, 7, 8)] + [(i, 8) for i in (7, 5, 4, 3, 2, 1, 0)]
+    far = [(n - 1 - i, 8) for i in range(7)] + [(8, n - 8 + i) for i in range(8)]
+    for spots in (near, far):
+        for (r, c), bit in zip(spots, form):
+            grid[r][c] = int(bit)
+    k, up = 0, True
+    for right in (28, 26, 24, 22, 20, 18, 16, 14, 12, 10, 8, 5, 3, 1):
+        for r in (range(n - 1, -1, -1) if up else range(n)):
+            for c in (right, right - 1):
+                if grid[r][c] is None:
+                    grid[r][c] = int(stream[k]) ^ ((r + c) % 2 == 0)
+                    k += 1
+        up = not up
+    path = "".join("M%d %dh1v1h-1z" % (c + 4, r + 4)
+                   for r in range(n) for c in range(n) if grid[r][c])
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" role="img" '
+            'aria-label="QR code for joining"><path fill="#fff" d="M0 0h37v37H0z"/>'
+            '<path fill="#000" d="%s"/></svg>' % path)
+
+
+def lan_address():
+    """This Mac's address on the home network."""
+    for port in ("en0", "en1"):
+        try:
+            found = subprocess.run(["ipconfig", "getifaddr", port], capture_output=True,
+                                   text=True, timeout=5).stdout.strip()
+        except (OSError, subprocess.TimeoutExpired):
+            break
+        if re.fullmatch(r"[\d.]+", found):
+            return found
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("10.255.255.255", 1))  # sends nothing
+            return s.getsockname()[0]
+    except OSError:
+        return "127.0.0.1"
+
+
+def phone_key():
+    try:
+        with open(KEY_FILE, encoding="utf-8") as f:
+            key = f.read().strip()
+        if re.fullmatch(r"[a-z2-9]{6}", key):
+            return key
+    except OSError:
+        pass
+    key = "".join(RNG.choices("abcdefghjkmnpqrstuvwxyz23456789", k=6))
+    with open(KEY_FILE, "w", encoding="utf-8") as f:
+        f.write(key)
+    return key
+
+
+# ---------- the pages and the server ----------
+
+PAGE = r"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Songster</title><link rel="icon" href="data:,">
+<style>
+:root{--bg:#221c2b;--panel:#2f2739;--line:#50445e;--ink:#f6f0e6;--soft:#bfb2c6;--key:#ffcf5c;--good:#8fdcae;--bad:#ff9d8a;
+--year:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;--text:"Avenir Next",Avenir,Roboto,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.good{color:var(--good)}.near{color:var(--key)}.no{color:var(--bad)}
+.tok{color:var(--key);font-size:15px;white-space:nowrap}.tok i{color:var(--line);font-style:normal;letter-spacing:2px}.tok u{text-decoration:none;letter-spacing:2px}.tok b{color:var(--ink);font-weight:600;margin-right:6px}
+.clock{font:700 1em/1 var(--year);font-variant-numeric:tabular-nums}.clock.low{color:var(--bad)}
+.fact{color:var(--ink);font-size:16px;line-height:1.4;max-width:64ch}.fact small{color:var(--soft);display:block;font-size:13px}.fact a{color:inherit}
+.scores{border-collapse:collapse}.scores td,.scores th{padding:5px 14px 5px 0;text-align:left;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.scores th{color:var(--soft);font-weight:500;font-size:14px}.scores td.sum{font:700 22px/1 var(--year);text-align:right}.scores th.sum{text-align:right}.scores tr.me td{color:var(--key)}
+#paused{position:fixed;inset:0;background:rgba(18,13,24,.95);display:grid;place-items:center;text-align:center;z-index:3;padding:20px}#paused h2{font:700 54px/1.1 var(--year);margin:0 0 8px}#paused p{color:var(--soft);margin:0 0 22px}#paused .row{justify-content:center}
+#report{position:fixed;inset:0;background:rgba(18,13,24,.94);display:grid;place-items:center;padding:16px;z-index:4;overflow:auto}
+#report form{width:min(560px,100%)}#report h2{margin:0 0 4px;font-size:24px}#report p{color:var(--soft);margin:0 0 14px}#report input{width:100%}#report .row{margin-top:12px}
+#kinds{display:grid;gap:8px;margin-bottom:12px}#kinds button{text-align:left;width:100%}#kinds .on{border-color:var(--key);box-shadow:inset 0 0 0 1px var(--key)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:18px/1.45 var(--text)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 18px}
+button:hover:not(:disabled){border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+button.key{background:var(--key);border-color:var(--key);color:#2a2008;font-weight:700}
+button.quiet{background:none;border-color:transparent;color:var(--soft);padding:8px 10px}
+:focus-visible{outline:3px solid var(--key);outline-offset:3px}
+#oops{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);max-width:90vw;background:var(--bad);color:#33100a;padding:12px 20px;border-radius:10px;font-weight:600;z-index:9}
+/* setup */
+#setup{max-width:860px;margin:0 auto;padding:44px 24px 70px}
+h1{font:700 52px/1 var(--year);margin:0 0 10px}
+h2{font-size:20px;margin:34px 0 10px}
+.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}
+#names{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+input[type=text],select,textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+label{display:block}label>span{display:block;color:var(--soft);font-size:15px;margin-bottom:4px}
+details{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;color:var(--soft)}#fixNames select{width:auto;min-width:190px;flex:0 1 auto}#fixNames .lead{margin:8px 0 12px}#fixList{padding-left:20px}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:6px 44px;margin-top:6px}.sliders h3{font-size:16px;margin:14px 0 8px;color:var(--soft);font-weight:500}#era{margin-bottom:6px}
+.sl{display:grid;grid-template-columns:168px 1fr 44px;gap:12px;align-items:center;font-size:16px;min-height:30px}
+.sl label{display:flex;gap:9px;align-items:center;cursor:pointer}.sl label>span{margin:0;color:inherit;font-size:16px}.sl input[type=checkbox]{width:18px;height:18px;accent-color:var(--key);flex:none}
+.sl b{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}.sl:has(input:disabled){color:var(--soft)}.sl input:disabled{opacity:.35}
+input[type=range]{accent-color:var(--key);width:100%}
+a{color:var(--key)}#mixInfo{max-width:none}
+.pair{display:grid;grid-template-columns:140px 1fr 70px;gap:12px;align-items:center;font-size:15px;margin:7px 0}.pair b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}.bars{display:grid;gap:2px}.bars i{display:block;height:8px;border-radius:0 4px 4px 0;min-width:1px}.did{background:var(--key)}.aim{background:#8c7f9a}
+.sound{background:var(--panel);border-radius:14px;padding:18px 20px}
+.sound p{margin:0 0 12px}.sound p:last-child{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#begin{font-size:22px;padding:14px 34px;margin-top:30px}
+#time{font-size:58px;height:58px;margin:0 0 8px}
+.board{overflow-x:auto}.board table{border-collapse:collapse;width:100%}.board th,.board td{padding:7px 14px 7px 0;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.board th{color:var(--soft);font-weight:500;font-size:15px}.board th:first-child,.board td:first-child{text-align:left}
+#stage .board{margin:0 auto 18px;max-width:640px}
+/* table */
+#table{min-height:100vh;display:flex;flex-direction:column;padding:18px 28px 24px}
+#teams{display:flex;gap:12px;flex-wrap:wrap}
+.team{flex:1 1 170px;border:1px solid var(--line);border-radius:12px;padding:9px 14px;min-width:0}
+.team.on{background:var(--panel);border-color:var(--key)}
+.team .n{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.team .n span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.team .n b{font:700 24px/1.1 var(--year);white-space:nowrap}.team .n small{color:var(--soft);font-size:15px}
+#goOnAsk{font-size:21px;font-weight:600;margin:14px 0 0}#places{font-size:19px;margin:12px 0 0}
+.yrs{color:var(--soft);font:500 16px/1.3 var(--year);font-variant-numeric:tabular-nums}
+#stage{flex:1;display:grid;place-items:center;text-align:center;padding:8px 0;min-height:300px}
+#turn{font-size:22px;color:var(--soft);margin:0}
+#ask{font:700 46px/1.1 var(--year);margin:2px 0 10px}
+#disc{width:112px;height:112px;border-radius:50%;padding:0;border:0;background:radial-gradient(circle,var(--bg) 0 7px,var(--key) 8px 34px,#120e18 35px 46px,#2b2435 47px 48px,#120e18 49px 55px,#2b2435 56px 57px,#120e18 58px);position:relative;display:block;margin:0 auto 16px}
+#disc::after{content:"";position:absolute;inset:0;margin:auto;width:0;height:0;border:solid transparent;border-width:13px 0 13px 21px;border-left-color:#2a2008;left:5px}
+#disc.wait{animation:beat 1.1s ease-in-out infinite}#disc.wait::after{display:none}
+@keyframes beat{50%{opacity:.45}}
+#join{position:fixed;inset:0;background:rgba(18,13,24,.93);display:grid;place-items:center;text-align:center;z-index:5}
+.qr svg{display:block;width:100%;height:auto;border-radius:12px}
+#join .qr{width:min(56vh,70vw);margin:0 auto 18px}#join p{font-size:24px;margin:0 0 6px}#join small{color:var(--soft);font-size:18px;overflow-wrap:anywhere}#join button{margin-top:18px}
+.phones{display:flex;gap:22px;align-items:center;flex-wrap:wrap}.phones .qr{width:170px;flex:none}.phones>div:last-child{flex:1 1 280px}
+#note{min-height:27px;color:var(--soft);margin:0 0 12px}#note.bad{color:var(--bad)}
+#disc.go{animation:spin 1.8s linear infinite}#disc.go::after{border:solid #2a2008;border-width:0 6px;width:18px;height:22px;left:0}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){#disc.go,#disc.wait{animation:none}}
+.big{font:700 96px/1 var(--year);font-variant-numeric:tabular-nums;margin-bottom:.24em}
+.name{font-size:32px;font-weight:650;line-height:1.2;max-width:24ch;margin:6px auto 0;overflow-wrap:anywhere}
+.by{font-size:21px;color:var(--soft);margin:2px 0 14px}
+.say{font-size:24px;font-weight:650;margin:0 0 16px}
+#stage .row{justify-content:center}
+#name{width:min(620px,100%);margin:0 auto 18px;text-align:center}#name p{color:var(--soft);margin:0 0 8px}#name .row{flex-wrap:nowrap}#name input{min-width:0}
+.naming p{margin:0 0 4px;font-size:19px}.naming{margin-bottom:16px}
+#lineName{color:var(--soft);margin:0 0 8px;text-align:center}
+.news{color:var(--key);margin:8px 0;font-size:18px}.say+.news{margin-top:-8px}#stage .fact{margin:16px auto 0}
+@media(min-width:1001px){#stage .fact{position:absolute;left:0;bottom:0;width:min(290px,24vw);text-align:left;margin:0;font-size:15px}}.scores{margin:0 auto 16px;font-size:18px}
+#line.many{gap:4px}#line.many .card{min-width:58px;padding:8px 6px 10px}#line.many .card b{font-size:25px}#line.many .card span{font-size:12px}#line.many .card small{font-size:11px}#line.many .gap{flex:0 1 26px;min-width:14px}#line.many .gap.me,#line.many .gap.st{flex:0 0 66px}
+#stage{position:relative}#missed{position:absolute;right:0;bottom:0;width:min(290px,24vw);text-align:left;color:var(--soft);opacity:.9;font-size:17px;line-height:1.4}
+@media(max-width:1000px){#missed{position:static;width:auto;margin-top:16px}}
+#missed b{display:block;font-weight:600;margin-bottom:3px}#missed div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#missed i{font:600 16px/1.3 var(--year);margin-right:7px}
+#line{display:flex;align-items:stretch;justify-content:safe center;gap:6px;overflow-x:auto;padding:4px 4px 12px}
+.card{flex:0 1 132px;min-width:92px;border-radius:10px;padding:10px 10px 12px;color:#1f1826;background:var(--c);min-height:136px;display:flex;flex-direction:column}
+.card b{font:700 36px/1 var(--year);font-variant-numeric:tabular-nums;margin-bottom:auto}
+.card span{font-size:14px;line-height:1.25;font-weight:650;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card small{font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.new{box-shadow:0 0 0 4px var(--ink)}
+.gap{flex:0 0 44px;min-height:136px;padding:0;border:2px dashed var(--line);background:none;color:var(--soft);font-size:24px;display:grid;place-items:center;align-content:center;gap:4px}
+.gap.me{flex-basis:104px;border:2px solid var(--key);background:var(--key);color:#2a2008}
+.gap.st{flex-basis:92px;border:2px solid var(--ink);color:var(--ink)}
+.gap em{font:600 14px/1.15 var(--text);overflow-wrap:anywhere;padding:0 4px}
+.gap.right{border-color:var(--good);background:var(--good);color:#0e2a19}
+#steal{min-height:46px;margin-top:4px;justify-content:center}
+#steal .on{border-color:var(--key);box-shadow:inset 0 0 0 1px var(--key)}
+#foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:10px}
+/* a laptop's window: everything still fits without scrolling */
+@media(max-height:900px) and (min-width:701px){#table{padding-top:12px;padding-bottom:8px}#turn{font-size:19px}#ask{font-size:36px}#disc{width:80px;height:80px;margin-bottom:6px;background:radial-gradient(circle,var(--bg) 0 5px,var(--key) 6px 25px,#120e18 26px 33px,#2b2435 34px 35px,#120e18 36px)}
+#stage>div:first-child{position:relative}#time:has(+#disc){position:absolute;right:calc(50% + 62px);top:92px;margin:0}#note{margin-bottom:6px}#name{margin-bottom:8px}#name p{margin-bottom:4px}#lineName{margin-bottom:4px}
+.big{font-size:80px}#wonBoard{max-height:220px;overflow:auto}.card,.gap{min-height:118px}#steal{min-height:0}#foot{margin-top:2px}}
+@media(max-width:700px){#table{padding:12px}#ask{font-size:34px}.big{font-size:72px}.name{font-size:25px}h1{font-size:42px}.sliders{grid-template-columns:1fr}#line{justify-content:flex-start}}
+</style></head><body>
+<main id="setup" hidden>
+<h1>Songster</h1>
+<p class="lead">Hear a song and place it on a timeline by year.</p>
+<h2>Who's playing?</h2><div id="names"></div>
+<h2>Game</h2>
+<div class="grid">
+<label><span>Game</span><select id="goal"><optgroup label="Lightning"><option value="lightning,3">Lightning: 3 tiles</option><option value="lightning,5" selected>Lightning: 5 tiles</option></optgroup><optgroup label="Classic"><option value="classic,7">Classic: 7 tiles</option><option value="classic,10">Classic: 10 tiles</option><option value="classic,15">Classic: 15 tiles</option></optgroup><optgroup label="Pistemoodi: everyone guesses every song"><option value="points,10">Points: 10 songs</option><option value="points,15">Points: 15 songs</option><option value="points,20">Points: 20 songs</option></optgroup></select></label>
+<label><span>Music</span><select id="mode"><option value="">Balanced</option><option value="metal,4">Metalhead</option><option value="progressive,6">Prog head</option><option value="classical,4">Classicist</option><option value="jazz,4">Jazz club</option><option value="rock,2.5">Rocker</option><option value="punk,6">Punk</option><option value="pop,2.5">Pop fan</option><option value="hip-hop,4">Hip-hop head</option><option value="reggae/reggaeton,6">Reggae and reggaeton</option><option value="anime/J-pop,6">Anime and J-pop</option><option value="own">Own mix (below)</option><optgroup label="Games of their own"><option value="film">Film music: name the film and the composer</option><option value="kids">Lastenlaulut: children's songs</option></optgroup></select></label>
+<label><span>Region</span><select id="region"><option value="30">Finnish (30%)</option><option value="5">General (5% Finnish)</option><option value="60">Very Finnish (60%)</option><option value="0">No Finnish songs</option></select></label>
+<label><span>Songs</span><select id="level"><option value="easy">Big hits</option><option value="normal" selected>Mixed</option><option value="hard">Deep cuts too</option></select></label>
+<label><span>On others' turns</span><select id="everyone"><option value="">Only stealing</option><option value="1">Pätemismode: name the song for half a token</option></select></label>
+<label><span>Screens</span><select id="screens"><option value="2">TV and Mac</option><option value="1">Only one (hides Music)</option></select></label>
+</div>
+<p id="modeInfo" class="lead" style="margin-top:16px" hidden></p>
+<div id="fine"><h2>Genres and eras</h2>
+<p class="lead" id="mixInfo" role="status"></p>
+<div class="sliders"><div><h3>Genres</h3><div id="gs"></div></div>
+<div><h3>Eras</h3><select id="era" aria-label="Eras"><option value="all">Everything</option><option value="oldies">Oldies: before the 1970s</option><option value="60s70s">60s and 70s</option><option value="80s">80s lover (80-luvun fani)</option><option value="90s">90s kid (90-luvun lapsi)</option><option value="2000s">2000s</option><option value="new">New music</option><option value="own">Own mix</option></select><div id="es"></div></div></div></div>
+<details id="more"><summary>More settings: times, tokens, order of play</summary>
+<div class="grid" style="margin-top:14px">
+<label><span>First player</span><select id="order"><option value="start">Drawn, then as listed</option><option value="random">Whole order drawn</option><option value="listed">As listed</option></select></label>
+<label><span>End of the game</span><select id="equal"><option value="1">Everyone gets equal turns</option><option value="">The first to the goal wins at once</option></select></label>
+<label><span>Time per turn</span><select id="turnTime"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">1 minute</option><option value="90">1.5 minutes</option><option value="120" selected>2 minutes</option><option value="180">3 minutes</option><option value="0">The whole song</option></select></label>
+<label><span>Time to steal</span><select id="stealTime"><option value="10">10 seconds</option><option value="15" selected>15 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="0">No limit</option></select></label>
+<label><span>Cards at the start</span><select id="cards"><option value="1">1 (classic rules)</option><option value="0">None</option></select></label>
+<label><span>Tokens at the start</span><select id="tokens"><option value="2">2 (classic rules)</option><option value="1">1</option><option value="0">None</option></select></label>
+<label><span>A token is earned for</span><select id="earn"><option value="all">Place, artist and song</option><option value="names">Artist and song (classic rules)</option></select></label>
+<label><span>Naming the song</span><select id="naming"><option value="lenient">Typed, lenient</option><option value="strict">Typed, strict</option><option value="aloud">Said aloud</option></select></label>
+<label><span>Songs played before</span><select id="history"><option value="never">Avoid all of them</option><option value="players">Avoid if a player has heard it</option><option value="all">Include all (new group)</option></select></label>
+<label><span>Play with</span><select id="sound"><option value="1">Sound</option><option value="">Titles shown, no sound</option></select></label>
+<label><span>Start songs from</span><select id="start"><option value="beginning">The beginning</option><option value="middle">The middle</option></select></label>
+</div></details>
+<button class="key" id="begin">Start game</button>
+<h2>Phones</h2>
+<div class="sound phones"><div class="qr" id="qr1"></div><div><p>Scan to use a phone as the controller. One phone can be passed around, or each team can use its own.</p><p>The phone must be on the same Wi-Fi as this Mac. You can also play with just this page.</p><p id="link" style="color:var(--soft);overflow-wrap:anywhere"></p></div></div>
+<h2>Sound</h2>
+<div class="sound"><p id="soundInfo" role="status"></p>
+<div class="row" id="libRow"><button id="rescan">Check my library again</button><button id="copy">Copy 200 songs to add</button></div>
+<p id="copyInfo" hidden style="margin-top:12px"></p><textarea id="listBox" rows="5" hidden aria-label="Songs to add"></textarea></div>
+<h2>Add an artist</h2>
+<form class="sound" id="addForm" autocomplete="off"><p>Adds the artist's best-known songs to your list, or just one if you name it.</p><div class="grid"><input type="text" id="addArtist" maxlength="80" placeholder="Artist" aria-label="Artist to add"><input type="text" id="addTitle" maxlength="80" placeholder="Song (optional)" aria-label="Song to add"><select id="addGenre" aria-label="Genre"></select><button id="addGo">Add</button></div><p id="addInfo" role="status" style="margin-top:12px" hidden></p></form>
+<section id="boardBox" hidden><h2>Leaderboard</h2><div class="board" id="board"></div>
+<details id="fixNames"><summary>Fix names: merge a typo or an alias, hide test players</summary>
+<p class="lead">The games stay saved as they were played, so every change can be undone.</p>
+<div class="row"><select id="fixFrom" aria-label="Name to merge"></select><span>is the same player as</span><select id="fixInto" aria-label="Name to keep"></select><button id="fixMerge">Merge</button></div>
+<div class="row" style="margin-top:10px"><select id="fixRename" aria-label="Name to change"></select><span>is now called</span><input type="text" id="fixTo" maxlength="40" placeholder="New name" aria-label="New name" style="width:190px"><button id="fixRenameBtn">Rename</button></div>
+<div class="row" style="margin-top:10px"><select id="fixHide" aria-label="Name to hide"></select><button id="fixHideBtn">Hide from the leaderboard</button></div>
+<ul id="fixList"></ul></details>
+<h2>Games</h2><div class="board" id="games"></div><button class="quiet" id="allGames" hidden>Show all games</button>
+<div id="mixBox" hidden><h2>Chosen and played</h2><p class="lead" id="playedInfo"></p><div class="sliders" id="played"></div></div>
+<p class="lead" style="margin-top:20px">For Excel: <a href="/games.csv" download>games.csv</a> and <a href="/songs_played.csv" download>songs_played.csv</a>. The same files are in the game's folder.<span id="waitInfo"></span></p></section>
+<p id="build" style="color:var(--soft);font-size:14px;margin-top:40px"></p>
+</main>
+<main id="table" hidden>
+<div id="teams"></div>
+<div id="stage"></div><div id="missed" hidden></div>
+<form id="name" autocomplete="off" hidden><p id="nameWhy"></p><div class="row"><input id="nA" type="text" maxlength="80" placeholder="Artist" aria-label="Artist" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="next"><input id="nT" type="text" maxlength="80" placeholder="Song" aria-label="Song" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done"></div><button hidden></button></form>
+<p id="lineName"></p><div id="line"></div><div id="steal" class="row"></div>
+<div id="foot"><div class="row" id="fl"></div><div class="row"><span id="build2" style="color:var(--soft);font-size:13px"></span><button class="quiet" id="quit">End game</button></div></div>
+</main>
+<div id="paused" hidden><div><h2>Paused</h2><p id="pInfo"></p><div class="row"><button class="key" id="goOn">Continue</button><button id="stop">End game</button></div></div></div>
+<div id="report" hidden><form><h2>Report a song</h2><p id="repSong"></p><div id="kinds" role="radiogroup" aria-label="What's wrong?"></div><input id="repText" type="text" maxlength="300" autocomplete="off" aria-label="Details"><div class="row"><button type="submit" class="key" id="repSend">Save report</button><button type="button" id="repReplay">Save and play another song instead</button><button type="button" class="quiet" id="repClose">Cancel</button></div></form></div>
+<div id="oops" role="alert" hidden></div>
+<div id="join" hidden><div><div class="qr" id="qr2"></div><p>Scan to join with a phone</p><small id="link2"></small><br><button id="closeJoin">Close</button></div></div>
+
+<script>
+let S, G, N = {state: "idle"}, rev = -1, lost = false, stealer = null, busy = false, phones = false, oopsTimer;
+const SPEAKER = () => isPoints() ? 0 : null, BY = () => "TV page";
+/* ---- used by both pages ---- */
+const $ = id => document.getElementById(id);
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+const withId = (e, id) => Object.assign(e, {id});
+function btn(text, press, cls) { const b = el("button", cls, text); b.onclick = press; return b }
+const ord = n => n + (["st", "nd", "rd"][n - 1] || "th");
+const own = n => n + (n.endsWith("s") ? "'" : "'s");
+const listed = names => names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+
+/* what the game looks like now */
+const isPoints = () => G.settings.game === "points";
+const open_ = () => G.phase === "guess" || G.phase === "steal";
+const asked = () => G.settings.film ? ["Composer", "Film"] : ["Artist", "Song"];
+const nextPlace = () => ord(G.places.length + 1);
+function ends() {  // who got a place with this song?
+  const now = G.finished || (G.phase === "won" ? G.places.slice(0, 1) : []);
+  return now.map(i => { const n = G.places.indexOf(i);
+    return G.teams[i].name + (n ? " finishes " + ord(n + 1) + "!" : " wins the game!") }).join(" ");
+}
+const order = () => G.places.map((i, n) => ord(n + 1) + " " + G.teams[i].name).join("  ·  ");
+const earns = () => G.settings.sound && !G.result.bought && (G.result.right || G.settings.earn === "names");
+const bonusText = () => G.settings.naming === "aloud" ? (G.bonus ? "✓ " : "") + "Named title and artist: +1 token"
+  : G.bonus ? "✓ +1 token (tap to undo)" : "Count it as right: +1 token";
+function verdict(good) {
+  const w = G.result.winner, T = G.teams[G.turn];
+  return ends() || (G.result.bought ? T.name + " bought this tile." : G.result.right ? good
+    : w != null ? "Stolen by " + G.teams[w].name + "!" : "Not there. The card is gone.");
+}
+function roundNews() {  // the last round, and extra songs when several are level
+  if (!G.settings.equal || isPoints()) return "";
+  const out = (G.no_turn || []).filter(i => !G.places.includes(i)).map(i => G.teams[i].name);
+  const skipped = out.length && !open_() ? "No turn for " + listed(out) + ": " + G.settings.goal + " tiles are out of reach." : "";
+  if (G.phase === "won") return skipped;
+  return [skipped, roundState()].filter(Boolean).join(" ");
+}
+function roundState() {
+  if (G.tied && G.tied.length) {
+    const names = listed(G.tied.map(i => G.teams[i].name));
+    return open_() ? "Extra song: " + names + " were level." : names + " are level: they play extra songs until one leads.";
+  }
+  const full = G.teams.filter((t, i) => !G.places.includes(i) && t.cards.length >= G.settings.goal);
+  if (!full.length || !open_() && !G.lap.length) return "";
+  return listed(full.map(t => t.name)) + (full.length > 1 ? " have " : " has ") + G.settings.goal + " tiles. Those who can still reach it finish the round.";
+}
+function tokens(t) {
+  const k = el("span", "tok"), n = t.half ? (t.tokens || "") + "½" : t.tokens;
+  k.append(el("b", "", "Tokens: " + n), el("u", "", "●".repeat(t.tokens)),
+    el("i", "", "●".repeat(Math.max(0, 5 - t.tokens))));
+  k.setAttribute("aria-label", n + " tokens");
+  return k;
+}
+const COL = ["#c9b8a4", "#d3b98a", "#e9a779", "#f0a0a0", "#c7d27c", "#e58fc0", "#9cc7ee", "#94d6b8", "#b9b3f0", "#e4e0ea"];
+const col = y => COL[y < 1920 ? 0 : y < 1950 ? 1 : Math.min(9, Math.floor((y - 1950) / 10) + 2)];
+
+/* after the answer */
+function marks(n) { return asked().map((what, i) => { const k = ["artist", "title"][i];
+  return [n[k + "_ok"], what + ": " + (n[k] || "no answer")] }) }
+function namingResult() {
+  const b = el("div", "naming");
+  if (G.naming) for (const [ok, text] of marks(G.naming)) b.append(el("p", ok ? "good" : "no", (ok ? "✓ " : "✗ ") + text));
+  const knew = (G.others || []).filter(o => o.artist_ok && o.title_ok).map(o => G.teams[o.team].name);
+  if (knew.length) b.append(el("p", "good", listed(knew) + " knew it too: +½ token"));
+  return b;
+}
+function factBox() {
+  if (!G.fact) return "";
+  const b = el("p", "fact", G.fact.text), s = el("small"), a = el("a", "", G.fact.source);
+  a.href = G.fact.url; a.target = "_blank"; a.rel = "noopener";
+  s.append("Source: ", a); b.append(s);
+  return b;
+}
+function scoreTable(mine) {  // points mode: this song, or the whole game when it is over
+  const t = el("table", "scores"), over = G.phase === "won", what = asked();
+  const row = (cells, tag, cls) => { const r = el("tr", cls); cells.forEach((c, i) =>
+    r.append(el(tag, i === cells.length - 1 ? "sum" : "", c))); t.append(r) };
+  row([over ? "" : "", "Name", "Place", ...what, "This song", "Total"].slice(over ? 0 : 1), "th");
+  const by = G.teams.map((x, i) => i).sort((a, b) => G.teams[b].points - G.teams[a].points);
+  for (const i of by) { const s = G.scores[i], x = G.teams[i];
+    row([ord(G.standings[i] || 0), x.name, "+" + s.place, s.artist_ok ? "✓" : "–", s.title_ok ? "✓" : "–",
+      "+" + s.points, x.points].slice(over ? 0 : 1), "td", i === mine ? "me" : "") }
+  return t;
+}
+function winners() {
+  const best = G.places.filter(i => G.standings[i] === 1).map(i => G.teams[i].name);
+  return listed(best) + (best.length > 1 ? " share the win!" : " wins the game!");
+}
+
+/* typed artist and song: these fields are never redrawn, so typing isn't interrupted */
+let nameId = null, nameTimer;
+const canName = () => open_() && G.settings.sound && G.settings.naming !== "aloud" && (G.phase === "guess" || SPEAKER() != null);
+const typing = () => G && !$("name").hidden && canName();
+function typed() {
+  if (!typing()) return {};
+  const who = SPEAKER(), t = {artist: $("nA").value, title: $("nT").value};
+  return who == null ? t : {team: who, ...t};
+}
+const TYPED = {};  // for a phone that is passed around
+function nameForm(show) {
+  const id = G ? [G.began, G.round, G.turn, SPEAKER()].join("/") : null;
+  if (id !== nameId) {
+    if (nameId) TYPED[nameId] = [$("nA").value, $("nT").value];
+    nameId = id; clearTimeout(nameTimer);
+    [$("nA").value, $("nT").value] = TYPED[id] || ["", ""];
+  }
+  $("name").hidden = !(show && G && canName());
+  if ($("name").hidden) return;
+  const what = asked();
+  $("nA").placeholder = what[0]; $("nT").placeholder = what[1];
+  $("nameWhy").textContent = isPoints() ? what[0] + " and " + what[1].toLowerCase() + ": 1 point each"
+    : SPEAKER() != null ? "Do you know it? Both right: half a token"
+    : "Name the " + what[1].toLowerCase() + " for a token";
+}
+const saveTyped = () => { if (typing()) keep({round: G.round, ...typed()}) };
+$("name").oninput = () => { clearTimeout(nameTimer); const id = nameId;
+  nameTimer = setTimeout(() => { if (nameId === id) saveTyped() }, 350) };
+$("name").addEventListener("focusout", () => { clearTimeout(nameTimer); saveTyped() });
+$("name").onsubmit = e => { e.preventDefault();
+  if (document.activeElement === $("nA")) $("nT").focus(); else document.activeElement.blur() };
+
+/* countdown, shown on every display */
+let endAt = 0, sentAt = null;
+const gotTime = () => { endAt = G && G.left != null ? Date.now() + G.left * 1000 : 0 };
+const secs = () => G && G.paused ? Math.ceil(G.left || 0) || null
+  : endAt ? Math.max(0, Math.ceil((endAt - Date.now()) / 1000)) : null;
+function tick() {
+  const n = secs();
+  document.querySelectorAll(".clock").forEach(c => {
+    c.textContent = n == null ? "" : Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
+    c.classList.toggle("low", n != null && n <= 10) });
+  const now = G && (G.phase === "guess" ? G.round : G.round + "/steal");
+  if (n === 0 && typing() && sentAt !== now) { sentAt = now; clearTimeout(nameTimer); saveTyped() }
+}
+setInterval(tick, 200);
+
+/* buttons that need two presses, and breaks */
+function twice(id, text, press) {
+  let timer = null;
+  const calm = () => { clearTimeout(timer); timer = null; $(id).textContent = text };
+  $(id).onclick = () => { if (timer) { calm(); press() }
+    else { $(id).textContent = "Press again to end"; timer = setTimeout(calm, 4000) } };
+  return calm;
+}
+const stopCalm = twice("stop", "End game", () => act("quit"));
+$("goOn").onclick = () => act("unfreeze");
+function pausedBox() {
+  const on = !!(G && G.paused);
+  if (!on && !$("paused").hidden) stopCalm();
+  $("paused").hidden = !on;
+  if (on) $("pInfo").textContent = "The clock and the music are stopped." + (!open_() || isPoints() ? ""
+    : " " + G.teams[G.turn].name + (G.phase === "guess" ? " is guessing." : "'s guess is locked."));
+}
+
+/* reports */
+const KINDS = {year: ["The year is wrong", "Right year, if you know it"],
+  artist: ["Another artist should be accepted", "Artist, for example the featured one"],
+  title: ["Another title should be accepted", "Title"],
+  recording: ["Wrong song or version played", "What played instead?"],
+  unknown: ["Nobody knows it", "Comment (optional)"], other: ["Something else", "What's wrong?"]};
+let rep = null, repKind = "year", repRound = null;
+function pickKind(k) {
+  repKind = k;
+  for (const b of $("kinds").children) { b.classList.toggle("on", b.dataset.k === k); b.setAttribute("aria-checked", b.dataset.k === k) }
+  $("repText").placeholder = KINDS[k][1];
+}
+for (const k in KINDS) { const b = btn(KINDS[k][0], () => pickKind(k)); b.type = "button"; b.dataset.k = k; b.setAttribute("role", "radio"); $("kinds").append(b) }
+function openReport() {
+  rep = G.song; repRound = G.round; $("repText").value = ""; pickKind("year");
+  $("repSong").textContent = rep.artist + " – " + rep.title + " (" + rep.year + ")"; $("report").hidden = false;
+}
+async function sendReport(replay) {
+  if (await REPORT({id: rep.id, kind: repKind, text: $("repText").value, by: BY(), replay: !!(replay && G && G.round === repRound)}))
+    $("report").hidden = true;
+}
+$("report").firstChild.onsubmit = e => { e.preventDefault(); sendReport(false) };
+$("repReplay").onclick = () => sendReport(true);
+$("repClose").onclick = () => $("report").hidden = true;
+
+/* ---- talking with the game ---- */
+function oops(m) { $("oops").textContent = m; $("oops").hidden = false; clearTimeout(oopsTimer); oopsTimer = setTimeout(() => $("oops").hidden = true, 6000) }
+const post = (action, body) => fetch("/api/" + action, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+const keep = b => post("name", b).catch(() => {});
+async function REPORT(b) { const d = await send("report", b); if (d) draw(); return d }
+async function send(action, body = {}) {
+  if (busy) return;
+  busy = true;
+  try {
+    const r = await post(action, G && !["new", "quit"].includes(action) ? {round: G.round, ...body} : body), d = await r.json();
+    if (!r.ok) { oops(d.error); return }
+    $("oops").hidden = true; take(d); return d;
+  } catch (e) { oops("Lost contact with the game. Is it still running in Terminal?") }
+  finally { busy = false }
+}
+async function act(action, body) { const d = await send(action, body); if (d) draw(); return d }
+function take(d) {
+  if (d.version !== "@VERSION@") { location.reload(); return }
+  S = d.setup; G = d.game; N = d.sound; rev = d.rev; phones = d.phones; gotTime();
+}
+async function refresh() {
+  if (busy) return;
+  try {
+    const d = await (await fetch("/api/state?rev=" + rev)).json();
+    lost = false;
+    if (busy) return;
+    if (!("game" in d)) { if (d.phones !== phones) { phones = d.phones; draw() } return }
+    const first = !S;
+    take(d);
+    if (first) fillSetup();
+    draw();
+  } catch (e) { if (!lost) oops("Lost contact with the game. Is it still running in Terminal?"); lost = true }
+}
+
+/* ---- the start page: names ---- */
+for (let i = 0; i < 8; i++) {
+  const n = el("input");
+  n.type = "text"; n.maxLength = 18; n.placeholder = i < 2 ? "Player or team " + (i + 1) : "Add another";
+  n.setAttribute("aria-label", "Player or team " + (i + 1)); $("names").append(n);
+}
+function trimNames() {
+  const all = [...$("names").children];
+  let last = 1;
+  all.forEach((n, i) => { if (n.value.trim()) last = i + 1 });
+  all.forEach((n, i) => n.hidden = i > Math.max(1, last));
+}
+$("names").oninput = trimNames;
+
+/* ---- genres and eras: a tick box, a slider and the share it leads to ---- */
+const ERA_MIXES = {oldies: [10, 12, 20, 30, 8, 0, 0, 0, 0, 0], "60s70s": [0, 0, 8, 40, 40, 10, 0, 0, 0, 0],
+  "80s": [0, 0, 0, 5, 15, 50, 15, 5, 0, 0], "90s": [0, 0, 0, 0, 5, 15, 50, 18, 5, 0],
+  "2000s": [0, 0, 0, 0, 0, 5, 18, 50, 18, 5], new: [0, 0, 0, 0, 0, 0, 3, 15, 45, 45]};
+function sliders(box, values) {
+  box.replaceChildren(...Object.entries(values).map(([k, v]) => {
+    const row = el("div", "sl"), tick = el("input"), slide = el("input"), name = el("label");
+    tick.type = "checkbox"; tick.checked = v > 0;
+    slide.type = "range"; slide.min = 1; slide.max = 60; slide.value = v || S.genres[k] || S.eras[k] || 10; slide.dataset.k = k;
+    slide.setAttribute("aria-label", k + ": how much"); slide.disabled = !v;
+    name.append(tick, el("span", "", k));
+    row.append(name, slide, el("b"));
+    return row }));
+}
+const vals = box => Object.fromEntries([...box.children].map(r =>
+  [r.children[1].dataset.k, r.querySelector("[type=checkbox]").checked ? +r.children[1].value : 0]));
+let drag = null;  // the values when the slider was grabbed
+function moved(box, select, sticky) {
+  box.addEventListener("input", e => {
+    const row = e.target.closest(".sl"), rows = [...box.children], at = rows.indexOf(row), slide = row.children[1];
+    if (e.target.type === "checkbox") slide.disabled = !e.target.checked;
+    else if (sticky) {  // the neighbouring eras come along: by half, and those next to them by a quarter
+      if (!drag || drag.at !== at) drag = {at, was: rows.map(r => +(r.was ?? r.children[1].value))};
+      const step = +slide.value - drag.was[at];
+      for (const [far, part] of [[1, .5], [2, .25]]) for (const n of [at - far, at + far])
+        if (rows[n] && !rows[n].children[1].disabled)
+          rows[n].children[1].value = Math.round(drag.was[n] + step * part);
+    }
+    $(select).value = "own"; preview();
+  });
+  box.addEventListener("change", () => { drag = null; remember(box) });
+}
+const remember = box => { for (const r of box.children) r.was = +r.children[1].value };
+moved($("gs"), "mode", false); moved($("es"), "era", true);
+
+function setGenres() {
+  const [name, times] = $("mode").value.split(","), g = {...S.genres};
+  if (times) g[name] = Math.min(60, g[name] * times);
+  sliders($("gs"), g);
+}
+function setEras() {
+  const mix = ERA_MIXES[$("era").value];
+  sliders($("es"), Object.fromEntries(Object.entries(S.eras).map(([k, v], i) => [k, mix ? mix[i] : v])));
+  remember($("es"));
+}
+$("era").onchange = () => { if ($("era").value !== "own") setEras(); preview() };
+
+/* what the choices lead to, asked from the game itself */
+let previewTimer;
+function preview() { clearTimeout(previewTimer); previewTimer = setTimeout(showMix, 200) }
+async function showMix() {
+  if (special() || G) return;
+  let mix;
+  try { const r = await post("mix", settings()), d = await r.json(); if (!r.ok) { $("mixInfo").textContent = d.error; return } mix = d.mix } catch (e) { return }
+  const share = (part, k) => mix[part][k] || 0;
+  for (const [box, part] of [["gs", "genre"], ["es", "era"]]) for (const r of $(box).children)
+    r.children[2].textContent = Math.round(100 * share(part, r.children[1].dataset.k)) + "%";
+  const none = Object.entries(vals($("gs"))).filter(([k, v]) => v && !share("genre", k)).map(([k]) => k);
+  const most = (part, n) => Object.entries(mix[part]).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, Math.round(20 * v)]).filter(x => x[1]).slice(0, n);
+  const says = list => listed(list.map(([k, n]) => n + " " + k));
+  $("mixInfo").textContent = !most("genre", 1).length ? "No songs can play with these choices."
+    : "Of 20 songs, about " + says(most("genre", 4)) + "; by era about " + says(most("era", 4).map(([k, n]) => [/^\d{4}s$/.test(k) ? "from the " + k : "from " + k.replace("B", "b"), n]))
+      + (mix.region.FI ? ". " + (Math.round(20 * mix.region.FI) || "Hardly any") + " Finnish." : ".")
+      + (none.length ? " No songs in these eras or in your list: " + listed(none) + "." : "");
+}
+
+/* ---- modes that decide some settings by themselves ---- */
+const special = () => ["kids", "film"].includes($("mode").value) ? $("mode").value : "";
+const pointsMode = () => $("goal").value.startsWith("points");
+let before = null;  // the length and the way of naming, before the children's game changed them
+function modeChanged() {
+  const m = special(), kids = m === "kids", points = pointsMode();
+  const show = (id, on) => $(id).closest("label").hidden = !on;
+  if (kids && !before) {
+    before = [$("goal").value, $("naming").value];
+    if (!before[0].startsWith("lightning")) $("goal").value = "lightning,5";
+    $("naming").value = "aloud";
+  } else if (!kids && before) { [$("goal").value, $("naming").value] = before; before = null }
+  for (const o of $("goal").options) o.disabled = kids && !o.value.startsWith("lightning");
+  for (const id of ["region", "level"]) show(id, !m);
+  $("fine").hidden = !!m;
+  const p = pointsMode();
+  for (const id of ["everyone", "order", "equal", "stealTime", "cards", "tokens", "earn"]) show(id, !p);
+  for (const o of $("naming").options) o.disabled = p && o.value === "aloud";
+  if (p && $("naming").value === "aloud") $("naming").value = "lenient";
+  const info = [];
+  if (kids) info.push(S.kids + " Finnish children's songs. This game is always Lightning, with 3 or 5 tiles.");
+  if (m === "film") info.push("Music from " + S.films + " films. Name the film and its composer; the year is the film's premiere.");
+  if (p) info.push("Everyone guesses every song at the same time, each with a phone: right place 3 points, one place off 1, artist 1, song 1.");
+  $("modeInfo").textContent = info.join(" "); $("modeInfo").hidden = !info.length;
+}
+$("mode").onchange = () => { modeChanged(); if (!special() && $("mode").value !== "own") setGenres(); preview() };
+$("goal").onchange = modeChanged;
+$("region").onchange = $("level").onchange = $("history").onchange = preview;
+
+const NUMBERS = {turn: "turnTime", steal: "stealTime", tokens: "tokens", cards: "cards", finnish: "region", screens: "screens"};
+const TEXTS = ["naming", "earn", "history", "level", "start", "order"];
+function settings() {
+  const [game, goal] = $("goal").value.split(","), s = {game, goal: +goal, kids: special() === "kids", film: special() === "film",
+    teams: [...$("names").children].filter(n => !n.hidden).map(n => n.value), sound: !!$("sound").value,
+    equal: !!$("equal").value, everyone: !!$("everyone").value, genres: vals($("gs")), eras: vals($("es"))};
+  for (const k in NUMBERS) s[k] = +$(NUMBERS[k]).value;
+  for (const k of TEXTS) s[k] = $(k).value;
+  return s;
+}
+/* the start page as it was in the last game */
+function fillSetup() {
+  const last = S.last || {}, set = (id, v) => { if ([...$(id).options].some(o => o.value === String(v))) $(id).value = v };
+  let teams = last.teams;
+  if (!teams) try { teams = JSON.parse(localStorage.songster || localStorage.songGame || "{}").teams } catch (e) {}
+  (teams || []).forEach((n, i) => $("names").children[i].value = n);
+  setGenres(); setEras();
+  if (last.game) {
+    for (const k in NUMBERS) set(NUMBERS[k], last[k]);
+    for (const k of TEXTS) set(k, last[k]);
+    set("goal", last.game + "," + last.goal);
+    $("equal").value = last.equal === false ? "" : "1"; $("everyone").value = last.everyone ? "1" : "";
+    if (last.kids || last.film) { $("mode").value = last.kids ? "kids" : "film"; if (last.kids) before = ["lightning,5", "lenient"] }
+    else {
+      const same = (a, b) => Object.keys(b).every(k => (a[k] || 0) === b[k]);
+      if (!same(last.genres, vals($("gs")))) { sliders($("gs"), Object.fromEntries(Object.keys(S.genres).map(k => [k, last.genres[k] || 0]))); $("mode").value = "own" }
+      if (!same(last.eras, vals($("es")))) { sliders($("es"), last.eras); remember($("es")); $("era").value = "own" }
+    }
+  }
+  modeChanged(); preview();
+}
+
+/* ---- sound, adding artists ---- */
+let touched = false;
+$("sound").onchange = () => touched = true;
+function soundInfo() {
+  $("build").textContent = $("build2").textContent = "Build " + S.build;
+  $("addInfo").hidden = !S.added.message; $("addInfo").textContent = S.added.message; $("addGo").disabled = S.added.busy;
+  let t = S.message;
+  if (!t && S.clicking) t = "Any song can play: the game finds it in your Music app and clicks Play. Leave the mouse and keyboard alone while it does that.";
+  else if (!t) t = S.playable ? S.playable + " songs are in your Music library and can play (" + S.finnish + " Finnish)." : "None of the songs are in your Music library. Start the game with --allow-clicking to play any song, or play with titles shown.";
+  $("soundInfo").textContent = t + " Using " + S.source + (S.source.startsWith("your") ? " of " + S.songs + " songs." : ".") + (S.facts ? " " + S.facts + " songs have a fact from Wikipedia." : "");
+  $("rescan").disabled = S.scanning; $("libRow").hidden = S.clicking;
+  $("qr1").innerHTML = $("qr2").innerHTML = S.join.qr; $("link").textContent = $("link2").textContent = S.join.url;
+  if (!touched) $("sound").value = S.playable >= 20 ? "1" : "";
+}
+$("addGenre").append(...["pop", "rock", "punk", "metal", "progressive", "jazz", "classical", "hip-hop", "soul/funk/disco", "electronic", "reggae/reggaeton", "anime/J-pop", "iskelmä", "lastenlaulut"].map(g => { const o = el("option", "", g); o.value = g; return o }));
+$("addForm").onsubmit = async e => { e.preventDefault();
+  if (await act("add", {artist: $("addArtist").value, title: $("addTitle").value, genre: $("addGenre").value})) $("addArtist").value = $("addTitle").value = "" };
+$("rescan").onclick = () => act("scan");
+$("copy").onclick = async () => {
+  const d = await send("list", {...settings(), teams: ["x"]});
+  if (!d) return;
+  const b = $("listBox"), c = $("copyInfo"), a = el("a", "", "Tune My Music");
+  let ok = true;
+  b.value = d.list; c.hidden = false;
+  try { await navigator.clipboard.writeText(d.list) } catch (e) { ok = false; b.hidden = false }
+  a.href = "https://www.tunemymusic.com/transfer/freetext-to-apple-music"; a.target = "_blank"; a.rel = "noopener";
+  c.replaceChildren(ok ? d.list.split("\n").length + " songs copied. Paste them into " : "Copy the list below and paste it into ", a, ", which makes an Apple Music playlist from it. Then check your library again.");
+};
+$("begin").onclick = () => act("new", settings());
+
+/* ---- leaderboard, games and what was played ---- */
+function rows(head, lines) {
+  const t = el("table");
+  for (const [cells, tag] of [[head, "th"], ...lines.map(l => [l, "td"])]) { const r = el("tr"); cells.forEach(c => r.append(el(tag, "", c))); t.append(r) }
+  return t;
+}
+const percent = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
+const board = () => rows(["Name", "Wins", "Games", ...S.board.stopped ? ["Unfinished"] : [], "Right place", "Songs named", "Steals", "Knew on others' turns"],
+  S.board.rows.map(p => [p.name, p.wins, p.games, ...S.board.stopped ? [p.stopped || ""] : [], percent(p.placed, p.turns), p.named, p.stolen, p.knew]));
+let shownFor = null, everyGame = false, namesFor = null;
+function showNames() {
+  const b = S.board, names = b.rows.map(p => p.name).sort((x, y) => x.localeCompare(y));
+  const now = JSON.stringify([names, b.hidden, b.merged]);
+  if (namesFor === now) return;  // a choice being made stays
+  namesFor = now;
+  for (const id of ["fixFrom", "fixInto", "fixRename", "fixHide"]) {
+    const none = el("option", "", "Choose a name"); none.value = "";
+    $(id).replaceChildren(none, ...names.map(n => { const o = el("option", "", n); o.value = n; return o }));
+  }
+  const undo = (text, name, label) => { const li = el("li", "", text + " "); li.append(btn(label, () => act("names", {restore: name}), "quiet")); return li };
+  $("fixList").replaceChildren(...b.merged.map(([old, now]) => undo(old + " is shown as " + now + ".", old, "Undo")),
+    ...b.hidden.map(n => undo(n + " is hidden.", n, "Show again")));
+}
+$("fixMerge").onclick = () => act("names", {merge: $("fixFrom").value, into: $("fixInto").value});
+$("fixHideBtn").onclick = () => act("names", {hide: $("fixHide").value});
+$("fixRenameBtn").onclick = async () => { if (await act("names", {rename: $("fixRename").value, to: $("fixTo").value})) $("fixTo").value = "" };
+async function showStatistics() {
+  $("boardBox").hidden = !S.board.games && !S.board.hidden.length && !S.board.merged.length;
+  showNames();
+  $("board").hidden = !S.board.games;
+  if (!S.board.games) return;
+  $("board").replaceChildren(board());
+  const now = S.board.games + "/" + everyGame;
+  if (shownFor === now) return;
+  shownFor = now;
+  let d;
+  try { d = await (await fetch("/api/statistics")).json() } catch (e) { shownFor = null; return }
+  $("games").replaceChildren(rows(["Date", "Start", "Length", "Game", "Songs", "Result"], d.games.slice(0, everyGame ? 1e4 : 8).map(g =>
+    [g.date, g.start, g.minutes == null ? "" : g.minutes + " min", g.kind, g.songs || "", (g.stopped ? "Not finished: " : "") + g.players.map(p => p.name + " " + p.score).join(", ")])));
+  $("allGames").hidden = everyGame || d.games.length <= 8;
+  $("waitInfo").textContent = d.wait == null ? "" : " Songs have started in " + d.wait + " s on average.";
+  $("mixBox").hidden = !d.mix.songs;
+  if (d.mix.songs) {
+    $("playedInfo").textContent = d.mix.songs + " songs in games with known settings. Yellow: played. Grey: what the settings aimed at.";
+    $("played").replaceChildren(...["genre", "era"].map(part => bars(d.mix.rows[part], d.mix.songs)));
+  }
+}
+function bars(list, songs) {
+  const box = el("div"), most = Math.max(1, ...list.flatMap(r => [r[1], r[2]]));
+  for (const [name, chosen, played] of list) {
+    const r = el("div", "pair"), b = el("div", "bars");
+    for (const [n, cls] of [[played, "did"], [chosen, "aim"]]) { const x = el("i", cls); x.style.width = 100 * n / most + "%"; b.append(x) }
+    r.append(el("span", "", name), b, el("b", "", played + " / " + Math.round(chosen)));
+    r.title = name + ": " + played + " played, " + chosen + " expected of " + songs;
+    box.append(r);
+  }
+  return box;
+}
+$("allGames").onclick = () => { everyGame = true; showStatistics() };
+
+/* ---- the table ---- */
+const sound = what => act("sound", {do: what});
+function play() { if (G && G.settings.sound) sound(N.state === "playing" ? "pause" : "play") }
+$("closeJoin").onclick = () => $("join").hidden = true;
+const missedBox = $("missed");
+function cardEl(c, isNew) {
+  const e = el("div", "card" + (isNew ? " new" : ""));
+  e.style.setProperty("--c", col(c.year)); e.append(el("b", "", c.year), el("span", "", c.title), el("small", "", c.artist));
+  e.title = c.artist + " – " + c.title;
+  return e;
+}
+function draw() {
+  $("setup").hidden = !!G; $("table").hidden = !G;
+  $("build2").textContent = "Build " + S.build;
+  if (G) { if (open_() || !stealer) stealer = isPoints() || G.phase !== "steal" || !G.thieves.includes(stealer) ? null : stealer; $("missed").hidden = true }
+  nameForm(!phones && (!G || !isPoints())); pausedBox();
+  if (!G) { trimNames(); soundInfo(); showStatistics(); return }
+  if (isPoints()) drawPoints(); else drawTurn();
+  tick();
+}
+function stageSound(box, buttons) {  // the record, its state and the buttons beside the main one
+  const on = N.state === "playing", wait = N.state === "searching", bad = N.state === "error", d = withId(btn("", play, on ? "go" : wait ? "wait" : ""), "disc");
+  d.setAttribute("aria-label", on ? "Pause" : "Play");
+  box.append(d, withId(el("p", bad ? "bad" : "", wait ? "Finding the next song..." : bad ? N.message + " Press play to try again." : ""), "note"));
+  const sides = [btn("From the start", () => sound("restart")), btn("Jump ahead 30 s", () => sound("ahead"))];
+  if (wait || G.phase === "steal") sides.forEach(b => b.style.visibility = "hidden");
+  buttons.unshift(sides[0]); buttons.push(sides[1]);
+}
+function rowOf(buttons, id) { const r = el("div", "row"); r.append(...buttons); if (id) r.id = id; return r }
+const endButtons = () => [btn("Rematch", () => act("rematch"), "key"), btn("New game", () => act("quit"))];
+function answerHead(box) { const s = G.song; box.append(el("div", "big", s.year), el("div", "name", s.title), el("div", "by", s.artist + " · " + s.genre + (s.anime ? " · " + s.anime : ""))) }
+function footer(...buttons) {
+  $("fl").replaceChildren(btn("Phones", () => $("join").hidden = false, "quiet"),
+    ...(G.phase === "won" ? [] : [btn("Pause", () => act("freeze"), "quiet")]), ...buttons,
+    ...(open_() ? [] : [btn("Report this song", openReport, "quiet")]));
+}
+const swapButton = () => btn("Doesn't play: swap it", () => act("swap"), "quiet");
+
+function drawTurn() {
+  const T = G.teams[G.turn], guess = G.phase === "guess", steal = G.phase === "steal", s = G.song, box = el("div");
+  $("teams").replaceChildren(...G.teams.map((t, i) => {
+    const e = el("div", "team" + (i === G.turn ? " on" : "")), n = el("div", "n"), b = el("b", "", t.cards.length), at = G.places.indexOf(i);
+    b.append(el("small", "", "/" + G.settings.goal)); n.append(el("span", "", t.name), b);
+    e.append(n, at >= 0 ? el("div", "tok", ord(at + 1) + " place") : tokens(t));
+    if (G.teams.length > 1) e.append(el("div", "yrs", t.cards.map(c => c.year).join("  ")));
+    return e }));
+  if (guess || steal) {
+    box.append(withId(el("p", "", own(T.name) + " turn"), "turn"));
+    if (!G.settings.sound) box.append(el("div", "name", s.title), el("div", "by", s.artist));
+    box.append(withId(el("p", "", stealer != null ? G.teams[stealer].name + ": where does it really go?" : steal ? G.gap == null ? "Time's up! Anyone stealing?" : "Anyone stealing?"
+      : T.cards.length ? "Where does this song go?" : "Your first tile"), "ask"), withId(el("div", "clock"), "time"));
+    const main = steal ? btn("Reveal now", () => act("reveal"), "key") : btn("Lock in", () => act("lock", phones ? {} : typed()), "key"), buttons = [main];
+    main.disabled = guess && G.gap == null;
+    if (G.settings.sound) stageSound(box, buttons);
+    box.append(rowOf(buttons));
+    if (roundNews()) box.append(el("p", "news", roundNews()));
+  } else {
+    const w = G.result.winner, won = G.phase === "won";
+    answerHead(box);
+    box.append(el("p", "say " + (w != null ? "good" : "no"), verdict("Right! " + T.name + " keeps the card.")));
+    if (roundNews()) box.append(el("p", "news", roundNews()));
+    box.append(namingResult());
+    if (won && G.can_go_on) box.append(withId(el("p", "", "Do you want to continue with the remaining players?"), "goOnAsk"),
+      rowOf([btn("Continue: play for " + nextPlace() + " place", () => act("go_on"), "key"), btn("Rematch", () => act("rematch")), btn("End here", () => act("quit"))]));
+    else if (won) {
+      if (G.teams.length > 2) box.append(withId(el("p", "", order()), "places"));
+      const b = withId(el("div", "board"), "wonBoard"); b.append(board());
+      box.append(b, rowOf(endButtons()));
+    } else {
+      const b = btn(bonusText(), () => act("bonus"));
+      b.setAttribute("aria-pressed", G.bonus); if (G.bonus) b.style.borderColor = "var(--good)";
+      box.append(rowOf([...(earns() ? [b] : []), btn("Next song", () => act("next"), "key")]));
+    }
+  }
+  $("stage").replaceChildren(box, open_() ? "" : factBox(), missedBox);
+  drawLine(T);
+  drawMissed(T);
+  $("steal").replaceChildren(...(steal ? G.thieves : []).map(i => { const t = G.teams[i];
+    return G.steals.some(x => x.team === i) ? btn("Cancel " + own(t.name) + " steal", () => act("unsteal", {team: i}))
+      : btn(stealer === i ? t.name + ": click a place" : G.passed.includes(i) ? t.name + " doesn't steal" : t.name + " steals (1 token)", () => { stealer = stealer === i ? null : i; draw() }, stealer === i ? "on" : "") }));
+  const skip = btn("Skip song (1 token)", () => act("skip"), "quiet");
+  skip.disabled = T.tokens < 1;
+  footer(...(guess ? [skip, swapButton(), ...(T.tokens > 2 ? [btn("Buy this tile (3 tokens)", () => act("buy"), "quiet")] : [])] : []));
+}
+function drawLine(T) {
+  const items = [], open = open_(), steal = G.phase === "steal", s = G.song, cards = open ? T.cards : T.cards.filter(c => c.id !== s.id || !G.result.right);
+  $("lineName").textContent = own(T.name) + " timeline";
+  for (let i = 0; i <= cards.length; i++) {
+    const mine = G.gap === i, thief = G.steals.find(x => x.gap === i), wins = thief && G.result && G.result.winner === thief.team;
+    if (open) {
+      const g = btn("", () => act("place", stealer != null ? {gap: i, team: stealer} : {gap: i}).then(d => { if (d && stealer != null) { stealer = null; draw() } }), "gap" + (mine ? " me" : thief ? " st" : ""));
+      g.setAttribute("aria-label", !cards.length ? "First tile" : i === 0 ? "Before " + cards[0].year : i === cards.length ? "After " + cards[i - 1].year : "Between " + cards[i - 1].year + " and " + cards[i].year);
+      if (mine || thief) g.append("?", el("em", "", mine ? cards.length ? T.name : "First tile" : G.teams[thief.team].name)); else g.append("+");
+      g.disabled = steal && (mine || stealer == null || !!(thief && thief.team !== stealer));
+      if (mine || thief) g.style.opacity = 1;
+      items.push(g);
+    } else if (mine && G.result.right) items.push(cardEl(s, true));
+    else if (mine || thief) {
+      const g = el("div", "gap " + (mine ? "me" : "st") + (wins ? " right" : ""));
+      g.style.borderRadius = "10px"; g.append(wins ? "✓" : "✕", el("em", "", mine ? T.name : G.teams[thief.team].name));
+      items.push(g);
+    }
+    if (i < cards.length) items.push(cardEl(cards[i]));
+  }
+  $("line").replaceChildren(...items);
+  $("line").classList.toggle("many", cards.length > 7);
+}
+function drawMissed(T) {
+  const all = T.missed || [];
+  missedBox.hidden = !all.length;
+  missedBox.replaceChildren(el("b", "", "Missed (" + all.length + ")"), ...all.slice(-8).reverse().map(m => {
+    const r = el("div"); r.append(el("i", "", m.year), m.title + " – " + m.artist);
+    r.title = m.artist + " – " + m.title + (m.stolen ? " (stolen by " + m.stolen + ")" : "");
+    return r }));
+}
+
+/* points mode: one shared timeline, answers from the phones */
+function drawPoints() {
+  const open = G.phase === "guess", s = G.song, box = el("div");
+  $("teams").replaceChildren(...G.teams.map((t, i) => {
+    const e = el("div", "team" + (open && G.locked[i] ? " on" : "")), n = el("div", "n");
+    n.append(el("span", "", t.name), el("b", "", t.points));
+    e.append(n, el("div", "tok", open ? G.locked[i] ? "✓ Ready" : "Thinking..." : "+" + G.scores[i].points));
+    return e }));
+  if (open) {
+    box.append(withId(el("p", "", "Song " + G.number + " of " + G.settings.goal), "turn"));
+    if (!G.settings.sound) box.append(el("div", "name", s.title), el("div", "by", s.artist));
+    box.append(withId(el("p", "", "Where does this song go?"), "ask"), withId(el("div", "clock"), "time"));
+    const buttons = [btn("Reveal now", () => act("reveal"), "key")];
+    if (G.settings.sound) stageSound(box, buttons);
+    box.append(rowOf(buttons));
+    if (!phones) box.append(el("p", "news", "Everyone answers with a phone: press Phones and scan the code."));
+  } else {
+    answerHead(box);
+    if (G.phase === "won") box.append(el("p", "say good", winners()));
+    box.append(scoreTable(), rowOf(G.phase === "won" ? endButtons() : [btn("Next song", () => act("next"), "key")]));
+  }
+  $("stage").replaceChildren(box, open ? "" : factBox());
+  $("lineName").textContent = "The timeline";
+  $("line").replaceChildren(...G.line.map(c => cardEl(c, !open && c.id === s.id)));
+  $("line").classList.toggle("many", G.line.length > 7);
+  $("steal").replaceChildren();
+  footer(...(open ? [swapButton()] : []));
+}
+
+twice("quit", "End game", () => act("quit"));
+addEventListener("keydown", e => {
+  if (!G || G.paused || !$("report").hidden || /^(INPUT|SELECT)$/.test(document.activeElement.tagName) || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  const guess = G.phase === "guess" && !isPoints(), idle = document.activeElement === document.body || !document.activeElement;
+  if (e.key === " ") { e.preventDefault(); play() }
+  else if (guess && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+    e.preventDefault();
+    const n = G.teams[G.turn].cards.length, d = e.key === "ArrowLeft" ? -1 : 1;
+    act("place", {gap: G.gap == null ? d < 0 ? 0 : n : Math.max(0, Math.min(n, G.gap + d))});
+  } else if (e.key === "Enter" && idle) {
+    if (guess && G.gap != null) act("lock", phones ? {} : typed());
+    else if (G.phase === "revealed") act("next");
+  } else if (e.key === "Escape") $("join").hidden = true;
+});
+refresh(); setInterval(refresh, 1000);
+</script></body></html>"""
+
+PHONE = r"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Songster</title><link rel="icon" href="data:,">
+<style>
+:root{--bg:#221c2b;--panel:#2f2739;--line:#50445e;--ink:#f6f0e6;--soft:#bfb2c6;--key:#ffcf5c;--good:#8fdcae;--bad:#ff9d8a;
+--year:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;--text:"Avenir Next",Avenir,Roboto,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.good{color:var(--good)}.near{color:var(--key)}.no{color:var(--bad)}
+.tok{color:var(--key);font-size:15px;white-space:nowrap}.tok i{color:var(--line);font-style:normal;letter-spacing:2px}.tok u{text-decoration:none;letter-spacing:2px}.tok b{color:var(--ink);font-weight:600;margin-right:6px}
+.clock{font:700 1em/1 var(--year);font-variant-numeric:tabular-nums}.clock.low{color:var(--bad)}
+.fact{color:var(--ink);font-size:16px;line-height:1.4;max-width:64ch}.fact small{color:var(--soft);display:block;font-size:13px}.fact a{color:inherit}
+.scores{border-collapse:collapse}.scores td,.scores th{padding:5px 14px 5px 0;text-align:left;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.scores th{color:var(--soft);font-weight:500;font-size:14px}.scores td.sum{font:700 22px/1 var(--year);text-align:right}.scores th.sum{text-align:right}.scores tr.me td{color:var(--key)}
+#paused{position:fixed;inset:0;background:rgba(18,13,24,.95);display:grid;place-items:center;text-align:center;z-index:3;padding:20px}#paused h2{font:700 54px/1.1 var(--year);margin:0 0 8px}#paused p{color:var(--soft);margin:0 0 22px}#paused .row{justify-content:center}
+#report{position:fixed;inset:0;background:rgba(18,13,24,.94);display:grid;place-items:center;padding:16px;z-index:4;overflow:auto}
+#report form{width:min(560px,100%)}#report h2{margin:0 0 4px;font-size:24px}#report p{color:var(--soft);margin:0 0 14px}#report input{width:100%}#report .row{margin-top:12px}
+#kinds{display:grid;gap:8px;margin-bottom:12px}#kinds button{text-align:left;width:100%}#kinds .on{border-color:var(--key);box-shadow:inset 0 0 0 1px var(--key)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Avenir Next",Avenir,Roboto,system-ui,sans-serif;min-height:100vh;min-height:100dvh;padding:0 16px 120px;touch-action:manipulation}
+button{font:inherit;color:inherit;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 16px;min-height:48px}
+button:disabled{opacity:.45}button.key{background:var(--key);border-color:var(--key);color:#2a2008;font-weight:700}
+button.quiet{background:none;border-color:transparent;color:var(--soft);font-size:15px}
+:focus-visible{outline:3px solid var(--key);outline-offset:2px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0}
+header button{padding:6px 12px;min-height:40px;font-size:15px}header>*{flex:none}header>button:first-child{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:380px){header .tok u,header .tok i{display:none}}
+h1{font:700 34px/1.1 var(--year);margin:8px 0 4px;overflow-wrap:anywhere}
+.sub{color:var(--soft);margin:0 0 14px}.sub.bad{color:var(--bad)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 auto}
+.stack{display:grid;gap:10px}
+.news{color:var(--key);margin:0 0 14px}.fact{margin:18px 0 0}.scores{width:100%;font-size:15px}.scores td,.scores th{padding-right:8px}
+#line{display:grid;gap:7px;margin-top:16px}
+.card{display:flex;align-items:center;gap:14px;background:var(--c);color:#1f1826;border-radius:12px;padding:8px 14px;min-height:54px}
+.card b{font:700 30px/1 var(--year);font-variant-numeric:tabular-nums;flex:none}
+.card span{font-size:15px;line-height:1.2;min-width:0;overflow-wrap:anywhere}.card small{display:block;font-size:14px}
+.card.new{box-shadow:0 0 0 3px var(--ink)}
+.gap{width:100%;border:2px dashed var(--line);background:none;color:var(--soft);min-height:46px;padding:6px}
+.gap.me{border:2px solid var(--key);background:var(--key);color:#2a2008;font-weight:700}
+.gap.st{border:2px solid var(--ink);color:var(--ink);font-weight:600}
+.gap.off{min-height:0;height:8px;padding:0;border:0}
+#name{margin-top:20px}#name p{color:var(--soft);margin:0 0 8px}#name .row{display:grid;gap:8px}
+input{width:100%;font:inherit;font-size:18px;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:50px}
+.naming{margin:0 0 14px}.naming p{margin:0 0 4px;overflow-wrap:anywhere}
+.big{font:700 84px/1 var(--year);font-variant-numeric:tabular-nums;margin-top:10px}
+.name{font-size:25px;font-weight:650;line-height:1.2;overflow-wrap:anywhere}
+.say{font-size:20px;font-weight:650;margin:10px 0 16px}
+.on{border-color:var(--good)!important}
+#bar button+button{margin-top:10px}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+#bar button{width:100%;font-size:20px;min-height:58px}
+#oops{position:fixed;left:16px;right:16px;bottom:100px;background:var(--bad);color:#33100a;padding:12px 16px;border-radius:12px;font-weight:600;z-index:3}
+#report .row{display:grid}header .clock{font-size:34px}
+.missed{color:var(--soft);opacity:.7;font-size:14px;margin-top:16px}.missed b{font-weight:600}.missed p{margin:3px 0 0;overflow-wrap:anywhere}
+details{margin-top:22px;color:var(--soft)}summary{padding:8px 0}
+*{-webkit-tap-highlight-color:transparent}
+</style></head><body>
+<header id="head"></header><main id="main"></main><form id="name" autocomplete="off" hidden><p id="nameWhy"></p><div class="row"><input id="nA" type="text" maxlength="80" placeholder="Artist" aria-label="Artist" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="next"><input id="nT" type="text" maxlength="80" placeholder="Song" aria-label="Song" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done"></div><button hidden></button></form><div id="after"></div><div id="bar" hidden></div><div id="paused" hidden><div><h2>Paused</h2><p id="pInfo"></p><div class="row"><button class="key" id="goOn">Continue</button><button id="stop">End game</button></div></div></div>
+<div id="report" hidden><form><h2>Report a song</h2><p id="repSong"></p><div id="kinds" role="radiogroup" aria-label="What's wrong?"></div><input id="repText" type="text" maxlength="300" autocomplete="off" aria-label="Details"><div class="row"><button type="submit" class="key" id="repSend">Save report</button><button type="button" id="repReplay">Save and play another song instead</button><button type="button" class="quiet" id="repClose">Cancel</button></div></form></div>
+<div id="oops" role="alert" hidden></div>
+<script>
+let G, N = {state: "idle"}, rev = -1, busy = false, stealer = null, started = false, who = null, ownOpen = false, oopsTimer;
+const KEY = new URLSearchParams(location.search).get("k") || "";
+const NO_CONTACT = "No contact with the game. Same Wi-Fi as the Mac?";
+/* ---- used by both pages ---- */
+const $ = id => document.getElementById(id);
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+const withId = (e, id) => Object.assign(e, {id});
+function btn(text, press, cls) { const b = el("button", cls, text); b.onclick = press; return b }
+const ord = n => n + (["st", "nd", "rd"][n - 1] || "th");
+const own = n => n + (n.endsWith("s") ? "'" : "'s");
+const listed = names => names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+
+/* what the game looks like now */
+const isPoints = () => G.settings.game === "points";
+const open_ = () => G.phase === "guess" || G.phase === "steal";
+const asked = () => G.settings.film ? ["Composer", "Film"] : ["Artist", "Song"];
+const nextPlace = () => ord(G.places.length + 1);
+function ends() {  // who got a place with this song?
+  const now = G.finished || (G.phase === "won" ? G.places.slice(0, 1) : []);
+  return now.map(i => { const n = G.places.indexOf(i);
+    return G.teams[i].name + (n ? " finishes " + ord(n + 1) + "!" : " wins the game!") }).join(" ");
+}
+const order = () => G.places.map((i, n) => ord(n + 1) + " " + G.teams[i].name).join("  ·  ");
+const earns = () => G.settings.sound && !G.result.bought && (G.result.right || G.settings.earn === "names");
+const bonusText = () => G.settings.naming === "aloud" ? (G.bonus ? "✓ " : "") + "Named title and artist: +1 token"
+  : G.bonus ? "✓ +1 token (tap to undo)" : "Count it as right: +1 token";
+function verdict(good) {
+  const w = G.result.winner, T = G.teams[G.turn];
+  return ends() || (G.result.bought ? T.name + " bought this tile." : G.result.right ? good
+    : w != null ? "Stolen by " + G.teams[w].name + "!" : "Not there. The card is gone.");
+}
+function roundNews() {  // the last round, and extra songs when several are level
+  if (!G.settings.equal || isPoints()) return "";
+  const out = (G.no_turn || []).filter(i => !G.places.includes(i)).map(i => G.teams[i].name);
+  const skipped = out.length && !open_() ? "No turn for " + listed(out) + ": " + G.settings.goal + " tiles are out of reach." : "";
+  if (G.phase === "won") return skipped;
+  return [skipped, roundState()].filter(Boolean).join(" ");
+}
+function roundState() {
+  if (G.tied && G.tied.length) {
+    const names = listed(G.tied.map(i => G.teams[i].name));
+    return open_() ? "Extra song: " + names + " were level." : names + " are level: they play extra songs until one leads.";
+  }
+  const full = G.teams.filter((t, i) => !G.places.includes(i) && t.cards.length >= G.settings.goal);
+  if (!full.length || !open_() && !G.lap.length) return "";
+  return listed(full.map(t => t.name)) + (full.length > 1 ? " have " : " has ") + G.settings.goal + " tiles. Those who can still reach it finish the round.";
+}
+function tokens(t) {
+  const k = el("span", "tok"), n = t.half ? (t.tokens || "") + "½" : t.tokens;
+  k.append(el("b", "", "Tokens: " + n), el("u", "", "●".repeat(t.tokens)),
+    el("i", "", "●".repeat(Math.max(0, 5 - t.tokens))));
+  k.setAttribute("aria-label", n + " tokens");
+  return k;
+}
+const COL = ["#c9b8a4", "#d3b98a", "#e9a779", "#f0a0a0", "#c7d27c", "#e58fc0", "#9cc7ee", "#94d6b8", "#b9b3f0", "#e4e0ea"];
+const col = y => COL[y < 1920 ? 0 : y < 1950 ? 1 : Math.min(9, Math.floor((y - 1950) / 10) + 2)];
+
+/* after the answer */
+function marks(n) { return asked().map((what, i) => { const k = ["artist", "title"][i];
+  return [n[k + "_ok"], what + ": " + (n[k] || "no answer")] }) }
+function namingResult() {
+  const b = el("div", "naming");
+  if (G.naming) for (const [ok, text] of marks(G.naming)) b.append(el("p", ok ? "good" : "no", (ok ? "✓ " : "✗ ") + text));
+  const knew = (G.others || []).filter(o => o.artist_ok && o.title_ok).map(o => G.teams[o.team].name);
+  if (knew.length) b.append(el("p", "good", listed(knew) + " knew it too: +½ token"));
+  return b;
+}
+function factBox() {
+  if (!G.fact) return "";
+  const b = el("p", "fact", G.fact.text), s = el("small"), a = el("a", "", G.fact.source);
+  a.href = G.fact.url; a.target = "_blank"; a.rel = "noopener";
+  s.append("Source: ", a); b.append(s);
+  return b;
+}
+function scoreTable(mine) {  // points mode: this song, or the whole game when it is over
+  const t = el("table", "scores"), over = G.phase === "won", what = asked();
+  const row = (cells, tag, cls) => { const r = el("tr", cls); cells.forEach((c, i) =>
+    r.append(el(tag, i === cells.length - 1 ? "sum" : "", c))); t.append(r) };
+  row([over ? "" : "", "Name", "Place", ...what, "This song", "Total"].slice(over ? 0 : 1), "th");
+  const by = G.teams.map((x, i) => i).sort((a, b) => G.teams[b].points - G.teams[a].points);
+  for (const i of by) { const s = G.scores[i], x = G.teams[i];
+    row([ord(G.standings[i] || 0), x.name, "+" + s.place, s.artist_ok ? "✓" : "–", s.title_ok ? "✓" : "–",
+      "+" + s.points, x.points].slice(over ? 0 : 1), "td", i === mine ? "me" : "") }
+  return t;
+}
+function winners() {
+  const best = G.places.filter(i => G.standings[i] === 1).map(i => G.teams[i].name);
+  return listed(best) + (best.length > 1 ? " share the win!" : " wins the game!");
+}
+
+/* typed artist and song: these fields are never redrawn, so typing isn't interrupted */
+let nameId = null, nameTimer;
+const canName = () => open_() && G.settings.sound && G.settings.naming !== "aloud" && (G.phase === "guess" || SPEAKER() != null);
+const typing = () => G && !$("name").hidden && canName();
+function typed() {
+  if (!typing()) return {};
+  const who = SPEAKER(), t = {artist: $("nA").value, title: $("nT").value};
+  return who == null ? t : {team: who, ...t};
+}
+const TYPED = {};  // for a phone that is passed around
+function nameForm(show) {
+  const id = G ? [G.began, G.round, G.turn, SPEAKER()].join("/") : null;
+  if (id !== nameId) {
+    if (nameId) TYPED[nameId] = [$("nA").value, $("nT").value];
+    nameId = id; clearTimeout(nameTimer);
+    [$("nA").value, $("nT").value] = TYPED[id] || ["", ""];
+  }
+  $("name").hidden = !(show && G && canName());
+  if ($("name").hidden) return;
+  const what = asked();
+  $("nA").placeholder = what[0]; $("nT").placeholder = what[1];
+  $("nameWhy").textContent = isPoints() ? what[0] + " and " + what[1].toLowerCase() + ": 1 point each"
+    : SPEAKER() != null ? "Do you know it? Both right: half a token"
+    : "Name the " + what[1].toLowerCase() + " for a token";
+}
+const saveTyped = () => { if (typing()) keep({round: G.round, ...typed()}) };
+$("name").oninput = () => { clearTimeout(nameTimer); const id = nameId;
+  nameTimer = setTimeout(() => { if (nameId === id) saveTyped() }, 350) };
+$("name").addEventListener("focusout", () => { clearTimeout(nameTimer); saveTyped() });
+$("name").onsubmit = e => { e.preventDefault();
+  if (document.activeElement === $("nA")) $("nT").focus(); else document.activeElement.blur() };
+
+/* countdown, shown on every display */
+let endAt = 0, sentAt = null;
+const gotTime = () => { endAt = G && G.left != null ? Date.now() + G.left * 1000 : 0 };
+const secs = () => G && G.paused ? Math.ceil(G.left || 0) || null
+  : endAt ? Math.max(0, Math.ceil((endAt - Date.now()) / 1000)) : null;
+function tick() {
+  const n = secs();
+  document.querySelectorAll(".clock").forEach(c => {
+    c.textContent = n == null ? "" : Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
+    c.classList.toggle("low", n != null && n <= 10) });
+  const now = G && (G.phase === "guess" ? G.round : G.round + "/steal");
+  if (n === 0 && typing() && sentAt !== now) { sentAt = now; clearTimeout(nameTimer); saveTyped() }
+}
+setInterval(tick, 200);
+
+/* buttons that need two presses, and breaks */
+function twice(id, text, press) {
+  let timer = null;
+  const calm = () => { clearTimeout(timer); timer = null; $(id).textContent = text };
+  $(id).onclick = () => { if (timer) { calm(); press() }
+    else { $(id).textContent = "Press again to end"; timer = setTimeout(calm, 4000) } };
+  return calm;
+}
+const stopCalm = twice("stop", "End game", () => act("quit"));
+$("goOn").onclick = () => act("unfreeze");
+function pausedBox() {
+  const on = !!(G && G.paused);
+  if (!on && !$("paused").hidden) stopCalm();
+  $("paused").hidden = !on;
+  if (on) $("pInfo").textContent = "The clock and the music are stopped." + (!open_() || isPoints() ? ""
+    : " " + G.teams[G.turn].name + (G.phase === "guess" ? " is guessing." : "'s guess is locked."));
+}
+
+/* reports */
+const KINDS = {year: ["The year is wrong", "Right year, if you know it"],
+  artist: ["Another artist should be accepted", "Artist, for example the featured one"],
+  title: ["Another title should be accepted", "Title"],
+  recording: ["Wrong song or version played", "What played instead?"],
+  unknown: ["Nobody knows it", "Comment (optional)"], other: ["Something else", "What's wrong?"]};
+let rep = null, repKind = "year", repRound = null;
+function pickKind(k) {
+  repKind = k;
+  for (const b of $("kinds").children) { b.classList.toggle("on", b.dataset.k === k); b.setAttribute("aria-checked", b.dataset.k === k) }
+  $("repText").placeholder = KINDS[k][1];
+}
+for (const k in KINDS) { const b = btn(KINDS[k][0], () => pickKind(k)); b.type = "button"; b.dataset.k = k; b.setAttribute("role", "radio"); $("kinds").append(b) }
+function openReport() {
+  rep = G.song; repRound = G.round; $("repText").value = ""; pickKind("year");
+  $("repSong").textContent = rep.artist + " – " + rep.title + " (" + rep.year + ")"; $("report").hidden = false;
+}
+async function sendReport(replay) {
+  if (await REPORT({id: rep.id, kind: repKind, text: $("repText").value, by: BY(), replay: !!(replay && G && G.round === repRound)}))
+    $("report").hidden = true;
+}
+$("report").firstChild.onsubmit = e => { e.preventDefault(); sendReport(false) };
+$("repReplay").onclick = () => sendReport(true);
+$("repClose").onclick = () => $("report").hidden = true;
+
+/* ---- this phone ---- */
+try { who = JSON.parse(localStorage.songsterWho || localStorage.songWho || "null") } catch (e) {}
+function setWho(w) {
+  who = w; stealer = null;
+  try { localStorage.songsterWho = JSON.stringify(w) } catch (e) {}
+  draw(); scrollTo(0, 0);
+}
+/* null: not chosen; {all: 1}: one phone for everyone; {i: 2}: the third player */
+function holder() {
+  if (!who || !G) return null;
+  if (who.all) return {all: 1};
+  const i = G.teams.findIndex(t => t.name === who.team);
+  return i < 0 ? null : {i};
+}
+/* in points mode: whose answer is given with this phone now? */
+function answering() {
+  const me = holder();
+  if (!me) return null;
+  if (!me.all) return me.i;
+  if (stealer == null || G.locked && G.locked[stealer]) { const i = (G.locked || []).indexOf(false); stealer = i < 0 ? null : i }
+  return stealer;
+}
+/* who names the song with this phone, if it isn't simply the player at turn */
+function SPEAKER() {
+  if (isPoints()) return answering();
+  const me = holder();
+  return me && !me.all && me.i !== G.turn && G.settings.everyone ? me.i : null;
+}
+const BY = () => who ? who.all ? "shared phone" : who.team : "phone";
+async function REPORT(b) {
+  try { take(await call("/api/report", b)); draw(); return true }
+  catch (e) { oops(e.said ? e.message : NO_CONTACT) }
+}
+const keep = b => call("/api/name", b).catch(() => {});
+
+/* the game's messages */
+function oops(m) { $("oops").textContent = m; $("oops").hidden = false; clearTimeout(oopsTimer); oopsTimer = setTimeout(() => $("oops").hidden = true, 5000) }
+function take(d) {
+  if (d.version !== "@VERSION@") { location.reload(); return }
+  const round = G && G.round, phase = G && G.phase;
+  G = d.game; N = d.sound; rev = d.rev; started = true; gotTime();
+  if (!G || G.round !== round) stealer = null;
+  if (G && (G.round !== round || G.phase !== phase)) setTimeout(() => scrollTo(0, 0));
+}
+async function call(path, body) {
+  const o = {headers: {"X-Key": KEY}};
+  if (body) { o.method = "POST"; o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(body) }
+  const r = await fetch(path, o), d = await r.json();
+  if (!r.ok) throw Object.assign(new Error(d.error), {said: 1});
+  return d;
+}
+async function act(action, b = {}) {
+  if (busy) return;
+  busy = true;
+  try { take(await call("/api/" + action, {round: G.round, ...b})); $("oops").hidden = true; draw(); return true }
+  catch (e) { oops(e.said ? e.message : NO_CONTACT) }
+  finally { busy = false }
+}
+let quietErr = 0;
+async function poll() {
+  if (busy || document.hidden) return;
+  try { const d = await call("/api/state?rev=" + rev); quietErr = 0; if (!busy && "game" in d) { take(d); draw() } }
+  catch (e) { if (e.said || ++quietErr === 3) oops(e.said ? e.message : NO_CONTACT) }
+}
+
+/* ---- drawing ---- */
+let form = false;  // does this screen have the fields for artist and song?
+function draw() { form = false; render(); nameForm(form); tick(); pausedBox() }
+function card(c, isNew) {
+  const e = el("div", "card" + (isNew ? " new" : "")), s = el("span", "", c.title);
+  e.style.setProperty("--c", col(c.year)); s.append(el("small", "", c.artist)); e.append(el("b", "", c.year), s);
+  return e;
+}
+function missed(t) {
+  const b = el("div", "missed");
+  if (!(t.missed || []).length) return b;
+  b.append(el("b", "", "Missed"));
+  for (const m of t.missed.slice().reverse())
+    b.append(el("p", "", m.year + "  " + m.title + " – " + m.artist + (m.stolen ? " (stolen by " + m.stolen + ")" : "")));
+  return b;
+}
+const between = (cards, i) => !cards.length ? "First tile" : i === 0 ? "Before " + cards[0].year
+  : i === cards.length ? "After " + cards[i - 1].year : "Between " + cards[i - 1].year + " and " + cards[i].year;
+const bottom = (...buttons) => { $("bar").append(...buttons); $("bar").hidden = false };
+
+function render() {
+  const head = $("head"), main = $("main");
+  $("bar").hidden = true; $("bar").replaceChildren(); head.replaceChildren(); $("after").replaceChildren();
+  if (!started) return main.replaceChildren(el("h1", "", "Connecting..."));
+  if (!G) return main.replaceChildren(el("h1", "", "Welcome to Songster"), el("p", "sub", "You're in. Waiting for the game to start on the TV."));
+  const me = holder();
+  if (!me) {
+    const s = el("div", "stack");
+    G.teams.forEach(t => s.append(btn(t.name, () => setWho({team: t.name}))));
+    if (G.teams.length > 1) s.append(btn("One phone for everyone", () => setWho({all: 1}), "key"));
+    return main.replaceChildren(el("h1", "", "Who's holding this phone?"), el("p", "sub", "You can change this at any time."), s);
+  }
+  head.append(btn((me.all ? "Everyone" : G.teams[me.i].name) + " ▾", () => setWho(null)));
+  if (open_()) head.append(el("span", "clock"));
+  if (isPoints()) head.append(el("b", "", me.all ? G.number + " / " + G.settings.goal : "Points: " + G.teams[me.i].points));
+  else head.append(tokens(me.all ? G.teams[G.turn] : G.teams[me.i]));
+  if (G.phase !== "won") { const b = btn("Ⅱ", () => act("freeze")); b.setAttribute("aria-label", "Pause the game"); head.append(b) }
+  const out = [];
+  if (isPoints()) open_() ? pointsGuess(me, out) : pointsAnswer(me, out);
+  else { open_() ? turn(me, out) : answer(me, out); ownTimeline(me, out) }
+  main.replaceChildren(...out);
+}
+
+function soundRow() {
+  const r = el("div", "row"), on = N.state === "playing";
+  r.append(btn(on ? "Pause" : "Play", () => act("sound", {do: on ? "pause" : "play"})),
+    btn("From start", () => act("sound", {do: "restart"})), btn("+30 s", () => act("sound", {do: "ahead"})));
+  if (N.state === "searching") for (const b of r.children) b.disabled = true;
+  return r;
+}
+const songState = () => !G.settings.sound ? "" : N.state === "error" ? N.message : N.state === "searching" ? "Finding the next song..." : "";
+function titles(out) { if (!G.settings.sound) out.push(el("div", "name", G.song.title), el("p", "sub", G.song.artist)) }
+
+/* somebody's turn: the guess, and stealing */
+function turn(me, out) {
+  const T = G.teams[G.turn], guess = G.phase === "guess", steal = !guess, mine = me.all || me.i === G.turn, snd = G.settings.sound;
+  if (!steal || stealer != null && !G.thieves.includes(stealer)) stealer = null;
+  const could = !me.all && steal && G.thieves.includes(me.i), passed = could && G.passed.includes(me.i);
+  const thief = me.all ? stealer : could ? me.i : null, inn = could && G.steals.some(x => x.team === me.i);
+  const finished = !me.all && G.places.includes(me.i) ? "You finished " + ord(G.places.indexOf(me.i) + 1) + ". The others play on." : "";
+  let head, sub;
+  if (guess) {
+    head = me.all ? G.teams.length > 1 ? "Phone to " + T.name : "Where does it go?" : mine ? "Your turn" : own(T.name) + " turn";
+    sub = finished || songState() || (!T.cards.length ? mine ? "Your first tile: any song fits." : T.name + " gets a first tile."
+      : mine ? "Tap the place where the song belongs, then lock it in." : T.name + " is choosing. You can steal after that.");
+  } else {
+    const names = G.steals.map(x => G.teams[x.team].name);
+    head = me.all ? stealer != null ? G.teams[stealer].name + ": where does it go?" : "Anyone stealing?" : mine ? "Locked in" : could ? "Steal it?" : own(T.name) + " turn";
+    sub = me.all ? stealer != null ? "Tap a free place." : "Others can steal for 1 token."
+      : mine ? names.length ? "Stealing: " + names.join(", ") : "The others can steal now."
+      : inn ? "Your steal is in. Tap another free place to move it."
+      : passed ? "You're not stealing. Tap a free place if you change your mind."
+      : could ? (G.gap == null ? T.name + " ran out of time. " : "") + "Tap a free place to steal for 1 token."
+      : finished || "No tokens, so you can't steal this time.";
+  }
+  out.push(el("h1", "", head), el("p", "sub" + (N.state === "error" && snd && guess ? " bad" : ""), sub));
+  if (roundNews()) out.push(el("p", "news", roundNews()));
+  titles(out);
+  if (mine && snd && guess) out.push(soundRow());
+  if (me.all && steal) {
+    const r = el("div", "row");
+    for (const i of G.thieves) { const t = G.teams[i];
+      r.append(G.steals.some(x => x.team === i) ? btn("Cancel " + own(t.name) + " steal", () => act("unsteal", {team: i}))
+        : btn(t.name + " steals", () => { stealer = stealer === i ? null : i; draw() }, stealer === i ? "on" : "")) }
+    out.push(r);
+  }
+  const line = withId(el("div"), "line");
+  for (let i = 0; i <= T.cards.length; i++) {
+    const at = G.gap === i, s = G.steals.find(x => x.gap === i), mySteal = s && s.team === thief;
+    const text = at ? (T.cards.length ? T.name : "First tile") + (steal ? " (locked)" : mine ? " ✓" : "")
+      : s ? G.teams[s.team].name + " steals" : between(T.cards, i);
+    const g = btn(text, () => guess ? act("place", {gap: i}) : mySteal ? act("unsteal", {team: thief})
+      : act("place", {gap: i, team: thief}).then(() => { if (me.all) { stealer = null; draw() } }), "gap" + (at ? " me" : s ? " st" : ""));
+    g.disabled = !(guess ? mine : thief != null && !at && (!s || mySteal));
+    if (at || s) g.style.opacity = 1;
+    line.append(g);
+    if (i < T.cards.length) line.append(card(T.cards[i]));
+  }
+  form = mine ? guess : SPEAKER() != null;
+  if (form && !mine) $("after").append(line); else out.push(line);  // the fields come before a long timeline
+  $("after").append(missed(T));
+  if (mine && guess) {
+    const x = el("div", "row"), skip = btn("Skip (1 token)", () => act("skip"), "quiet");
+    x.style.marginTop = "18px"; skip.disabled = T.tokens < 1;
+    x.append(skip, btn("Doesn't play: swap", () => act("swap"), "quiet"));
+    if (T.tokens > 2) x.append(btn("Buy this tile (3 tokens)", () => act("buy"), "quiet"));
+    $("after").append(x);
+    const b = btn("Lock in", () => act("lock", typed()), "key");
+    b.disabled = G.gap == null; bottom(b);
+  }
+  if (steal && me.all) bottom(btn("Reveal", () => act("reveal"), "key"));
+  if (could && !passed && !inn) bottom(btn("No steal", () => act("no_steal", {team: me.i})));
+}
+
+function theSong(out) {
+  const s = G.song;
+  out.push(el("div", "big", s.year), el("div", "name", s.title), el("p", "sub", s.artist + " · " + s.genre + (s.anime ? " · " + s.anime : "")));
+}
+function reportButton() { const b = btn("Report this song", openReport, "quiet"); b.style.marginTop = "12px"; return b }
+const again = () => btn("Rematch: same players and settings", () => act("rematch"), "key");
+
+function answer(me, out) {
+  const w = G.result.winner, T = G.teams[G.turn], mine = me.all || me.i === G.turn;
+  theSong(out);
+  out.push(el("p", "say " + (w == null ? "no" : me.all || w === me.i ? "good" : ""), verdict(T.name + " got it right.")));
+  if (roundNews()) out.push(el("p", "news", roundNews()));
+  out.push(namingResult());
+  if (G.phase === "won" && G.can_go_on) {
+    out.push(el("p", "sub", "Do you want to continue with the remaining players?"));
+    bottom(btn("Continue for " + nextPlace() + " place", () => act("go_on"), "key"), btn("End here", () => act("quit")));
+  } else if (G.phase === "won") {
+    if (G.teams.length > 2) out.push(el("p", "sub", order()));
+    out.push(el("p", "sub", "Or start a new game on the TV.")); bottom(again());
+  } else if (mine) {
+    if (earns()) { const b = btn(bonusText(), () => act("bonus"), G.bonus ? "on" : ""); b.style.width = "100%"; out.push(b) }
+    bottom(btn("Next song", () => act("next"), "key"));
+  } else out.push(el("p", "sub", T.name + " starts the next song."));
+  out.push(factBox(), reportButton());
+}
+
+function ownTimeline(me, out) {
+  if (me.all || open_() && me.i === G.turn && G.phase === "guess" || G.phase === "steal" && me.i === G.turn) return;
+  const t = G.teams[me.i], d = el("details"), l = withId(el("div", "stack"), "own");
+  d.open = ownOpen; d.ontoggle = () => ownOpen = d.open;
+  if (!t.cards.length && !(t.missed || []).length) d.hidden = true;
+  d.append(el("summary", "", "Your timeline (" + t.cards.length + " of " + G.settings.goal + ")"), l);
+  t.cards.forEach(c => l.append(card(c))); l.append(missed(t));
+  out.push(d);
+}
+
+/* points mode: everyone answers every song */
+let mineId = null, places = {};  // what was chosen with this phone; the game keeps it secret from others
+function chosen(i, gap) {
+  const id = G.began + "/" + G.round;
+  if (id !== mineId) { mineId = id; places = {};
+    try { const old = JSON.parse(localStorage.songsterPlaces || "{}"); if (old.id === id) places = old.places } catch (e) {} }
+  if (gap === undefined) return places[i];
+  places[i] = gap;
+  try { localStorage.songsterPlaces = JSON.stringify({id, places}) } catch (e) {}
+}
+function pointsGuess(me, out) {
+  const i = answering(), waiting = G.teams.filter((t, n) => !G.locked[n]).map(t => t.name), locked = i == null || G.locked[i];
+  const name = i == null ? "" : G.teams[i].name;
+  out.push(el("h1", "", locked ? "Locked in" : me.all && G.teams.length > 1 ? "Phone to " + name : "Where does it go?"));
+  out.push(el("p", "sub" + (N.state === "error" ? " bad" : ""), songState()
+    || (locked ? "Still thinking: " + listed(waiting) + "." : "Song " + G.number + " of " + G.settings.goal + ". Tap the right place: 3 points, one place off: 1 point.")));
+  titles(out);
+  if (G.settings.sound) out.push(soundRow());
+  const line = withId(el("div"), "line"), at = i == null ? null : chosen(i);
+  G.line.forEach((c, n) => line.append(gap(n), card(c)));
+  line.append(gap(G.line.length));
+  function gap(n) {
+    const g = btn(at === n ? name + " ✓" : between(G.line, n),
+      () => act("place", {team: i, gap: n}).then(ok => { if (ok) { chosen(i, n); draw() } }), "gap" + (at === n ? " me" : ""));
+    g.disabled = locked; if (at === n) g.style.opacity = 1;
+    return g;
+  }
+  $("after").append(line);
+  form = !locked;
+  const x = el("div", "row"); x.style.marginTop = "18px";
+  if (!me.all && locked) x.append(btn("Change my answer", () => act("unlock", {team: i})));
+  x.append(btn("Doesn't play: swap", () => act("swap"), "quiet")); $("after").append(x);
+  if (!locked) { const b = btn("Lock in", () => act("lock", {team: i, ...typed()}), "key"); b.disabled = at == null; bottom(b) }
+}
+function pointsAnswer(me, out) {
+  theSong(out);
+  const won = G.phase === "won", s = me.all ? null : G.scores[me.i];
+  if (won) out.push(el("p", "say good", winners()));
+  if (s) {
+    out.push(el("p", "say " + (s.points ? "good" : "no"), "+" + s.points + (s.points === 1 ? " point" : " points")));
+    const b = el("div", "naming");
+    if (s.place === 1) b.append(el("p", "near", "≈ One place off"));
+    for (const [ok, text] of [...(s.place === 1 ? [] : [[s.place, s.place ? "Right place" : s.gap == null ? "No place chosen" : "Wrong place"]]), ...marks(s)])
+      b.append(el("p", ok ? "good" : "no", (ok ? "✓ " : "✗ ") + text));
+    out.push(b);
+  }
+  out.push(scoreTable(me.all ? null : me.i), factBox(), reportButton());
+  if (won) bottom(again()); else bottom(btn("Next song", () => act("next"), "key"));
+}
+
+document.addEventListener("visibilitychange", poll);
+draw(); poll(); setInterval(poll, 1000);
+</script></body></html>"""
+
+ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names"}
+
+
+def changed():
+    global REV
+    REV += 1
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *args):
+        pass
+
+    def reply(self, body, kind="application/json", code=200):
+        if not isinstance(body, bytes):
+            body = json.dumps(body, ensure_ascii=False).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", kind + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def on_mac(self):
+        host = (self.headers.get("Host") or "").rsplit(":", 1)[0]
+        return self.client_address[0] == "127.0.0.1" and host in ("localhost", "127.0.0.1")
+
+    def allowed(self):
+        """Phones need the key from the QR code."""
+        global PHONE_SEEN
+        if self.headers.get("X-Key") != KEY:
+            return self.on_mac()
+        if time.time() - PHONE_SEEN > 15:
+            changed()
+        PHONE_SEEN = time.time()
+        return True
+
+    def state(self):
+        out = {"rev": REV, "version": VERSION, "game": GAME.view() if GAME else None,
+               "sound": {"state": PLAYER.state, "message": PLAYER.message},
+               "phones": time.time() - PHONE_SEEN < 15}
+        if self.on_mac():
+            out["setup"] = setup_info()
+        return out
+
+    def do_GET(self):
+        path, _, query = self.path.partition("?")
+        if path == "/" and self.on_mac():
+            return self.reply(PAGE.replace("@VERSION@", VERSION).encode(), "text/html")
+        if path == "/p":  # the page holds no secrets; its requests need the key
+            return self.reply(PHONE.replace("@VERSION@", VERSION).encode(), "text/html")
+        if path == "/api/state":
+            if not self.allowed():
+                return self.reply({"error": "Scan the QR code on the TV again."}, code=403)
+            with LOCK:
+                same = query == "rev=%d" % REV
+                if not same:
+                    return self.reply(self.state())
+                return self.reply({"rev": REV, "phones": time.time() - PHONE_SEEN < 15})
+        if self.on_mac() and path == "/api/statistics":
+            with LOCK:
+                return self.reply(statistics())
+        if self.on_mac() and path[1:] in TABLES:
+            with LOCK:
+                return self.reply(TABLES[path[1:]]().encode(), "text/csv")
+        self.reply({"error": "Not found"}, code=404)
+
+    def do_POST(self):
+        size = int(self.headers.get("Content-Length") or 0)
+        body = self.rfile.read(min(size, 100000))
+        action = self.path[len("/api/"):]
+        if self.headers.get("Content-Type") != "application/json" or size > 100000:
+            self.close_connection = True
+            return self.reply({"error": "Not found"}, code=404)
+        if not self.allowed() or (action in ON_MAC_ONLY and not self.on_mac()):
+            return self.reply({"error": "Scan the QR code on the TV again."}, code=403)
+        try:
+            r = json.loads(body)
+            with LOCK:
+                self.reply(self.do(action, r))
+        except Oops as e:
+            self.reply({"error": str(e)}, code=400)
+        except (ValueError, KeyError, TypeError, AttributeError, IndexError) as e:
+            self.reply({"error": "Something went wrong: %r" % e}, code=400)
+
+
+    def do(self, action, r):
+        """Carry out what somebody pressed, and return the answer to the page."""
+        global GAME
+        if action == "mix":  # what the settings would lead to; nothing changes
+            return {"mix": Picker(clean_settings(dict(r, teams=["x"]))).mix()}
+        if action == "report":
+            report(r)
+            if not (r.get("replay") and GAME and GAME.d["song"]["id"] == r["id"]
+                    and GAME.d["phase"] in ("revealed", "won")):
+                return self.state()
+            action, r = "bad", {"reason": KINDS.get(r["kind"], "reported")}
+        # Two people pressing at once: the second press was for an older screen.
+        if "round" in r and GAME and r["round"] != GAME.d["round"]:
+            return self.state()
+        extra = {}
+        story = played_song(GAME) if GAME else None
+        if action in ("new", "rematch"):
+            start_game(r if action == "new" else None)
+        elif action == "quit":
+            store_result()
+            GAME, PLAYER.wanted = None, None
+            PLAYER.order("pause")
+        elif action == "list":
+            extra = {"list": shopping_list(r)}
+        elif action == "scan":
+            threading.Thread(target=PLAYER.scan, args=(SONGS,), daemon=True).start()
+        elif action == "add":
+            begin_adding(r)
+        elif action == "names":
+            change_names(r)
+        elif action == "sound" and GAME:
+            control_sound(r["do"])
+        elif GAME and action in GAME.ACTIONS:
+            trial = open_game(copy.deepcopy(GAME.d))  # a failed move changes nothing
+            getattr(trial, action)(r)
+            GAME = trial
+        else:
+            raise Oops("Not found")
+        if action in ("next", "go_on"):
+            leave(story)
+        if action in Game.NEW_SONG:
+            if GAME.d["settings"]["sound"]:
+                PLAYER.start(GAME.d["song"], GAME.d["settings"])
+            else:
+                PLAYER.set("idle")
+        queue_next()
+        write_json(SAVE_FILE, GAME.d if GAME else None)
+        changed()
+        return dict(self.state(), **extra)
+
+
+def start_game(raw):
+    """A new game; without settings, the same players and settings again."""
+    global GAME
+    if raw is None:
+        if not GAME or GAME.d["phase"] != "won":
+            raise Oops("This game isn't over yet.")
+        raw = GAME.d["settings"]
+    fresh = Game.new(raw)
+    store_result()
+    GAME = fresh
+    LAST.clear()
+    LAST.update(GAME.d["settings"])
+    write_json(SETTINGS_FILE, LAST)
+
+
+def begin_adding(r):
+    name = str(r["artist"]).strip()[:80]
+    genre = r["genre"] if r["genre"] in GENRES or r["genre"] in FINNISH else "pop"
+    if not name:
+        raise Oops("Type the artist's name.")
+    if ADDED["busy"]:
+        raise Oops("Still looking up the previous artist.")
+    ADDED["busy"] = True
+    threading.Thread(target=add_artist, daemon=True, args=(
+        name, genre, str(r.get("title") or "").strip()[:80])).start()
+
+
+def control_sound(what):
+    if GAME.d.get("paused"):
+        raise Oops("The game is paused.")
+    if not GAME.d["settings"]["sound"]:
+        raise Oops("This game is played without sound.")
+    ready = PLAYER.loaded == GAME.d["song"]["id"]
+    if what == "pause":
+        PLAYER.order("pause")
+    elif PLAYER.state == "searching":
+        pass  # already on its way
+    elif not ready:
+        PLAYER.start(GAME.d["song"], GAME.d["settings"])
+    elif what == "play":
+        PLAYER.order("resume")
+    elif what in ("restart", "ahead"):
+        PLAYER.order("move", 0 if what == "restart" else 30)
+    else:
+        raise Oops("Not found")
+
+
+with open(os.path.abspath(__file__), "rb") as this_file:
+    VERSION = hashlib.sha256(this_file.read()).hexdigest()[:12]
+REV = int(time.time() * 1000)  # goes up whenever anything changes, and over restarts
+PHONE_SEEN = 0.0           # when a phone last asked for news
+LOCK = threading.RLock()
+SONGS, SOURCE = load_songs()
+ARTISTS = {"".join(artist_words(s["artist"])): artist_words(s["artist"]) for s in SONGS.values()
+           if s["genre"] != FILM}
+TITLES = {"".join(answer_words(f)) for s in SONGS.values() if s["genre"] != FILM
+          for f in title_forms(s["title"])[:2]}
+HISTORY = read_json(HISTORY_FILE, {})
+HEARD = read_json(HEARD_FILE, {})
+BAD = read_json(BAD_FILE, {})
+RESULTS = read_json(RESULTS_FILE, [])
+NAMES = read_json(NAMES_FILE, {})
+NAMES = {"merged": dict(NAMES.get("merged") or {}), "hidden": list(NAMES.get("hidden") or [])}
+MISSING = read_json(MISSING_FILE, {})
+PLAYED = load_played()
+LAST = read_json(SETTINGS_FILE, {})
+FACTS = read_json(FACTS_FILE, {})
+PLAYER = Player()
+GAME = None
+KEY = ""
+JOIN = {"url": "", "qr": ""}
+
+
+def main():
+    global GAME, KEY
+    saved = read_json(SAVE_FILE, None)
+    if saved and "turn" in saved["settings"]:
+        GAME = open_game(saved)
+        GAME.d["deadline"] = None  # the clock starts again with the song
+        if GAME.d["phase"] == "steal" and GAME.d["settings"]["steal"]:
+            GAME.d["deadline"] = time.time() + GAME.d["settings"]["steal"] * SPEED
+    try:
+        server = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
+    except OSError:
+        sys.exit("Port %d is in use. Is Songster already running?" % PORT)
+    server.daemon_threads = True
+    KEY = phone_key()
+    JOIN["url"] = "http://%s:%d/p?k=%s" % (lan_address(), PORT, KEY)
+    JOIN["qr"] = qr_svg(JOIN["url"])
+    if "--allow-clicking" in sys.argv[1:]:
+        try:
+            PLAYER.clicker = Clicker()
+        except RuntimeError as e:
+            sys.exit(str(e))
+    threading.Thread(target=PLAYER.work, daemon=True).start()
+    threading.Thread(target=clock, daemon=True).start()
+    threading.Thread(target=PLAYER.scan, args=(SONGS,), daemon=True).start()
+    address = "http://localhost:%d" % PORT
+    print("Songster build %s" % BUILD)
+    print("Songster is running at %s (open it on this Mac)\nPhones: scan the QR code on "
+          "the page.\nIf macOS asks about Music or incoming connections, allow them.\n"
+          "Press Ctrl + C to stop." % address)
+    if PLAYER.clicker is None:
+        print("Only songs in your library can play. For all songs, start with --allow-clicking.")
+    if "--no-browser" not in sys.argv:
+        webbrowser.open(address)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        try:
+            PLAYER.close()
+        except (RuntimeError, OSError):
+            pass
+        print("\nStopped.")
+
+
+if __name__ == "__main__":
+    main()

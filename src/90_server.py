@@ -1,0 +1,262 @@
+# ---------- the pages and the server ----------
+
+PAGE = r"""@@PAGE@@"""
+
+PHONE = r"""@@PHONE@@"""
+
+ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names"}
+
+
+def changed():
+    global REV
+    REV += 1
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *args):
+        pass
+
+    def reply(self, body, kind="application/json", code=200):
+        if not isinstance(body, bytes):
+            body = json.dumps(body, ensure_ascii=False).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", kind + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def on_mac(self):
+        host = (self.headers.get("Host") or "").rsplit(":", 1)[0]
+        return self.client_address[0] == "127.0.0.1" and host in ("localhost", "127.0.0.1")
+
+    def allowed(self):
+        """Phones need the key from the QR code."""
+        global PHONE_SEEN
+        if self.headers.get("X-Key") != KEY:
+            return self.on_mac()
+        if time.time() - PHONE_SEEN > 15:
+            changed()
+        PHONE_SEEN = time.time()
+        return True
+
+    def state(self):
+        out = {"rev": REV, "version": VERSION, "game": GAME.view() if GAME else None,
+               "sound": {"state": PLAYER.state, "message": PLAYER.message},
+               "phones": time.time() - PHONE_SEEN < 15}
+        if self.on_mac():
+            out["setup"] = setup_info()
+        return out
+
+    def do_GET(self):
+        path, _, query = self.path.partition("?")
+        if path == "/" and self.on_mac():
+            return self.reply(PAGE.replace("@VERSION@", VERSION).encode(), "text/html")
+        if path == "/p":  # the page holds no secrets; its requests need the key
+            return self.reply(PHONE.replace("@VERSION@", VERSION).encode(), "text/html")
+        if path == "/api/state":
+            if not self.allowed():
+                return self.reply({"error": "Scan the QR code on the TV again."}, code=403)
+            with LOCK:
+                same = query == "rev=%d" % REV
+                if not same:
+                    return self.reply(self.state())
+                return self.reply({"rev": REV, "phones": time.time() - PHONE_SEEN < 15})
+        if self.on_mac() and path == "/api/statistics":
+            with LOCK:
+                return self.reply(statistics())
+        if self.on_mac() and path[1:] in TABLES:
+            with LOCK:
+                return self.reply(TABLES[path[1:]]().encode(), "text/csv")
+        self.reply({"error": "Not found"}, code=404)
+
+    def do_POST(self):
+        size = int(self.headers.get("Content-Length") or 0)
+        body = self.rfile.read(min(size, 100000))
+        action = self.path[len("/api/"):]
+        if self.headers.get("Content-Type") != "application/json" or size > 100000:
+            self.close_connection = True
+            return self.reply({"error": "Not found"}, code=404)
+        if not self.allowed() or (action in ON_MAC_ONLY and not self.on_mac()):
+            return self.reply({"error": "Scan the QR code on the TV again."}, code=403)
+        try:
+            r = json.loads(body)
+            with LOCK:
+                self.reply(self.do(action, r))
+        except Oops as e:
+            self.reply({"error": str(e)}, code=400)
+        except (ValueError, KeyError, TypeError, AttributeError, IndexError) as e:
+            self.reply({"error": "Something went wrong: %r" % e}, code=400)
+
+
+    def do(self, action, r):
+        """Carry out what somebody pressed, and return the answer to the page."""
+        global GAME
+        if action == "mix":  # what the settings would lead to; nothing changes
+            return {"mix": Picker(clean_settings(dict(r, teams=["x"]))).mix()}
+        if action == "report":
+            report(r)
+            if not (r.get("replay") and GAME and GAME.d["song"]["id"] == r["id"]
+                    and GAME.d["phase"] in ("revealed", "won")):
+                return self.state()
+            action, r = "bad", {"reason": KINDS.get(r["kind"], "reported")}
+        # Two people pressing at once: the second press was for an older screen.
+        if "round" in r and GAME and r["round"] != GAME.d["round"]:
+            return self.state()
+        extra = {}
+        story = played_song(GAME) if GAME else None
+        if action in ("new", "rematch"):
+            start_game(r if action == "new" else None)
+        elif action == "quit":
+            store_result()
+            GAME, PLAYER.wanted = None, None
+            PLAYER.order("pause")
+        elif action == "list":
+            extra = {"list": shopping_list(r)}
+        elif action == "scan":
+            threading.Thread(target=PLAYER.scan, args=(SONGS,), daemon=True).start()
+        elif action == "add":
+            begin_adding(r)
+        elif action == "names":
+            change_names(r)
+        elif action == "sound" and GAME:
+            control_sound(r["do"])
+        elif GAME and action in GAME.ACTIONS:
+            trial = open_game(copy.deepcopy(GAME.d))  # a failed move changes nothing
+            getattr(trial, action)(r)
+            GAME = trial
+        else:
+            raise Oops("Not found")
+        if action in ("next", "go_on"):
+            leave(story)
+        if action in Game.NEW_SONG:
+            if GAME.d["settings"]["sound"]:
+                PLAYER.start(GAME.d["song"], GAME.d["settings"])
+            else:
+                PLAYER.set("idle")
+        queue_next()
+        write_json(SAVE_FILE, GAME.d if GAME else None)
+        changed()
+        return dict(self.state(), **extra)
+
+
+def start_game(raw):
+    """A new game; without settings, the same players and settings again."""
+    global GAME
+    if raw is None:
+        if not GAME or GAME.d["phase"] != "won":
+            raise Oops("This game isn't over yet.")
+        raw = GAME.d["settings"]
+    fresh = Game.new(raw)
+    store_result()
+    GAME = fresh
+    LAST.clear()
+    LAST.update(GAME.d["settings"])
+    write_json(SETTINGS_FILE, LAST)
+
+
+def begin_adding(r):
+    name = str(r["artist"]).strip()[:80]
+    genre = r["genre"] if r["genre"] in GENRES or r["genre"] in FINNISH else "pop"
+    if not name:
+        raise Oops("Type the artist's name.")
+    if ADDED["busy"]:
+        raise Oops("Still looking up the previous artist.")
+    ADDED["busy"] = True
+    threading.Thread(target=add_artist, daemon=True, args=(
+        name, genre, str(r.get("title") or "").strip()[:80])).start()
+
+
+def control_sound(what):
+    if GAME.d.get("paused"):
+        raise Oops("The game is paused.")
+    if not GAME.d["settings"]["sound"]:
+        raise Oops("This game is played without sound.")
+    ready = PLAYER.loaded == GAME.d["song"]["id"]
+    if what == "pause":
+        PLAYER.order("pause")
+    elif PLAYER.state == "searching":
+        pass  # already on its way
+    elif not ready:
+        PLAYER.start(GAME.d["song"], GAME.d["settings"])
+    elif what == "play":
+        PLAYER.order("resume")
+    elif what in ("restart", "ahead"):
+        PLAYER.order("move", 0 if what == "restart" else 30)
+    else:
+        raise Oops("Not found")
+
+
+with open(os.path.abspath(__file__), "rb") as this_file:
+    VERSION = hashlib.sha256(this_file.read()).hexdigest()[:12]
+REV = int(time.time() * 1000)  # goes up whenever anything changes, and over restarts
+PHONE_SEEN = 0.0           # when a phone last asked for news
+LOCK = threading.RLock()
+SONGS, SOURCE = load_songs()
+ARTISTS = {"".join(artist_words(s["artist"])): artist_words(s["artist"]) for s in SONGS.values()
+           if s["genre"] != FILM}
+TITLES = {"".join(answer_words(f)) for s in SONGS.values() if s["genre"] != FILM
+          for f in title_forms(s["title"])[:2]}
+HISTORY = read_json(HISTORY_FILE, {})
+HEARD = read_json(HEARD_FILE, {})
+BAD = read_json(BAD_FILE, {})
+RESULTS = read_json(RESULTS_FILE, [])
+NAMES = read_json(NAMES_FILE, {})
+NAMES = {"merged": dict(NAMES.get("merged") or {}), "hidden": list(NAMES.get("hidden") or [])}
+MISSING = read_json(MISSING_FILE, {})
+PLAYED = load_played()
+LAST = read_json(SETTINGS_FILE, {})
+FACTS = read_json(FACTS_FILE, {})
+PLAYER = Player()
+GAME = None
+KEY = ""
+JOIN = {"url": "", "qr": ""}
+
+
+def main():
+    global GAME, KEY
+    saved = read_json(SAVE_FILE, None)
+    if saved and "turn" in saved["settings"]:
+        GAME = open_game(saved)
+        GAME.d["deadline"] = None  # the clock starts again with the song
+        if GAME.d["phase"] == "steal" and GAME.d["settings"]["steal"]:
+            GAME.d["deadline"] = time.time() + GAME.d["settings"]["steal"] * SPEED
+    try:
+        server = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
+    except OSError:
+        sys.exit("Port %d is in use. Is Songster already running?" % PORT)
+    server.daemon_threads = True
+    KEY = phone_key()
+    JOIN["url"] = "http://%s:%d/p?k=%s" % (lan_address(), PORT, KEY)
+    JOIN["qr"] = qr_svg(JOIN["url"])
+    if "--allow-clicking" in sys.argv[1:]:
+        try:
+            PLAYER.clicker = Clicker()
+        except RuntimeError as e:
+            sys.exit(str(e))
+    threading.Thread(target=PLAYER.work, daemon=True).start()
+    threading.Thread(target=clock, daemon=True).start()
+    threading.Thread(target=PLAYER.scan, args=(SONGS,), daemon=True).start()
+    address = "http://localhost:%d" % PORT
+    print("Songster build %s" % BUILD)
+    print("Songster is running at %s (open it on this Mac)\nPhones: scan the QR code on "
+          "the page.\nIf macOS asks about Music or incoming connections, allow them.\n"
+          "Press Ctrl + C to stop." % address)
+    if PLAYER.clicker is None:
+        print("Only songs in your library can play. For all songs, start with --allow-clicking.")
+    if "--no-browser" not in sys.argv:
+        webbrowser.open(address)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        try:
+            PLAYER.close()
+        except (RuntimeError, OSError):
+            pass
+        print("\nStopped.")
+
+
+if __name__ == "__main__":
+    main()

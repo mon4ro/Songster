@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+"""Stands in for macOS's osascript in the system test."""
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sim
+
+a = sys.argv[1:]
+code = a[a.index("-e") + 1]
+if "NSWindow" in code:
+    sim.do("curtain", a[-2])
+    time.sleep(30)
+elif "CGWindowList" in code:
+    print('[["osascript",1440,900,1]]')
+elif "JavaScript" in a:
+    print("[]")  # an empty library
+else:
+    words = code.removeprefix('tell application "Music" to ')
+    s = sim.get()
+    if words in ("pause", "play"):
+        sim.do({"play": "resume"}.get(words, words))
+    elif words == "get name of current track":
+        print(s["now"])
+    elif words == "get version":
+        print("1.6")
+    elif words == "get player state":
+        print("playing" if s["playing"] else "paused")
+    elif words == "get duration of current track":
+        print("201,5")
+    elif words == "get player position":
+        print(("%.2f" % sim.position(s)).replace(".", ","))
+    elif words.startswith("set player position to "):
+        sim.do("seek", float(words.split()[-1]))
+    else:
+        sys.exit("unknown: " + words)
