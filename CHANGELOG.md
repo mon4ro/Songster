@@ -2,6 +2,10 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 2.7.0 (2026-12-30 18:45)
+
+- The start page says which music service this computer uses, and whether it's ready: "Sound: Apple Music (the Music app) · ready"
+
 ## 2.6.2 (2026-12-30 18:40)
 
 - Updates install on Windows again: 2.6.1's own tests failed there, so its update was undone
