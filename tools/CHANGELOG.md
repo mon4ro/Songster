@@ -2,6 +2,10 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 3.2.0 (2026-12-31 00:29)
+
+- New setting, Years: Harder towards the end. Early songs come in any order; near the goal, the songs land within a few years of a card on your timeline, so the last tiles aren't free
+
 ## 3.1.1 (2026-12-31 00:02)
 
 - The setup on its own downloads Songster into the folder you are in, not always into your home folder
