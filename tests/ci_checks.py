@@ -47,11 +47,14 @@ HOME = re.compile(r"(/Users/|/home/|[A-Za-z]:\\\\?Users\\\\?)(?!<|\{|\$|%|Shared
 
 
 def no_home_paths(root=ROOT):
+    if not os.path.isdir(os.path.join(root, ".git")):
+        print("(no git folder here: the home folder check is skipped)")
+        return []
     names = subprocess.run(["git", "ls-files"], cwd=root, capture_output=True, text=True,
                            check=True).stdout.splitlines()
     found = []
     for name in names:
-        if name == "tests/ci_checks.py":
+        if name in ("tests/ci_checks.py", "tests/unit/test_ci_checks.py"):  # their examples
             continue
         try:
             with open(os.path.join(root, name), encoding="utf-8") as f:

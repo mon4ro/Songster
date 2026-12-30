@@ -4,6 +4,7 @@ import os
 import random
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import threading
@@ -73,6 +74,25 @@ class Clock:
                     clock.timers.remove(self)
         return types.SimpleNamespace(Timer=Timer, Thread=threading.Thread, Lock=threading.Lock,
                                      RLock=threading.RLock)
+
+
+def has_git():
+    """A git that works. A Mac without Apple's developer tools has only a stand-in git that
+    opens an install dialog: xcode-select tells about the tools without opening anything."""
+    if not shutil.which("git"):
+        return False
+    if sys.platform == "darwin":
+        try:
+            return subprocess.run(["xcode-select", "-p"], capture_output=True,
+                                  timeout=10).returncode == 0
+        except (OSError, subprocess.TimeoutExpired):
+            return False
+    return True
+
+
+def in_git_copy():
+    """This Songster is a git clone (a developer's), not a zip or an update."""
+    return os.path.isdir(os.path.join(ROOT, ".git")) and has_git()
 
 
 class FakeMusic:

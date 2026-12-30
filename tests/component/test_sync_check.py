@@ -7,12 +7,12 @@ import sys
 import tempfile
 import unittest
 
-from helpers import ROOT
+from helpers import ROOT, has_git
 
 SCRIPT = os.path.join(ROOT, ".claude", "hooks", "sync_check.py")
 
 
-@unittest.skipUnless(shutil.which("git"), "needs git")
+@unittest.skipUnless(has_git(), "needs git")
 class SyncCheck(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix="songster")

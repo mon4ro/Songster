@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 
-from helpers import ROOT
+from helpers import ROOT, in_git_copy
 
 FAKE_MAC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fake_mac")
 
@@ -14,6 +14,8 @@ FAKE_MAC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fake_mac")
 @unittest.skipUnless(sys.platform == "darwin", "the wizard is for a Mac")
 class Wizard(unittest.TestCase):
     def setUp(self):
+        if not in_git_copy():
+            self.skipTest("needs the project's git folder")
         self.folder = os.path.join(tempfile.mkdtemp(prefix="songster"), "Songster")
         self.addCleanup(shutil.rmtree, os.path.dirname(self.folder), True)
         # The files of a zip or an update: those in git, as they are now.
@@ -67,6 +69,8 @@ class Updating(unittest.TestCase):
 
     def test_from_an_older_version_to_this_one(self):
         import zipfile
+        if not in_git_copy():
+            self.skipTest("needs the project's git folder")
         try:
             added = self.git("log", "--diff-filter=A", "--format=%H", "--", "update_songster.py")
             now = self.git("stash", "create") or "HEAD"  # with the changes not committed yet

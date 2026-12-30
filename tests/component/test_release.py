@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 
-from helpers import ROOT
+from helpers import ROOT, has_git
 
 PASS = "print('OK: 2 tests (unit 2), 0 failed')\n"
 FAIL = "import sys\nprint('FAILED: 2 tests (unit 2), 1 failed')\nsys.exit(1)\n"
@@ -15,7 +15,7 @@ BUILD = ("import os\nopen(os.path.join(os.path.dirname(os.path.abspath(__file__)
          "__file__)), 'VERSION')).read().strip()) + '\\n')\n")
 
 
-@unittest.skipUnless(shutil.which("git"), "needs git")
+@unittest.skipUnless(has_git(), "needs git")
 class Release(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.mkdtemp(prefix="songster")

@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import unittest
 
-from helpers import ROOT
+from helpers import ROOT, has_git, in_git_copy
 
 
 def load():
@@ -30,6 +30,7 @@ class Checks(unittest.TestCase):
                      "$HOME/Songster", "~/Songster"):
             self.assertFalse(self.c.HOME.search(text), text)
 
+    @unittest.skipUnless(has_git(), "needs git")
     def test_a_home_path_in_git_is_found(self):
         subprocess.run(["git", "init", "-q", self.tmp], check=True)
         with open(os.path.join(self.tmp, "notes.md"), "w") as f:
@@ -52,5 +53,29 @@ class Checks(unittest.TestCase):
             f.write("\n# changed but not rebuilt\n")
         self.assertIn("run python assemble.py", self.c.built_matches(self.tmp)[0])
 
+    @unittest.skipUnless(in_git_copy(), "a zip or an update of Songster has no git folder")
     def test_the_project_passes(self):
         self.assertEqual(self.c.main(), 0)
+
+
+class Git(unittest.TestCase):
+    """A Mac without Apple's developer tools has only a stand-in git: it must not be run."""
+
+    def test_the_tools_are_asked_about_not_git(self):
+        import helpers
+        from unittest import mock
+        ran = []
+        def run(cmd, **kw):
+            ran.append(cmd[0])
+            return subprocess.CompletedProcess(cmd, 2)
+        with mock.patch.object(helpers.sys, "platform", "darwin"), \
+                mock.patch.object(helpers.shutil, "which", lambda name: "/usr/bin/git"), \
+                mock.patch.object(helpers.subprocess, "run", run):
+            self.assertFalse(helpers.has_git())
+        self.assertEqual(ran, ["xcode-select"])
+
+    def test_no_git_at_all(self):
+        import helpers
+        from unittest import mock
+        with mock.patch.object(helpers.shutil, "which", lambda name: None):
+            self.assertFalse(helpers.has_git())
