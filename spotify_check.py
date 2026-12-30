@@ -21,9 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import songster as g
 
-SONGS = [("Bon Jovi", "It's My Life", 2000, "rock"), ("a-ha", "Take On Me", 1985, "pop"),
-         ("Käärijä", "Cha Cha Cha", 2023, "pop"),
-         ("Antonio Vivaldi", "The Four Seasons: Spring", 1725, "classical")]
+SONGS = g.SOUND_SONGS  # the same songs as the start page's sound test
 REPORT, FAILED = [], []
 
 
@@ -93,23 +91,16 @@ def play(song, screens):
         real = searcher.look_up
         searcher.look_up = lambda query: seen.append(real(query)) or seen[-1]
         try:
-            p.wanted = song["id"]
-            p.do_start(dict(song), {"screens": screens, "start": "beginning"})
+            good, said, name = g.try_song(song, screens, playing=lambda name: ours())
         finally:
             searcher.look_up = real
             for ok, results, why in seen:
                 note("results: %s" % (why or "; ".join("%s [%s]%s" % (
                     r["name"], r["artist"], " video" * r["video"]) for r in results)))
         if p.loaded != song["id"]:
-            return False, p.message or "it didn't start; see data/spotify_check.txt"
-        p.stop_timer()
-        first = p.app.position()
-        time.sleep(2)
-        second, name = p.app.position(), ours()
-        p.app.pause()
+            return False, said + "; see data/spotify_check.txt"
         time.sleep(0.7)
-        good = None not in (first, second) and second > first and first < 10
-        return good, "%s (%s), from %s s to %s s" % (name, searcher.label[1], first, second)
+        return good, "%s (%s): %s" % (name, searcher.label[1], said)
     return test
 
 
@@ -144,9 +135,8 @@ def main():
             nobody_listens()
         if check("Spotify answers", spotify):
             check("Cover for one screen", cover)
-            for n, (artist, title, year, genre) in enumerate(SONGS):
-                song = {"id": artist + " - " + title, "artist": artist, "title": title,
-                        "year": year, "genre": genre, "also_artists": [], "also_titles": []}
+            for n, row in enumerate(SONGS):
+                song, title = g.sound_song(*row), row[1]
                 g.SONGS.setdefault(song["id"], song)
                 one = n % 2 == 0  # with and without the cover
                 check("%s%s" % (title[:22], ", covered" if one else ""), play(song, 1 if one else 2))

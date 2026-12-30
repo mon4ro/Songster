@@ -112,8 +112,8 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   and the .bat files unchanged from now on**: Windows reads a .bat while it runs.
 - Sound test (`src/76_sound_test.py`): the running Songster plays `SOUND_SONGS` with its own
   `PLAYER` (between games, not while other music plays) and writes `sound_test.txt`, which
-  goes in the report. `mac_check.py` and `spotify_check.py` still have their own copies of
-  the songs and the judging (not yet shared); they stay for the developers.
+  goes in the report. `mac_check.py` and `spotify_check.py` use the same `SOUND_SONGS`,
+  `try_song()` and `judge()` (plays from its start, and moves); they stay for the developers.
 - Clean-up: `dev/release.py` writes `songster_files.json` (every committed file and its
   fingerprint, CRLF counted as LF). The next update takes away the files that list has and
   the new release doesn't, unless the player changed them, with a backup; game data, `lib/`

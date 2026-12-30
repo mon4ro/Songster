@@ -22,9 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import songster as g
 
-SONGS = [("a-ha", "Take On Me", 1985, "pop"), ("Bon Jovi", "It's My Life", 2000, "rock"),
-         ("Käärijä", "Cha Cha Cha", 2023, "pop"),
-         ("Antonio Vivaldi", "The Four Seasons: Spring", 1725, "classical")]
+SONGS = g.SOUND_SONGS  # the same songs as the start page's sound test
 REPORT, FAILED = [], []
 
 # Is there really a window above all others? Asks macOS for the list of windows.
@@ -88,30 +86,19 @@ def cover():
 
 def play(song, screens):
     def test():
-        settings = {"screens": screens, "start": "beginning"}
         clicker, seen = g.PLAYER.clicker, []
         real = clicker.settled
         clicker.settled = lambda results: seen.append(real(results)) or seen[-1]
         try:
-            g.PLAYER.wanted = song["id"]
-            g.PLAYER.do_start(dict(song), settings)
+            good, said, name = g.try_song(song, screens)
         finally:
             clicker.settled = real
             for results in seen:
                 note("results: " + "; ".join("%s [%s]" % (
                     r["name"], " / ".join(clicker.kind_and_artist(r))) for r in results))
         if g.PLAYER.loaded != song["id"]:
-            return False, g.PLAYER.message or "it didn't start; see data/mac_check.txt"
-        time.sleep(1.5)
-        first = g.PLAYER.number("get player position")
-        time.sleep(1)
-        second = g.PLAYER.number("get player position")
-        name = g.PLAYER.tell("get name of current track")
-        g.PLAYER.stop_timer()
-        g.PLAYER.tell("pause")
-        moving = first is not None and second is not None and second > first
-        return moving, "%s (%s)%s" % (name, clicker.label[1], "" if moving else
-                                      ", but it doesn't move: %s, %s" % (first, second))
+            return False, said + "; see data/mac_check.txt"
+        return good, "%s (%s): %s" % (name, clicker.label[1], said)
     return test
 
 
@@ -150,9 +137,8 @@ def main():
     elif check("The %s app answers" % g.PLAYER.app.name, music) and check("Permission", permission):
         if not spotify:
             check("Cover for one screen", cover)
-        for n, (artist, title, year, genre) in enumerate(SONGS):
-            song = {"id": artist + " - " + title, "artist": artist, "title": title, "year": year,
-                    "genre": genre, "also_artists": [], "also_titles": []}
+        for n, row in enumerate(SONGS):
+            song, title = g.sound_song(*row), row[1]
             g.SONGS.setdefault(song["id"], song)
             one = n % 2 == 0  # with and without the cover
             check("%s%s" % (title[:22], ", covered" if one else ""), play(song, 1 if one else 2))

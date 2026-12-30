@@ -1,7 +1,8 @@
 
-# ---------- the start page's "Test the sound" ----------
-# The running Songster plays 4 songs with its own PLAYER, the way a game does: a second
-# program would control the same app at the same time. Between games only.
+# ---------- "Test the sound": the start page's, mac_check.py's and spotify_check.py's ----------
+# One list of songs and one way of judging. The page's test plays them with the running
+# Songster's own PLAYER, the way a game does (a second program would control the same app at
+# the same time), between games only; the two checks are for the developers.
 
 SOUND_SONGS = [("a-ha", "Take On Me", 1985, "pop"), ("Bon Jovi", "It's My Life", 2000, "rock"),
                ("Käärijä", "Cha Cha Cha", 2023, "pop"),
@@ -16,25 +17,33 @@ def sound_song(artist, title, year, genre):
             "region": "FI" if artist == "Käärijä" else "INT"}
 
 
-def try_song(song, screens, wait=None):
-    """(played, what happened) for one song, played like a game's would be."""
+def judge(first, second):
+    """Did the song really play from its start? Two positions a little apart."""
+    return None not in (first, second) and second > first and first < 10
+
+
+def try_song(song, screens, wait=None, playing=None):
+    """(played, what happened, the name the app shows) for one song, played like a game's
+    would be. playing(name): a check's own look at what plays, before it is paused."""
     wait = wait or time.sleep
     app = PLAYER.app
     PLAYER.misses, PLAYER.failures = [], 0  # each song on its own
     PLAYER.wanted = song["id"]
     PLAYER.do_start(dict(song), {"screens": screens, "start": "beginning"})
     if PLAYER.loaded != song["id"]:
-        return False, PLAYER.message or "it didn't start"
-    wait(1.5)
-    first = app.position()
-    wait(1)
-    second = app.position()
-    name = app.now_playing()
+        return False, PLAYER.message or "it didn't start", ""
     PLAYER.stop_timer()
+    first = app.position()
+    wait(2)
+    second = app.position()
+    name = app.now_playing() or ""
+    if playing:
+        playing(name)
     app.pause()
-    if first is None or second is None or second <= first:
-        return False, "it started but doesn't move (%s, %s)" % (first, second)
-    return True, "plays: %s" % (name or song["title"])
+    if not judge(first, second):
+        return False, "it started but doesn't play from the start (%s s, then %s s)" % (
+            first, second), name
+    return True, "plays: %s" % (name or song["title"]), name
 
 
 def start_sound_test(wait=None):
@@ -62,7 +71,7 @@ def start_sound_test(wait=None):
                 ours = song["id"] not in SONGS  # only for the test: not one of the game's
                 SONGS.setdefault(song["id"], song)
                 try:
-                    ok, said = try_song(song, 1 if n % 2 == 0 else 2, wait)
+                    ok, said, _ = try_song(song, 1 if n % 2 == 0 else 2, wait)
                 except Exception as e:  # one song's trouble is that song's result
                     ok, said = False, "error: %s" % (str(e) or repr(e))
                 finally:

@@ -7,8 +7,7 @@ Agreed with the user on 2026-12-30. Order:
 - the email extras (Apple Mail / Simple MAPI with the zip attached); only the plain link
   with the file shown beside it is built;
 - `REPORT_TO`, once the user gives the alias;
-- the songs and judging of `mac_check.py` / `spotify_check.py` are not yet shared with the
-  page's sound test (`src/76_sound_test.py` has its own copy).
+- (done for 3.0.0: the checks and the page share the songs and the judging.)
 
 
 1. Spotify on a Mac is finished and released.
