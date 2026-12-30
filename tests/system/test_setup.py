@@ -74,13 +74,19 @@ class Updating(unittest.TestCase):
             self.skipTest("needs the project's git folder")
         try:
             added = self.git("log", "--diff-filter=A", "--format=%H", "--", "update_songster.py")
-            now = self.git("stash", "create") or "HEAD"  # with the changes not committed yet
         except (OSError, subprocess.CalledProcessError):
             self.skipTest("needs the project's git folder")
         tmp = tempfile.mkdtemp(prefix="songster")
         self.addCleanup(shutil.rmtree, tmp, True)
         new_zip, old_zip = os.path.join(tmp, "new.zip"), os.path.join(tmp, "old.zip")
-        self.git("archive", "--format=zip", "--prefix=songster-main/", "-o", new_zip, now)
+        # The version here: every file of the project, also those not committed yet.
+        with zipfile.ZipFile(new_zip, "w") as z:
+            for name in self.git("ls-files", "-co", "--exclude-standard").splitlines():
+                if os.path.isfile(os.path.join(ROOT, name)):
+                    info = zipfile.ZipInfo("songster-main/" + name)
+                    info.external_attr = (os.stat(os.path.join(ROOT, name)).st_mode & 0o777) << 16
+                    with open(os.path.join(ROOT, name), "rb") as f:
+                        z.writestr(info, f.read())
         self.git("archive", "--format=zip", "--prefix=Songster/", "-o", old_zip,
                  added.split()[-1] + "~1")  # the last version without an update script
         with zipfile.ZipFile(old_zip) as z:

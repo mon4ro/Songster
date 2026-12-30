@@ -4,7 +4,8 @@ PAGE = r"""@@PAGE@@"""
 
 PHONE = r"""@@PHONE@@"""
 
-ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app"}
+ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app", "make_report",
+               "show_report", "email_report"}
 
 
 def changed():
@@ -123,6 +124,12 @@ class Handler(BaseHTTPRequestHandler):
             change_names(r)
         elif action == "sound_app":
             use_app(str(r.get("app")))
+        elif action == "make_report":
+            start_report(r.get("said"))
+        elif action == "show_report":
+            show_report()
+        elif action == "email_report":
+            email_report()
         elif action == "sound" and GAME:
             control_sound(r["do"])
         elif GAME and action in GAME.ACTIONS:

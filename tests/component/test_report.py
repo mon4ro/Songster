@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 
 from helpers import ROOT
 
@@ -145,3 +146,59 @@ class Report(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Folders(unittest.TestCase):
+    """make_report: a folder of cleaned copies and a zip of it, for the page's button."""
+
+    def setUp(self):
+        self.r = load()
+        self.folder = tempfile.mkdtemp(prefix="songster")
+        self.addCleanup(shutil.rmtree, self.folder, True)
+        home = os.path.expanduser("~")
+        files = {"VERSION": "2.12.0\n", "songster.py": 'BUILD = "20261230-120000"\n',
+                 "results.json": json.dumps([{"players": [{"name": "Aarne"}], "winner": "Aarne"}]),
+                 "players.json": json.dumps({"merged": {}, "hidden": ["Testaaja"]}),
+                 "phone_key.txt": "zx9k2q",
+                 "game_log.txt": ("2026-12-30 10:00:00 NEW GAME | Aarne, Bea Ström | lightning | 5\n"
+                                  "2026-12-30 10:01:00 reveal | Queen - Bohemian Rhapsody | winner: | Aarne\n"
+                                  "Opened %s/Songster for http://192.168.1.23:8766/p?k=zx9k2q\n" % home),
+                 "mac_check.txt": "Testaaja checked it in %s\n" % home}
+        for name, text in files.items():
+            with open(os.path.join(self.folder, name), "w", encoding="utf-8") as f:
+                f.write(text)
+
+    def test_cleaned_copies_and_a_zip(self):
+        where, packed = self.r.make_report(self.folder, said="Aarne pressed Play", tests=False)
+        self.assertTrue(packed.endswith(".zip"))
+        self.assertRegex(os.path.basename(packed), r"^Songster report \d{4}-\d\d-\d\d \d\d\.\d\d\.zip$")
+        with zipfile.ZipFile(packed) as z:
+            names = z.namelist()
+            texts = {n: z.read(n).decode("utf-8") for n in names}
+        inside = sorted(n.split("/", 1)[1] for n in names)
+        self.assertEqual(inside, ["game_log.txt", "mac_check.txt", "report.txt"])
+        for name, text in texts.items():
+            for secret in ("Aarne", "Bea Ström", "Testaaja", "zx9k2q", "192.168.1.23",
+                           os.path.expanduser("~")):
+                self.assertNotIn(secret, text, (name, secret))
+                self.assertNotIn(secret, name)
+        self.assertIn("pressed Play", texts[[n for n in names if n.endswith("report.txt")][0]])
+        self.assertEqual(sorted(os.listdir(where)), inside)
+
+    def test_a_damaged_log_doesnt_stop_it(self):
+        with open(os.path.join(self.folder, "game_log.txt"), "wb") as f:
+            f.write(b"\xff\xfe\x00broken \x80\x81 log")
+        where, packed = self.r.make_report(self.folder, tests=False)
+        self.assertTrue(os.path.exists(packed))
+
+    def test_the_newest_ten_stay(self):
+        base = os.path.join(self.folder, "reports")
+        os.makedirs(base)
+        for n in range(12):
+            os.makedirs(os.path.join(base, "2026-12-%02d 10.00" % (n + 1)))
+            open(os.path.join(base, "Songster report 2026-12-%02d 10.00.zip" % (n + 1)), "w").close()
+        self.r.make_report(self.folder, tests=False)
+        left = os.listdir(base)
+        self.assertEqual(sum(e.endswith(".zip") for e in left), 10)
+        self.assertEqual(sum(os.path.isdir(os.path.join(base, e)) for e in left), 10)
+        self.assertNotIn("2026-12-01 10.00", left)

@@ -556,3 +556,34 @@ class SoundChoice(PageCase):
         tv = self.tv()
         self.assertTrue(tv.is_hidden("#soundPick"))
         self.assertTrue(tv.inner_text("#soundLine").startswith("Sound: Apple Music (the Music app)"))
+
+
+class HelpAndUpdates(PageCase):
+    def test_make_a_report_and_write_an_email(self):
+        import sys
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "component"))
+        from test_help import STAND_IN
+        with open(self.path("songster_report.py"), "w") as f:
+            f.write(STAND_IN)
+        opened = []
+        self.g.OPEN["it"] = lambda target, reveal=False: opened.append((target, reveal))
+        tv = self.tv()
+        self.assertTrue(tv.is_visible("#helpBox"))
+        self.assertTrue(tv.is_hidden("#reportDone"))
+        tv.fill("#said", "The third song never started")
+        tv.click("#makeReport")
+        tv.wait_for_selector("text=Making the report")
+        self.assertTrue(tv.is_disabled("#makeReport"))
+        open(self.path("go"), "w").close()
+        tv.wait_for_selector("text=Your report is ready: Songster report 2026-12-31 10.00.zip")
+        self.assertEqual(self.read("said.txt"), "The third song never started")
+        self.assertEqual(tv.input_value("#said"), "The third song never started")  # kept
+        tv.click("#emailReport")
+        tv.wait_for_function("true")
+        self.until_opened = lambda: len(opened) >= 2
+        for _ in range(100):
+            if len(opened) >= 2:
+                break
+            tv.wait_for_timeout(20)
+        self.assertTrue(opened[0][0].startswith("mailto:"))
+        self.assertEqual(tv.evaluate(LAYOUT), [])

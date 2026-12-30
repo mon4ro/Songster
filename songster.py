@@ -420,7 +420,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261230-203701"  # when this version was made
+BUILD = "20261230-204504"  # when this version was made
 RELEASE = "2.11.0"  # from the VERSION file: major.minor.patch, raised by release.py
 
 
@@ -3856,7 +3856,7 @@ def setup_info():
             "clicking": PLAYER.clicker is not None, "app": PLAYER.app.name, "apps": player_apps(), "message": PLAYER.setup_message,
             "scanning": PLAYER.scanning, "join": JOIN, "board": leaderboard(), "added": ADDED,
             "last": LAST,
-            "build": BUILD, "version": version_text(), "trouble": TROUBLE["now"],
+            "build": BUILD, "version": version_text(), "help": help_info(), "trouble": TROUBLE["now"],
             "compat": "" if COMPAT["ok"] or stopped else COMPAT["text"],
             "kids": sum(s["kids"] for s in SONGS.values()),
             "films": sum(s["genre"] == FILM for s in SONGS.values()), "facts": len(FACTS),
@@ -3877,6 +3877,98 @@ def shopping_list(raw):
     return "\n".join(lines)
 
 
+
+# ---------- the start page's "Help and updates" ----------
+# On the computer only, never on phones (ON_MAC_ONLY). Slow jobs run in threads of their own:
+# do() holds LOCK, so a job under it would stop the game for everybody.
+
+REPORT_TO = ""  # the address for reports, an alias that the user gives: only here, nowhere else
+HELP = {"report": {"busy": False, "zip": "", "error": ""}}
+
+
+def helper_script(name):
+    """One of Songster's own scripts beside songster.py, loaded as a module."""
+    import importlib.util
+    path = os.path.join(HERE, name + ".py")
+    if not os.path.exists(path):
+        raise Oops("%s.py is missing in Songster's folder. Update Songster, or set it up again."
+                   % name)
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def opener(target, reveal=False):
+    """Opens a file, folder or link the way a double-click would; reveal: shows a file in
+    its folder. Replaced in the tests, so that nothing opens on the computer that tests."""
+    if sys.platform == "darwin":
+        subprocess.run(["open"] + (["-R"] if reveal else []) + [target], capture_output=True,
+                       timeout=30)
+    elif sys.platform == "win32":
+        if reveal:
+            subprocess.run(["explorer", "/select,", target], capture_output=True, timeout=30)
+        else:
+            os.startfile(target)
+    else:
+        subprocess.run(["xdg-open", os.path.dirname(target) if reveal else target],
+                       capture_output=True, timeout=30)
+
+
+OPEN = {"it": opener}
+
+
+def start_report(said):
+    """Makes a report in a thread: the page shows when it's ready."""
+    state = HELP["report"]
+    if state["busy"]:
+        raise Oops("A report is being made already.")
+    module = helper_script("songster_report")
+    state.update(busy=True, zip="", error="")
+    said = str(said or "")[:4000]
+
+    def work():
+        try:
+            _, packed = module.make_report(HERE, said=said)
+            state["zip"] = packed
+            log("report made", os.path.basename(packed))
+        except Exception as e:  # the page tells; the game goes on
+            state["error"] = "The report couldn't be made: %s" % (str(e) or repr(e))
+            log("report failed", repr(e))
+        finally:
+            state["busy"] = False
+            changed()
+    threading.Thread(target=work, daemon=True).start()
+
+
+def report_file():
+    path = HELP["report"]["zip"]
+    if not path or not os.path.exists(path):
+        raise Oops("Make a report first.")
+    return path
+
+
+def show_report():
+    OPEN["it"](report_file(), reveal=True)
+
+
+def email_report():
+    """A new message with a subject and text; the file is shown beside it to drag in. An
+    email link can't hold a file, and Songster sends nothing: the player presses Send."""
+    path = report_file()
+    name = os.path.basename(path)
+    body = ("Hello,\n\nHere is a report from Songster. The file is %s: it is in the folder "
+            "that opened beside this message. Please drag it into this message.\n\n" % name)
+    OPEN["it"]("mailto:%s?subject=%s&body=%s" % (
+        REPORT_TO, urllib.parse.quote(name[:-4]), urllib.parse.quote(body)))
+    OPEN["it"](path, reveal=True)
+
+
+def help_info():
+    """What the start page shows: never whole paths, which hold the user's name."""
+    r = HELP["report"]
+    return {"report": {"busy": r["busy"], "error": r["error"],
+                       "zip": os.path.basename(r["zip"]) if r["zip"] else ""}}
 # ---------- phones ----------
 
 def qr_svg(text):
@@ -4012,7 +4104,7 @@ button.quiet{background:none;border-color:transparent;color:var(--soft);padding:
 #setup{max-width:860px;margin:0 auto;padding:44px 24px 70px}
 h1{font:700 52px/1 var(--year);margin:0 0 10px}
 h2{font-size:20px;margin:34px 0 10px}
-.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}#soundLine{margin:2px 0 6px}#soundPick{width:auto;min-height:36px;padding:4px 8px;font-size:15px}#soundState{color:var(--soft)}#soundLine.warn #soundState{color:var(--key)}
+.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}#soundLine{margin:2px 0 6px}#helpBox textarea{width:min(640px,100%);font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}#reportInfo{color:var(--soft)}#soundPick{width:auto;min-height:36px;padding:4px 8px;font-size:15px}#soundState{color:var(--soft)}#soundLine.warn #soundState{color:var(--key)}
 #names{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
 input[type=text],select,textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
@@ -4147,6 +4239,13 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <h2>Games</h2><div class="board" id="games"></div><button class="quiet" id="allGames" hidden>Show all games</button>
 <div id="mixBox" hidden><h2>Chosen and played</h2><p class="lead" id="playedInfo"></p><div class="sliders" id="played"></div></div>
 <p class="lead" style="margin-top:20px">For Excel: <a href="/games.csv" download>games.csv</a> and <a href="/songs_played.csv" download>songs_played.csv</a>. The same files are in the game's folder.<span id="waitInfo"></span></p></section>
+<section id="helpBox"><h2>Help and updates</h2>
+<h3>Something wrong?</h3>
+<p class="lead">Write what you did and what happened, then make a report: a file to send to whoever helps you with Songster. Players' names are left out of it. Songster stays open, and sends nothing by itself.</p>
+<textarea id="said" rows="3" maxlength="4000" placeholder="What went wrong?" aria-label="What went wrong?"></textarea>
+<div class="row" style="margin-top:10px"><button id="makeReport">Make a report</button><span id="reportInfo" role="status"></span></div>
+<div class="row" id="reportDone" hidden style="margin-top:10px"><button id="emailReport" class="key">Write an email</button><button id="showReport">Show the file</button></div>
+</section>
 <p id="build" style="color:var(--soft);font-size:14px;margin-top:40px"></p>
 </main>
 <main id="table" hidden>
@@ -4594,8 +4693,19 @@ function soundLine() {  // which music service this computer uses, and whether i
   $("soundLine").classList.toggle("warn", state !== "ready");
 }
 $("soundPick").onchange = async () => { if (!await act("sound_app", {app: $("soundPick").value})) $("soundPick").value = S.app };
+function helpInfo() {  // the start page's "Help and updates"
+  const r = (S.help || {}).report || {};
+  $("makeReport").disabled = !!r.busy;
+  $("reportInfo").textContent = r.busy ? "Making the report: about 30 seconds." : r.error ? r.error
+    : r.zip ? "Your report is ready: " + r.zip : "";
+  $("reportDone").hidden = !r.zip || r.busy;
+}
+$("makeReport").onclick = () => act("make_report", {said: $("said").value});
+$("showReport").onclick = () => act("show_report");
+$("emailReport").onclick = () => act("email_report");
 function soundInfo() {
   soundLine();
+  helpInfo();
   $("build").textContent = $("build2").textContent = "Songster " + S.version;
   $("addInfo").hidden = !S.added.message; $("addInfo").textContent = S.added.message; $("addGo").disabled = S.added.busy;
   let t = S.message;
@@ -5403,7 +5513,8 @@ document.addEventListener("visibilitychange", poll);
 draw(); poll(); setInterval(poll, 1000);
 </script></body></html>"""
 
-ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app"}
+ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app", "make_report",
+               "show_report", "email_report"}
 
 
 def changed():
@@ -5522,6 +5633,12 @@ class Handler(BaseHTTPRequestHandler):
             change_names(r)
         elif action == "sound_app":
             use_app(str(r.get("app")))
+        elif action == "make_report":
+            start_report(r.get("said"))
+        elif action == "show_report":
+            show_report()
+        elif action == "email_report":
+            email_report()
         elif action == "sound" and GAME:
             control_sound(r["do"])
         elif GAME and action in GAME.ACTIONS:

@@ -78,6 +78,15 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   When a player sends one, read it first.
 - Nothing that clicks, types or plays music runs without the user's go-ahead.
 
+## Help and updates on the start page (docs/plan_help_and_updates.md)
+
+- `src/75_help.py`: the computer-only actions behind "Help and updates". Slow jobs run in a
+  thread of their own (do() holds LOCK). `OPEN["it"]` opens files and links; tests replace it.
+- Report: `make_report()` in songster_report.py writes `reports/<date time>/` with cleaned
+  copies only, and a zip of it (the newest 10 stay). "Write an email" opens a mailto: link
+  with the subject and text (a link can't hold a file) and shows the zip beside it.
+  `REPORT_TO` is empty until the user gives the alias for reports.
+
 ## Setup and updates
 
 - Mac: `setup_wizard.command` (bash), `Songster.command`, `update_songster.command`.

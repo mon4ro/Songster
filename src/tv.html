@@ -17,7 +17,7 @@ button.quiet{background:none;border-color:transparent;color:var(--soft);padding:
 #setup{max-width:860px;margin:0 auto;padding:44px 24px 70px}
 h1{font:700 52px/1 var(--year);margin:0 0 10px}
 h2{font-size:20px;margin:34px 0 10px}
-.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}#soundLine{margin:2px 0 6px}#soundPick{width:auto;min-height:36px;padding:4px 8px;font-size:15px}#soundState{color:var(--soft)}#soundLine.warn #soundState{color:var(--key)}
+.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}#soundLine{margin:2px 0 6px}#helpBox textarea{width:min(640px,100%);font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}#reportInfo{color:var(--soft)}#soundPick{width:auto;min-height:36px;padding:4px 8px;font-size:15px}#soundState{color:var(--soft)}#soundLine.warn #soundState{color:var(--key)}
 #names{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
 input[type=text],select,textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
@@ -152,6 +152,13 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <h2>Games</h2><div class="board" id="games"></div><button class="quiet" id="allGames" hidden>Show all games</button>
 <div id="mixBox" hidden><h2>Chosen and played</h2><p class="lead" id="playedInfo"></p><div class="sliders" id="played"></div></div>
 <p class="lead" style="margin-top:20px">For Excel: <a href="/games.csv" download>games.csv</a> and <a href="/songs_played.csv" download>songs_played.csv</a>. The same files are in the game's folder.<span id="waitInfo"></span></p></section>
+<section id="helpBox"><h2>Help and updates</h2>
+<h3>Something wrong?</h3>
+<p class="lead">Write what you did and what happened, then make a report: a file to send to whoever helps you with Songster. Players' names are left out of it. Songster stays open, and sends nothing by itself.</p>
+<textarea id="said" rows="3" maxlength="4000" placeholder="What went wrong?" aria-label="What went wrong?"></textarea>
+<div class="row" style="margin-top:10px"><button id="makeReport">Make a report</button><span id="reportInfo" role="status"></span></div>
+<div class="row" id="reportDone" hidden style="margin-top:10px"><button id="emailReport" class="key">Write an email</button><button id="showReport">Show the file</button></div>
+</section>
 <p id="build" style="color:var(--soft);font-size:14px;margin-top:40px"></p>
 </main>
 <main id="table" hidden>
@@ -394,8 +401,19 @@ function soundLine() {  // which music service this computer uses, and whether i
   $("soundLine").classList.toggle("warn", state !== "ready");
 }
 $("soundPick").onchange = async () => { if (!await act("sound_app", {app: $("soundPick").value})) $("soundPick").value = S.app };
+function helpInfo() {  // the start page's "Help and updates"
+  const r = (S.help || {}).report || {};
+  $("makeReport").disabled = !!r.busy;
+  $("reportInfo").textContent = r.busy ? "Making the report: about 30 seconds." : r.error ? r.error
+    : r.zip ? "Your report is ready: " + r.zip : "";
+  $("reportDone").hidden = !r.zip || r.busy;
+}
+$("makeReport").onclick = () => act("make_report", {said: $("said").value});
+$("showReport").onclick = () => act("show_report");
+$("emailReport").onclick = () => act("email_report");
 function soundInfo() {
   soundLine();
+  helpInfo();
   $("build").textContent = $("build2").textContent = "Songster " + S.version;
   $("addInfo").hidden = !S.added.message; $("addInfo").textContent = S.added.message; $("addGo").disabled = S.added.busy;
   let t = S.message;

@@ -33,7 +33,7 @@ ZIP = os.environ.get("SONGSTER_UPDATE_ZIP",
                      "https://github.com/mon4ro/Songster/archive/refs/tags/{tag}.zip")
 PORT = int(os.environ.get("SONGSTER_PORT", "8766"))
 OWN_FOLDERS = ("src/", "tests/")  # wholly Songster's: made to match the new version exactly
-NEVER = (".git/", ".venv/", "lib/", "old/", "backups/")  # never touched
+NEVER = (".git/", ".venv/", "lib/", "old/", "backups/", "reports/")  # never touched
 PRIVATE = {".python_path", "game_save.json", "game_history.json", "game_heard.json",
            "game_log.txt", "results.json", "players.json", "played.json", "last_settings.json",
            "phone_key.txt", "reports.json", "bad_songs.json", "not_found_songs.json",

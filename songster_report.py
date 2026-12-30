@@ -18,8 +18,10 @@ import re
 import subprocess
 import sys
 import time
+import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+REPORTS, KEEP = "reports", 10  # the folder for reports made from the page, and how many stay
 FILES = ["mac_check.txt", "spotify_check.txt", "setup_tests.txt", "update_tests.txt",
          "spotify_probe.txt",
          "not_found_songs.json", "bad_songs.json", "reports.json"]
@@ -187,6 +189,42 @@ def report(folder=HERE, tests=True, music_check=False, said=""):
             parts.append((name, text[-8000:]))
     body = "\n\n".join("===== %s =====\n%s" % (title, text) for title, text in parts)
     return clean(body) + "\n"
+
+
+def make_report(folder=HERE, said="", tests=True):
+    """reports/<date time>/ with cleaned copies only, and a zip of it to send:
+    (the folder, the zip). Never the raw log, results, players or phone key."""
+    clean, _ = anonymizer(folder)
+    base = os.path.join(folder, REPORTS)
+    stamp = time.strftime("%Y-%m-%d %H.%M")
+    where, n = os.path.join(base, stamp), 2
+    while os.path.exists(where):
+        where, n = os.path.join(base, "%s (%d)" % (stamp, n)), n + 1
+    os.makedirs(where)
+    files = {"report.txt": report(folder, tests=tests, said=said)}
+    for name in ["game_log.txt"] + [f for f in FILES if f.endswith(".txt")]:
+        text = read(folder, name)
+        if text:
+            files[name] = clean(text)
+    for name, text in files.items():
+        with open(os.path.join(where, name), "w", encoding="utf-8") as f:
+            f.write(text)
+    name = os.path.basename(where)
+    packed = os.path.join(base, "Songster report %s.zip" % name)
+    with zipfile.ZipFile(packed, "w", zipfile.ZIP_DEFLATED) as z:
+        for file in files:
+            z.write(os.path.join(where, file), "%s/%s" % (name, file))
+    for kind in (lambda e: os.path.isdir(os.path.join(base, e)), lambda e: e.endswith(".zip")):
+        made = sorted(e for e in os.listdir(base) if kind(e))
+        for old in made[:-KEEP]:
+            path = os.path.join(base, old)
+            if os.path.isdir(path):
+                for f in os.listdir(path):
+                    os.remove(os.path.join(path, f))
+                os.rmdir(path)
+            else:
+                os.remove(path)
+    return where, packed
 
 
 def where_to_save():
