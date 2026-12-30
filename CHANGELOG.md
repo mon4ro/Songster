@@ -2,6 +2,13 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 3.0.0 (2026-12-30 22:37)
+
+- Tidier folder: your games, names, logs, settings and reports are now in the data folder. They move there by themselves the first time 3.0.0 starts, with a copy in backups first
+- Tools for developers moved into the dev folder; the files you use stay where they were
+- Write an email: on a Mac with Apple Mail, the report is already attached to the new message
+- Test the sound and the music checks use the same songs and the same rules
+
 ## 2.12.0 (2026-12-30 21:51)
 
 - Help and updates on the start page (on the computer, not on phones)
