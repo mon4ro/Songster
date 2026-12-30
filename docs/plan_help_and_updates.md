@@ -1,6 +1,15 @@
 # Plan: updates and diagnostics inside Songster, then new folders
 
-Agreed with the user on 2026-12-30. Nothing here is built yet. Order:
+Agreed with the user on 2026-12-30. Order:
+
+**Status (2026-12-30, Mac):** building steps 1-5 are done and pushed, not released. Left:
+- the hand checks on both computers (below, under Tests), before Release A is released;
+- the email extras (Apple Mail / Simple MAPI with the zip attached); only the plain link
+  with the file shown beside it is built;
+- `REPORT_TO`, once the user gives the alias;
+- the songs and judging of `mac_check.py` / `spotify_check.py` are not yet shared with the
+  page's sound test (`src/76_sound_test.py` has its own copy).
+
 
 1. Spotify on a Mac is finished and released.
 2. **Release A** (this plan): the buttons, the starter, an updater that can clean up.
