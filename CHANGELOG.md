@@ -2,6 +2,12 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 2.6.2 (2026-12-30 18:40)
+
+- Updates install on Windows again: 2.6.1's own tests failed there, so its update was undone
+- Damaged game files no longer stop an update or songster_report (already in 2.6.1)
+- Reports made on Windows leave out the user name in every file (already in 2.6.1)
+
 ## 2.6.1 (2026-12-30 18:36)
 
 - Updates work on a Mac without Apple's developer tools: tests that need git skip themselves there
