@@ -39,6 +39,13 @@ class Checks(unittest.TestCase):
         [found] = self.c.no_home_paths(self.tmp)
         self.assertIn("notes.md: a home folder's path: /Users/aino", found)
 
+    def test_an_address_that_fails_on_windows_is_found(self):
+        os.mkdir(os.path.join(self.tmp, "tests"))
+        with open(os.path.join(self.tmp, "tests", "test_x.py"), "w") as f:
+            f.write('good = pathlib.Path(path).as_uri()\nbad = "file:' + '//" + path\n')
+        [found] = self.c.no_hand_made_addresses(self.tmp)
+        self.assertIn("test_x.py:2: use pathlib.Path(path).as_uri()", found)
+
     def test_a_non_ascii_wizard_is_found(self):
         with open(os.path.join(self.tmp, "setup_wizard.ps1"), "w", encoding="utf-8") as f:
             f.write('Write-Host "ok"\nWrite-Host "Käärijä"\n')

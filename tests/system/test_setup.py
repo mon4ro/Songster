@@ -1,5 +1,6 @@
 """The setup wizard from start to end, on a copy of Songster and the stand-in Mac."""
 import os
+import pathlib
 import shutil
 import subprocess
 import sys
@@ -93,9 +94,9 @@ class Updating(unittest.TestCase):
         tags = os.path.join(tmp, "tags.json")
         with open(tags, "w", encoding="utf-8") as f:
             f.write('[{"name": "v%s"}]' % open(os.path.join(ROOT, "VERSION")).read().strip())
-        env = dict(os.environ, SONGSTER_UPDATE_TAGS="file://" + tags,
-                   SONGSTER_UPDATE_ZIP="file://" + new_zip, SONGSTER_PORT="1",
-                   SONGSTER_UPDATE_FEED="file://" + os.path.join(tmp, "no-feed.atom"))
+        env = dict(os.environ, SONGSTER_UPDATE_TAGS=pathlib.Path(tags).as_uri(),
+                   SONGSTER_UPDATE_ZIP=pathlib.Path(new_zip).as_uri(), SONGSTER_PORT="1",
+                   SONGSTER_UPDATE_FEED=pathlib.Path(tmp, "no-feed.atom").as_uri())
         done = subprocess.run([sys.executable, os.path.join(folder, "update_songster.py")],
                               cwd=folder, env=env, capture_output=True, text=True, timeout=300)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)

@@ -87,7 +87,7 @@ class Update(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             code = self.u.update(self.folder, kw.get("tags", self.tags), kw.get("url", self.url),
                                  kw.get("port", self.port), tests,
-                                 kw.get("feed", "file://" + os.path.join(self.tmp, "no-feed.atom")))
+                                 kw.get("feed", pathlib.Path(self.tmp, "no-feed.atom").as_uri()))
         return code, out.getvalue()
 
     def test_the_new_version_comes_and_the_players_files_stay(self):
@@ -165,17 +165,17 @@ class Update(unittest.TestCase):
         with open(path, "w", encoding="utf-8") as f:
             f.write('<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom">'
                     "<title>Tags from Songster</title>%s</feed>" % entries)
-        return "file://" + path
+        return pathlib.Path(path).as_uri()
 
     def test_when_the_api_says_no_the_feed_tells(self):
         """GitHub's API allows 60 questions an hour from one network; its feed has no limit."""
-        refused = "file://" + os.path.join(self.tmp, "refused.json")
+        refused = pathlib.Path(self.tmp, "refused.json").as_uri()
         code, said = self.update(tags=refused, feed=self.feed("v1.1.0", "v1.0.0", "main"))
         self.assertEqual(code, 0, said)
         self.assertIn("(1.0.0 -> 1.1.0)", said)
 
     def test_neither_answers(self):
-        refused = "file://" + os.path.join(self.tmp, "refused.json")
+        refused = pathlib.Path(self.tmp, "refused.json").as_uri()
         code, said = self.update(tags=refused)
         self.assertEqual(code, 1)
         self.assertIn("Couldn't ask GitHub", said)

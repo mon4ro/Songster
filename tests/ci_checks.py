@@ -7,6 +7,8 @@
    and songster.py rebuilt and committed with it.
 2. The Windows setup script is plain ASCII (Windows PowerShell 5 reads it as ANSI).
 3. No file in git holds a home folder's path, such as /Users/<name>/ or C:\\Users\\<name>\\.
+4. No test builds a file's address by hand ("file:" and the path joined): that fails on
+   Windows, and the updater undoes an update whose tests fail.
 """
 import os
 import re
@@ -66,8 +68,24 @@ def no_home_paths(root=ROOT):
     return found
 
 
+def no_hand_made_addresses(root=ROOT):
+    """A Windows path isn't an address: pathlib.Path(path).as_uri() makes one everywhere."""
+    found = []
+    for folder, _, names in os.walk(os.path.join(root, "tests")):
+        for name in sorted(names):
+            if not name.endswith(".py"):
+                continue
+            path = os.path.join(folder, name)
+            with open(path, encoding="utf-8") as f:
+                for n, line in enumerate(f, 1):
+                    if re.search(r"""["']file://["'] *[+%]""", line):
+                        found.append("%s:%d: use pathlib.Path(path).as_uri(): a joined address "
+                                     "fails on Windows" % (os.path.relpath(path, root), n))
+    return found
+
+
 def main():
-    problems = built_matches() + ascii_wizard() + no_home_paths()
+    problems = built_matches() + ascii_wizard() + no_home_paths() + no_hand_made_addresses()
     for p in problems:
         print("FAILED " + p)
     print("OK: all checks" if not problems else "FAILED: %d problem(s)" % len(problems))
