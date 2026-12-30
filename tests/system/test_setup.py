@@ -117,3 +117,93 @@ class Updating(unittest.TestCase):
         for name, text in mine.items():
             with open(os.path.join(folder, name), encoding="utf-8") as f:
                 self.assertEqual(f.read(), text, name)
+
+
+@unittest.skipUnless(sys.platform == "darwin", "the stand-in Mac")
+class UpdateFromThePage(Wizard):
+    """The real starter and Songster: "Update now" on the page, and the new version comes up."""
+
+    def test_update_now_and_the_new_version_comes_back(self):
+        import http.client, json, signal, socket, time, zipfile
+        tmp = os.path.dirname(self.folder)
+        new_zip = os.path.join(tmp, "new.zip")
+        with open(os.path.join(self.folder, "VERSION")) as f:
+            now = f.read().strip()
+        with zipfile.ZipFile(new_zip, "w") as z:  # the version here; the copy says it's older
+            for root, _, names in os.walk(self.folder):
+                for n in names:
+                    path = os.path.join(root, n)
+                    rel = os.path.relpath(path, self.folder).replace(os.sep, "/")
+                    if rel.startswith("lib/"):
+                        continue
+                    info = zipfile.ZipInfo("songster-main/" + rel)
+                    info.external_attr = (os.stat(path).st_mode & 0o777) << 16
+                    with open(path, "rb") as f:
+                        z.writestr(info, f.read())
+        with open(os.path.join(self.folder, "VERSION"), "w") as f:
+            f.write("1.0.0\n")
+        with open(os.path.join(tmp, "tags.json"), "w") as f:
+            f.write('[{"name": "v%s"}]' % now)
+        os.makedirs(os.path.join(tmp, "v" + now))
+        shutil.copy2(os.path.join(self.folder, "CHANGELOG.md"), os.path.join(tmp, "v" + now))
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            port = s.getsockname()[1]
+        env = dict(os.environ, PATH=FAKE_MAC + os.pathsep + os.path.dirname(sys.executable)
+                   + os.pathsep + os.environ["PATH"], SIM_CODE=FAKE_MAC,
+                   SIM_FILE=os.path.join(self.folder, "sim.json"), PYTHONDONTWRITEBYTECODE="1",
+                   SONGSTER_PORT=str(port), APPLEMUSIC_LEVEL="music", APPLEMUSIC_ALLOW_UI="1",
+                   SONGSTER_UPDATE_TAGS=pathlib.Path(tmp, "tags.json").as_uri(),
+                   SONGSTER_UPDATE_FEED=pathlib.Path(tmp, "no-feed.atom").as_uri(),
+                   SONGSTER_UPDATE_ZIP=pathlib.Path(new_zip).as_uri(),
+                   SONGSTER_UPDATE_NOTES=pathlib.Path(tmp).as_uri() + "/{tag}/CHANGELOG.md")
+        starter = subprocess.Popen([sys.executable, os.path.join(self.folder, "start_songster.py"),
+                                    "--no-browser"], cwd=self.folder, env=env,
+                                   stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                   stderr=subprocess.STDOUT, text=True, start_new_session=True)
+        self.addCleanup(lambda: starter.poll() is None and os.killpg(starter.pid, signal.SIGKILL))
+
+        def ask(path, body=None):
+            link = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            head = {"Host": "localhost:%d" % port}
+            data = None if body is None else json.dumps(body).encode()
+            if data is not None:
+                head["Content-Type"] = "application/json"
+            link.request("GET" if data is None else "POST", path, data, head)
+            answer = link.getresponse()
+            return answer.status, json.loads(answer.read().decode() or "{}")
+
+        def until(test, seconds):
+            end = time.time() + seconds
+            while time.time() < end:
+                try:
+                    found = test()
+                    if found:
+                        return found
+                except OSError:
+                    pass
+                time.sleep(0.2)
+            starter.send_signal(signal.SIGKILL)
+            self.fail("waited too long:\n" + starter.communicate()[0][-3000:])
+
+        update = until(lambda: ask("/api/state")[1]["setup"]["help"]["update"]["newest"] and
+                       ask("/api/state")[1]["setup"]["help"]["update"], 30)
+        self.assertEqual(update["newest"], now)
+        code, answer = ask("/api/update_now", {})
+        self.assertEqual(code, 200, answer)
+        result = until(lambda: ask("/api/state")[1]["setup"]["help"]["update"]["result"], 240)
+        if not result["ok"]:
+            os.killpg(starter.pid, signal.SIGINT)
+            with open(os.path.join(self.folder, "update_tests.txt"), errors="replace") as f:
+                tests = [l for l in f.read().splitlines() if l.startswith(("FAILED", "AssertionError", "  File"))]
+            self.fail("%s\n%s\n%s" % (result, starter.communicate(timeout=30)[0][-2000:],
+                                         "\n".join(tests[:30])))
+        with open(os.path.join(self.folder, "VERSION")) as f:
+            self.assertEqual(f.read(), now + "\n")
+        os.killpg(starter.pid, signal.SIGINT)
+        out = starter.communicate(timeout=30)[0]
+        self.assertEqual(starter.returncode, 0, out[-3000:])
+        self.assertIn("Updating Songster", out)
+        self.assertIn("is ready", out)
+
+    test_every_step_passes = test_a_failing_test_stops_the_setup_and_says_what_to_send = None
