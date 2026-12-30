@@ -2,6 +2,12 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 2.11.0 (2026-12-30 20:37)
+
+- Spotify on a Mac: when both Apple Music and Spotify are installed, choose on the start page where the sound comes from
+- With Spotify, Songster may quit and reopen it once before the first song, so that it can find the songs
+- Tested on macOS 26.6 with Spotify 1.3
+
 ## 2.10.0 (2026-12-30 19:25)
 
 - New in indie: The Crash, with six singles (Lauren Caught My Eye, Star, Sugared, New York, Still Alive and Big Ass Love)
