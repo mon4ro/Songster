@@ -10,7 +10,8 @@ Add    --note "What changed"       (as many as you like) to write the changelog 
        otherwise the commit messages since the last release are used.
        --all                       to run every test (pages and system too) first.
 
-It raises VERSION, adds the release to CHANGELOG.md, rebuilds songster.py, runs the tests,
+It raises VERSION, adds the release with its date and time to CHANGELOG.md (newest first; the
+earlier ones stay), rebuilds songster.py, runs the tests,
 then commits "Release X.Y.Z", tags it vX.Y.Z and pushes both. If anything fails, nothing
 is committed or pushed. Make releases from one computer at a time.
 """
@@ -25,7 +26,8 @@ KINDS = ("patch", "minor", "major", "first")
 
 
 def git(*args, check=True):
-    done = subprocess.run(["git", *args], cwd=HERE, capture_output=True, text=True)
+    done = subprocess.run(["git", *args], cwd=HERE, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace")  # also on Windows
     if check and done.returncode:
         raise SystemExit("git %s failed:\n%s" % (" ".join(args), done.stderr.strip()))
     return done.stdout.strip()
@@ -53,7 +55,7 @@ def entry(version, notes, last_tag):
         notes = [s for s in git("log", "--format=%s", last_tag + "..HEAD").splitlines()
                  if s and not s.startswith("Release ")][::-1]
     lines = "\n".join("- " + n for n in notes) or "- First release."
-    return "## %s (%s)\n\n%s\n" % (version, time.strftime("%Y-%m-%d"), lines)
+    return "## %s (%s)\n\n%s\n" % (version, time.strftime("%Y-%m-%d %H:%M"), lines)
 
 
 def main(args):

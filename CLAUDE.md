@@ -68,7 +68,7 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 - `VERSION` holds the release, like `1.0.0` (major.minor.patch); the game shows it as
   "Songster 1.0.0 (date time)". **Don't edit VERSION or tag by hand**: `python release.py
   patch|minor|major` (with `--note "..."` for the changelog) raises it, adds the release to
-  `CHANGELOG.md`, rebuilds, runs the tests, commits "Release X.Y.Z", tags `vX.Y.Z` and
+  `CHANGELOG.md` with its date and time (newest first, earlier ones stay), rebuilds, runs the tests, commits "Release X.Y.Z", tags `vX.Y.Z` and
   pushes both. Patch: fixes only. Minor: something new that needs nothing from players.
   Major: something old stops working (saved data, settings, setup must be run again).
 - Players get **releases only**: `update_songster.py` downloads the newest tag. `main` may

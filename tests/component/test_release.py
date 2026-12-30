@@ -80,6 +80,20 @@ class Release(unittest.TestCase):
         self.assertEqual(self.git("log", "-1", "--format=%s", "main", where=self.github),
                          "Release 1.1.0")
 
+    def test_every_release_is_added_with_its_time_and_the_old_ones_stay(self):
+        old = "## 0.9.0 (2026-12-28)\n\n- Käärijä plays\n\n## 0.1.0 (2026-12-27)\n\n- The start\n"
+        self.put("CHANGELOG.md", "# Changelog\n\nWhat changed.\n\n" + old)
+        self.git("commit", "-qam", "Earlier versions")
+        self.release("first")
+        first = self.read("CHANGELOG.md")
+        self.change("Iskelmä and lastenlaulut")
+        self.release("minor")
+        log = self.read("CHANGELOG.md")
+        self.assertRegex(log, r"\n## 1\.1\.0 \(\d{4}-\d\d-\d\d \d\d:\d\d\)\n\n"
+                              r"- Iskelmä and lastenlaulut\n\n## 1\.0\.0 \(")
+        self.assertTrue(log.endswith(first[first.index("## 1.0.0"):]), log)
+        self.assertTrue(log.endswith(old), log)
+
     def test_patch_major_and_notes(self):
         self.release("first")
         self.change("A fix")
