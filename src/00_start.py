@@ -56,6 +56,7 @@ REPORTS_FILE = os.path.join(HERE, "reports.json")       # problems reported duri
 CORRECTIONS_FILE = os.path.join(HERE, "corrections.json")  # fixes made from the reports
 PLAYED_FILE = os.path.join(HERE, "played.json")         # every song that was played to its answer
 SETTINGS_FILE = os.path.join(HERE, "last_settings.json")  # to fill the start page
+SOUND_FILE = os.path.join(HERE, "sound_app.json")        # Music or Spotify, on a Mac with both
 FACTS_FILE = os.path.join(HERE, "facts.json")           # from build_facts.py
 LOG_FILE = os.path.join(HERE, "game_log.txt")           # what was drawn and when
 SPEED = float(os.environ.get("SONGSTER_SPEED", "1"))    # for testing: makes time limits shorter

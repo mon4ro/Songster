@@ -50,3 +50,4 @@ Songster report *.txt
 
 # What spotify_mac_probe.py saw
 spotify_mac_probe.txt
+sound_app.json

@@ -5,6 +5,7 @@ cover for playing on one screen.
 
 Run:   python3.13 mac_check.py --allow-clicking
 Leave the mouse and keyboard alone for about a minute. Quit Songster first.
+With --spotify it checks the Spotify app instead of Music (Spotify open and signed in).
 With --anime it instead looks for every anime and J-pop song, about ten minutes, and
 with --anime --only "Loser Girl,Totoro" only for those whose artist or title has those words.
 
@@ -59,14 +60,14 @@ def check(name, test):
 
 
 def music():
-    version = g.PLAYER.tell("get version")
-    return True, "Music %s, macOS %s, Python %s" % (version, platform.mac_ver()[0],
-                                                    platform.python_version())
+    version = g.PLAYER.app.version()
+    return True, "%s %s, macOS %s, Python %s" % (g.PLAYER.app.name, version, platform.mac_ver()[0],
+                                               platform.python_version())
 
 
 def permission():
-    g.PLAYER.clicker = g.Clicker()
-    return True, "Terminal may click"
+    g.PLAYER.clicker = g.PLAYER.app.searcher()
+    return True, "Terminal may click" if g.PLAYER.app.name == "Music" else "Terminal may read Spotify's window"
 
 
 def cover():
@@ -131,6 +132,11 @@ def main():
         sys.exit("This check searches and clicks in your Music app. If that is fine, run:\n"
                  "  python3.13 mac_check.py --allow-clicking")
     g.write_json = lambda *a: None  # leave the game's own files alone
+    spotify = "--spotify" in sys.argv[1:]
+    if spotify:
+        g.PLAYER = g.Player(g.MacSpotifyApp())
+        if g.PLAYER.app.problem():
+            sys.exit(g.PLAYER.app.problem())
     g.log = lambda *what: note("log: " + " | ".join(str(w) for w in what))
     say("Songster %s. Leave the mouse and keyboard alone for a minute.\n" % g.version_text())
     if "--anime" in sys.argv[1:]:
@@ -141,8 +147,9 @@ def main():
                     w.strip() in (s["artist"] + " " + s["title"]).casefold() for w in only)]:
                 g.PLAYER.misses, g.PLAYER.failures = [], 0  # each song on its own
                 check("%s - %s" % (song["artist"][:14], song["title"][:18]), play(song, 2))
-    elif check("The Music app answers", music) and check("Permission to click", permission):
-        check("Cover for one screen", cover)
+    elif check("The %s app answers" % g.PLAYER.app.name, music) and check("Permission", permission):
+        if not spotify:
+            check("Cover for one screen", cover)
         for n, (artist, title, year, genre) in enumerate(SONGS):
             song = {"id": artist + " - " + title, "artist": artist, "title": title, "year": year,
                     "genre": genre, "also_artists": [], "also_titles": []}
@@ -156,9 +163,10 @@ def main():
             pair = (g.short_version(platform.mac_ver()[0]), g.short_version(g.PLAYER.app.version()))
         except RuntimeError:
             pair = None
-        if pair and pair not in g.TESTED:
-            say("This macOS and Music weren't tested before. To mark them as tested, add\n"
-                "this to TESTED in src/36_compat.py:  %r," % (pair,))
+        table = "TESTED_SPOTIFY_MAC" if spotify else "TESTED"
+        if pair and pair not in getattr(g, table):
+            say("This macOS and %s weren't tested before. To mark them as tested, add\n"
+                "this to %s in src/36_compat.py:  %r," % (g.PLAYER.app.name, table, pair))
     with open(os.path.join(HERE, "mac_check.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(REPORT) + "\n")
     print("Details are in mac_check.txt")

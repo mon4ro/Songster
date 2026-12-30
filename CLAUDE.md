@@ -25,6 +25,12 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   searcher, cover, trouble` (a test checks this). `trouble()` is what the start page says
   about the app: not installed, closed (both stop a game with sound) or a free account (a warning). `player_app()` in `src/90_server.py` picks it on
   Windows.
+- `src/37_spotify_mac.py`: `MacSpotifyApp` for a Mac. Spotify's Mac app takes AppleScript
+  (play a track by id, pause, jump, what plays); its search results are read with macOS
+  accessibility (`MacReader`, ctypes, fast) and chosen with the Windows `spotify_rows()`; the
+  chosen song is played by its id and checked by it. On a Mac with Spotify installed, the
+  start page's Sound line chooses Music or Spotify (`sound_app.json`, between games). Found
+  with `spotify_mac_probe.py`; check a Mac with `mac_check.py --allow-clicking --spotify`.
 - `src/36_compat.py`: `TESTED`, the macOS and Music versions that passed `mac_check.py`.
   Add a line only after a real check passes; `mac_check.py` prints it.
 - `src/16_well_known.py`: the artists that play from punk, hip-hop, electronic and reggae when

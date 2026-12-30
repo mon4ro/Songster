@@ -56,6 +56,7 @@ REPORTS_FILE = os.path.join(HERE, "reports.json")       # problems reported duri
 CORRECTIONS_FILE = os.path.join(HERE, "corrections.json")  # fixes made from the reports
 PLAYED_FILE = os.path.join(HERE, "played.json")         # every song that was played to its answer
 SETTINGS_FILE = os.path.join(HERE, "last_settings.json")  # to fill the start page
+SOUND_FILE = os.path.join(HERE, "sound_app.json")        # Music or Spotify, on a Mac with both
 FACTS_FILE = os.path.join(HERE, "facts.json")           # from build_facts.py
 LOG_FILE = os.path.join(HERE, "game_log.txt")           # what was drawn and when
 SPEED = float(os.environ.get("SONGSTER_SPEED", "1"))    # for testing: makes time limits shorter
@@ -419,7 +420,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261230-192510"  # when this version was made
+BUILD = "20261230-194300"  # when this version was made
 RELEASE = "2.10.0"  # from the VERSION file: major.minor.patch, raised by release.py
 
 
@@ -2010,6 +2011,7 @@ class SpotifyApp:
 # A line is added when mac_check.py passes on another macOS and Music: it prints the line.
 TESTED = [("26.6", "1.6")]  # macOS, Music: 2026-12-30, all checks and all anime songs
 TESTED_SPOTIFY = ["1.3"]  # on Windows, when spotify_check.py passes: 2026-12-30
+TESTED_SPOTIFY_MAC = []   # macOS, Spotify: when mac_check.py --spotify passes
 COMPAT = {"ok": True, "text": ""}  # this computer, found out when the game starts
 
 
@@ -2061,6 +2063,18 @@ def compatibility(app):
     if sys.platform != "darwin":
         return False, "Sound needs a Mac with the Music app. Games with titles shown work."
     mac = short_version(platform.mac_ver()[0])
+    if getattr(app, "name", "Music") == "Spotify":
+        if app.problem():
+            return False, app.problem()
+        try:
+            spotify = short_version(app.version())
+        except RuntimeError:
+            return None, "Open Spotify and sign in before the game starts."
+        if (mac, spotify) in TESTED_SPOTIFY_MAC:
+            return True, "Tested on macOS %s with Spotify %s." % (mac, spotify)
+        return None, ("macOS %s with Spotify %s hasn't been tested yet. If songs don't start, "
+                      "run mac_check.py --spotify and send mac_check.txt to whoever gave you "
+                      "Songster." % (mac, spotify))
     try:
         music = short_version(app.version())
     except RuntimeError:
@@ -2070,6 +2084,289 @@ def compatibility(app):
     return None, ("macOS %s with Music %s hasn't been tested yet. If songs don't start, run "
                   "mac_check.py and send mac_check.txt to whoever gave you Songster."
                   % (mac, music))
+
+# ---------- a Mac: the Spotify app ----------
+# Spotify's Mac app takes script commands: play a track by its id, pause, jump, and say what
+# plays. Its search results are read the way a screen reader reads them (macOS accessibility):
+# a song is a "Play ..." button followed by a link to the track, as on Windows, so the same
+# spotify_rows() chooses among them. The chosen song is played by its id, and checked by it.
+# Checked with spotify_mac_probe.py on macOS 26.6 with Spotify 1.3.
+
+SPOTIFY_MAC = ("/Applications/Spotify.app", os.path.expanduser("~/Applications/Spotify.app"))
+
+
+class MacReader:
+    """Reads an app's window with macOS's accessibility functions, called directly: thousands
+    of elements in well under a second. The game's Terminal needs the Accessibility permission,
+    the same one that clicking in Music needs."""
+
+    def __init__(self):
+        import ctypes
+        import ctypes.util
+        self.c = ctypes
+        ax = ctypes.cdll.LoadLibrary(ctypes.util.find_library("ApplicationServices"))
+        cf = ctypes.cdll.LoadLibrary(ctypes.util.find_library("CoreFoundation"))
+        P = ctypes.c_void_p
+        for f, res, args in (
+                (ax.AXUIElementCreateApplication, P, [ctypes.c_int]),
+                (ax.AXUIElementCopyAttributeValue, ctypes.c_int, [P, P, ctypes.POINTER(P)]),
+                (ax.AXIsProcessTrusted, ctypes.c_bool, []),
+                (cf.CFStringCreateWithCString, P, [P, ctypes.c_char_p, ctypes.c_uint32]),
+                (cf.CFStringGetCString, ctypes.c_bool, [P, ctypes.c_char_p, ctypes.c_long, ctypes.c_uint32]),
+                (cf.CFGetTypeID, ctypes.c_ulong, [P]), (cf.CFStringGetTypeID, ctypes.c_ulong, []),
+                (cf.CFArrayGetTypeID, ctypes.c_ulong, []), (cf.CFURLGetTypeID, ctypes.c_ulong, []),
+                (cf.CFArrayGetCount, ctypes.c_long, [P]),
+                (cf.CFArrayGetValueAtIndex, P, [P, ctypes.c_long]),
+                (cf.CFURLGetString, P, [P]), (cf.CFRelease, None, [P])):
+            f.restype, f.argtypes = res, args
+        self.ax, self.cf, self.names = ax, cf, {}
+
+    def trusted(self):
+        return bool(self.ax.AXIsProcessTrusted())
+
+    def name(self, text):
+        if text not in self.names:
+            self.names[text] = self.cf.CFStringCreateWithCString(None, text.encode(), 0x08000100)
+        return self.names[text]
+
+    def text(self, ref):
+        cf = self.cf
+        if not ref:
+            return ""
+        kind = cf.CFGetTypeID(ref)
+        if kind == cf.CFURLGetTypeID():
+            ref, kind = cf.CFURLGetString(ref), cf.CFStringGetTypeID()
+        if kind != cf.CFStringGetTypeID():
+            return ""
+        buf = self.c.create_string_buffer(2048)
+        return buf.value.decode("utf-8", "replace") if cf.CFStringGetCString(
+            ref, buf, 2048, 0x08000100) else ""
+
+    def get(self, element, attribute):
+        value = self.c.c_void_p()
+        if self.ax.AXUIElementCopyAttributeValue(element, self.name(attribute),
+                                                 self.c.byref(value)) != 0:
+            return None
+        return value.value
+
+    def kids(self, ref):
+        cf = self.cf
+        if not ref or cf.CFGetTypeID(ref) != cf.CFArrayGetTypeID():
+            return []
+        return [cf.CFArrayGetValueAtIndex(ref, i) for i in range(cf.CFArrayGetCount(ref))]
+
+    def items(self, pid, limit=6000, seconds=3.0):
+        """[(kind, name, address, None)] of the windows, in reading order, as spotify_rows()
+        reads them: BUTTON and LINK as on Windows, and 0 for everything else."""
+        kinds = {"AXButton": BUTTON, "AXLink": LINK}
+        app, began, out = self.ax.AXUIElementCreateApplication(pid), time.time(), []
+        stack = [(w, 0) for w in self.kids(self.get(app, "AXWindows"))][::-1]
+        while stack and len(out) < limit and time.time() - began < seconds:
+            element, depth = stack.pop()
+            name = (self.text(self.get(element, "AXDescription"))
+                    or self.text(self.get(element, "AXTitle"))
+                    or self.text(self.get(element, "AXValue")))
+            out.append((kinds.get(self.text(self.get(element, "AXRole")), 0), name,
+                        self.text(self.get(element, "AXURL")), None))
+            if depth < 60:
+                stack.extend((k, depth + 1) for k in self.kids(self.get(element, "AXChildren"))[::-1])
+        return out
+
+
+def osa(code, timeout=20):
+    """Runs AppleScript; its answer, or RuntimeError."""
+    try:
+        done = subprocess.run(["osascript", "-e", code], capture_output=True, text=True,
+                              timeout=timeout)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError("Spotify didn't answer. Open it and try again.")
+    if done.returncode:
+        error = done.stderr.strip()
+        if "-1743" in error or "not allowed" in error.lower():
+            error = ("macOS blocked access to Spotify. Allow it in System Settings > Privacy & "
+                     "Security > Automation, under Terminal.")
+        raise RuntimeError(error)
+    return done.stdout.strip()
+
+
+def spotify_pid():
+    """The running Spotify app's process number, or None."""
+    try:
+        done = subprocess.run(["pgrep", "-x", "Spotify"], capture_output=True, text=True,
+                              timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return int(done.stdout.split()[0]) if done.stdout.split() else None
+
+
+class MacSpotifyScreen:
+    """Spotify's window: open a search, read what it shows, put it away."""
+
+    def __init__(self, reader=None, run=None, pid=None):
+        self.reader, self.run = reader, run or (lambda code, timeout=20: osa(code, timeout))
+        self.pid = pid or (lambda: spotify_pid())
+
+    def open(self, query):
+        self.run('tell application "Spotify" to activate')
+        self.run('open location "spotify:search:%s"' % urllib.parse.quote(query, safe=""))
+
+    def items(self):
+        pid = self.pid()
+        return self.reader.items(pid) if pid and self.reader else []
+
+    def hide(self):
+        self.run('tell application "System Events" to set visible of process "Spotify" to false')
+
+
+class MacScripts:
+    """What Curtain asks of a searcher's app: AppleScript, answered as (ok, text)."""
+
+    def __init__(self, run=None):
+        self.run = run or (lambda code, timeout=20: osa(code, timeout))
+
+    def run_applescript(self, code):
+        try:
+            return True, self.run(code)
+        except RuntimeError as e:
+            return False, str(e)
+
+
+class MacSpotifySearcher(SpotifySearcher):
+    """Reads Spotify's results like on Windows; plays the chosen one by its id."""
+
+    def __init__(self, screen=None, scripts=None):
+        super().__init__(screen or MacSpotifyScreen())
+        self.app = scripts or MacScripts()
+
+    def look_up(self, query):
+        """(did the search work?, results, what went wrong). The page has no name to wait
+        for on a Mac: the results are fresh when they stay the same and aren't the last ones."""
+        old = set()
+        if query != self.asked:
+            old = self.ids | {r["id"] for r in spotify_rows(self.screen.items())}
+        self.asked = query
+        try:
+            self.screen.open(query)
+        except RuntimeError as e:
+            return False, [], str(e)
+        began, empty, last = time.time(), None, None
+        while time.time() - began < 9:
+            time.sleep(0.3)
+            rows = spotify_rows(self.screen.items())
+            ids = [r["id"] for r in rows]
+            if ids and ids == last and 2 * len(old & set(ids)) < len(ids):
+                self.ids = set(ids)
+                return True, rows, ""
+            empty = None if ids else empty or time.time()
+            if empty and time.time() - empty > 3:
+                return True, [], ""
+            last = ids
+        return False, [], "Spotify didn't show the results. Check that it is open and signed in."
+
+    def click(self, target):
+        """Play the song by its id. "" when that song plays and moves."""
+        self.label = (target["name"], target["artist"])
+        try:
+            PLAYER.app.play_id(target["id"])
+        except RuntimeError as e:
+            return str(e)
+        if not self.started(target["name"]):
+            return "The song didn't start (Spotify showed %s)." % self.seen
+        if PLAYER.app.track_id() != target["id"]:
+            return "Another song started (Spotify played %s)." % PLAYER.app.track_id()
+        if (PLAYER.app.position() or 0) > 5:  # it was already half played: from the beginning
+            PLAYER.app.seek(0)
+        return ""
+
+    def hide(self):
+        try:
+            self.screen.hide()
+        except RuntimeError:
+            pass
+
+
+class MacSpotifyApp:
+    """The Spotify app on a Mac, by AppleScript. Offers the same methods as MusicApp."""
+    name = "Spotify"
+
+    def __init__(self, run=None, reader=None, installed=None, pid=None):
+        self.run = run or (lambda code, timeout=20: osa(code, timeout))
+        self.reader, self.pid = reader, pid or (lambda: spotify_pid())
+        self.installed = installed or (lambda: any(os.path.isdir(p) for p in SPOTIFY_MAC))
+
+    def tell(self, words, timeout=20):
+        return self.run('tell application "Spotify" to ' + words, timeout=timeout)
+
+    def number(self, words):
+        try:
+            return float(self.tell(words).replace(",", "."))
+        except (RuntimeError, ValueError):
+            return None
+
+    def problem(self):
+        return "" if self.installed() else (
+            "Spotify isn't installed on this Mac. Install it from spotify.com and sign in.")
+
+    def trouble(self):
+        """What the players should do about Spotify, or None. "stops": sound can't work."""
+        if self.problem():
+            return {"text": self.problem(), "stops": True,
+                    "link": "https://www.spotify.com/download/mac/", "name": "Get Spotify"}
+        if not self.pid():
+            return {"text": "Spotify isn't open. Open it and sign in.", "stops": True,
+                    "link": "spotify:", "name": "Open Spotify"}
+        return None
+
+    def version(self):
+        return self.tell("get version")
+
+    def library(self, songs):
+        return {}  # Spotify's songs are all searched for
+
+    def play_track(self, track, playlist):
+        raise RuntimeError("Spotify's songs are searched for: there is no library to play from.")
+
+    def play_id(self, track_id):
+        self.tell('play track "spotify:track:%s"' % track_id)
+
+    def track_id(self):
+        try:
+            return self.tell("get id of current track").rsplit(":", 1)[-1]
+        except RuntimeError:
+            return ""
+
+    def pause(self):
+        self.tell("pause")
+
+    def resume(self):
+        self.tell("play")
+
+    def duration(self):
+        ms = self.number("get duration of current track")
+        return ms / 1000 if ms else None  # Spotify tells milliseconds
+
+    def position(self):
+        return self.number("get player position")
+
+    def seek(self, seconds):
+        self.tell("set player position to %d" % seconds)
+
+    def now_playing(self):
+        return self.tell("get name of current track")
+
+    def is_playing(self):
+        return self.tell("get player state as text") == "playing"
+
+    def searcher(self):
+        reader = self.reader or MacReader()
+        if not reader.trusted():
+            raise RuntimeError("Terminal isn't allowed to read Spotify's window. Turn it on in "
+                               "System Settings > Privacy & Security > Accessibility, then "
+                               "restart the game.")
+        return MacSpotifySearcher(MacSpotifyScreen(reader, self.run, self.pid), MacScripts(self.run))
+
+    def cover(self, searcher, *text):
+        return Curtain(searcher, *text)
 # ---------- choosing songs ----------
 
 def deal(credits, weights):
@@ -3466,7 +3763,7 @@ def setup_info():
     playable = [s for i, s in SONGS.items() if i not in BAD and PLAYER.can_play(i)]
     return {"source": SOURCE, "songs": len(SONGS), "playable": len(playable),
             "finnish": sum(s["region"] == "FI" for s in playable),
-            "clicking": PLAYER.clicker is not None, "app": PLAYER.app.name, "message": PLAYER.setup_message,
+            "clicking": PLAYER.clicker is not None, "app": PLAYER.app.name, "apps": player_apps(), "message": PLAYER.setup_message,
             "scanning": PLAYER.scanning, "join": JOIN, "board": leaderboard(), "added": ADDED,
             "last": LAST,
             "build": BUILD, "version": version_text(), "trouble": TROUBLE["now"],
@@ -3625,7 +3922,7 @@ button.quiet{background:none;border-color:transparent;color:var(--soft);padding:
 #setup{max-width:860px;margin:0 auto;padding:44px 24px 70px}
 h1{font:700 52px/1 var(--year);margin:0 0 10px}
 h2{font-size:20px;margin:34px 0 10px}
-.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}#soundLine{margin:2px 0 6px}#soundState{color:var(--soft)}#soundLine.warn #soundState{color:var(--key)}
+.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}#soundLine{margin:2px 0 6px}#soundPick{width:auto;min-height:36px;padding:4px 8px;font-size:15px}#soundState{color:var(--soft)}#soundLine.warn #soundState{color:var(--key)}
 #names{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
 input[type=text],select,textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
@@ -3708,7 +4005,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <main id="setup" hidden>
 <h1>Songster</h1>
 <p class="lead">Hear a song and place it on a timeline by year.</p>
-<p id="soundLine" role="status"><b id="soundApp"></b><span id="soundState"></span></p>
+<p id="soundLine" role="status"><b id="soundApp"></b><label id="soundPickBox" hidden><b>Sound: </b><select id="soundPick" aria-label="Where the sound comes from"></select></label><span id="soundState"></span></p>
 <h2>Who's playing?</h2><div id="names"></div>
 <div class="row" id="soloHint" hidden style="margin-top:10px"><span>Playing alone?</span><button type="button" id="soloRun">Score run: 10 songs</button><button type="button" id="soloTrial">Time trial: 7 tiles</button></div>
 <h2>Game</h2>
@@ -4190,13 +4487,23 @@ function appInfo() {  // only when it matters: a game with titles shown needs no
   box.dataset.t = t.text; box.replaceChildren(t.text);
   if (t.link) { const a = el("a", "", t.name); a.href = t.link; if (t.link.startsWith("http")) { a.target = "_blank"; a.rel = "noopener" } box.append(" ", a) }
 }
+const APP_NAMES = {Music: "Apple Music (the Music app)", Spotify: "Spotify (the Spotify app)"};
 function soundLine() {  // which music service this computer uses, and whether it's ready
-  $("soundApp").textContent = "Sound: " + (S.app === "Spotify" ? "Spotify (the Spotify app)" : "Apple Music (the Music app)");
+  const apps = S.apps || [S.app], pick = $("soundPick");
+  $("soundApp").textContent = "Sound: " + APP_NAMES[S.app];
+  $("soundApp").hidden = apps.length > 1;
+  $("soundPickBox").hidden = apps.length < 2;
+  if (apps.length > 1 && pick.dataset.apps !== apps.join() + S.app) {  // a choice on a Mac with both
+    pick.dataset.apps = apps.join() + S.app;
+    pick.replaceChildren(...apps.map(a => { const o = el("option", "", APP_NAMES[a]); o.value = a; return o }));
+    pick.value = S.app;
+  }
   const state = S.message ? S.message : S.trouble ? S.trouble.text
     : S.compat ? "not tested on this computer yet: see below" : !S.clicking ? "only songs in your Music library" : "ready";
   $("soundState").textContent = " · " + state;
   $("soundLine").classList.toggle("warn", state !== "ready");
 }
+$("soundPick").onchange = async () => { if (!await act("sound_app", {app: $("soundPick").value})) $("soundPick").value = S.app };
 function soundInfo() {
   soundLine();
   $("build").textContent = $("build2").textContent = "Songster " + S.version;
@@ -5006,7 +5313,7 @@ document.addEventListener("visibilitychange", poll);
 draw(); poll(); setInterval(poll, 1000);
 </script></body></html>"""
 
-ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names"}
+ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app"}
 
 
 def changed():
@@ -5123,6 +5430,8 @@ class Handler(BaseHTTPRequestHandler):
             begin_adding(r)
         elif action == "names":
             change_names(r)
+        elif action == "sound_app":
+            use_app(str(r.get("app")))
         elif action == "sound" and GAME:
             control_sound(r["do"])
         elif GAME and action in GAME.ACTIONS:
@@ -5216,9 +5525,45 @@ MISSING = read_json(MISSING_FILE, {})
 PLAYED = load_played()
 LAST = read_json(SETTINGS_FILE, {})
 FACTS = read_json(FACTS_FILE, {})
-def player_app():
-    """The program that plays the music on this computer."""
-    return MusicApp() if sys.platform == "darwin" else SpotifyApp()
+def player_apps():
+    """The music services that this computer can use: on a Mac Music, and Spotify if it's
+    installed; on Windows Spotify."""
+    if sys.platform != "darwin":
+        return ["Spotify"]
+    return ["Music"] + (["Spotify"] if MacSpotifyApp().installed() else [])
+
+
+def player_app(name=None):
+    """The program that plays the music: the one chosen last, if it's still there."""
+    if sys.platform != "darwin":
+        return SpotifyApp()
+    name = name or read_json(SOUND_FILE, {}).get("app")
+    return MacSpotifyApp() if name == "Spotify" and "Spotify" in player_apps() else MusicApp()
+
+
+CLICKING = {"on": False}  # started with --allow-clicking: songs outside the library play too
+
+
+def use_app(name):
+    """Switch between Music and Spotify on a Mac, between games."""
+    if name not in player_apps():
+        raise Oops("%s isn't available on this computer." % name)
+    if GAME and GAME.d["phase"] != "won":
+        raise Oops("Finish or end the game first, then change where the sound comes from.")
+    app = player_app(name)
+    clicker = None
+    if CLICKING["on"]:
+        try:
+            clicker = app.searcher()
+        except RuntimeError as e:
+            raise Oops(str(e))
+    PLAYER.app, PLAYER.clicker, PLAYER.tracks = app, clicker, {}
+    PLAYER.found, PLAYER.loaded, PLAYER.setup_message = (None, []), None, ""
+    write_json(SOUND_FILE, {"app": name})
+    COMPAT["ok"], COMPAT["text"] = compatibility(app)
+    TROUBLE["now"] = None
+    threading.Thread(target=PLAYER.scan, args=(SONGS,), daemon=True).start()  # Music's library
+    log("sound from", name)
 
 
 PLAYER = Player(player_app())
@@ -5256,6 +5601,7 @@ def main():
     JOIN["url"] = "http://%s:%d/p?k=%s" % (lan_address(), PORT, KEY)
     JOIN["qr"] = qr_svg(JOIN["url"])
     if "--allow-clicking" in sys.argv[1:]:
+        CLICKING["on"] = True
         try:
             PLAYER.clicker = PLAYER.app.searcher()
         except RuntimeError as e:

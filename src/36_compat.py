@@ -3,6 +3,7 @@
 # A line is added when mac_check.py passes on another macOS and Music: it prints the line.
 TESTED = [("26.6", "1.6")]  # macOS, Music: 2026-12-30, all checks and all anime songs
 TESTED_SPOTIFY = ["1.3"]  # on Windows, when spotify_check.py passes: 2026-12-30
+TESTED_SPOTIFY_MAC = []   # macOS, Spotify: when mac_check.py --spotify passes
 COMPAT = {"ok": True, "text": ""}  # this computer, found out when the game starts
 
 
@@ -54,6 +55,18 @@ def compatibility(app):
     if sys.platform != "darwin":
         return False, "Sound needs a Mac with the Music app. Games with titles shown work."
     mac = short_version(platform.mac_ver()[0])
+    if getattr(app, "name", "Music") == "Spotify":
+        if app.problem():
+            return False, app.problem()
+        try:
+            spotify = short_version(app.version())
+        except RuntimeError:
+            return None, "Open Spotify and sign in before the game starts."
+        if (mac, spotify) in TESTED_SPOTIFY_MAC:
+            return True, "Tested on macOS %s with Spotify %s." % (mac, spotify)
+        return None, ("macOS %s with Spotify %s hasn't been tested yet. If songs don't start, "
+                      "run mac_check.py --spotify and send mac_check.txt to whoever gave you "
+                      "Songster." % (mac, spotify))
     try:
         music = short_version(app.version())
     except RuntimeError:

@@ -1,4 +1,6 @@
 """The TV page in a real browser."""
+import os
+
 from browser import LAYOUT, OVERLAPS, PageCase
 
 
@@ -497,6 +499,7 @@ class SoundLine(PageCase):
 
     def line(self, **setup):
         tv = self.tv()
+        setup.setdefault("apps", [setup.get("app", "Music")])  # one service: no choice
         for k, v in setup.items():
             tv.evaluate("([k, v]) => { S[k] = v; soundInfo() }", [k, v])
         return tv.inner_text("#soundLine"), tv.evaluate("document.getElementById('soundLine').className")
@@ -520,3 +523,36 @@ class SoundLine(PageCase):
         self.assertIn("only songs in your Music library", text)
         text, _ = self.line(app="Music", message="Sound needs a Mac with the Music app.")
         self.assertIn("· Sound needs a Mac with the Music app.", text)
+
+
+class SoundChoice(PageCase):
+    """A Mac with both Music and Spotify: the Sound line is a choice."""
+
+    def setUp(self):
+        super().setUp()
+        import shutil, sys, tempfile
+        if sys.platform != "darwin":
+            self.skipTest("Music and Spotify side by side are on a Mac")
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "component"))
+        from test_spotify_mac import FakeSpotify
+        place = tempfile.mkdtemp(prefix="Spotify.app")
+        self.addCleanup(shutil.rmtree, place, True)
+        self.g.SPOTIFY_MAC = (place,)
+        self.g.osa = FakeSpotify(self.clock).run
+
+    def test_choose_spotify_and_back(self):
+        tv = self.tv()
+        self.assertTrue(tv.is_visible("#soundPick"))
+        self.assertEqual(tv.eval_on_selector_all("#soundPick option", "o => o.map(x => x.textContent)"),
+                         ["Apple Music (the Music app)", "Spotify (the Spotify app)"])
+        tv.select_option("#soundPick", "Spotify")
+        tv.wait_for_function("S.app === 'Spotify'")
+        self.assertEqual(self.g.PLAYER.app.name, "Spotify")
+        tv.select_option("#soundPick", "Music")
+        tv.wait_for_function("S.app === 'Music'")
+
+    def test_only_music_is_plain_text(self):
+        self.g.SPOTIFY_MAC = ("/nowhere/Spotify.app",)
+        tv = self.tv()
+        self.assertTrue(tv.is_hidden("#soundPick"))
+        self.assertTrue(tv.inner_text("#soundLine").startswith("Sound: Apple Music (the Music app)"))

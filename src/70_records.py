@@ -469,7 +469,7 @@ def setup_info():
     playable = [s for i, s in SONGS.items() if i not in BAD and PLAYER.can_play(i)]
     return {"source": SOURCE, "songs": len(SONGS), "playable": len(playable),
             "finnish": sum(s["region"] == "FI" for s in playable),
-            "clicking": PLAYER.clicker is not None, "app": PLAYER.app.name, "message": PLAYER.setup_message,
+            "clicking": PLAYER.clicker is not None, "app": PLAYER.app.name, "apps": player_apps(), "message": PLAYER.setup_message,
             "scanning": PLAYER.scanning, "join": JOIN, "board": leaderboard(), "added": ADDED,
             "last": LAST,
             "build": BUILD, "version": version_text(), "trouble": TROUBLE["now"],

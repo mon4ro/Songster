@@ -4,7 +4,7 @@ PAGE = r"""@@PAGE@@"""
 
 PHONE = r"""@@PHONE@@"""
 
-ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names"}
+ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app"}
 
 
 def changed():
@@ -121,6 +121,8 @@ class Handler(BaseHTTPRequestHandler):
             begin_adding(r)
         elif action == "names":
             change_names(r)
+        elif action == "sound_app":
+            use_app(str(r.get("app")))
         elif action == "sound" and GAME:
             control_sound(r["do"])
         elif GAME and action in GAME.ACTIONS:
@@ -214,9 +216,45 @@ MISSING = read_json(MISSING_FILE, {})
 PLAYED = load_played()
 LAST = read_json(SETTINGS_FILE, {})
 FACTS = read_json(FACTS_FILE, {})
-def player_app():
-    """The program that plays the music on this computer."""
-    return MusicApp() if sys.platform == "darwin" else SpotifyApp()
+def player_apps():
+    """The music services that this computer can use: on a Mac Music, and Spotify if it's
+    installed; on Windows Spotify."""
+    if sys.platform != "darwin":
+        return ["Spotify"]
+    return ["Music"] + (["Spotify"] if MacSpotifyApp().installed() else [])
+
+
+def player_app(name=None):
+    """The program that plays the music: the one chosen last, if it's still there."""
+    if sys.platform != "darwin":
+        return SpotifyApp()
+    name = name or read_json(SOUND_FILE, {}).get("app")
+    return MacSpotifyApp() if name == "Spotify" and "Spotify" in player_apps() else MusicApp()
+
+
+CLICKING = {"on": False}  # started with --allow-clicking: songs outside the library play too
+
+
+def use_app(name):
+    """Switch between Music and Spotify on a Mac, between games."""
+    if name not in player_apps():
+        raise Oops("%s isn't available on this computer." % name)
+    if GAME and GAME.d["phase"] != "won":
+        raise Oops("Finish or end the game first, then change where the sound comes from.")
+    app = player_app(name)
+    clicker = None
+    if CLICKING["on"]:
+        try:
+            clicker = app.searcher()
+        except RuntimeError as e:
+            raise Oops(str(e))
+    PLAYER.app, PLAYER.clicker, PLAYER.tracks = app, clicker, {}
+    PLAYER.found, PLAYER.loaded, PLAYER.setup_message = (None, []), None, ""
+    write_json(SOUND_FILE, {"app": name})
+    COMPAT["ok"], COMPAT["text"] = compatibility(app)
+    TROUBLE["now"] = None
+    threading.Thread(target=PLAYER.scan, args=(SONGS,), daemon=True).start()  # Music's library
+    log("sound from", name)
 
 
 PLAYER = Player(player_app())
@@ -254,6 +292,7 @@ def main():
     JOIN["url"] = "http://%s:%d/p?k=%s" % (lan_address(), PORT, KEY)
     JOIN["qr"] = qr_svg(JOIN["url"])
     if "--allow-clicking" in sys.argv[1:]:
+        CLICKING["on"] = True
         try:
             PLAYER.clicker = PLAYER.app.searcher()
         except RuntimeError as e:
