@@ -255,3 +255,52 @@ class Update(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CleanUp(Update):
+    """Files that the previous release listed and the new one no longer has go, with a backup,
+    unless the player changed them."""
+
+    def listed(self, **files):
+        self.put("songster_files.json", json.dumps({"files": {
+            name: self.u.fingerprint(text.encode()) for name, text in files.items()}}))
+
+    def test_unchanged_leftovers_go_and_are_backed_up(self):
+        self.put("old_tool.py", "old tool\n")
+        self.put("docs/old.md", "old doc\n")
+        self.listed(**{"old_tool.py": "old tool\n", "docs/old.md": "old doc\n",
+                       "README.md": "old readme\n"})
+        code, said = self.update()
+        self.assertEqual(code, 0, said)
+        for name in ("old_tool.py", "docs/old.md"):
+            self.assertFalse(os.path.exists(os.path.join(self.folder, name)), name)
+        backups = os.path.join(self.folder, "backups")
+        kept = [os.path.relpath(os.path.join(r, n), backups) for r, _, ns in os.walk(backups) for n in ns]
+        self.assertTrue(any(k.endswith("old_tool.py") for k in kept), kept)
+        self.assertEqual(self.get("README.md"), "old readme\n")   # still in the new one
+
+    def test_what_the_player_changed_or_owns_stays(self):
+        self.put("old_tool.py", "my own edits\n")
+        self.listed(**{"old_tool.py": "old tool\n", "results.json": "[my games]",
+                       "lib/applemusic_mcp/x.py": "pkg", "../outside.txt": "x",
+                       "songster.py": OLD["songster.py"]})
+        self.assertEqual(self.update()[0], 0)
+        self.assertEqual(self.get("old_tool.py"), "my own edits\n")
+        self.assertEqual(self.get("results.json"), "[my games]")
+        self.assertEqual(self.get("lib/applemusic_mcp/x.py"), "pkg")
+
+    def test_a_failed_update_puts_them_back(self):
+        self.put("old_tool.py", "old tool\n")
+        self.listed(**{"old_tool.py": "old tool\n"})
+        self.assertEqual(self.update(passes=False)[0], 1)
+        self.assertEqual(self.get("old_tool.py"), "old tool\n")
+
+    def test_without_a_list_nothing_more_goes(self):
+        self.put("old_tool.py", "old tool\n")
+        self.assertEqual(self.update()[0], 0)
+        self.assertEqual(self.get("old_tool.py"), "old tool\n")
+        self.put("songster_files.json", "{broken")
+        self.assertEqual(self.u.no_longer_listed(self.folder, {}), [])
+
+    def test_line_endings_dont_matter(self):
+        self.assertEqual(self.u.fingerprint(b"a\r\nb\r\n"), self.u.fingerprint(b"a\nb\n"))

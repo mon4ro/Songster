@@ -1,4 +1,5 @@
 """release.py: a version number, a changelog line, a tag, and only when the tests pass."""
+import hashlib
 import os
 import shutil
 import subprocess
@@ -29,6 +30,7 @@ class Release(unittest.TestCase):
         for name, text in files.items():
             self.put(name, text)
         shutil.copy2(os.path.join(ROOT, "release.py"), self.repo)
+        shutil.copy2(os.path.join(ROOT, "update_songster.py"), self.repo)
         self.git("init", "-q", "-b", "main")
         self.git("config", "user.name", "Tester")
         self.git("config", "user.email", "tester@example.invalid")
@@ -91,6 +93,17 @@ class Release(unittest.TestCase):
         self.assertEqual(sorted(self.on_github()), ["v1.0.0", "v1.1.0"])
         self.assertEqual(self.git("log", "-1", "--format=%s", "main", where=self.github),
                          "Release 1.1.0")
+
+    def test_a_release_lists_its_files(self):
+        import json
+        done = self.release("first")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        listed = json.loads(self.read("songster_files.json"))["files"]
+        self.assertEqual(sorted(listed), sorted(n for n in self.git("ls-files").splitlines()
+                                                if n != "songster_files.json"))
+        with open(os.path.join(self.repo, "VERSION"), "rb") as f:
+            self.assertEqual(listed["VERSION"], hashlib.sha256(f.read()).hexdigest())
+        self.assertIn("songster_files.json", self.git("ls-files", where=None).splitlines())
 
     def test_every_release_is_added_with_its_time_and_the_old_ones_stay(self):
         old = "## 0.9.0 (2026-12-28)\n\n- Käärijä plays\n\n## 0.1.0 (2026-12-27)\n\n- The start\n"

@@ -184,6 +184,36 @@ def tell(folder, **result):
         pass
 
 
+LISTED = "songster_files.json"  # a release's own files: {"files": {path: fingerprint}}
+KEEP_ALWAYS = ("songster.py", "setup_wizard.command")  # never removed by the clean-up
+
+
+def fingerprint(data):
+    """Of a file's bytes, the same on a Mac and on Windows (whose .bat files have CRLF)."""
+    import hashlib
+    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def no_longer_listed(folder, new):
+    """The previous release's own files that the new one doesn't have, and that the player
+    hasn't changed: those the clean-up may take away (with a backup)."""
+    try:
+        with open(os.path.join(folder, LISTED), encoding="utf-8") as f:
+            listed = json.load(f).get("files", {})
+    except (OSError, ValueError, AttributeError):
+        return []
+    gone = []
+    for name, print_ in sorted(listed.items()):
+        path = os.path.join(folder, name)
+        if (name in new or name in PRIVATE or name in KEEP_ALWAYS or ".." in name
+                or os.path.isabs(name) or name.startswith(NEVER) or not os.path.isfile(path)):
+            continue
+        with open(path, "rb") as f:
+            if fingerprint(f.read()) == print_:
+                gone.append(name)
+    return gone
+
+
 def update(folder=HERE, tags_url=TAGS, zip_url=ZIP, port=PORT, tests=run_tests, feed_url=FEED):
     """0 updated or already newest, 1 not done. Says what happens, and writes it in RESULT."""
     if os.path.isdir(os.path.join(folder, ".git")):
@@ -219,6 +249,7 @@ def update(folder=HERE, tags_url=TAGS, zip_url=ZIP, port=PORT, tests=run_tests, 
                 rel = os.path.relpath(os.path.join(root, n), folder).replace(os.sep, "/")
                 if rel not in new and not n.endswith(".pyc"):
                     extra.append(rel)
+    extra += [n for n in no_longer_listed(folder, new) if n not in extra]
     if not changes and not extra:
         say("Songster is already the newest version (%s)." % shown(newest))
         tell(folder, ok=True, before=shown(before), after=shown(newest))

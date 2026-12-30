@@ -16,6 +16,8 @@ earlier ones stay), rebuilds songster.py, runs the tests,
 then commits "Release X.Y.Z", tags it vX.Y.Z and pushes both. If anything fails, nothing
 is committed or pushed. Make releases from one computer at a time.
 """
+import contextlib
+import json
 import os
 import re
 import subprocess
@@ -24,6 +26,27 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KINDS = ("patch", "minor", "major", "first")
+
+
+LISTED_NAME = "songster_files.json"
+
+
+def list_files():
+    """songster_files.json: every file of the release and its fingerprint, so that the next
+    update can take away the files that a later release no longer has."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("update_songster",
+                                                  os.path.join(HERE, "update_songster.py"))
+    u = importlib.util.module_from_spec(spec)
+    sys.dont_write_bytecode = True  # no __pycache__ beside the release's files
+    spec.loader.exec_module(u)
+    files = {}
+    for name in git("ls-files").splitlines():
+        path = os.path.join(HERE, name)
+        if name != LISTED_NAME and os.path.isfile(path):
+            with open(path, "rb") as f:
+                files[name] = u.fingerprint(f.read())
+    write(LISTED_NAME, json.dumps({"files": files}, indent=0, sort_keys=True) + "\n")
 
 
 def git(*args, check=True):
@@ -113,6 +136,7 @@ def main(args):
           + ("## " + rest if rest else ""))
     try:
         subprocess.run([sys.executable, os.path.join(HERE, "assemble.py")], cwd=HERE, check=True)
+        list_files()
         print("Running the tests%s..." % (" (all of them)" if every else ""), flush=True)
         done = subprocess.run([sys.executable, os.path.join(HERE, "tests", "run.py")]
                               + (["all"] if every else []), cwd=HERE, capture_output=True,
@@ -122,9 +146,12 @@ def main(args):
             raise RuntimeError("the tests failed")
     except (RuntimeError, subprocess.CalledProcessError, OSError) as e:
         git("checkout", "--", ".")
+        if not git("ls-files", LISTED_NAME):
+            with contextlib.suppress(OSError):
+                os.remove(os.path.join(HERE, LISTED_NAME))
         raise SystemExit("No release: %s. Nothing was committed or pushed." % e)
 
-    git("add", "VERSION", "CHANGELOG.md", "songster.py")
+    git("add", "VERSION", "CHANGELOG.md", "songster.py", LISTED_NAME)
     git("commit", "--quiet", "-m", "Release %s" % new)
     git("tag", "-a", "v" + new, "-m", "Songster %s" % new)
     pushed = subprocess.run(["git", "push", "--atomic", "origin", "main", "v" + new], cwd=HERE,
