@@ -32,7 +32,7 @@ MINE = {"results.json": "[my games]", "players.json": "{names}", "game_log.txt":
 
 def load():
     spec = importlib.util.spec_from_file_location("update_songster",
-                                                  os.path.join(ROOT, "update_songster.py"))
+                                                  os.path.join(ROOT, "tools", "update_songster.py"))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -118,7 +118,7 @@ class Update(unittest.TestCase):
         news = self.update()[1].split("What's new:")[1]
         self.assertIn("1.0.1:", news)
         self.assertNotIn("1.0.0:", news)
-        self.assertIn("Earlier changes are in CHANGELOG.md", news)
+        self.assertIn("Earlier changes are in tools/CHANGELOG.md", news)
 
     def test_nothing_new_is_told_when_the_update_is_undone(self):
         self.assertNotIn("What's new", self.update(passes=False)[1])
@@ -130,7 +130,7 @@ class Update(unittest.TestCase):
 
     def test_replaced_files_are_kept_in_a_backup(self):
         self.update()
-        backup = os.path.join(self.folder, "backups")
+        backup = os.path.join(self.folder, "data", "backups")
         [only] = os.listdir(backup)
         kept = os.path.join(backup, only)
         with open(os.path.join(kept, "songster.py"), encoding="utf-8") as f:
@@ -274,7 +274,7 @@ class CleanUp(Update):
         self.assertEqual(code, 0, said)
         for name in ("old_tool.py", "docs/old.md"):
             self.assertFalse(os.path.exists(os.path.join(self.folder, name)), name)
-        backups = os.path.join(self.folder, "backups")
+        backups = os.path.join(self.folder, "data", "backups")
         kept = [os.path.relpath(os.path.join(r, n), backups) for r, _, ns in os.walk(backups) for n in ns]
         self.assertTrue(any(k.endswith("old_tool.py") for k in kept), kept)
         self.assertEqual(self.get("README.md"), "old readme\n")   # still in the new one

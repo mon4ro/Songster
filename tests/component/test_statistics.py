@@ -378,9 +378,9 @@ class MovingToData(Case):
             self.assertTrue(os.path.exists(os.path.join(self.folder, "data", name)), name)
         with open(os.path.join(self.folder, "data", "game_log.txt")) as f:
             self.assertEqual(f.read(), "log\n")
-        backups = os.listdir(os.path.join(self.folder, "backups"))
+        backups = os.listdir(os.path.join(self.folder, "data", "backups"))
         self.assertEqual(len(backups), 1)
-        self.assertIn("results.json", os.listdir(os.path.join(self.folder, "backups", backups[0])))
+        self.assertIn("results.json", os.listdir(os.path.join(self.folder, "data", "backups", backups[0])))
         with open(os.path.join(self.folder, "phone_key.txt")) as f:   # in both: left alone
             self.assertEqual(f.read(), "old")
         self.assertEqual(self.g.move_to_data(self.folder, os.path.join(self.folder, "data")), [])
@@ -395,3 +395,50 @@ class MovingToData(Case):
         self.start_program({})
         self.assertEqual(self.g.RESULTS[0]["winner"], "Liisa")
         self.assertFalse(os.path.exists(os.path.join(self.folder, "results.json")))
+
+
+class TidyMainFolder(Case):
+    """Old copies of files that moved into a folder (3.1.0) go to data/backups at the start."""
+
+    def put(self, name, text="x"):
+        path = os.path.join(self.folder, name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as f:
+            f.write(text)
+
+    def test_old_copies_go_and_new_ones_stay(self):
+        for name in ("update_songster.py", "songs.json", "VERSION", "notes for me.txt"):
+            self.put(name)
+        for name in ("tools/update_songster.py", "songs/songs.json", "tools/VERSION"):
+            self.put(name, "new")
+        os.makedirs(os.path.join(self.folder, "docs"))
+        tidied = self.g.tidy_main_folder(self.folder)
+        self.assertEqual(sorted(tidied), ["VERSION", "docs", "songs.json", "update_songster.py"])
+        left = os.listdir(self.folder)
+        for name in ("update_songster.py", "songs.json", "VERSION", "docs"):
+            self.assertNotIn(name, left)
+        self.assertIn("notes for me.txt", left)                       # not ours: stays
+        with open(os.path.join(self.folder, "tools", "VERSION")) as f:
+            self.assertEqual(f.read(), "new")
+        kept = os.listdir(os.path.join(self.folder, "data", "backups"))[0]
+        self.assertIn("update_songster.py", os.listdir(os.path.join(self.folder, "data", "backups", kept)))
+
+    def test_without_the_new_folder_nothing_moves(self):
+        self.put("update_songster.py")
+        self.assertEqual(self.g.tidy_main_folder(self.folder), [])
+        self.assertTrue(os.path.exists(os.path.join(self.folder, "update_songster.py")))
+
+    def test_old_backups_wait_until_the_update_has_been_told(self):
+        self.put("backups/update-1/songster.py")
+        self.put("data/update_result.json", "{}")
+        self.assertNotIn("backups", self.g.tidy_main_folder(self.folder))
+        os.remove(os.path.join(self.folder, "data", "update_result.json"))
+        self.assertIn("backups", self.g.tidy_main_folder(self.folder))
+        self.assertTrue(os.path.exists(os.path.join(self.folder, "data", "backups", "update-1", "songster.py")))
+        self.assertFalse(os.path.exists(os.path.join(self.folder, "backups")))
+
+    def test_a_developers_copy_is_left_to_git(self):
+        self.put("update_songster.py")
+        self.put("tools/update_songster.py")
+        os.makedirs(os.path.join(self.folder, ".git"))
+        self.assertEqual(self.g.tidy_main_folder(self.folder), [])

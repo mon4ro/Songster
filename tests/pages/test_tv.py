@@ -563,6 +563,7 @@ class HelpAndUpdates(PageCase):
         import sys
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "component"))
         from test_help import STAND_IN
+        os.makedirs(os.path.dirname(self.path("songster_report.py")), exist_ok=True)
         with open(self.path("songster_report.py"), "w") as f:
             f.write(STAND_IN)
         opened = []

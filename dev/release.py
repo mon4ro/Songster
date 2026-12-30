@@ -28,7 +28,8 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # Songster: 
 KINDS = ("patch", "minor", "major", "first")
 
 
-LISTED_NAME = "songster_files.json"
+LISTED_NAME = "tools/songster_files.json"
+VERSION_FILE, CHANGES_FILE = "tools/VERSION", "tools/CHANGELOG.md"
 
 
 def list_files():
@@ -36,7 +37,7 @@ def list_files():
     update can take away the files that a later release no longer has."""
     import importlib.util
     spec = importlib.util.spec_from_file_location("update_songster",
-                                                  os.path.join(HERE, "update_songster.py"))
+                                                  os.path.join(HERE, "tools", "update_songster.py"))
     u = importlib.util.module_from_spec(spec)
     sys.dont_write_bytecode = True  # no __pycache__ beside the release's files
     spec.loader.exec_module(u)
@@ -104,7 +105,7 @@ def main(args):
     if kind != "first" and not last:
         raise SystemExit("There is no release yet: start with  python dev/release.py first")
 
-    old = read("VERSION").strip()
+    old = read(VERSION_FILE).strip()
     if not re.fullmatch(r"\d+\.\d+\.\d+", old):
         raise SystemExit("VERSION should be like 1.2.3, not %r." % old)
     new = ".".join(map(str, raised(old, kind)))
@@ -128,11 +129,11 @@ def main(args):
         if not answer.strip().lower().startswith(("y", "k")):
             raise SystemExit("No release.")
 
-    changelog = read("CHANGELOG.md") if os.path.exists(os.path.join(HERE, "CHANGELOG.md")) else ""
+    changelog = read(CHANGES_FILE) if os.path.exists(os.path.join(HERE, CHANGES_FILE)) else ""
     head, _, rest = changelog.partition("\n## ")
     head = head if head.startswith("# ") else "# Changelog\n"
-    write("VERSION", new + "\n")
-    write("CHANGELOG.md", head.rstrip("\n") + "\n\n" + entry(new, notes, last) + "\n"
+    write(VERSION_FILE, new + "\n")
+    write(CHANGES_FILE, head.rstrip("\n") + "\n\n" + entry(new, notes, last) + "\n"
           + ("## " + rest if rest else ""))
     try:
         subprocess.run([sys.executable, os.path.join(HERE, "dev", "assemble.py")], cwd=HERE, check=True)
@@ -151,7 +152,7 @@ def main(args):
                 os.remove(os.path.join(HERE, LISTED_NAME))
         raise SystemExit("No release: %s. Nothing was committed or pushed." % e)
 
-    git("add", "VERSION", "CHANGELOG.md", "songster.py", LISTED_NAME)
+    git("add", VERSION_FILE, CHANGES_FILE, "songster.py", LISTED_NAME)
     git("commit", "--quiet", "-m", "Release %s" % new)
     git("tag", "-a", "v" + new, "-m", "Songster %s" % new)
     pushed = subprocess.run(["git", "push", "--atomic", "origin", "main", "v" + new], cwd=HERE,

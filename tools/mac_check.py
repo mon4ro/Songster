@@ -18,7 +18,7 @@ import sys
 import time
 import traceback
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # Songster: this is in tools/
 sys.path.insert(0, HERE)
 import songster as g
 

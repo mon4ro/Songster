@@ -1,87 +1,64 @@
 # Songster
 
+A music timeline game for a TV and phones. A song plays, and players place it on their
+timeline by the year it came out. Get the place right and you keep the card; name the
+artist and the song for a token. The first to the goal wins. Or play alone.
 
-A music timeline game for a TV and phones. A song plays from Apple Music, and players
-place it on their timeline by the year it came out. Get the place right and you keep
-the card; name the artist and the song for a token. The first to the goal wins.
+## To play
 
-## What you need
+**Mac:** double-click **`Songster.command`**.
+**Windows:** double-click **`Songster.bat`**.
 
-- A Mac with the Music app, signed in to an **Apple Music** subscription
-- A TV or a big screen for the game page (or just the Mac's own screen)
-- Phones on the same Wi-Fi, for the players
+That's all. The first time, it sets Songster up (about 5 minutes; it tells you exactly
+what to do), then the game page opens in the browser: put it on the TV, and players scan
+the QR code with their phones. If macOS asks whether Python may accept incoming
+connections, choose **Allow**, or the phones can't join.
 
-## Setup (once, about 5 minutes)
+You need a Mac with the Music app and an **Apple Music** subscription (or Spotify), or a
+Windows PC with the **Spotify** app (Premium); a TV or the computer's own screen; and
+phones on the same Wi-Fi.
 
-In Terminal, in this folder:
+## Everything else is on the game's start page
 
-```
-./setup_wizard.command
-```
+Under **Help and updates**: check for updates and update, test the sound, make a report
+to send when something is wrong, and close Songster. Your games, names and settings are
+in the `data` folder and are never touched by updates.
 
-Or double-click `setup_wizard.command` in Finder. It checks the Mac step by step and
-says exactly what to do: install a newer Python if needed, allow Terminal to control
-Music and to click in it, and finally plays a few songs as a test. Running it again is
-always safe.
+## What is in this folder
 
-## Playing
-
-Double-click `Songster.command`, or run `./Songster.command` in Terminal. The game page
-opens in the browser: put it on the TV. Players scan the QR code with their phones.
-Stop with Ctrl + C in Terminal; an unfinished game is kept for next time.
-
-The first time, macOS may ask whether Python may accept incoming connections: choose
-**Allow**, or the phones can't join.
-
-## Updating
-
-Double-click `update_songster.command` (Windows: `update_songster.bat`), or run
-`./update_songster.command`. It downloads the newest release from GitHub (see
-[CHANGELOG.md](CHANGELOG.md) for what each one brings) and replaces only
-Songster's own files: your games, players, settings and setup stay. The files it replaces
-are kept in the `backups` folder, and it runs Songster's tests at the end; if they fail,
-the update is undone.
+| | |
+|---|---|
+| `Songster.command`, `Songster.bat` | start the game |
+| `songster.py` | the game itself |
+| `setup_wizard.command` | the Mac setup again, if something about the setup is wrong |
+| `data/` | your games, names, settings, logs and reports |
+| `songs/` | the song lists and facts |
+| `tools/` | updating, reports, the music checks, the Windows setup |
+| `dev/`, `src/`, `tests/` | for developers |
 
 ## Tested on
 
-| macOS | Music app | Python | |
+| Computer | Music | Python | |
 |---|---|---|---|
-| 26.6 | 1.6 | 3.13 | all checks, all songs |
-| 26.6 | Spotify 1.3 (instead of Music) | 3.13 | music check, all songs |
-| 27.0 | 1.7 | 3.14 | fixed for Music 1.7's search results; waiting for a full check |
+| macOS 26.6 | Music 1.6 | 3.13 | all checks, all songs |
+| macOS 26.6 | Spotify 1.3 | 3.13 | music check, all songs |
+| macOS 27.0 | Music 1.7 | 3.14 | fixed for Music 1.7's search results; waiting for a full check |
+| Windows | Spotify 1.3 | 3.13 | music check; the newest versions not yet tried |
 
-The game and the setup wizard tell when a Mac isn't in this list. If songs don't start
-there, run the music check below and send `mac_check.txt`. Windows: see below.
-
-## On Windows
-
-Songster runs on Windows too, playing the music in the **Spotify app** (Premium). Sound
-is new there: if songs don't start, run `py spotify_check.py --allow-playing` and send
-`spotify_check.txt`, or play with the titles shown (More settings > Play with > Titles
-shown, no sound). Setup: double-click `setup_wizard.bat`. It installs Python and Spotify if
-needed and plays a few songs as a test; then start the game with `Songster.bat`.
-
-## If something doesn't work
-
-Double-click `songster_report.command` (Windows: `songster_report.bat`). It makes
-**Songster report (date).txt** on the Desktop: send that file to whoever helps you. It
-tells what Songster saw on this computer, with players' names replaced by Player 1,
-Player 2... Running `./setup_wizard.command` again also finds most problems. For problems with songs,
-run the music check and send the file `mac_check.txt` it writes:
-
-```
-"$(cat .python_path)" mac_check.py --allow-clicking
-```
+The game tells when a computer isn't in this list. What each version brought is in
+[tools/CHANGELOG.md](tools/CHANGELOG.md).
 
 ## Credits
 
 Song facts are from Wikipedia (CC BY-SA 4.0). Song years and popularity are from
 MusicBrainz and ListenBrainz. Clicking in Music is done by
 [applemusic-mcp](https://github.com/epheterson/applemusic-mcp) (MIT), which the setup
-wizard downloads.
+downloads.
 
 ## For developers
 
 The game is written in `src/` and put together into `songster.py` by `dev/assemble.py`.
-Tests are in `tests/` (see `tests/README.md`). The song list `songs.json` comes from
-`build_songs.py` (MusicBrainz and ListenBrainz), facts from `dev/build_facts.py` (Wikipedia).
+Tests are in `tests/` (see `tests/README.md`); notes for Claude Code are in
+`.claude/CLAUDE.md`. The song list `songs/songs.json` comes from `songs/build_songs.py`
+(MusicBrainz and ListenBrainz), facts from `dev/build_facts.py` (Wikipedia). Releases:
+`python dev/release.py patch|minor|major`.

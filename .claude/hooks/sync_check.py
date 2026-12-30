@@ -37,7 +37,7 @@ def main():
     text = ("GitHub has %s commit(s) from the other computer that aren't in this copy yet "
             "(newest: \"%s\"). Run git pull --rebase before changing files or committing."
             % (behind, newest))
-    if "CLAUDE.md" in changed:
+    if ".claude/CLAUDE.md" in changed or "CLAUDE.md" in changed:
         text += (" CLAUDE.md changed in them: after pulling, read CLAUDE.md again, because "
                  "its rules may be new.")
     print(json.dumps({"systemMessage": "Songster: %s new commit(s) on GitHub, pull first." % behind,

@@ -74,7 +74,7 @@ def region_of(s):
 
 def load_songs():
     songs, source = [], "300 built-in songs"
-    indexed = read_json(os.path.join(HERE, "songs.json"), [])
+    indexed = read_json(os.path.join(HERE, "songs", "songs.json"), [])
     if len(indexed) >= 200:
         source = "your indexed list"
         groups = {}

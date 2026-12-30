@@ -24,7 +24,8 @@ def built_matches(root=ROOT):
     tmp = tempfile.mkdtemp(prefix="songster")
     try:
         os.makedirs(os.path.join(tmp, "dev"))
-        for name in ("dev/assemble.py", "VERSION"):
+        os.makedirs(os.path.join(tmp, "tools"))
+        for name in ("dev/assemble.py", "tools/VERSION"):
             shutil.copy2(os.path.join(root, name), os.path.join(tmp, name))
         shutil.copytree(os.path.join(root, "src"), os.path.join(tmp, "src"))
         subprocess.run([sys.executable, os.path.join(tmp, "dev", "assemble.py")], check=True)
@@ -40,7 +41,7 @@ def built_matches(root=ROOT):
 
 
 def ascii_wizard(root=ROOT):
-    with open(os.path.join(root, "setup_wizard.ps1"), "rb") as f:
+    with open(os.path.join(root, "tools", "setup_wizard.ps1"), "rb") as f:
         data = f.read()
     bad = [i for i, b in enumerate(data) if b > 127]
     return ["setup_wizard.ps1 has a non-ASCII character at byte %d" % bad[0]] if bad else []

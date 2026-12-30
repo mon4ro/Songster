@@ -15,7 +15,7 @@ from helpers import ROOT
 
 def load():
     spec = importlib.util.spec_from_file_location("songster_report",
-                                                  os.path.join(ROOT, "songster_report.py"))
+                                                  os.path.join(ROOT, "tools", "songster_report.py"))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -129,7 +129,7 @@ class Report(unittest.TestCase):
 
     def test_it_writes_the_file_and_says_where(self):
         # Run in the made-up folder: the tests must never depend on the players' own files.
-        shutil.copy2(os.path.join(ROOT, "songster_report.py"), self.folder)
+        shutil.copy2(os.path.join(ROOT, "tools", "songster_report.py"), self.folder)
         out = tempfile.mkdtemp(prefix="report")
         self.addCleanup(shutil.rmtree, out, True)
         done = subprocess.run([sys.executable, os.path.join(self.folder, "songster_report.py"),

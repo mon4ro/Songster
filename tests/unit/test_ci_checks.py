@@ -47,13 +47,15 @@ class Checks(unittest.TestCase):
         self.assertIn("test_x.py:2: use pathlib.Path(path).as_uri()", found)
 
     def test_a_non_ascii_wizard_is_found(self):
-        with open(os.path.join(self.tmp, "setup_wizard.ps1"), "w", encoding="utf-8") as f:
+        os.makedirs(os.path.join(self.tmp, "tools"), exist_ok=True)
+        with open(os.path.join(self.tmp, "tools", "setup_wizard.ps1"), "w", encoding="utf-8") as f:
             f.write('Write-Host "ok"\nWrite-Host "Käärijä"\n')
         self.assertIn("non-ASCII", self.c.ascii_wizard(self.tmp)[0])
 
     def test_a_forgotten_rebuild_is_found(self):
         os.makedirs(os.path.join(self.tmp, "dev"))
-        for name in ("dev/assemble.py", "VERSION", "songster.py"):
+        os.makedirs(os.path.join(self.tmp, "tools"))
+        for name in ("dev/assemble.py", "tools/VERSION", "songster.py"):
             shutil.copy2(os.path.join(ROOT, name), os.path.join(self.tmp, name))
         shutil.copytree(os.path.join(ROOT, "src"), os.path.join(self.tmp, "src"))
         self.assertEqual(self.c.built_matches(self.tmp), [])

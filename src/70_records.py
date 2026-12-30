@@ -95,10 +95,12 @@ def add_artist(name, genre, title):
 
 
 def find_songs(name, genre, title):
+    if os.path.join(HERE, "songs") not in sys.path:
+        sys.path.insert(0, os.path.join(HERE, "songs"))
     try:
         import build_songs as index
     except ImportError:
-        return "build_songs.py must be in the same folder as Songster."
+        return "songs/build_songs.py is missing. Update Songster, or set it up again."
     index.save_cache = lambda: None  # leave the indexer's own files alone
     ask, until = getattr(index, "_ask", index.raw_request), time.time() + 180
     index._ask = ask

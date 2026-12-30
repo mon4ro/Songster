@@ -1,6 +1,6 @@
 # Songster's tests
 
-Keep this folder next to `songster.py` and `build_songs.py`. Python 3.10 or newer.
+Keep this folder in the Songster folder, next to `songster.py`. Python 3.10 or newer.
 
 | Command | What it runs | Time |
 |---|---|---|

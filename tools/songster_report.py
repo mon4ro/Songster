@@ -2,7 +2,7 @@
 """
 Songster report: one text file that tells what's wrong, for whoever helps you.
 
-Run:   ./songster_report.command      (Windows: songster_report.bat)
+Run:   ./tools/songster_report.command      (Windows: tools\\songster_report.bat)
 
 It looks at this computer and at Songster's own files, runs Songster's tests, and can
 play a few songs as a test. Everything goes into "Songster report <date>.txt" on the
@@ -20,7 +20,7 @@ import sys
 import time
 import zipfile
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # Songster: this is in tools/
 REPORTS, KEEP = "reports", 10  # the folder for reports made from the page, and how many stay
 FILES = ["sound_test.txt", "mac_check.txt", "spotify_check.txt", "setup_tests.txt", "update_tests.txt",
          "spotify_probe.txt",
@@ -46,8 +46,9 @@ def run(cmd, timeout=120, cwd=HERE):
 
 
 def read(folder, name):
-    """A file of Songster's, from data/ (3.0.0 on) or from beside songster.py (before)."""
-    for where in (os.path.join(folder, "data", name), os.path.join(folder, name)):
+    """A file of Songster's: from data/ (3.0.0 on), tools/ (3.1.0 on) or beside songster.py."""
+    for where in (os.path.join(folder, "data", name), os.path.join(folder, "tools", name),
+                  os.path.join(folder, name)):
         try:
             with open(where, "rb") as f:
                 data = f.read()
@@ -182,7 +183,7 @@ def report(folder=HERE, tests=True, music_check=False, said=""):
         failed = [l for l in tail if l.startswith(("FAILED", "ERROR", "skipped"))]
         parts.append(("Songster's tests", "\n".join(failed[:60] + tail[-40:] if code else tail[-3:])))
     if music_check:
-        code, out = run([python_for(folder), os.path.join(folder, "mac_check.py"),
+        code, out = run([python_for(folder), os.path.join(folder, "tools", "mac_check.py"),
                          "--allow-clicking"], timeout=300)
         parts.append(("Music check, run now", out[-6000:]))
     log = (read(folder, "game_log.txt") or "").splitlines()

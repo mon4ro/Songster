@@ -21,8 +21,9 @@ COMPILED = {}
 
 def load(name, folder):
     """Run songster.py or build_songs.py as if it were installed in this folder."""
-    where = "dev" if os.path.exists(os.path.join(ROOT, "dev", name + ".py")) else ""
-    path = os.path.join(ROOT, where, name + ".py")  # the developer tools are in dev/
+    where = next((d for d in ("songs", "tools", "dev", "")  # where each script lives; an old copy
+                  if os.path.exists(os.path.join(ROOT, d, name + ".py"))), "")  # may be left here
+    path = os.path.join(ROOT, where, name + ".py")
     if path not in COMPILED:
         with open(path, encoding="utf-8") as f:
             COMPILED[path] = compile(f.read(), path, "exec")
@@ -419,6 +420,12 @@ class Case(unittest.TestCase):
         """The players' files are in data/ (3.0.0 on); Songster's own beside songster.py."""
         if name.split("/")[0] in DATA_NAMES:
             return os.path.join(self.folder, "data", name)
+        if name in ("songs.json", "facts.json", "build_cache.json", "songs.csv"):
+            return os.path.join(self.folder, "songs", name)  # the song lists (3.1.0 on)
+        if name in ("songster_report.py", "update_songster.py", "start_songster.py"):
+            return os.path.join(self.folder, "tools", name)  # what players use (3.1.0 on)
+        if name == "wiki_texts.json":
+            return os.path.join(self.folder, "dev", name)
         return os.path.join(self.folder, name)
 
     def write(self, name, value):

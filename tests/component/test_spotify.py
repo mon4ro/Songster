@@ -392,7 +392,7 @@ class RealCheck(SpotifySound):
 
     def run_check(self):
         spec = importlib.util.spec_from_file_location(
-            "spotify_check", os.path.join(ROOT, "spotify_check.py"))
+            "spotify_check", os.path.join(ROOT, "tools", "spotify_check.py"))
         check = importlib.util.module_from_spec(spec)
         with mock.patch.dict(sys.modules, {"songster": self.g}):
             spec.loader.exec_module(check)

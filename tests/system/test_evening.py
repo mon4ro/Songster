@@ -193,19 +193,20 @@ class MacCheck(unittest.TestCase):
     def test_it_reports_and_changes_nothing(self):
         folder = tempfile.mkdtemp(prefix="songster")
         self.addCleanup(shutil.rmtree, folder, True)
-        for name in ("songster.py", "mac_check.py"):
-            shutil.copy(os.path.join(ROOT, name), folder)
+        os.makedirs(os.path.join(folder, "tools"))
+        for name in ("songster.py", "tools/mac_check.py"):
+            shutil.copy(os.path.join(ROOT, name), os.path.join(folder, name))
         shutil.copytree(os.path.join(FAKE_MAC, "lib"), os.path.join(folder, "lib"))
         env = dict(os.environ, PATH=FAKE_MAC + os.pathsep + os.environ["PATH"], SIM_CODE=FAKE_MAC,
                    SIM_FILE=os.path.join(folder, "sim.json"), PYTHONDONTWRITEBYTECODE="1")
-        run = lambda *a: subprocess.run([sys.executable, os.path.join(folder, "mac_check.py"), *a],
+        run = lambda *a: subprocess.run([sys.executable, os.path.join(folder, "tools", "mac_check.py"), *a],
                                         env=env, capture_output=True, text=True, timeout=60)
         self.assertIn("If that is fine", run().stderr)
         self.assertFalse(os.path.exists(env["SIM_FILE"]))          # nothing was touched
         out = run("--allow-clicking")
         self.assertIn("ALL OK", out.stdout, out.stdout + out.stderr)
         self.assertEqual(sorted(os.listdir(folder)),
-                         ["data", "lib", "mac_check.py", "sim.json", "songster.py"])
+                         ["data", "lib", "sim.json", "songster.py", "tools"])
         self.assertEqual(os.listdir(os.path.join(folder, "data")), ["mac_check.txt"])
 
 

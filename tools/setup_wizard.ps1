@@ -4,8 +4,9 @@
 # missing. Running it again is always safe: steps that are already done are skipped.
 # (Plain ASCII on purpose: Windows PowerShell 5 reads files without a BOM as ANSI.)
 
-param([switch]$Check)  # only look, change nothing
-Set-Location -LiteralPath $PSScriptRoot
+param([switch]$Check, [switch]$FromStart)  # only look; started by Songster.bat
+$Root = Split-Path -Parent $PSScriptRoot  # the Songster folder: this is in tools\
+Set-Location -LiteralPath $Root
 
 function Step($text) { Write-Host ""; Write-Host $text -ForegroundColor White }
 function Ok($text) { Write-Host "  [ok] $text" -ForegroundColor Green }
@@ -22,7 +23,7 @@ function Stop-Setup($text) {
     Write-Host ""
     Write-Host "  Setup stopped: $text" -ForegroundColor Red
     Write-Host "  When that is sorted, run setup_wizard.bat again. Nothing is lost."
-    if (Test-Path -LiteralPath "songster_report.bat") { Write-Host "  If you need help: double-click songster_report.bat, and send the file it makes." }
+    if (Test-Path -LiteralPath "tools\songster_report.bat") { Write-Host "  If you need help: double-click songster_report.bat in the tools folder, and send the file it makes." }
     exit 1
 }
 
@@ -33,7 +34,7 @@ Write-Host "This takes about 5 minutes. Read each step; it tells you if you need
 Step "1/6  This PC"
 if ($env:OS -ne "Windows_NT") { Stop-Setup "This wizard is for Windows. On a Mac, use setup_wizard.command." }
 Ok ("Windows " + [Environment]::OSVersion.Version.ToString())
-if (-not (Test-Path -LiteralPath "songster.py")) { Stop-Setup "songster.py is missing. Keep this file in the Songster folder." }
+if (-not (Test-Path -LiteralPath "songster.py")) { Stop-Setup "songster.py is missing. Keep the tools folder in the Songster folder." }
 # Files from a download or a zip are marked, and Windows then warns before running them.
 if (-not $Check) {
     Get-ChildItem -LiteralPath . -Recurse -File -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue
@@ -87,7 +88,7 @@ if (-not $Check) {
     # The short form of the path has no letters like a or o with dots, which a .bat can't read.
     $short = $py
     try { $short = (New-Object -ComObject Scripting.FileSystemObject).GetFile($py).ShortPath } catch { }
-    [IO.File]::WriteAllText((Join-Path $PSScriptRoot ".python_path"), $short)  # for Songster.bat
+    [IO.File]::WriteAllText((Join-Path $Root ".python_path"), $short)  # for Songster.bat
 }
 & $py -c "import urllib.request; urllib.request.urlopen('https://pypi.org', timeout=15)" 2>$null
 if ($LASTEXITCODE -ne 0) { Stop-Setup "Python can't reach the internet. Check the connection and try again." }
@@ -166,12 +167,12 @@ Step "6/6  A real test"
 if ($Check) {
     Ok "Skipped (only checking)"
 } elseif (Yes "Play a few songs in Spotify for some seconds each? About a minute. Pause Spotify first.") {
-    & $py spotify_check.py --allow-playing
+    & $py tools\spotify_check.py --allow-playing
     if ($LASTEXITCODE -eq 0) { Ok "Songs play in Spotify" } else {
-        Warn "Something didn't work. Send spotify_check.txt (in this folder) to whoever gave you Songster."
+        Warn "Something didn't work. Send data\spotify_check.txt to whoever gave you Songster."
     }
 } else {
-    Warn "Skipped. Run it later with: py spotify_check.py --allow-playing"
+    Warn "Skipped. Run it later with: py tools\spotify_check.py --allow-playing"
 }
 
 Write-Host ""
@@ -180,4 +181,4 @@ Write-Host "  To play: double-click Songster.bat in this folder."
 Write-Host "  - Open the page it shows on the TV or this PC; players scan the QR code with"
 Write-Host "    their phones (same Wi-Fi)."
 Write-Host "  - Stop with Ctrl + C in its window. An unfinished game is kept."
-if (Yes "Start Songster now?") { Start-Process -FilePath (Join-Path $PSScriptRoot "Songster.bat") }
+if (-not $FromStart -and (Yes "Start Songster now?")) { Start-Process -FilePath (Join-Path $Root "Songster.bat") }

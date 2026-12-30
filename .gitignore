@@ -26,14 +26,11 @@ songs_played.csv
 
 # Reports with this Mac's details
 mac_check.txt
-play_test_result.txt
-song_test_data.json
-song_test_results.csv
 
 # Big or easily remade: songs.csv comes from songs.json, wiki_texts.json is the
 # Wikipedia cache of build_facts.py (12 MB)
-songs.csv
-wiki_texts.json
+songs/songs.csv
+dev/wiki_texts.json
 
 # Old copies kept on this Mac only
 old/
@@ -48,8 +45,8 @@ update_tests.txt
 # Troubleshooting reports, if one was saved here instead of the Desktop
 Songster report *.txt
 
-# What spotify_mac_probe.py saw
-spotify_mac_probe.txt
+# What dev/spotify_mac_probe.py saw
+dev/spotify_mac_probe.txt
 sound_app.json
 reports/
 update_result.json

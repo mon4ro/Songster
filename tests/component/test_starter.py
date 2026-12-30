@@ -12,7 +12,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 
 
 def load():
-    spec = importlib.util.spec_from_file_location("start_songster", os.path.join(ROOT, "start_songster.py"))
+    spec = importlib.util.spec_from_file_location("start_songster", os.path.join(ROOT, "tools", "start_songster.py"))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

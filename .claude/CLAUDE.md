@@ -30,30 +30,35 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   accessibility (`MacReader`, ctypes, fast) and chosen with the Windows `spotify_rows()`; the
   chosen song is played by its id and checked by it. On a Mac with Spotify installed, the
   start page's Sound line chooses Music or Spotify (`sound_app.json`, between games). Found
-  with `dev/spotify_mac_probe.py`; check a Mac with `mac_check.py --allow-clicking --spotify`.
+  with `dev/spotify_mac_probe.py`; check a Mac with `tools/mac_check.py --allow-clicking --spotify`.
   **Spotify must run with Chrome's options** (`READABLE` in that file): one makes its page
   readable, the others keep it drawing results while the game's cover hides it. Without them
   every covered search showed no songs. The Windows cover may hide it the same way.
-- `src/36_compat.py`: `TESTED`, the macOS and Music versions that passed `mac_check.py`.
+- `src/36_compat.py`: `TESTED`, the macOS and Music versions that passed `tools/mac_check.py`.
   Add a line only after a real check passes; `mac_check.py` prints it.
 - `src/16_well_known.py`: the artists that play from punk, hip-hop, electronic and reggae when
   the setting `known` is on (the default "Full ensemble" and "Party mix"); decided with the
   user: no obscure artists there by default, no subgenres. A new artist of these genres in
-  `build_songs.py` who everybody knows goes here too.
+  `songs/build_songs.py` who everybody knows goes here too.
 - `src/14_anime_songs.py`, `src/12_film_music.py`, kids' songs in `src/10_song_data.py`:
-  curated lists, always loaded. The big list `songs.json` comes from `build_songs.py`.
+  curated lists, always loaded. The big list `songs/songs.json` comes from `songs/build_songs.py`.
 
-## Folders (3.0.0 on)
+## Folders (3.1.0 on)
 
-- Main folder: what players start and use: `songster.py`, the launchers and their scripts
-  (`start_songster.py`, `update_songster.py`, `songster_report.py`, `mac_check.py`,
-  `spotify_check.py`), the setup wizards, `build_songs.py` (the game imports it to add an
-  artist) with `build_cache.json`, `songs.json`, `facts.json`, README, CHANGELOG, VERSION.
-  `songster.py` and `setup_wizard.command` must stay here for good (older updaters look for
-  them), and the `.bat` files must not change (Windows reads a .bat while it runs).
-- `data/`: the players' own files (below). `dev/`: developer tools (`assemble.py`,
-  `release.py`, `build_facts.py`, the probes, old test scripts, `docs/`); each finds the
-  Songster folder one level up. `src/`, `tests/`, `lib/` (each computer's own), `backups/`.
+- **Main folder: only what a player starts**: `README.md`, `Songster.command`,
+  `Songster.bat` (both run the setup the first time, then `tools/start_songster.py`),
+  `songster.py` (the game) and `setup_wizard.command`. The last two must stay here for good:
+  every updater since 2.11.0 refuses a release without them. `src/` and `tests/` stay here
+  too: older updaters run `tests/run.py` after updating. Keep everything else out.
+- `tools/`: what players use besides the game: `start_songster.py`, `update_songster.py`,
+  `songster_report.py` (with their `.command`/`.bat`), `mac_check.py`, `spotify_check.py`,
+  the Windows setup (`setup_wizard.bat` → `.ps1`), and `VERSION`, `CHANGELOG.md`,
+  `songster_files.json`. Each finds the Songster folder one level up.
+- `songs/`: `songs.json`, `facts.json`, `build_songs.py` (the game imports it to add an
+  artist) and `build_cache.json`. `dev/`: developer tools (`assemble.py`, `release.py`,
+  `build_facts.py`, `spotify_mac_probe.py`, `docs/`). `data/`: the players' own files.
+- When a file moves out of the main folder, add it to `MOVED_OUT` in `src/00_start.py`: a
+  player's Songster then moves the old copy to `data/backups` when it starts.
 
 ## Tests
 
@@ -83,13 +88,13 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 
 ## Checks on real machines
 
-- `mac_check.py --allow-clicking` plays 4 songs in the real Music app (`--anime`, with
+- `tools/mac_check.py --allow-clicking` plays 4 songs in the real Music app (`--anime`, with
   `--only "a,b"`, checks the anime list). It must run in the user's own Terminal: a process
   started by Claude Code isn't allowed to click.
-- `spotify_check.py --allow-playing` (Windows): plays 4 songs in the real Spotify and writes
+- `tools/spotify_check.py --allow-playing` (Windows): plays 4 songs in the real Spotify and writes
   `spotify_check.txt`; it stops if somebody else's music plays. When it passes, add the
   version to `TESTED_SPOTIFY`. (`spotify_probe.py`, which typed keys, isn't needed any more.)
-- `songster_report.py` (`songster_report.command` / `.bat`) writes one text file for
+- `tools/songster_report.py` (`songster_report.command` / `.bat`) writes one text file for
   troubleshooting: versions, setup, tests, the end of game_log.txt and Songster's problem
   files, with players' names, the user name, the phone key and local addresses taken out.
   When a player sends one, read it first.
@@ -125,8 +130,8 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 
 ## Setup and updates
 
-- Mac: `setup_wizard.command` (bash), `Songster.command`, `update_songster.command`.
-- Windows: `setup_wizard.bat` → `setup_wizard.ps1`, `Songster.bat`, `update_songster.bat`.
+- Mac: `setup_wizard.command` (bash), `Songster.command`, `tools/update_songster.command`.
+- Windows: `Songster.bat`, `tools/setup_wizard.bat` → `tools/setup_wizard.ps1`, `tools/update_songster.bat`.
   `.ps1` must stay **plain ASCII** (Windows PowerShell 5 reads BOM-less files as ANSI);
   `.bat` and `.ps1` get CRLF line endings from `.gitattributes`.
 - `update_songster.py` downloads `main.zip` from the public repository, replaces only
@@ -135,10 +140,10 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 
 ## Versions and releases
 
-- `VERSION` holds the release, like `1.0.0` (major.minor.patch); the game shows it as
+- `tools/VERSION` holds the release, like `1.0.0` (major.minor.patch); the game shows it as
   "Songster 1.0.0 (date time)". **Don't edit VERSION or tag by hand**: `python dev/release.py
   patch|minor|major` (with `--note "..."` for the changelog) raises it, adds the release to
-  `CHANGELOG.md` with its date and time (newest first, earlier ones stay), rebuilds, runs the tests, commits "Release X.Y.Z", tags `vX.Y.Z` and
+  `tools/CHANGELOG.md` with its date and time (newest first, earlier ones stay), rebuilds, runs the tests, commits "Release X.Y.Z", tags `vX.Y.Z` and
   pushes both. Patch: fixes only. Minor: something new that needs nothing from players.
   Major: something old stops working (saved data, settings, setup must be run again).
 - Players get **releases only**: `update_songster.py` downloads the newest tag. `main` may
@@ -159,7 +164,7 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   addresses, tokens, or real players' names. Tests use made-up names (Aino, Mikko, Liisa).
   Game data (results, players, logs, settings, phone key) is in `.gitignore` and stays on
   each computer. Scan before committing.
-- The ListenBrainz token is given on the command line (`build_songs.py --token ...`) and
+- The ListenBrainz token is given on the command line (`songs/build_songs.py --token ...`) and
   never written to a file.
 - **Never name the board game that Songster's idea came from**, anywhere: code, tests,
   page text, README, commit messages. The settings say "classic rules".

@@ -23,7 +23,7 @@ yes() { [ -n "$CHECK_ONLY" ] && return 1; local a; read -r -p "    $1 (y/n) " a 
 stop() {
   echo; echo "  ${R}Setup stopped:${N} $1"
   echo "  When that is sorted, run ./setup_wizard.command again. Nothing is lost."
-  [ -f songster_report.command ] && echo "  If you need help: double-click songster_report.command, and send the file it makes."
+  [ -f tools/songster_report.command ] && echo "  If you need help: double-click songster_report.command in the tools folder, and send the file it makes."
   exit 1
 }
 
@@ -41,7 +41,7 @@ ok "Music app"
 # Songster.command with a double-click. This folder is wanted, so the mark goes.
 if [ -z "$CHECK_ONLY" ] && xattr -r . 2>/dev/null | grep -q com.apple.quarantine; then
   xattr -dr com.apple.quarantine . 2>/dev/null
-  chmod +x setup_wizard.command Songster.command 2>/dev/null
+  chmod +x setup_wizard.command Songster.command tools/*.command 2>/dev/null
   ok "Songster.command can be opened with a double-click"
 fi
 
@@ -177,7 +177,7 @@ checked=""
 if [ -n "$CHECK_ONLY" ]; then
   ok "Skipped (only checking)"
 elif yes "Play 4 songs as a test? Takes a minute: don't touch the mouse or keyboard."; then
-  if "$PY" mac_check.py --allow-clicking; then
+  if "$PY" tools/mac_check.py --allow-clicking; then
     checked=1
     ok "Music, searching and clicking all work"
   else
@@ -185,7 +185,7 @@ elif yes "Play 4 songs as a test? Takes a minute: don't touch the mouse or keybo
     stop "Send mac_check.txt (in this folder) to whoever gave you Songster: it tells why."
   fi
 else
-  warn "Skipped. Run it later with:  \"\$(cat .python_path)\" mac_check.py --allow-clicking"
+  warn "Skipped. Run it later with:  \"\$(cat .python_path)\" tools/mac_check.py --allow-clicking"
 fi
 
 echo
@@ -203,7 +203,10 @@ echo "    choose Allow, so phones can join."
 echo "  - Open the page it shows on the TV or this Mac; players scan the QR code with"
 echo "    their phones (same Wi-Fi)."
 echo "  - Stop with Ctrl + C in Terminal. An unfinished game is kept."
-echo "  - To get a newer Songster later: double-click update_songster.command"
+echo "  - To get a newer Songster later: press Update now on Songster's start page"
+if [ -n "$SONGSTER_FROM_START" ]; then
+  exit 0  # Songster.command started this, and starts Songster next
+fi
 if yes "Start Songster now?"; then
   exec ./Songster.command
 fi

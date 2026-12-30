@@ -15,7 +15,7 @@ import subprocess
 import sys
 import time
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # Songster: this is in tools/
 UPDATE = 75          # songster.py's exit code for "update me"
 EARLY = 15           # seconds: a new version that stops with an error before this crashed
 RESULT = "update_result.json"
@@ -36,7 +36,7 @@ def run_songster(folder, args):
 
 def run_update(folder):
     """Runs the updater: 0 when updated (or already the newest)."""
-    return subprocess.call([sys.executable, os.path.join(folder, "update_songster.py")],
+    return subprocess.call([sys.executable, os.path.join(folder, "tools", "update_songster.py")],
                            cwd=folder)
 
 
@@ -64,6 +64,7 @@ def undo(folder, result):
         if os.path.exists(path):
             os.remove(path)
     for name in result.get("kept", []):
+        os.makedirs(os.path.dirname(os.path.join(folder, name)), exist_ok=True)
         shutil.copy2(os.path.join(backup, name), os.path.join(folder, name))
     os.utime(os.path.join(folder, "songster.py"))
 

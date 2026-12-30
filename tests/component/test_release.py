@@ -13,7 +13,7 @@ PASS = "print('OK: 2 tests (unit 2), 0 failed')\n"
 FAIL = "import sys\nprint('FAILED: 2 tests (unit 2), 1 failed')\nsys.exit(1)\n"
 BUILD = ("import os\nopen(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'songster.py'),"
          " 'w').write('RELEASE = ' + repr(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath("
-         "__file__))), 'VERSION')).read().strip()) + '\\n')\n")
+         "__file__))), 'tools', 'VERSION')).read().strip()) + '\\n')\n")
 
 
 @unittest.skipUnless(has_git(), "needs git")
@@ -26,12 +26,13 @@ class Release(unittest.TestCase):
         subprocess.run(["git", "init", "-q", "--bare", "-b", "main", self.github], check=True)
         os.makedirs(os.path.join(self.repo, "tests"))
         os.makedirs(os.path.join(self.repo, "dev"))
-        files = {"VERSION": "1.0.0\n", "CHANGELOG.md": "# Changelog\n\nWhat changed.\n",
+        os.makedirs(os.path.join(self.repo, "tools"))
+        files = {"tools/VERSION": "1.0.0\n", "tools/CHANGELOG.md": "# Changelog\n\nWhat changed.\n",
                  "dev/assemble.py": BUILD, "tests/run.py": PASS, "songster.py": "RELEASE = '1.0.0'\n"}
         for name, text in files.items():
             self.put(name, text)
         shutil.copy2(os.path.join(ROOT, "dev", "release.py"), os.path.join(self.repo, "dev"))
-        shutil.copy2(os.path.join(ROOT, "update_songster.py"), self.repo)
+        shutil.copy2(os.path.join(ROOT, "tools", "update_songster.py"), os.path.join(self.repo, "tools"))
         self.git("init", "-q", "-b", "main")
         self.git("config", "user.name", "Tester")
         self.git("config", "user.email", "tester@example.invalid")
@@ -85,9 +86,9 @@ class Release(unittest.TestCase):
         self.assertIn("Songster 1.1.0 is released", done.stdout)
         self.assertIn("Songster 1.1.0 will have these 2 commit(s) since v1.0.0:", done.stdout)
         self.assertLess(done.stdout.index("Solo mode"), done.stdout.index("Punk as a genre"))
-        self.assertEqual(self.read("VERSION"), "1.1.0\n")
+        self.assertEqual(self.read("tools/VERSION"), "1.1.0\n")
         self.assertEqual(self.read("songster.py"), "RELEASE = '1.1.0'\n")   # rebuilt
-        log = self.read("CHANGELOG.md")
+        log = self.read("tools/CHANGELOG.md")
         self.assertTrue(log.startswith("# Changelog\n\nWhat changed.\n\n## 1.1.0 ("), log)
         self.assertLess(log.index("- Punk as a genre"), log.index("- Solo mode"))
         self.assertLess(log.index("## 1.1.0"), log.index("## 1.0.0"))
@@ -99,22 +100,22 @@ class Release(unittest.TestCase):
         import json
         done = self.release("first")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        listed = json.loads(self.read("songster_files.json"))["files"]
+        listed = json.loads(self.read("tools/songster_files.json"))["files"]
         self.assertEqual(sorted(listed), sorted(n for n in self.git("ls-files").splitlines()
-                                                if n != "songster_files.json"))
-        with open(os.path.join(self.repo, "VERSION"), "rb") as f:
-            self.assertEqual(listed["VERSION"], hashlib.sha256(f.read()).hexdigest())
-        self.assertIn("songster_files.json", self.git("ls-files", where=None).splitlines())
+                                                if n != "tools/songster_files.json"))
+        with open(os.path.join(self.repo, "tools", "VERSION"), "rb") as f:
+            self.assertEqual(listed["tools/VERSION"], hashlib.sha256(f.read()).hexdigest())
+        self.assertIn("tools/songster_files.json", self.git("ls-files", where=None).splitlines())
 
     def test_every_release_is_added_with_its_time_and_the_old_ones_stay(self):
         old = "## 0.9.0 (2026-12-28)\n\n- Käärijä plays\n\n## 0.1.0 (2026-12-27)\n\n- The start\n"
-        self.put("CHANGELOG.md", "# Changelog\n\nWhat changed.\n\n" + old)
+        self.put("tools/CHANGELOG.md", "# Changelog\n\nWhat changed.\n\n" + old)
         self.git("commit", "-qam", "Earlier versions")
         self.release("first")
-        first = self.read("CHANGELOG.md")
+        first = self.read("tools/CHANGELOG.md")
         self.change("Iskelmä and lastenlaulut")
         self.release("minor")
-        log = self.read("CHANGELOG.md")
+        log = self.read("tools/CHANGELOG.md")
         self.assertRegex(log, r"\n## 1\.1\.0 \(\d{4}-\d\d-\d\d \d\d:\d\d\)\n\n"
                               r"- Iskelmä and lastenlaulut\n\n## 1\.0\.0 \(")
         self.assertTrue(log.endswith(first[first.index("## 1.0.0"):]), log)
@@ -124,12 +125,12 @@ class Release(unittest.TestCase):
         self.release("first")
         self.change("A fix")
         self.release("patch", "--note", "Music 1.7 plays again", "--note", "Fewer stuck songs")
-        self.assertEqual(self.read("VERSION"), "1.0.1\n")
-        self.assertIn("- Music 1.7 plays again\n- Fewer stuck songs\n", self.read("CHANGELOG.md"))
-        self.assertNotIn("- A fix", self.read("CHANGELOG.md"))
+        self.assertEqual(self.read("tools/VERSION"), "1.0.1\n")
+        self.assertIn("- Music 1.7 plays again\n- Fewer stuck songs\n", self.read("tools/CHANGELOG.md"))
+        self.assertNotIn("- A fix", self.read("tools/CHANGELOG.md"))
         self.change("Saved games change")
         self.release("major")
-        self.assertEqual(self.read("VERSION"), "2.0.0\n")
+        self.assertEqual(self.read("tools/VERSION"), "2.0.0\n")
 
     def test_failing_tests_release_nothing(self):
         self.release("first")
@@ -138,7 +139,7 @@ class Release(unittest.TestCase):
         done = self.release("minor")
         self.assertNotEqual(done.returncode, 0)
         self.assertIn("No release: the tests failed", done.stdout + done.stderr)
-        self.assertEqual(self.read("VERSION"), "1.0.0\n")
+        self.assertEqual(self.read("tools/VERSION"), "1.0.0\n")
         self.assertEqual(self.git("status", "--porcelain"), "")
         self.assertEqual(self.on_github(), ["v1.0.0"])
 
@@ -161,4 +162,4 @@ class Release(unittest.TestCase):
         self.git("push", "-q", "origin", "main", where=other)
         done = self.release("patch")
         self.assertIn("git pull --rebase first", done.stderr)
-        self.assertEqual(self.read("VERSION"), "1.0.0\n")
+        self.assertEqual(self.read("tools/VERSION"), "1.0.0\n")

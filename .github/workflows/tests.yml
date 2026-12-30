@@ -67,12 +67,12 @@ jobs:
         run: python tests/ci_checks.py
       - name: The Mac scripts' syntax
         if: runner.os == 'macOS'
-        run: for f in *.command; do bash -n "$f" || exit 1; done
+        run: for f in *.command tools/*.command; do bash -n "$f" || exit 1; done
       - name: The Windows wizard parses in PowerShell 5
         if: runner.os == 'Windows'
         shell: powershell
         run: |
           $errors = $null
-          [void][System.Management.Automation.Language.Parser]::ParseFile("$PWD\setup_wizard.ps1", [ref]$null, [ref]$errors)
+          [void][System.Management.Automation.Language.Parser]::ParseFile("$PWD\tools\setup_wizard.ps1", [ref]$null, [ref]$errors)
           if ($errors) { $errors | ForEach-Object { Write-Host $_ }; exit 1 }
           Write-Host "setup_wizard.ps1 parses"

@@ -94,7 +94,7 @@ class Anime(Case):
 
     def test_the_well_known_artists_are_in_the_list(self):
         """A name spelled another way would leave its songs out without a word."""
-        with open(os.path.join(ROOT, "songs.json"), encoding="utf-8") as f:
+        with open(os.path.join(ROOT, "songs", "songs.json"), encoding="utf-8") as f:
             have = {(s["genre"], s["artist"]) for s in json.load(f)}
         self.assertEqual([(g, n) for g, names in self.g.WELL_KNOWN.items() for n in names
                           if (g, n) not in have], [])

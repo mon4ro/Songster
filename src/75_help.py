@@ -46,7 +46,7 @@ def last_update():
 def helper_script(name):
     """One of Songster's own scripts beside songster.py, loaded as a module."""
     import importlib.util
-    path = os.path.join(HERE, name + ".py")
+    path = os.path.join(HERE, "tools", name + ".py")
     if not os.path.exists(path):
         raise Oops("%s.py is missing in Songster's folder. Update Songster, or set it up again."
                    % name)
@@ -265,7 +265,7 @@ def update_now():
     if os.environ.get("SONGSTER_STARTER") != "1":
         script = "update_songster.bat" if sys.platform == "win32" else "update_songster.command"
         raise Oops("To update: close Songster (Ctrl + C in its window), then double-click %s "
-                   "in the Songster folder." % script)
+                   "in Songster's tools folder." % script)
     HELP["update"]["updating"] = True
     log("update", "Update now pressed: stopping for start_songster.py")
 

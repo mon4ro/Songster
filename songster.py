@@ -64,7 +64,7 @@ def move_to_data(here=HERE, data=DATA):
         if not os.path.exists(old) or os.path.exists(new):
             continue
         try:
-            backup = os.path.join(here, "backups", "to-data-" + stamp, name)
+            backup = os.path.join(data, "backups", "to-data-" + stamp, name)
             os.makedirs(os.path.dirname(backup), exist_ok=True)
             (shutil.copytree if os.path.isdir(old) else shutil.copy2)(old, backup)
             shutil.move(old, new)
@@ -74,7 +74,62 @@ def move_to_data(here=HERE, data=DATA):
     return moved
 
 
+# Files that moved out of the main folder in 3.1.0. An updater from before 3.1.0 leaves the
+# old copy when it can't tell whether the player changed it: Songster tidies them once.
+MOVED_OUT = {"start_songster.py": "tools", "update_songster.py": "tools",
+             "update_songster.command": "tools", "update_songster.bat": "tools",
+             "songster_report.py": "tools", "songster_report.command": "tools",
+             "songster_report.bat": "tools", "mac_check.py": "tools", "spotify_check.py": "tools",
+             "setup_wizard.bat": "tools", "setup_wizard.ps1": "tools", "VERSION": "tools",
+             "CHANGELOG.md": "tools", "songster_files.json": "tools", "songs.json": "songs",
+             "facts.json": "songs", "build_songs.py": "songs", "build_cache.json": "songs",
+             "assemble.py": "dev", "release.py": "dev", "build_facts.py": "dev",
+             "spotify_mac_probe.py": "dev", "spotify_probe.py": "dev", "play_test.py": "dev",
+             "song_test.py": "dev", "CLAUDE.md": ".claude"}
+
+
+def tidy_main_folder(here=HERE):
+    """Moves the old copies of files that now live in a folder into backups/, so that the
+    main folder has only what a player starts. Only those whose new place exists."""
+    tidied = []
+    if os.path.isdir(os.path.join(here, ".git")):
+        return tidied  # a developer's copy: git keeps it tidy
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    for name, folder in MOVED_OUT.items():
+        old = os.path.join(here, name)
+        if not os.path.isfile(old) or not os.path.exists(os.path.join(here, folder)):
+            continue
+        try:
+            target = os.path.join(here, "data", "backups", "tidied-" + stamp, name)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            shutil.move(old, target)
+            tidied.append(name)
+        except OSError:
+            pass
+    for empty in ("docs",):  # left empty when an older updater took its files away
+        try:
+            os.rmdir(os.path.join(here, empty))
+            tidied.append(empty)
+        except OSError:
+            pass
+    old_backups = os.path.join(here, "backups")  # beside songster.py before 3.1.0
+    pending = [os.path.join(here, p, "update_result.json") for p in ("", "data")]
+    if os.path.isdir(old_backups) and not any(map(os.path.exists, pending)):
+        try:
+            for entry in os.listdir(old_backups):
+                target = os.path.join(here, "data", "backups", entry)
+                if not os.path.exists(target):
+                    os.makedirs(os.path.dirname(target), exist_ok=True)
+                    shutil.move(os.path.join(old_backups, entry), target)
+            os.rmdir(old_backups)
+            tidied.append("backups")
+        except OSError:
+            pass
+    return tidied
+
+
 MOVED = move_to_data()
+TIDIED = tidy_main_folder()
 PORT = int(os.environ.get("SONGSTER_PORT", "8766"))
 SAVE_FILE = os.path.join(DATA, "game_save.json")       # the game in progress
 HISTORY_FILE = os.path.join(DATA, "game_history.json")  # when each song was played
@@ -90,7 +145,7 @@ CORRECTIONS_FILE = os.path.join(DATA, "corrections.json")  # fixes made from the
 PLAYED_FILE = os.path.join(DATA, "played.json")         # every song that was played to its answer
 SETTINGS_FILE = os.path.join(DATA, "last_settings.json")  # to fill the start page
 SOUND_FILE = os.path.join(DATA, "sound_app.json")        # Music or Spotify, on a Mac with both
-FACTS_FILE = os.path.join(HERE, "facts.json")           # from build_facts.py
+FACTS_FILE = os.path.join(HERE, "songs", "facts.json")  # from dev/build_facts.py
 LOG_FILE = os.path.join(DATA, "game_log.txt")           # what was drawn and when
 SPEED = float(os.environ.get("SONGSTER_SPEED", "1"))    # for testing: makes time limits shorter
 RNG = random.SystemRandom()
@@ -453,7 +508,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261230-223732"  # when this version was made
+BUILD = "20261230-232223"  # when this version was made
 RELEASE = "3.0.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -786,7 +841,7 @@ def region_of(s):
 
 def load_songs():
     songs, source = [], "300 built-in songs"
-    indexed = read_json(os.path.join(HERE, "songs.json"), [])
+    indexed = read_json(os.path.join(HERE, "songs", "songs.json"), [])
     if len(indexed) >= 200:
         source = "your indexed list"
         groups = {}
@@ -3512,10 +3567,12 @@ def add_artist(name, genre, title):
 
 
 def find_songs(name, genre, title):
+    if os.path.join(HERE, "songs") not in sys.path:
+        sys.path.insert(0, os.path.join(HERE, "songs"))
     try:
         import build_songs as index
     except ImportError:
-        return "build_songs.py must be in the same folder as Songster."
+        return "songs/build_songs.py is missing. Update Songster, or set it up again."
     index.save_cache = lambda: None  # leave the indexer's own files alone
     ask, until = getattr(index, "_ask", index.raw_request), time.time() + 180
     index._ask = ask
@@ -3958,7 +4015,7 @@ def last_update():
 def helper_script(name):
     """One of Songster's own scripts beside songster.py, loaded as a module."""
     import importlib.util
-    path = os.path.join(HERE, name + ".py")
+    path = os.path.join(HERE, "tools", name + ".py")
     if not os.path.exists(path):
         raise Oops("%s.py is missing in Songster's folder. Update Songster, or set it up again."
                    % name)
@@ -4177,7 +4234,7 @@ def update_now():
     if os.environ.get("SONGSTER_STARTER") != "1":
         script = "update_songster.bat" if sys.platform == "win32" else "update_songster.command"
         raise Oops("To update: close Songster (Ctrl + C in its window), then double-click %s "
-                   "in the Songster folder." % script)
+                   "in Songster's tools folder." % script)
     HELP["update"]["updating"] = True
     log("update", "Update now pressed: stopping for start_songster.py")
 

@@ -6,7 +6,7 @@ from helpers import ServerCase
 
 STAND_IN = '''
 import os, time, zipfile
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # this is in tools/
 def make_report(folder, said="", tests=True):
     """Waits for the test to say go, like a report that takes its time."""
     while not os.path.exists(os.path.join(HERE, "go")):
@@ -26,6 +26,7 @@ def make_report(folder, said="", tests=True):
 class Report(ServerCase):
     def setUp(self):
         super().setUp()
+        os.makedirs(os.path.dirname(self.path("songster_report.py")), exist_ok=True)
         with open(self.path("songster_report.py"), "w") as f:
             f.write(STAND_IN)
         self.opened = []
@@ -104,7 +105,8 @@ class Updates(ServerCase):
         super().setUp()
         import pathlib, shutil, json
         here = os.path.dirname(os.path.abspath(__file__))
-        shutil.copy(os.path.join(here, "..", "..", "update_songster.py"), self.path("update_songster.py"))
+        os.makedirs(self.path("tools"), exist_ok=True)
+        shutil.copy(os.path.join(here, "..", "..", "tools", "update_songster.py"), self.path("update_songster.py"))
         with open(self.path("VERSION"), "w") as f:
             f.write("2.12.0\n")
         os.makedirs(self.path("gh/v2.13.0"))
@@ -265,6 +267,7 @@ class MailWithTheFile(ServerCase):
         self.assertTrue(self.g.mail_on_mac("/x.zip", "s", "b", self.runner(handler=None)))  # Mail by default
 
     def test_write_an_email_uses_mail_when_it_can(self):
+        os.makedirs(os.path.dirname(self.path("songster_report.py")), exist_ok=True)
         with open(self.path("songster_report.py"), "w") as f:
             f.write(STAND_IN)
         open(self.path("go"), "w").close()

@@ -2,7 +2,7 @@
 """
 Updates Songster to its newest release from GitHub.
 
-Run:  ./update_songster.command      (on Windows: update_songster.bat)
+Run:  ./tools/update_songster.command      (on Windows: tools\\update_songster.bat)
 
 Your games, players, settings and setup stay as they are: they aren't part of Songster's
 own files. Files that are replaced are kept in the backups folder, and Songster's tests
@@ -23,6 +23,8 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+if not os.path.exists(os.path.join(HERE, "songster.py")):  # in tools/ (3.1.0 on); fetched by
+    HERE = os.path.dirname(HERE)                             # hand, it may be beside songster.py
 # Releases are the tags v1.2.3. Work in progress on main never reaches players.
 TAGS = os.environ.get("SONGSTER_UPDATE_TAGS",
                       "https://api.github.com/repos/mon4ro/Songster/tags?per_page=100")
@@ -31,11 +33,11 @@ TAGS = os.environ.get("SONGSTER_UPDATE_TAGS",
 FEED = os.environ.get("SONGSTER_UPDATE_FEED", "https://github.com/mon4ro/Songster/tags.atom")
 # A release's own changelog, to tell what's new before anything is downloaded.
 NOTES = os.environ.get("SONGSTER_UPDATE_NOTES",
-                       "https://raw.githubusercontent.com/mon4ro/Songster/{tag}/CHANGELOG.md")
+                       "https://raw.githubusercontent.com/mon4ro/Songster/{tag}/tools/CHANGELOG.md")
 ZIP = os.environ.get("SONGSTER_UPDATE_ZIP",
                      "https://github.com/mon4ro/Songster/archive/refs/tags/{tag}.zip")
 PORT = int(os.environ.get("SONGSTER_PORT", "8766"))
-OWN_FOLDERS = ("src/", "tests/")  # wholly Songster's: made to match the new version exactly
+OWN_FOLDERS = ("src/", "tests/", "tools/", "dev/")  # wholly Songster's: made to match the new version exactly
 NEVER = (".git/", ".venv/", "lib/", "old/", "backups/", "reports/", "data/")  # never touched
 PRIVATE = {".python_path", "update_result.json", "sound_test.txt", "game_save.json", "game_history.json", "game_heard.json",
            "game_log.txt", "results.json", "players.json", "played.json", "last_settings.json",
@@ -51,9 +53,9 @@ def say(text=""):
 def get_help():
     """The last line when something went wrong."""
     script = "songster_report.bat" if sys.platform == "win32" else "songster_report.command"
-    if os.path.exists(os.path.join(HERE, "songster_report.py")):
-        say("If you need help: double-click %s in the Songster folder, and send the file it "
-            "makes." % script)
+    if os.path.exists(os.path.join(HERE, "tools", "songster_report.py")):
+        say("If you need help: double-click %s in Songster's tools folder, and send the file "
+            "it makes." % script)
 
 
 def numbers(version):
@@ -63,12 +65,15 @@ def numbers(version):
 
 
 def installed(folder):
-    """This folder's release; (0, 0, 0) for a Songster from before version numbers."""
-    try:
-        with open(os.path.join(folder, "VERSION"), encoding="utf-8") as f:
-            return numbers(f.read()) or (0, 0, 0)
-    except OSError:
-        return (0, 0, 0)
+    """This folder's release; (0, 0, 0) for a Songster from before version numbers.
+    VERSION is in tools/ from 3.1.0 on, beside songster.py before."""
+    for where in (os.path.join(folder, "tools", "VERSION"), os.path.join(folder, "VERSION")):
+        try:
+            with open(where, encoding="utf-8") as f:
+                return numbers(f.read()) or (0, 0, 0)
+        except OSError:
+            continue
+    return (0, 0, 0)
 
 
 def tag_names(tags_url, feed_url):
@@ -117,7 +122,7 @@ def news(changelog, before, newest, at_most=3):
         elif keep and line.startswith("- "):
             found.append(line)
     if before == (0, 0, 0) and found:
-        found.append("(Earlier changes are in CHANGELOG.md in the Songster folder.)")
+        found.append("(Earlier changes are in tools/CHANGELOG.md in the Songster folder.)")
     return found
 
 
@@ -199,12 +204,15 @@ def fingerprint(data):
 def no_longer_listed(folder, new):
     """The previous release's own files that the new one doesn't have, and that the player
     hasn't changed: those the clean-up may take away (with a backup)."""
-    try:
-        with open(os.path.join(folder, LISTED), encoding="utf-8") as f:
-            listed = json.load(f).get("files", {})
-    except (OSError, ValueError, AttributeError):
-        return []
-    gone = []
+    listed, gone = {}, []
+    for where in (LISTED, "tools/" + LISTED):  # beside songster.py before 3.1.0, then in tools/
+        try:
+            with open(os.path.join(folder, where), encoding="utf-8") as f:
+                listed.update(json.load(f).get("files", {}))
+        except (OSError, ValueError, AttributeError):
+            continue
+    if "tools/" + LISTED in new and os.path.isfile(os.path.join(folder, LISTED)):
+        gone.append(LISTED)  # the old list itself, which no list has
     for name, print_ in sorted(listed.items()):
         path = os.path.join(folder, name)
         if (name in new or name in PRIVATE or name in KEEP_ALWAYS or ".." in name
@@ -257,7 +265,7 @@ def update(folder=HERE, tags_url=TAGS, zip_url=ZIP, port=PORT, tests=run_tests, 
         tell(folder, ok=True, before=shown(before), after=shown(newest))
         return 0
 
-    backup = os.path.join(folder, "backups", "update-" + time.strftime("%Y%m%d-%H%M%S"))
+    backup = os.path.join(folder, "data", "backups", "update-" + time.strftime("%Y%m%d-%H%M%S"))
     kept, added = [], []
     for name in changes + extra:
         path = os.path.join(folder, name)
@@ -272,6 +280,13 @@ def update(folder=HERE, tags_url=TAGS, zip_url=ZIP, port=PORT, tests=run_tests, 
         write(os.path.join(folder, name), *new[name])
     for name in extra:
         os.remove(os.path.join(folder, name))
+        parent = os.path.dirname(os.path.join(folder, name))
+        while os.path.abspath(parent) != os.path.abspath(folder):  # folders left empty go too
+            try:
+                os.rmdir(parent)
+            except OSError:
+                break
+            parent = os.path.dirname(parent)
     os.utime(mine)  # newer than src/: the tests mustn't rebuild the songster.py that came
     say("Updated %d files (%s -> %s). Checking with Songster's tests (about 15 s)..."
         % (len(changes) + len(extra), shown(before) if before > (0, 0, 0) else "older",
@@ -282,7 +297,8 @@ def update(folder=HERE, tags_url=TAGS, zip_url=ZIP, port=PORT, tests=run_tests, 
         say("  " + last)
         say("Songster %s is ready. The replaced files are in %s"
             % (shown(newest), os.path.relpath(backup, folder)))
-        changelog = new.get("CHANGELOG.md", (b"", 0))[0].decode("utf-8", "replace")
+        changelog = new.get("tools/CHANGELOG.md", new.get("CHANGELOG.md", (b"", 0)))[0].decode(
+            "utf-8", "replace")
         lines = news(changelog, before, newest)
         tell(folder, ok=True, before=shown(before), after=shown(newest), news=lines,
              backup=os.path.relpath(backup, folder).replace(os.sep, "/"), kept=kept, added=added)
@@ -295,6 +311,7 @@ def update(folder=HERE, tags_url=TAGS, zip_url=ZIP, port=PORT, tests=run_tests, 
     for name in added:
         os.remove(os.path.join(folder, name))
     for name in kept:
+        os.makedirs(os.path.dirname(os.path.join(folder, name)), exist_ok=True)
         shutil.copy2(os.path.join(backup, name), os.path.join(folder, name))
     say("The new version's tests failed on this computer, so the update was undone: Songster")
     say("is as it was. Send data/update_tests.txt to whoever gave you Songster.")

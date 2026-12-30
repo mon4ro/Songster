@@ -27,8 +27,8 @@ import urllib.parse
 import urllib.request
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # Songster: this is in dev/
-TEXTS_FILE = os.path.join(HERE, "wiki_texts.json")
-FACTS_FILE = os.path.join(HERE, "facts.json")
+TEXTS_FILE = os.path.join(HERE, "dev", "wiki_texts.json")  # 12 MB, not in git
+FACTS_FILE = os.path.join(HERE, "songs", "facts.json")
 FULL = 1000   # whole articles for this many of the best-known songs
 AGENT = "SongsterFacts/0.2 (personal hobby project)"
 PAUSE = float(os.environ.get("SONGS_PAUSE", "1"))
@@ -227,7 +227,7 @@ def key(s):
 
 def main():
     global TEXTS
-    songs_file = os.path.join(HERE, "songs.json")
+    songs_file = os.path.join(HERE, "songs", "songs.json")
     if not os.path.exists(songs_file):
         sys.exit("songs.json isn't here yet. Run build_songs.py first.")
     with open(songs_file, encoding="utf-8") as f:

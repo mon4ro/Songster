@@ -96,16 +96,20 @@ class Updating(unittest.TestCase):
         for name, text in mine.items():
             with open(os.path.join(folder, name), "w", encoding="utf-8") as f:
                 f.write(text)
-        shutil.copy2(os.path.join(ROOT, "update_songster.py"), folder)  # got once, by hand
+        shutil.copy2(os.path.join(ROOT, "tools", "update_songster.py"), folder)  # got once, by hand
         tags = os.path.join(tmp, "tags.json")
         with open(tags, "w", encoding="utf-8") as f:
-            f.write('[{"name": "v%s"}]' % open(os.path.join(ROOT, "VERSION")).read().strip())
+            f.write('[{"name": "v%s"}]' % open(os.path.join(ROOT, "tools", "VERSION")).read().strip())
         env = dict(os.environ, SONGSTER_UPDATE_TAGS=pathlib.Path(tags).as_uri(),
                    SONGSTER_UPDATE_ZIP=pathlib.Path(new_zip).as_uri(), SONGSTER_PORT="1",
                    SONGSTER_UPDATE_FEED=pathlib.Path(tmp, "no-feed.atom").as_uri())
         done = subprocess.run([sys.executable, os.path.join(folder, "update_songster.py")],
                               cwd=folder, env=env, capture_output=True, text=True, timeout=300)
-        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        if done.returncode:
+            with open(os.path.join(folder, "data", "update_tests.txt"), errors="replace") as f:
+                failed = [l for l in f.read().splitlines()
+                          if l.startswith(("FAILED", "AssertionError", "  File", "FileNotFound"))]
+            self.fail(done.stdout + done.stderr + "\n".join(failed[:40]))
         self.assertIn("is ready", done.stdout)
         self.assertIn("(older -> ", done.stdout)                       # it had no VERSION
         with zipfile.ZipFile(new_zip) as z:
@@ -127,7 +131,7 @@ class UpdateFromThePage(Wizard):
         import http.client, json, signal, socket, time, zipfile
         tmp = os.path.dirname(self.folder)
         new_zip = os.path.join(tmp, "new.zip")
-        with open(os.path.join(self.folder, "VERSION")) as f:
+        with open(os.path.join(self.folder, "tools", "VERSION")) as f:
             now = f.read().strip()
         with zipfile.ZipFile(new_zip, "w") as z:  # the version here; the copy says it's older
             for root, _, names in os.walk(self.folder):
@@ -140,12 +144,12 @@ class UpdateFromThePage(Wizard):
                     info.external_attr = (os.stat(path).st_mode & 0o777) << 16
                     with open(path, "rb") as f:
                         z.writestr(info, f.read())
-        with open(os.path.join(self.folder, "VERSION"), "w") as f:
+        with open(os.path.join(self.folder, "tools", "VERSION"), "w") as f:
             f.write("1.0.0\n")
         with open(os.path.join(tmp, "tags.json"), "w") as f:
             f.write('[{"name": "v%s"}]' % now)
-        os.makedirs(os.path.join(tmp, "v" + now))
-        shutil.copy2(os.path.join(self.folder, "CHANGELOG.md"), os.path.join(tmp, "v" + now))
+        os.makedirs(os.path.join(tmp, "v" + now, "tools"))
+        shutil.copy2(os.path.join(self.folder, "tools", "CHANGELOG.md"), os.path.join(tmp, "v" + now, "tools"))
         with socket.socket() as s:
             s.bind(("127.0.0.1", 0))
             port = s.getsockname()[1]
@@ -156,8 +160,8 @@ class UpdateFromThePage(Wizard):
                    SONGSTER_UPDATE_TAGS=pathlib.Path(tmp, "tags.json").as_uri(),
                    SONGSTER_UPDATE_FEED=pathlib.Path(tmp, "no-feed.atom").as_uri(),
                    SONGSTER_UPDATE_ZIP=pathlib.Path(new_zip).as_uri(),
-                   SONGSTER_UPDATE_NOTES=pathlib.Path(tmp).as_uri() + "/{tag}/CHANGELOG.md")
-        starter = subprocess.Popen([sys.executable, os.path.join(self.folder, "start_songster.py"),
+                   SONGSTER_UPDATE_NOTES=pathlib.Path(tmp).as_uri() + "/{tag}/tools/CHANGELOG.md")
+        starter = subprocess.Popen([sys.executable, os.path.join(self.folder, "tools", "start_songster.py"),
                                     "--no-browser"], cwd=self.folder, env=env,
                                    stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                    stderr=subprocess.STDOUT, text=True, start_new_session=True)
@@ -198,7 +202,7 @@ class UpdateFromThePage(Wizard):
                 tests = [l for l in f.read().splitlines() if l.startswith(("FAILED", "AssertionError", "  File"))]
             self.fail("%s\n%s\n%s" % (result, starter.communicate(timeout=30)[0][-2000:],
                                          "\n".join(tests[:30])))
-        with open(os.path.join(self.folder, "VERSION")) as f:
+        with open(os.path.join(self.folder, "tools", "VERSION")) as f:
             self.assertEqual(f.read(), now + "\n")
         os.killpg(starter.pid, signal.SIGINT)
         out = starter.communicate(timeout=30)[0]
@@ -252,11 +256,18 @@ class From2_12(unittest.TestCase):
                    SONGSTER_UPDATE_FEED=pathlib.Path(tmp, "no-feed.atom").as_uri())
         done = subprocess.run([sys.executable, os.path.join(folder, "update_songster.py")],
                               cwd=folder, env=env, capture_output=True, text=True, timeout=300)
-        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        for gone in ("assemble.py", "release.py", "build_facts.py", "spotify_probe.py"):
+        if done.returncode:
+            with open(os.path.join(folder, "update_tests.txt"), errors="replace") as f:
+                failed = [l for l in f.read().splitlines()
+                          if l.startswith(("FAILED", "AssertionError", "  File", "FileNotFound"))]
+            self.fail(done.stdout + done.stderr + "\n".join(failed[:40]))
+        for gone in ("assemble.py", "release.py", "build_facts.py", "spotify_probe.py",
+                     "update_songster.py", "songs.json", "VERSION", "mac_check.py"):
             self.assertFalse(os.path.exists(os.path.join(folder, gone)), gone)
-            self.assertTrue(os.path.exists(os.path.join(folder, "dev", gone)), gone)
-        self.assertTrue(os.path.exists(os.path.join(folder, "build_songs.py")))
+        for moved in ("dev/assemble.py", "tools/update_songster.py", "songs/songs.json",
+                      "tools/VERSION"):
+            self.assertTrue(os.path.exists(os.path.join(folder, moved)), moved)
+        self.assertTrue(os.path.exists(os.path.join(folder, "songs", "build_songs.py")))
         # Songster's first start moves the games into data/.
         started = subprocess.run([sys.executable, os.path.join(folder, "songster.py"), "--compat"],
                                  cwd=folder, env=env, capture_output=True, text=True, timeout=60)
@@ -265,3 +276,13 @@ class From2_12(unittest.TestCase):
             self.assertEqual(f.read(), games)
         self.assertFalse(os.path.exists(os.path.join(folder, "results.json")))
         self.assertTrue(os.path.exists(os.path.join(folder, ".python_path")))
+        # The page shows how the update went; the start after that tidies the old backups.
+        os.remove(os.path.join(folder, "data", "update_result.json"))
+        subprocess.run([sys.executable, os.path.join(folder, "songster.py"), "--compat"],
+                       cwd=folder, env=env, capture_output=True, text=True, timeout=60)
+        self.assertTrue(os.listdir(os.path.join(folder, "data", "backups")))
+        # Only what a player starts is left in the main folder.
+        left = sorted(n for n in os.listdir(folder) if not n.startswith("."))
+        self.assertEqual(left, ["README.md", "Songster.bat", "Songster.command", "data", "dev",
+                                "setup_wizard.command", "songs", "songster.py", "src", "tests",
+                                "tools"])
