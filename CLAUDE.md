@@ -93,6 +93,10 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   `update_result.json`) and starts Songster again with `--no-browser`; a new version that
   stops with an error in its first 15 s is undone from `backups/`. **Keep the starter small
   and the .bat files unchanged from now on**: Windows reads a .bat while it runs.
+- Sound test (`src/76_sound_test.py`): the running Songster plays `SOUND_SONGS` with its own
+  `PLAYER` (between games, not while other music plays) and writes `sound_test.txt`, which
+  goes in the report. `mac_check.py` and `spotify_check.py` still have their own copies of
+  the songs and the judging (not yet shared); they stay for the developers.
 - src/ is one file in the end: a name defined twice silently replaces the first
   (`tests/unit/test_one_name_once.py` checks).
 

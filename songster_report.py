@@ -22,7 +22,7 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPORTS, KEEP = "reports", 10  # the folder for reports made from the page, and how many stay
-FILES = ["mac_check.txt", "spotify_check.txt", "setup_tests.txt", "update_tests.txt",
+FILES = ["sound_test.txt", "mac_check.txt", "spotify_check.txt", "setup_tests.txt", "update_tests.txt",
          "spotify_probe.txt",
          "not_found_songs.json", "bad_songs.json", "reports.json"]
 ABOUT = """Songster is a music timeline party game (github.com/mon4ro/Songster). This report

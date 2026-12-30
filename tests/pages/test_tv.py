@@ -625,3 +625,23 @@ class HelpAndUpdates(PageCase):
         self.assertTrue(tv.is_visible("#updateReport"))
         tv.click("#updateResultOk")
         self.assertTrue(tv.is_hidden("#updateResult"))
+
+    def test_the_sound_test_is_shown(self):
+        self.g.HELP["sound"].update(busy=False, done="3 of 4 songs played. Make a report, so that it can be fixed.",
+                                    results=[{"song": "a-ha - Take On Me", "ok": True, "said": "plays: Take on Me"},
+                                             {"song": "Antonio Vivaldi - Spring", "ok": False, "said": "it didn't start"}])
+        tv = self.tv()
+        tv.wait_for_selector("text=3 of 4 songs played")
+        self.assertEqual(tv.locator("#soundList li").all_inner_texts(),
+                         ["✓ a-ha - Take On Me: plays: Take on Me", "✗ Antonio Vivaldi - Spring: it didn't start"])
+        self.assertTrue(tv.is_enabled("#soundTest"))
+        self.assertEqual(tv.evaluate(LAYOUT), [])
+
+
+class EveryIdOnce(PageCase):
+    def test_no_id_is_used_twice(self):
+        tv = self.tv()
+        twice = tv.evaluate("""(() => { const seen = {}, twice = [];
+            for (const e of document.querySelectorAll('[id]')) { if (seen[e.id]) twice.push(e.id); seen[e.id] = 1 }
+            return twice })()""")
+        self.assertEqual(twice, [])

@@ -180,4 +180,5 @@ def help_info():
                        "zip": os.path.basename(r["zip"]) if r["zip"] else ""},
             "update": {"checking": u["checking"], "error": u["error"], "checked": u["checked"],
                        "newest": u["newest"], "news": u["news"], "have": RELEASE,
-                       "git": git_copy(), "result": u["result"], "updating": u["updating"]}}
+                       "git": git_copy(), "result": u["result"], "updating": u["updating"]},
+            "sound": HELP.get("sound")}
