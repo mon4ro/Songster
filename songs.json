@@ -19032,6 +19032,14 @@
 "listeners": 117883
 },
 {
+"artist": "ABBA",
+"title": "Dancing Queen",
+"year": 1976,
+"genre": "pop",
+"country": "SE",
+"listeners": 117565
+},
+{
 "artist": "Lana Del Rey",
 "title": "Born to Die",
 "year": 2011,
@@ -19094,14 +19102,6 @@
 "genre": "pop",
 "country": "AU",
 "listeners": 113868
-},
-{
-"artist": "ABBA",
-"title": "Dancing Queen",
-"year": 1976,
-"genre": "pop",
-"country": "SE",
-"listeners": 113694
 },
 {
 "artist": "The Mamas & the Papas",
@@ -19792,6 +19792,14 @@
 "listeners": 78210
 },
 {
+"artist": "ABBA",
+"title": "Mamma Mia",
+"year": 1975,
+"genre": "pop",
+"country": "SE",
+"listeners": 77211
+},
+{
 "artist": "Rick Astley",
 "title": "Never Gonna Give You Up",
 "year": 1987,
@@ -19870,14 +19878,6 @@
 "genre": "pop",
 "country": "GB",
 "listeners": 74940
-},
-{
-"artist": "ABBA",
-"title": "Mamma Mia",
-"year": 1975,
-"genre": "pop",
-"country": "SE",
-"listeners": 74864
 },
 {
 "artist": "The Turtles",
@@ -20016,6 +20016,14 @@
 "listeners": 71526
 },
 {
+"artist": "ABBA",
+"title": "The Winner Takes It All",
+"year": 1980,
+"genre": "pop",
+"country": "SE",
+"listeners": 71480
+},
+{
 "artist": "Robbie Williams",
 "title": "Angels",
 "year": 1997,
@@ -20038,6 +20046,14 @@
 "genre": "pop",
 "country": "GB",
 "listeners": 71266
+},
+{
+"artist": "ABBA",
+"title": "Take a Chance on Me",
+"year": 1977,
+"genre": "pop",
+"country": "SE",
+"listeners": 71229
 },
 {
 "artist": "The Beach Boys",
@@ -20096,14 +20112,6 @@
 "listeners": 69443
 },
 {
-"artist": "ABBA",
-"title": "Take a Chance on Me",
-"year": 1977,
-"genre": "pop",
-"country": "SE",
-"listeners": 69424
-},
-{
 "artist": "Christina Aguilera",
 "title": "Beautiful",
 "year": 2002,
@@ -20126,14 +20134,6 @@
 "genre": "pop",
 "country": "CA",
 "listeners": 69004
-},
-{
-"artist": "ABBA",
-"title": "The Winner Takes It All",
-"year": 1980,
-"genre": "pop",
-"country": "SE",
-"listeners": 68774
 },
 {
 "artist": "Shakira",
@@ -20448,6 +20448,14 @@
 "listeners": 61845
 },
 {
+"artist": "ABBA",
+"title": "Waterloo",
+"year": 1974,
+"genre": "pop",
+"country": "SE",
+"listeners": 61759
+},
+{
 "artist": "Rod Stewart",
 "title": "Maggie May",
 "year": 1971,
@@ -20462,6 +20470,14 @@
 "genre": "pop",
 "country": "DE",
 "listeners": 61456
+},
+{
+"artist": "ABBA",
+"title": "Money, Money, Money",
+"year": 1976,
+"genre": "pop",
+"country": "SE",
+"listeners": 60848
 },
 {
 "artist": "Madonna",
@@ -20512,14 +20528,6 @@
 "listeners": 60231
 },
 {
-"artist": "ABBA",
-"title": "Waterloo",
-"year": 1974,
-"genre": "pop",
-"country": "SE",
-"listeners": 59981
-},
-{
 "artist": "Madonna",
 "title": "Sorry",
 "year": 2005,
@@ -20544,14 +20552,6 @@
 "listeners": 59148
 },
 {
-"artist": "ABBA",
-"title": "Money, Money, Money",
-"year": 1976,
-"genre": "pop",
-"country": "SE",
-"listeners": 59037
-},
-{
 "artist": "Madonna",
 "title": "Like a Virgin",
 "year": 1984,
@@ -20574,6 +20574,22 @@
 "genre": "pop",
 "country": "GB",
 "listeners": 58799
+},
+{
+"artist": "ABBA",
+"title": "Lay All Your Love on Me",
+"year": 1980,
+"genre": "pop",
+"country": "SE",
+"listeners": 58760
+},
+{
+"artist": "ABBA",
+"title": "Knowing Me, Knowing You",
+"year": 1976,
+"genre": "pop",
+"country": "SE",
+"listeners": 58383
 },
 {
 "artist": "Paul Simon",
@@ -20616,12 +20632,28 @@
 "listeners": 57943
 },
 {
+"artist": "ABBA",
+"title": "Super Trouper",
+"year": 1980,
+"genre": "pop",
+"country": "SE",
+"listeners": 57705
+},
+{
 "artist": "Madonna",
 "title": "La isla bonita",
 "year": 1986,
 "genre": "pop",
 "country": "US",
 "listeners": 57622
+},
+{
+"artist": "ABBA",
+"title": "Fernando",
+"year": 1975,
+"genre": "pop",
+"country": "SE",
+"listeners": 57442
 },
 {
 "artist": "Elton John",
@@ -20632,20 +20664,20 @@
 "listeners": 57384
 },
 {
+"artist": "ABBA",
+"title": "Gimme! Gimme! Gimme! (A Man After Midnight)",
+"year": 1979,
+"genre": "pop",
+"country": "SE",
+"listeners": 57248
+},
+{
 "artist": "Christina Aguilera",
 "title": "Fighter",
 "year": 2002,
 "genre": "pop",
 "country": "US",
 "listeners": 57240
-},
-{
-"artist": "ABBA",
-"title": "Knowing Me, Knowing You",
-"year": 1976,
-"genre": "pop",
-"country": "SE",
-"listeners": 57214
 },
 {
 "artist": "Shakira",
@@ -20720,14 +20752,6 @@
 "listeners": 56243
 },
 {
-"artist": "ABBA",
-"title": "Lay All Your Love on Me",
-"year": 1980,
-"genre": "pop",
-"country": "SE",
-"listeners": 56203
-},
-{
 "artist": "Frank Sinatra",
 "title": "Fly Me to the Moon (In Other Words)",
 "year": 1964,
@@ -20742,22 +20766,6 @@
 "genre": "pop",
 "country": "US",
 "listeners": 56143
-},
-{
-"artist": "ABBA",
-"title": "Fernando",
-"year": 1975,
-"genre": "pop",
-"country": "SE",
-"listeners": 56136
-},
-{
-"artist": "ABBA",
-"title": "Super Trouper",
-"year": 1980,
-"genre": "pop",
-"country": "SE",
-"listeners": 56004
 },
 {
 "artist": "The Weeknd",
@@ -20856,14 +20864,6 @@
 "listeners": 54544
 },
 {
-"artist": "ABBA",
-"title": "Gimme! Gimme! Gimme! (A Man After Midnight)",
-"year": 1979,
-"genre": "pop",
-"country": "SE",
-"listeners": 54491
-},
-{
 "artist": "Robyn",
 "title": "Hang With Me",
 "year": 2010,
@@ -20936,6 +20936,14 @@
 "listeners": 52461
 },
 {
+"artist": "ABBA",
+"title": "Chiquitita",
+"year": 1979,
+"genre": "pop",
+"country": "SE",
+"listeners": 52087
+},
+{
 "artist": "Alanis Morissette",
 "title": "All I Really Want",
 "year": 1995,
@@ -21006,14 +21014,6 @@
 "genre": "pop",
 "country": "GB",
 "listeners": 50743
-},
-{
-"artist": "ABBA",
-"title": "Chiquitita",
-"year": 1979,
-"genre": "pop",
-"country": "SE",
-"listeners": 50638
 },
 {
 "artist": "Backstreet Boys",
@@ -26872,6 +26872,30 @@
 "listeners": 14
 },
 {
+"artist": "Miley Cyrus",
+"title": "This love",
+"year": 2019,
+"genre": "pop",
+"country": "",
+"listeners": 3
+},
+{
+"artist": "Miley Cyrus",
+"title": "Cultural piece for the sake of my younger self",
+"year": 2019,
+"genre": "pop",
+"country": "",
+"listeners": 2
+},
+{
+"artist": "Miley Cyrus",
+"title": "We became wax",
+"year": 2019,
+"genre": "pop",
+"country": "",
+"listeners": 2
+},
+{
 "artist": "Right Said Fred",
 "title": "I'm Too Sexy",
 "year": 1991,
@@ -27040,12 +27064,36 @@
 "listeners": 91721
 },
 {
+"artist": "The Mars Volta",
+"title": "Inertiatic ESP",
+"year": 2003,
+"genre": "progressive",
+"country": "US",
+"listeners": 86737
+},
+{
+"artist": "Rush",
+"title": "Tom Sawyer",
+"year": 1981,
+"genre": "progressive",
+"country": "CA",
+"listeners": 86390
+},
+{
 "artist": "Kansas",
 "title": "Dust in the Wind",
 "year": 1977,
 "genre": "progressive",
 "country": "US",
 "listeners": 84009
+},
+{
+"artist": "The Mars Volta",
+"title": "Son et lumière",
+"year": 2003,
+"genre": "progressive",
+"country": "US",
+"listeners": 81527
 },
 {
 "artist": "Yes",
@@ -27056,12 +27104,60 @@
 "listeners": 80739
 },
 {
+"artist": "The Mars Volta",
+"title": "The Widow",
+"year": 2005,
+"genre": "progressive",
+"country": "US",
+"listeners": 75642
+},
+{
+"artist": "The Mars Volta",
+"title": "Roulette Dares (The Haunt Of)",
+"year": 2003,
+"genre": "progressive",
+"country": "US",
+"listeners": 75180
+},
+{
 "artist": "Supertramp",
 "title": "The Logical Song",
 "year": 1979,
 "genre": "progressive",
 "country": "GB",
 "listeners": 74881
+},
+{
+"artist": "The Mars Volta",
+"title": "Eriatarka",
+"year": 2003,
+"genre": "progressive",
+"country": "US",
+"listeners": 72790
+},
+{
+"artist": "The Mars Volta",
+"title": "Drunkship of Lanterns",
+"year": 2003,
+"genre": "progressive",
+"country": "US",
+"listeners": 72494
+},
+{
+"artist": "Jethro Tull",
+"title": "Aqualung",
+"year": 1971,
+"genre": "progressive",
+"country": "GB",
+"listeners": 69701
+},
+{
+"artist": "Porcupine Tree",
+"title": "Trains",
+"year": 2002,
+"genre": "progressive",
+"country": "GB",
+"listeners": 65480
 },
 {
 "artist": "Supertramp",
@@ -27080,12 +27176,60 @@
 "listeners": 62973
 },
 {
+"artist": "Rush",
+"title": "Limelight",
+"year": 1981,
+"genre": "progressive",
+"country": "CA",
+"listeners": 60399
+},
+{
+"artist": "Coheed and Cambria",
+"title": "Welcome Home",
+"year": 2005,
+"genre": "progressive",
+"country": "US",
+"listeners": 60151
+},
+{
+"artist": "Porcupine Tree",
+"title": "Blackest Eyes",
+"year": 2002,
+"genre": "progressive",
+"country": "GB",
+"listeners": 58529
+},
+{
 "artist": "Yes",
 "title": "Roundabout",
 "year": 1971,
 "genre": "progressive",
 "country": "GB",
 "listeners": 56499
+},
+{
+"artist": "The Moody Blues",
+"title": "Nights in White Satin",
+"year": 1967,
+"genre": "progressive",
+"country": "GB",
+"listeners": 55061
+},
+{
+"artist": "Rush",
+"title": "YYZ",
+"year": 1981,
+"genre": "progressive",
+"country": "CA",
+"listeners": 54895
+},
+{
+"artist": "Rush",
+"title": "The Spirit of Radio",
+"year": 1980,
+"genre": "progressive",
+"country": "CA",
+"listeners": 54877
 },
 {
 "artist": "Genesis",
@@ -27104,12 +27248,44 @@
 "listeners": 53736
 },
 {
+"artist": "Porcupine Tree",
+"title": "Lazarus",
+"year": 2005,
+"genre": "progressive",
+"country": "GB",
+"listeners": 53383
+},
+{
+"artist": "King Crimson",
+"title": "21st Century Schizoid Man",
+"year": 1969,
+"genre": "progressive",
+"country": "GB",
+"listeners": 52645
+},
+{
 "artist": "Dream Theater",
 "title": "Another Day",
 "year": 1992,
 "genre": "progressive",
 "country": "US",
 "listeners": 52008
+},
+{
+"artist": "Asia",
+"title": "Heat of the Moment",
+"year": 1982,
+"genre": "progressive",
+"country": "GB",
+"listeners": 50803
+},
+{
+"artist": "Porcupine Tree",
+"title": "The Sound of Muzak",
+"year": 2002,
+"genre": "progressive",
+"country": "GB",
+"listeners": 50712
 },
 {
 "artist": "Supertramp",
@@ -27120,12 +27296,44 @@
 "listeners": 50508
 },
 {
+"artist": "Jethro Tull",
+"title": "Locomotive Breath",
+"year": 1971,
+"genre": "progressive",
+"country": "GB",
+"listeners": 49494
+},
+{
 "artist": "Genesis",
 "title": "Invisible Touch",
 "year": 1986,
 "genre": "progressive",
 "country": "GB",
 "listeners": 49392
+},
+{
+"artist": "Rush",
+"title": "Red Barchetta",
+"year": 1981,
+"genre": "progressive",
+"country": "CA",
+"listeners": 47232
+},
+{
+"artist": "Marillion",
+"title": "Kayleigh",
+"year": 1985,
+"genre": "progressive",
+"country": "GB",
+"listeners": 46779
+},
+{
+"artist": "Porcupine Tree",
+"title": "Fear of a Blank Planet",
+"year": 2007,
+"genre": "progressive",
+"country": "GB",
+"listeners": 46329
 },
 {
 "artist": "Supertramp",
@@ -27136,12 +27344,44 @@
 "listeners": 45715
 },
 {
+"artist": "Porcupine Tree",
+"title": "Lips of Ashes",
+"year": 2002,
+"genre": "progressive",
+"country": "GB",
+"listeners": 45521
+},
+{
+"artist": "Coheed and Cambria",
+"title": "The Suffering",
+"year": 2005,
+"genre": "progressive",
+"country": "US",
+"listeners": 45419
+},
+{
 "artist": "Dream Theater",
 "title": "Take the Time",
 "year": 1992,
 "genre": "progressive",
 "country": "US",
 "listeners": 44453
+},
+{
+"artist": "Coheed and Cambria",
+"title": "A Favor House Atlantic",
+"year": 2003,
+"genre": "progressive",
+"country": "US",
+"listeners": 44152
+},
+{
+"artist": "King Crimson",
+"title": "I Talk to the Wind",
+"year": 1969,
+"genre": "progressive",
+"country": "GB",
+"listeners": 43773
 },
 {
 "artist": "Dream Theater",
@@ -27168,12 +27408,60 @@
 "listeners": 42427
 },
 {
+"artist": "King Crimson",
+"title": "Epitaph (including March for No Reason and Tomorrow and Tomorrow)",
+"year": 1969,
+"genre": "progressive",
+"country": "GB",
+"listeners": 42230
+},
+{
+"artist": "Jethro Tull",
+"title": "Cross‐Eyed Mary",
+"year": 1971,
+"genre": "progressive",
+"country": "GB",
+"listeners": 41744
+},
+{
+"artist": "Rush",
+"title": "Working Man",
+"year": 1974,
+"genre": "progressive",
+"country": "CA",
+"listeners": 41649
+},
+{
 "artist": "Supertramp",
 "title": "Dreamer",
 "year": 1974,
 "genre": "progressive",
 "country": "GB",
 "listeners": 41422
+},
+{
+"artist": "Mike Oldfield",
+"title": "Moonlight Shadow",
+"year": 1983,
+"genre": "progressive",
+"country": "GB",
+"listeners": 40739
+},
+{
+"artist": "King Crimson",
+"title": "The Court of the Crimson King (including The Return of the Fire Witch and The Dance of the Puppets)",
+"year": 1969,
+"genre": "progressive",
+"country": "GB",
+"listeners": 39753
+},
+{
+"artist": "The Alan Parsons Project",
+"title": "Eye in the Sky",
+"year": 1982,
+"genre": "progressive",
+"country": "GB",
+"listeners": 39280
 },
 {
 "artist": "Supertramp",
@@ -27192,6 +27480,22 @@
 "listeners": 38514
 },
 {
+"artist": "Anathema",
+"title": "Fragile Dreams",
+"year": 1998,
+"genre": "progressive",
+"country": "GB",
+"listeners": 38064
+},
+{
+"artist": "Coheed and Cambria",
+"title": "Blood Red Summer",
+"year": 2003,
+"genre": "progressive",
+"country": "US",
+"listeners": 36933
+},
+{
 "artist": "Genesis",
 "title": "Mama",
 "year": 1983,
@@ -27208,6 +27512,38 @@
 "listeners": 35655
 },
 {
+"artist": "Anathema",
+"title": "One Last Goodbye",
+"year": 1999,
+"genre": "progressive",
+"country": "GB",
+"listeners": 34091
+},
+{
+"artist": "Jethro Tull",
+"title": "Cheap Day Return",
+"year": 1971,
+"genre": "progressive",
+"country": "GB",
+"listeners": 34024
+},
+{
+"artist": "Emerson, Lake & Palmer",
+"title": "Lucky Man",
+"year": 1970,
+"genre": "progressive",
+"country": "GB",
+"listeners": 33596
+},
+{
+"artist": "Jethro Tull",
+"title": "Mother Goose",
+"year": 1971,
+"genre": "progressive",
+"country": "GB",
+"listeners": 33541
+},
+{
 "artist": "Genesis",
 "title": "No Son of Mine",
 "year": 1991,
@@ -27216,12 +27552,68 @@
 "listeners": 33016
 },
 {
+"artist": "Coheed and Cambria",
+"title": "Crossing the Frame",
+"year": 2005,
+"genre": "progressive",
+"country": "US",
+"listeners": 32636
+},
+{
+"artist": "Jethro Tull",
+"title": "Living in the Past",
+"year": 1969,
+"genre": "progressive",
+"country": "GB",
+"listeners": 32629
+},
+{
+"artist": "Coheed and Cambria",
+"title": "Wake Up",
+"year": 2005,
+"genre": "progressive",
+"country": "US",
+"listeners": 32593
+},
+{
 "artist": "Yes",
 "title": "Long Distance Runaround",
 "year": 1971,
 "genre": "progressive",
 "country": "GB",
 "listeners": 31278
+},
+{
+"artist": "Anathema",
+"title": "A Natural Disaster",
+"year": 2003,
+"genre": "progressive",
+"country": "GB",
+"listeners": 30405
+},
+{
+"artist": "Anathema",
+"title": "Inner Silence",
+"year": 1998,
+"genre": "progressive",
+"country": "GB",
+"listeners": 30120
+},
+{
+"artist": "Focus",
+"title": "Hocus Pocus",
+"year": 1971,
+"genre": "progressive",
+"country": "NL",
+"listeners": 29989
+},
+{
+"artist": "Anathema",
+"title": "Flying",
+"year": 2003,
+"genre": "progressive",
+"country": "GB",
+"listeners": 29929
 },
 {
 "artist": "Yes",
@@ -27248,6 +27640,22 @@
 "listeners": 28456
 },
 {
+"artist": "King Crimson",
+"title": "Red",
+"year": 1974,
+"genre": "progressive",
+"country": "GB",
+"listeners": 28311
+},
+{
+"artist": "Anathema",
+"title": "Deep",
+"year": 1999,
+"genre": "progressive",
+"country": "GB",
+"listeners": 28270
+},
+{
 "artist": "Queensrÿche",
 "title": "Silent Lucidity",
 "year": 1990,
@@ -27262,6 +27670,14 @@
 "genre": "progressive",
 "country": "GB",
 "listeners": 26824
+},
+{
+"artist": "King Crimson",
+"title": "Starless",
+"year": 1974,
+"genre": "progressive",
+"country": "GB",
+"listeners": 26586
 },
 {
 "artist": "Genesis",
@@ -27296,12 +27712,92 @@
 "listeners": 25191
 },
 {
+"artist": "Emerson, Lake & Palmer",
+"title": "From the Beginning",
+"year": 1972,
+"genre": "progressive",
+"country": "GB",
+"listeners": 23979
+},
+{
+"artist": "Riverside",
+"title": "Out of Myself",
+"year": 2003,
+"genre": "progressive",
+"country": "PL",
+"listeners": 23572
+},
+{
+"artist": "Marillion",
+"title": "Lavender",
+"year": 1985,
+"genre": "progressive",
+"country": "GB",
+"listeners": 21915
+},
+{
+"artist": "Riverside",
+"title": "Conceiving You",
+"year": 2005,
+"genre": "progressive",
+"country": "PL",
+"listeners": 21314
+},
+{
+"artist": "Riverside",
+"title": "I Believe",
+"year": 2003,
+"genre": "progressive",
+"country": "PL",
+"listeners": 21069
+},
+{
+"artist": "Riverside",
+"title": "Loose Heart",
+"year": 2003,
+"genre": "progressive",
+"country": "PL",
+"listeners": 20777
+},
+{
+"artist": "The Alan Parsons Project",
+"title": "I Wouldn’t Want to Be Like You",
+"year": 1977,
+"genre": "progressive",
+"country": "GB",
+"listeners": 20596
+},
+{
+"artist": "Riverside",
+"title": "The Same River",
+"year": 2003,
+"genre": "progressive",
+"country": "PL",
+"listeners": 19683
+},
+{
+"artist": "Symphony X",
+"title": "Paradise Lost",
+"year": 2007,
+"genre": "progressive",
+"country": "US",
+"listeners": 19610
+},
+{
 "artist": "Queensrÿche",
 "title": "I Don’t Believe in Love",
 "year": 1988,
 "genre": "progressive",
 "country": "US",
 "listeners": 19579
+},
+{
+"artist": "Riverside",
+"title": "In Two Minds",
+"year": 2003,
+"genre": "progressive",
+"country": "PL",
+"listeners": 19411
 },
 {
 "artist": "Queensrÿche",
@@ -27312,12 +27808,172 @@
 "listeners": 19310
 },
 {
+"artist": "Camel",
+"title": "Freefall",
+"year": 1974,
+"genre": "progressive",
+"country": "GB",
+"listeners": 19227
+},
+{
+"artist": "Ayreon",
+"title": "Day Three: Pain",
+"year": 2004,
+"genre": "progressive",
+"country": "NL",
+"listeners": 18599
+},
+{
+"artist": "Ayreon",
+"title": "Day Two: Isolation",
+"year": 2004,
+"genre": "progressive",
+"country": "NL",
+"listeners": 18414
+},
+{
 "artist": "Queensrÿche",
 "title": "Revolution Calling",
 "year": 1988,
 "genre": "progressive",
 "country": "US",
 "listeners": 18290
+},
+{
+"artist": "Symphony X",
+"title": "Domination",
+"year": 2007,
+"genre": "progressive",
+"country": "US",
+"listeners": 18258
+},
+{
+"artist": "Emerson, Lake & Palmer",
+"title": "Jerusalem",
+"year": 1973,
+"genre": "progressive",
+"country": "GB",
+"listeners": 18176
+},
+{
+"artist": "Mike Oldfield",
+"title": "In Dulci Jubilo",
+"year": 1975,
+"genre": "progressive",
+"country": "GB",
+"listeners": 18071
+},
+{
+"artist": "Ayreon",
+"title": "Day One: Vigil",
+"year": 2004,
+"genre": "progressive",
+"country": "NL",
+"listeners": 17741
+},
+{
+"artist": "The Alan Parsons Project",
+"title": "Games People Play",
+"year": 1980,
+"genre": "progressive",
+"country": "GB",
+"listeners": 17681
+},
+{
+"artist": "Symphony X",
+"title": "Oculus ex Inferni",
+"year": 2007,
+"genre": "progressive",
+"country": "US",
+"listeners": 17594
+},
+{
+"artist": "Emerson, Lake & Palmer",
+"title": "Knife‐Edge",
+"year": 1970,
+"genre": "progressive",
+"country": "GB",
+"listeners": 17542
+},
+{
+"artist": "Emerson, Lake & Palmer",
+"title": "Still…You Turn Me On",
+"year": 1973,
+"genre": "progressive",
+"country": "GB",
+"listeners": 17419
+},
+{
+"artist": "Ayreon",
+"title": "Day Seven: Hope",
+"year": 2004,
+"genre": "progressive",
+"country": "NL",
+"listeners": 17317
+},
+{
+"artist": "Symphony X",
+"title": "Eve of Seduction",
+"year": 2007,
+"genre": "progressive",
+"country": "US",
+"listeners": 17168
+},
+{
+"artist": "Symphony X",
+"title": "Set the World on Fire (The Lie of Lies)",
+"year": 2007,
+"genre": "progressive",
+"country": "US",
+"listeners": 17139
+},
+{
+"artist": "Mike Oldfield",
+"title": "Shadow on the Wall",
+"year": 1983,
+"genre": "progressive",
+"country": "GB",
+"listeners": 17103
+},
+{
+"artist": "The Alan Parsons Project",
+"title": "Sirius",
+"year": 1982,
+"genre": "progressive",
+"country": "GB",
+"listeners": 17039
+},
+{
+"artist": "Ayreon",
+"title": "Day Sixteen: Loser",
+"year": 2004,
+"genre": "progressive",
+"country": "NL",
+"listeners": 16908
+},
+{
+"artist": "The Alan Parsons Project",
+"title": "Old and Wise",
+"year": 1982,
+"genre": "progressive",
+"country": "GB",
+"listeners": 16904
+},
+{
+"artist": "Ayreon",
+"title": "Day Eleven: Love",
+"year": 2004,
+"genre": "progressive",
+"country": "NL",
+"listeners": 16887
+},
+{
+"artist": "Asia",
+"title": "Only Time Will Tell",
+"year": 1982,
+"genre": "progressive",
+"country": "GB",
+"listeners": 16424
 },
 {
 "artist": "Queensrÿche",
@@ -27328,12 +27984,692 @@
 "listeners": 16190
 },
 {
+"artist": "The Moody Blues",
+"title": "Question",
+"year": 1970,
+"genre": "progressive",
+"country": "GB",
+"listeners": 16147
+},
+{
+"artist": "The Moody Blues",
+"title": "Ride My See‐Saw",
+"year": 1968,
+"genre": "progressive",
+"country": "GB",
+"listeners": 15977
+},
+{
 "artist": "Queensrÿche",
 "title": "Anarchy-X",
 "year": 1988,
 "genre": "progressive",
 "country": "US",
 "listeners": 15847
+},
+{
+"artist": "Steven Wilson",
+"title": "Harmony Korine",
+"year": 2008,
+"genre": "progressive",
+"country": "GB",
+"listeners": 15813
+},
+{
+"artist": "The Moody Blues",
+"title": "The Story in Your Eyes",
+"year": 1971,
+"genre": "progressive",
+"country": "GB",
+"listeners": 15711
+},
+{
+"artist": "Symphony X",
+"title": "The Sacrifice",
+"year": 2007,
+"genre": "progressive",
+"country": "US",
+"listeners": 15636
+},
+{
+"artist": "Camel",
+"title": "Supertwister",
+"year": 1974,
+"genre": "progressive",
+"country": "GB",
+"listeners": 15307
+},
+{
+"artist": "The Moody Blues",
+"title": "Your Wildest Dreams",
+"year": 1986,
+"genre": "progressive",
+"country": "GB",
+"listeners": 14758
+},
+{
+"artist": "Pain of Salvation",
+"title": "Undertow",
+"year": 2002,
+"genre": "progressive",
+"country": "SE",
+"listeners": 14505
+},
+{
+"artist": "The Moody Blues",
+"title": "Go Now",
+"year": 1964,
+"genre": "progressive",
+"country": "GB",
+"listeners": 14431
+},
+{
+"artist": "Camel",
+"title": "Song Within a Song",
+"year": 1976,
+"genre": "progressive",
+"country": "GB",
+"listeners": 14076
+},
+{
+"artist": "Pain of Salvation",
+"title": "Ashes",
+"year": 2000,
+"genre": "progressive",
+"country": "SE",
+"listeners": 14034
+},
+{
+"artist": "Camel",
+"title": "Earthrise",
+"year": 1974,
+"genre": "progressive",
+"country": "GB",
+"listeners": 13682
+},
+{
+"artist": "Emerson, Lake & Palmer",
+"title": "The Barbarian",
+"year": 1970,
+"genre": "progressive",
+"country": "GB",
+"listeners": 13661
+},
+{
+"artist": "The Alan Parsons Project",
+"title": "Mammagamma",
+"year": 1982,
+"genre": "progressive",
+"country": "GB",
+"listeners": 13630
+},
+{
+"artist": "Gentle Giant",
+"title": "The Advent of Panurge",
+"year": 1972,
+"genre": "progressive",
+"country": "GB",
+"listeners": 13471
+},
+{
+"artist": "Camel",
+"title": "Air Born",
+"year": 1976,
+"genre": "progressive",
+"country": "GB",
+"listeners": 13231
+},
+{
+"artist": "Pain of Salvation",
+"title": "Scarsick",
+"year": 2007,
+"genre": "progressive",
+"country": "SE",
+"listeners": 13041
+},
+{
+"artist": "Steven Wilson",
+"title": "Abandoner",
+"year": 2008,
+"genre": "progressive",
+"country": "GB",
+"listeners": 12981
+},
+{
+"artist": "Camel",
+"title": "Rhayader",
+"year": 1975,
+"genre": "progressive",
+"country": "GB",
+"listeners": 12914
+},
+{
+"artist": "Pain of Salvation",
+"title": "Used",
+"year": 2000,
+"genre": "progressive",
+"country": "SE",
+"listeners": 12776
+},
+{
+"artist": "Mike Oldfield",
+"title": "Foreign Affair",
+"year": 1983,
+"genre": "progressive",
+"country": "GB",
+"listeners": 12732
+},
+{
+"artist": "Marillion",
+"title": "Pseudo Silk Kimono",
+"year": 1985,
+"genre": "progressive",
+"country": "GB",
+"listeners": 12639
+},
+{
+"artist": "Karnivool",
+"title": "Set Fire to the Hive",
+"year": 2009,
+"genre": "progressive",
+"country": "AU",
+"listeners": 12583
+},
+{
+"artist": "Karnivool",
+"title": "All I Know",
+"year": 2009,
+"genre": "progressive",
+"country": "AU",
+"listeners": 12431
+},
+{
+"artist": "Karnivool",
+"title": "Goliath",
+"year": 2009,
+"genre": "progressive",
+"country": "AU",
+"listeners": 12386
+},
+{
+"artist": "Pain of Salvation",
+"title": "Of Two Beginnings",
+"year": 2002,
+"genre": "progressive",
+"country": "SE",
+"listeners": 12365
+},
+{
+"artist": "Mike Oldfield",
+"title": "Sentinel",
+"year": 1992,
+"genre": "progressive",
+"country": "GB",
+"listeners": 12352
+},
+{
+"artist": "Steven Wilson",
+"title": "Salvaging",
+"year": 2008,
+"genre": "progressive",
+"country": "GB",
+"listeners": 12190
+},
+{
+"artist": "Steven Wilson",
+"title": "Veneno para las hadas",
+"year": 2008,
+"genre": "progressive",
+"country": "GB",
+"listeners": 12158
+},
+{
+"artist": "Karnivool",
+"title": "Simple Boy",
+"year": 2009,
+"genre": "progressive",
+"country": "AU",
+"listeners": 12130
+},
+{
+"artist": "Karnivool",
+"title": "New Day",
+"year": 2009,
+"genre": "progressive",
+"country": "AU",
+"listeners": 12089
+},
+{
+"artist": "Pain of Salvation",
+"title": "Fandango",
+"year": 2002,
+"genre": "progressive",
+"country": "SE",
+"listeners": 12058
+},
+{
+"artist": "Steven Wilson",
+"title": "The Fountain",
+"year": 2010,
+"genre": "progressive",
+"country": "GB",
+"listeners": 11983
+},
+{
+"artist": "Steven Wilson",
+"title": "Significant Other",
+"year": 2008,
+"genre": "progressive",
+"country": "GB",
+"listeners": 11834
+},
+{
+"artist": "Karnivool",
+"title": "Themata",
+"year": 2005,
+"genre": "progressive",
+"country": "AU",
+"listeners": 11641
+},
+{
+"artist": "Caravan",
+"title": "Golf Girl",
+"year": 1971,
+"genre": "progressive",
+"country": "GB",
+"listeners": 11504
+},
+{
+"artist": "Marillion",
+"title": "Script for a Jester’s Tear",
+"year": 1983,
+"genre": "progressive",
+"country": "GB",
+"listeners": 11126
+},
+{
+"artist": "Gentle Giant",
+"title": "Knots",
+"year": 1972,
+"genre": "progressive",
+"country": "GB",
+"listeners": 11028
+},
+{
+"artist": "Gentle Giant",
+"title": "A Cry for Everyone",
+"year": 1972,
+"genre": "progressive",
+"country": "GB",
+"listeners": 10961
+},
+{
+"artist": "Marillion",
+"title": "Lords of the Backstage",
+"year": 1985,
+"genre": "progressive",
+"country": "GB",
+"listeners": 10907
+},
+{
+"artist": "Marillion",
+"title": "Garden Party",
+"year": 1983,
+"genre": "progressive",
+"country": "GB",
+"listeners": 10861
+},
+{
+"artist": "Gentle Giant",
+"title": "Think of Me With Kindness",
+"year": 1972,
+"genre": "progressive",
+"country": "GB",
+"listeners": 10608
+},
+{
+"artist": "Gentle Giant",
+"title": "The Boys in the Band",
+"year": 1972,
+"genre": "progressive",
+"country": "GB",
+"listeners": 10560
+},
+{
+"artist": "Focus",
+"title": "Sylvia",
+"year": 1972,
+"genre": "progressive",
+"country": "NL",
+"listeners": 10366
+},
+{
+"artist": "Mike Oldfield",
+"title": "Family Man",
+"year": 1982,
+"genre": "progressive",
+"country": "GB",
+"listeners": 10298
+},
+{
+"artist": "Caravan",
+"title": "Winter Wine",
+"year": 1971,
+"genre": "progressive",
+"country": "GB",
+"listeners": 10084
+},
+{
+"artist": "Van der Graaf Generator",
+"title": "Killer",
+"year": 1970,
+"genre": "progressive",
+"country": "GB",
+"listeners": 10041
+},
+{
+"artist": "Gentle Giant",
+"title": "Funny Ways",
+"year": 1970,
+"genre": "progressive",
+"country": "GB",
+"listeners": 9756
+},
+{
+"artist": "Van der Graaf Generator",
+"title": "Man‐Erg",
+"year": 1971,
+"genre": "progressive",
+"country": "GB",
+"listeners": 9407
+},
+{
+"artist": "Asia",
+"title": "Don’t Cry",
+"year": 1983,
+"genre": "progressive",
+"country": "GB",
+"listeners": 9356
+},
+{
+"artist": "Asia",
+"title": "Sole Survivor",
+"year": 1982,
+"genre": "progressive",
+"country": "GB",
+"listeners": 9143
+},
+{
+"artist": "Caravan",
+"title": "Love to Love You (And Tonight Pigs Will Fly)",
+"year": 1971,
+"genre": "progressive",
+"country": "GB",
+"listeners": 9047
+},
+{
+"artist": "Caravan",
+"title": "In the Land of Gray & Pink",
+"year": 1996,
+"genre": "progressive",
+"country": "GB",
+"listeners": 8397
+},
+{
+"artist": "Focus",
+"title": "House of the King",
+"year": 1971,
+"genre": "progressive",
+"country": "NL",
+"listeners": 8305
+},
+{
+"artist": "Soft Machine",
+"title": "Save Yourself",
+"year": 1968,
+"genre": "progressive",
+"country": "GB",
+"listeners": 8071
+},
+{
+"artist": "Asia",
+"title": "Wildest Dreams",
+"year": 1982,
+"genre": "progressive",
+"country": "GB",
+"listeners": 7984
+},
+{
+"artist": "Soft Machine",
+"title": "Joy of a Toy",
+"year": 1968,
+"genre": "progressive",
+"country": "GB",
+"listeners": 7872
+},
+{
+"artist": "Soft Machine",
+"title": "Hope for Happiness",
+"year": 1968,
+"genre": "progressive",
+"country": "GB",
+"listeners": 7849
+},
+{
+"artist": "Soft Machine",
+"title": "Moon in June",
+"year": 1970,
+"genre": "progressive",
+"country": "GB",
+"listeners": 7838
+},
+{
+"artist": "Van der Graaf Generator",
+"title": "House With No Door",
+"year": 1970,
+"genre": "progressive",
+"country": "GB",
+"listeners": 7812
+},
+{
+"artist": "Soft Machine",
+"title": "Slightly All the Time",
+"year": 1970,
+"genre": "progressive",
+"country": "GB",
+"listeners": 7439
+},
+{
+"artist": "Focus",
+"title": "Focus II",
+"year": 1971,
+"genre": "progressive",
+"country": "NL",
+"listeners": 7220
+},
+{
+"artist": "Van der Graaf Generator",
+"title": "Scorched Earth",
+"year": 1975,
+"genre": "progressive",
+"country": "GB",
+"listeners": 7196
+},
+{
+"artist": "Van der Graaf Generator",
+"title": "Lemmings (including Cog)",
+"year": 1971,
+"genre": "progressive",
+"country": "GB",
+"listeners": 7140
+},
+{
+"artist": "Soft Machine",
+"title": "We Did It Again",
+"year": 1968,
+"genre": "progressive",
+"country": "GB",
+"listeners": 7124
+},
+{
+"artist": "Transatlantic",
+"title": "We All Need Some Light",
+"year": 2000,
+"genre": "progressive",
+"country": "US",
+"listeners": 7103
+},
+{
+"artist": "Van der Graaf Generator",
+"title": "The Undercover Man",
+"year": 1975,
+"genre": "progressive",
+"country": "GB",
+"listeners": 7101
+},
+{
+"artist": "Focus",
+"title": "Janis",
+"year": 1971,
+"genre": "progressive",
+"country": "NL",
+"listeners": 7006
+},
+{
+"artist": "Kingston Wall",
+"title": "Shine on Me",
+"year": 1993,
+"genre": "progressive",
+"country": "FI",
+"listeners": 6839
+},
+{
+"artist": "Asia",
+"title": "The Smile Has Left Your Eyes",
+"year": 1983,
+"genre": "progressive",
+"country": "GB",
+"listeners": 6128
+},
+{
+"artist": "Kingston Wall",
+"title": "We Cannot Move",
+"year": 1993,
+"genre": "progressive",
+"country": "FI",
+"listeners": 6085
+},
+{
+"artist": "Transatlantic",
+"title": "All of the Above",
+"year": 2000,
+"genre": "progressive",
+"country": "US",
+"listeners": 5607
+},
+{
+"artist": "Transatlantic",
+"title": "My New World",
+"year": 2000,
+"genre": "progressive",
+"country": "US",
+"listeners": 5548
+},
+{
+"artist": "Transatlantic",
+"title": "Mystery Train",
+"year": 2000,
+"genre": "progressive",
+"country": "US",
+"listeners": 5536
+},
+{
+"artist": "Renaissance",
+"title": "Carpet of the Sun",
+"year": 1973,
+"genre": "progressive",
+"country": "GB",
+"listeners": 5423
+},
+{
+"artist": "Kingston Wall",
+"title": "Ištwan",
+"year": 1993,
+"genre": "progressive",
+"country": "FI",
+"listeners": 5393
+},
+{
+"artist": "Kingston Wall",
+"title": "With My Mind",
+"year": 1992,
+"genre": "progressive",
+"country": "FI",
+"listeners": 5377
+},
+{
+"artist": "Caravan",
+"title": "Nine Feet Underground",
+"year": 1989,
+"genre": "progressive",
+"country": "GB",
+"listeners": 5367
+},
+{
+"artist": "Focus",
+"title": "Focus III",
+"year": 1972,
+"genre": "progressive",
+"country": "NL",
+"listeners": 5346
+},
+{
+"artist": "Renaissance",
+"title": "Prologue",
+"year": 1972,
+"genre": "progressive",
+"country": "GB",
+"listeners": 5341
+},
+{
+"artist": "Premiata Forneria Marconi",
+"title": "Impressioni di settembre",
+"year": 1971,
+"genre": "progressive",
+"country": "IT",
+"listeners": 5167
+},
+{
+"artist": "Kingston Wall",
+"title": "Fire",
+"year": 1992,
+"genre": "progressive",
+"country": "FI",
+"listeners": 4912
+},
+{
+"artist": "Kingston Wall",
+"title": "I Feel Love",
+"year": 1993,
+"genre": "progressive",
+"country": "FI",
+"listeners": 4894
+},
+{
+"artist": "Transatlantic",
+"title": "Duel With the Devil",
+"year": 2001,
+"genre": "progressive",
+"country": "US",
+"listeners": 4892
+},
+{
+"artist": "Leprous",
+"title": "Bilateral",
+"year": 2011,
+"genre": "progressive",
+"country": "NO",
+"listeners": 4850
 },
 {
 "artist": "Von Hertzen Brothers",
@@ -27344,6 +28680,134 @@
 "listeners": 4688
 },
 {
+"artist": "Transatlantic",
+"title": "Bridge Across Forever",
+"year": 2001,
+"genre": "progressive",
+"country": "US",
+"listeners": 4622
+},
+{
+"artist": "Caravan",
+"title": "Aristocracy",
+"year": 1972,
+"genre": "progressive",
+"country": "GB",
+"listeners": 4621
+},
+{
+"artist": "Leprous",
+"title": "Restless",
+"year": 2011,
+"genre": "progressive",
+"country": "NO",
+"listeners": 4585
+},
+{
+"artist": "Leprous",
+"title": "Forced Entry",
+"year": 2011,
+"genre": "progressive",
+"country": "NO",
+"listeners": 4491
+},
+{
+"artist": "Renaissance",
+"title": "Ashes Are Burning",
+"year": 1973,
+"genre": "progressive",
+"country": "GB",
+"listeners": 4432
+},
+{
+"artist": "Leprous",
+"title": "Thorn",
+"year": 2011,
+"genre": "progressive",
+"country": "NO",
+"listeners": 4230
+},
+{
+"artist": "Premiata Forneria Marconi",
+"title": "Il banchetto",
+"year": 1972,
+"genre": "progressive",
+"country": "IT",
+"listeners": 4216
+},
+{
+"artist": "Premiata Forneria Marconi",
+"title": "Per un amico",
+"year": 1972,
+"genre": "progressive",
+"country": "IT",
+"listeners": 4001
+},
+{
+"artist": "Leprous",
+"title": "MB. Indifferentia",
+"year": 2011,
+"genre": "progressive",
+"country": "NO",
+"listeners": 3938
+},
+{
+"artist": "Premiata Forneria Marconi",
+"title": "Generale",
+"year": 1972,
+"genre": "progressive",
+"country": "IT",
+"listeners": 3937
+},
+{
+"artist": "Leprous",
+"title": "Waste of Air",
+"year": 2011,
+"genre": "progressive",
+"country": "NO",
+"listeners": 3924
+},
+{
+"artist": "Premiata Forneria Marconi",
+"title": "La carrozza di Hans",
+"year": 1971,
+"genre": "progressive",
+"country": "IT",
+"listeners": 3607
+},
+{
+"artist": "Renaissance",
+"title": "Trip to the Fair",
+"year": 1975,
+"genre": "progressive",
+"country": "GB",
+"listeners": 3551
+},
+{
+"artist": "Premiata Forneria Marconi",
+"title": "Introduzione",
+"year": 1972,
+"genre": "progressive",
+"country": "IT",
+"listeners": 3526
+},
+{
+"artist": "Renaissance",
+"title": "Can You Understand?",
+"year": 1973,
+"genre": "progressive",
+"country": "GB",
+"listeners": 3450
+},
+{
+"artist": "Renaissance",
+"title": "Mother Russia",
+"year": 1974,
+"genre": "progressive",
+"country": "GB",
+"listeners": 3436
+},
+{
 "artist": "Von Hertzen Brothers",
 "title": "Disciple of the Sun",
 "year": 2006,
@@ -27352,12 +28816,36 @@
 "listeners": 3237
 },
 {
+"artist": "Haken",
+"title": "The Point of No Return",
+"year": 2010,
+"genre": "progressive",
+"country": "GB",
+"listeners": 3078
+},
+{
+"artist": "Haken",
+"title": "Premonition",
+"year": 2011,
+"genre": "progressive",
+"country": "GB",
+"listeners": 3069
+},
+{
 "artist": "Von Hertzen Brothers",
 "title": "River",
 "year": 2006,
 "genre": "progressive",
 "country": "FI",
 "listeners": 3009
+},
+{
+"artist": "Haken",
+"title": "Nocturnal Conspiracy",
+"year": 2011,
+"genre": "progressive",
+"country": "GB",
+"listeners": 2900
 },
 {
 "artist": "Von Hertzen Brothers",
@@ -27376,12 +28864,44 @@
 "listeners": 2836
 },
 {
+"artist": "Haken",
+"title": "Insomnia",
+"year": 2011,
+"genre": "progressive",
+"country": "GB",
+"listeners": 2760
+},
+{
 "artist": "Von Hertzen Brothers",
 "title": "Endlessly",
 "year": 2006,
 "genre": "progressive",
 "country": "FI",
 "listeners": 2664
+},
+{
+"artist": "Haken",
+"title": "The Mind’s Eye",
+"year": 2011,
+"genre": "progressive",
+"country": "GB",
+"listeners": 2639
+},
+{
+"artist": "Haken",
+"title": "Portals",
+"year": 2011,
+"genre": "progressive",
+"country": "GB",
+"listeners": 2589
+},
+{
+"artist": "Pekka Pohjola",
+"title": "Sekoilu seestyy",
+"year": 1974,
+"genre": "progressive",
+"country": "FI",
+"listeners": 2085
 },
 {
 "artist": "Wigwam",
@@ -27424,12 +28944,28 @@
 "listeners": 1122
 },
 {
+"artist": "Pekka Pohjola",
+"title": "Vapour Trails",
+"year": 1979,
+"genre": "progressive",
+"country": "FI",
+"listeners": 1076
+},
+{
 "artist": "Wigwam",
 "title": "Losing Hold",
 "year": 1971,
 "genre": "progressive",
 "country": "FI",
 "listeners": 1066
+},
+{
+"artist": "Pekka Pohjola",
+"title": "Strange Awakening",
+"year": 1979,
+"genre": "progressive",
+"country": "FI",
+"listeners": 1052
 },
 {
 "artist": "Tasavallan Presidentti",
@@ -27440,12 +28976,44 @@
 "listeners": 1009
 },
 {
+"artist": "Pekka Pohjola",
+"title": "Pressure",
+"year": 1986,
+"genre": "progressive",
+"country": "FI",
+"listeners": 956
+},
+{
 "artist": "Tasavallan Presidentti",
 "title": "I Love You Teddy Bear",
 "year": 1969,
 "genre": "progressive",
 "country": "FI",
 "listeners": 877
+},
+{
+"artist": "Pekka Pohjola",
+"title": "Image of a Passing Smile",
+"year": 1979,
+"genre": "progressive",
+"country": "FI",
+"listeners": 877
+},
+{
+"artist": "Pekka Pohjola",
+"title": "Dancing in the Dark",
+"year": 1979,
+"genre": "progressive",
+"country": "FI",
+"listeners": 853
+},
+{
+"artist": "Haikara",
+"title": "Köyhän pojan kerjäys",
+"year": 1972,
+"genre": "progressive",
+"country": "FI",
+"listeners": 781
 },
 {
 "artist": "Tasavallan Presidentti",
@@ -27456,12 +29024,28 @@
 "listeners": 665
 },
 {
+"artist": "Haikara",
+"title": "Luoja kutsuu",
+"year": 1972,
+"genre": "progressive",
+"country": "FI",
+"listeners": 655
+},
+{
 "artist": "Tasavallan Presidentti",
 "title": "Lounge",
 "year": 1972,
 "genre": "progressive",
 "country": "FI",
 "listeners": 617
+},
+{
+"artist": "Jukka Tolonen",
+"title": "Django",
+"year": 1975,
+"genre": "progressive",
+"country": "FI",
+"listeners": 611
 },
 {
 "artist": "Tasavallan Presidentti",
@@ -27478,6 +29062,174 @@
 "genre": "progressive",
 "country": "FI",
 "listeners": 597
+},
+{
+"artist": "Haikara",
+"title": "Yksi maa – yksi kansa",
+"year": 1972,
+"genre": "progressive",
+"country": "FI",
+"listeners": 585
+},
+{
+"artist": "Spock's Beard",
+"title": "Hiding Out",
+"year": 2013,
+"genre": "progressive",
+"country": "US",
+"listeners": 563
+},
+{
+"artist": "Haikara",
+"title": "Manala",
+"year": 1972,
+"genre": "progressive",
+"country": "FI",
+"listeners": 536
+},
+{
+"artist": "Haikara",
+"title": "Jälleen on meidän",
+"year": 1972,
+"genre": "progressive",
+"country": "FI",
+"listeners": 531
+},
+{
+"artist": "Jukka Tolonen",
+"title": "Tiger",
+"year": 1975,
+"genre": "progressive",
+"country": "FI",
+"listeners": 393
+},
+{
+"artist": "Spock's Beard",
+"title": "A Treasure Abandoned",
+"year": 2013,
+"genre": "progressive",
+"country": "US",
+"listeners": 383
+},
+{
+"artist": "Jukka Tolonen",
+"title": "Ramblin",
+"year": 1971,
+"genre": "progressive",
+"country": "FI",
+"listeners": 376
+},
+{
+"artist": "Spock's Beard",
+"title": "Afterthoughts",
+"year": 2013,
+"genre": "progressive",
+"country": "US",
+"listeners": 369
+},
+{
+"artist": "Spock's Beard",
+"title": "Submerged",
+"year": 2013,
+"genre": "progressive",
+"country": "US",
+"listeners": 360
+},
+{
+"artist": "Jukka Tolonen",
+"title": "Impressions of India",
+"year": 1973,
+"genre": "progressive",
+"country": "FI",
+"listeners": 341
+},
+{
+"artist": "Jukka Tolonen",
+"title": "Wedding Song",
+"year": 1973,
+"genre": "progressive",
+"country": "FI",
+"listeners": 338
+},
+{
+"artist": "Jukka Tolonen",
+"title": "Wanderland",
+"year": 1971,
+"genre": "progressive",
+"country": "FI",
+"listeners": 335
+},
+{
+"artist": "Spock's Beard",
+"title": "Kamikaze",
+"year": 2010,
+"genre": "progressive",
+"country": "US",
+"listeners": 333
+},
+{
+"artist": "Spock's Beard",
+"title": "Something Very Strange",
+"year": 2013,
+"genre": "progressive",
+"country": "US",
+"listeners": 327
+},
+{
+"artist": "Haikara",
+"title": "Change",
+"year": 1973,
+"genre": "progressive",
+"country": "FI",
+"listeners": 276
+},
+{
+"artist": "Finnforest",
+"title": "P.S.",
+"year": 1975,
+"genre": "progressive",
+"country": "FI",
+"listeners": 164
+},
+{
+"artist": "Finnforest",
+"title": "Mikä yö",
+"year": 1975,
+"genre": "progressive",
+"country": "FI",
+"listeners": 147
+},
+{
+"artist": "Finnforest",
+"title": "Happea",
+"year": 1975,
+"genre": "progressive",
+"country": "FI",
+"listeners": 145
+},
+{
+"artist": "Finnforest",
+"title": "Sanaton laulu",
+"year": 1975,
+"genre": "progressive",
+"country": "FI",
+"listeners": 144
+},
+{
+"artist": "Finnforest",
+"title": "Alpha",
+"year": 1976,
+"genre": "progressive",
+"country": "FI",
+"listeners": 141
+},
+{
+"artist": "Finnforest",
+"title": "Paikalliset tuulet",
+"year": 1975,
+"genre": "progressive",
+"country": "FI",
+"listeners": 137
 },
 {
 "artist": "The Clash",
@@ -27640,12 +29392,28 @@
 "listeners": 106870
 },
 {
+"artist": "Sum 41",
+"title": "Fat Lip",
+"year": 2001,
+"genre": "punk",
+"country": "CA",
+"listeners": 106603
+},
+{
 "artist": "Green Day",
 "title": "Longview",
 "year": 1993,
 "genre": "punk",
 "country": "US",
 "listeners": 106165
+},
+{
+"artist": "Sum 41",
+"title": "In Too Deep",
+"year": 2001,
+"genre": "punk",
+"country": "CA",
+"listeners": 104406
 },
 {
 "artist": "Ramones",
@@ -27776,6 +29544,14 @@
 "listeners": 87808
 },
 {
+"artist": "Sum 41",
+"title": "Still Waiting",
+"year": 2002,
+"genre": "punk",
+"country": "CA",
+"listeners": 87204
+},
+{
 "artist": "Rise Against",
 "title": "Savior",
 "year": 2008,
@@ -27792,12 +29568,52 @@
 "listeners": 85255
 },
 {
+"artist": "Sum 41",
+"title": "Pieces",
+"year": 2004,
+"genre": "punk",
+"country": "CA",
+"listeners": 84124
+},
+{
+"artist": "The Stooges",
+"title": "I Wanna Be Your Dog",
+"year": 1969,
+"genre": "punk",
+"country": "US",
+"listeners": 82414
+},
+{
 "artist": "Rise Against",
 "title": "Give It All",
 "year": 2004,
 "genre": "punk",
 "country": "US",
 "listeners": 82388
+},
+{
+"artist": "Sum 41",
+"title": "The Hell Song",
+"year": 2002,
+"genre": "punk",
+"country": "CA",
+"listeners": 81740
+},
+{
+"artist": "Billy Talent",
+"title": "Red Flag",
+"year": 2005,
+"genre": "punk",
+"country": "CA",
+"listeners": 80880
+},
+{
+"artist": "The Stooges",
+"title": "Search and Destroy",
+"year": 1991,
+"genre": "punk",
+"country": "US",
+"listeners": 80399
 },
 {
 "artist": "Sex Pistols",
@@ -27816,6 +29632,14 @@
 "listeners": 78481
 },
 {
+"artist": "Billy Talent",
+"title": "Fallen Leaves",
+"year": 2006,
+"genre": "punk",
+"country": "CA",
+"listeners": 77503
+},
+{
 "artist": "Ramones",
 "title": "Rockaway Beach",
 "year": 1977,
@@ -27832,6 +29656,14 @@
 "listeners": 73895
 },
 {
+"artist": "Dead Kennedys",
+"title": "Holiday in Cambodia",
+"year": 1980,
+"genre": "punk",
+"country": "US",
+"listeners": 73468
+},
+{
 "artist": "Rise Against",
 "title": "Hero of War",
 "year": 2008,
@@ -27846,6 +29678,14 @@
 "genre": "punk",
 "country": "GB",
 "listeners": 69272
+},
+{
+"artist": "Billy Talent",
+"title": "Devil in a Midnight Mass",
+"year": 2006,
+"genre": "punk",
+"country": "CA",
+"listeners": 68080
 },
 {
 "artist": "Rise Against",
@@ -27872,6 +29712,30 @@
 "listeners": 63607
 },
 {
+"artist": "Billy Talent",
+"title": "This Suffering",
+"year": 2006,
+"genre": "punk",
+"country": "CA",
+"listeners": 63262
+},
+{
+"artist": "Sum 41",
+"title": "Motivation",
+"year": 2001,
+"genre": "punk",
+"country": "CA",
+"listeners": 63113
+},
+{
+"artist": "Billy Talent",
+"title": "Surrender",
+"year": 2006,
+"genre": "punk",
+"country": "CA",
+"listeners": 62752
+},
+{
 "artist": "Sex Pistols",
 "title": "Bodies",
 "year": 1977,
@@ -27880,12 +29744,28 @@
 "listeners": 62370
 },
 {
+"artist": "Dead Kennedys",
+"title": "California über alles",
+"year": 1979,
+"genre": "punk",
+"country": "US",
+"listeners": 60176
+},
+{
 "artist": "Ramones",
 "title": "Cretin Hop",
 "year": 1977,
 "genre": "punk",
 "country": "US",
 "listeners": 59713
+},
+{
+"artist": "Dropkick Murphys",
+"title": "I’m Shipping Up to Boston",
+"year": 2004,
+"genre": "punk",
+"country": "US",
+"listeners": 57979
 },
 {
 "artist": "Ramones",
@@ -27904,12 +29784,52 @@
 "listeners": 55619
 },
 {
+"artist": "Billy Talent",
+"title": "River Below",
+"year": 2003,
+"genre": "punk",
+"country": "CA",
+"listeners": 55127
+},
+{
 "artist": "Ramones",
 "title": "Commando",
 "year": 1977,
 "genre": "punk",
 "country": "US",
 "listeners": 54387
+},
+{
+"artist": "Rancid",
+"title": "Time Bomb",
+"year": 1995,
+"genre": "punk",
+"country": "",
+"listeners": 53649
+},
+{
+"artist": "Black Flag",
+"title": "Rise Above",
+"year": 1981,
+"genre": "punk",
+"country": "US",
+"listeners": 52974
+},
+{
+"artist": "Misfits",
+"title": "Last Caress",
+"year": 1980,
+"genre": "punk",
+"country": "US",
+"listeners": 52580
+},
+{
+"artist": "The Undertones",
+"title": "Teenage Kicks",
+"year": 1978,
+"genre": "punk",
+"country": "GB",
+"listeners": 52020
 },
 {
 "artist": "Bad Religion",
@@ -27920,6 +29840,46 @@
 "listeners": 50154
 },
 {
+"artist": "Black Flag",
+"title": "Six Pack",
+"year": 1981,
+"genre": "punk",
+"country": "US",
+"listeners": 47543
+},
+{
+"artist": "Dead Kennedys",
+"title": "Kill the Poor",
+"year": 1980,
+"genre": "punk",
+"country": "US",
+"listeners": 47066
+},
+{
+"artist": "NOFX",
+"title": "Linoleum",
+"year": 1994,
+"genre": "punk",
+"country": "US",
+"listeners": 46985
+},
+{
+"artist": "The Stooges",
+"title": "No Fun",
+"year": 1969,
+"genre": "punk",
+"country": "US",
+"listeners": 45399
+},
+{
+"artist": "Rancid",
+"title": "Ruby Soho",
+"year": 1995,
+"genre": "punk",
+"country": "",
+"listeners": 44974
+},
+{
 "artist": "Bad Religion",
 "title": "American Jesus",
 "year": 1993,
@@ -27928,12 +29888,100 @@
 "listeners": 44745
 },
 {
+"artist": "Dead Kennedys",
+"title": "Too Drunk to Fuck",
+"year": 1981,
+"genre": "punk",
+"country": "US",
+"listeners": 44355
+},
+{
+"artist": "Buzzcocks",
+"title": "Ever Fallen in Love (With Someone You Shouldn’t’ve)",
+"year": 1978,
+"genre": "punk",
+"country": "GB",
+"listeners": 43930
+},
+{
+"artist": "Misfits",
+"title": "Astro Zombies",
+"year": 1982,
+"genre": "punk",
+"country": "US",
+"listeners": 43223
+},
+{
+"artist": "The Stooges",
+"title": "1969",
+"year": 1969,
+"genre": "punk",
+"country": "US",
+"listeners": 43051
+},
+{
+"artist": "Misfits",
+"title": "Hybrid Moments",
+"year": 1985,
+"genre": "punk",
+"country": "US",
+"listeners": 43016
+},
+{
+"artist": "Dropkick Murphys",
+"title": "The State of Massachusetts",
+"year": 2007,
+"genre": "punk",
+"country": "US",
+"listeners": 41607
+},
+{
+"artist": "Misfits",
+"title": "Skulls",
+"year": 1982,
+"genre": "punk",
+"country": "US",
+"listeners": 41454
+},
+{
 "artist": "Bad Religion",
 "title": "Infected",
 "year": 1994,
 "genre": "punk",
 "country": "US",
 "listeners": 41283
+},
+{
+"artist": "Black Flag",
+"title": "TV Party",
+"year": 1981,
+"genre": "punk",
+"country": "US",
+"listeners": 41042
+},
+{
+"artist": "Dead Kennedys",
+"title": "Viva Las Vegas",
+"year": 1980,
+"genre": "punk",
+"country": "US",
+"listeners": 40926
+},
+{
+"artist": "Dead Kennedys",
+"title": "Police Truck",
+"year": 1980,
+"genre": "punk",
+"country": "US",
+"listeners": 40860
+},
+{
+"artist": "Misfits",
+"title": "Where Eagles Dare",
+"year": 1979,
+"genre": "punk",
+"country": "US",
+"listeners": 40687
 },
 {
 "artist": "Bad Religion",
@@ -27952,6 +30000,142 @@
 "listeners": 40347
 },
 {
+"artist": "NOFX",
+"title": "Don’t Call Me White",
+"year": 1994,
+"genre": "punk",
+"country": "US",
+"listeners": 39267
+},
+{
+"artist": "Misfits",
+"title": "Night of the Living Dead",
+"year": 1979,
+"genre": "punk",
+"country": "US",
+"listeners": 39259
+},
+{
+"artist": "Buzzcocks",
+"title": "What Do I Get?",
+"year": 1978,
+"genre": "punk",
+"country": "GB",
+"listeners": 38909
+},
+{
+"artist": "The Stooges",
+"title": "Down on the Street",
+"year": 1970,
+"genre": "punk",
+"country": "US",
+"listeners": 38536
+},
+{
+"artist": "Dropkick Murphys",
+"title": "Johnny, I Hardly Knew Ya",
+"year": 2007,
+"genre": "punk",
+"country": "US",
+"listeners": 37179
+},
+{
+"artist": "Buzzcocks",
+"title": "Orgasm Addict",
+"year": 1977,
+"genre": "punk",
+"country": "GB",
+"listeners": 36944
+},
+{
+"artist": "Rancid",
+"title": "Maxwell Murder",
+"year": 1995,
+"genre": "punk",
+"country": "",
+"listeners": 36760
+},
+{
+"artist": "Black Flag",
+"title": "Spray Paint",
+"year": 1981,
+"genre": "punk",
+"country": "US",
+"listeners": 36648
+},
+{
+"artist": "NOFX",
+"title": "Bob",
+"year": 1992,
+"genre": "punk",
+"country": "US",
+"listeners": 36234
+},
+{
+"artist": "Social Distortion",
+"title": "Story of My Life",
+"year": 1990,
+"genre": "punk",
+"country": "US",
+"listeners": 35983
+},
+{
+"artist": "Black Flag",
+"title": "Gimmie Gimmie Gimmie",
+"year": 1981,
+"genre": "punk",
+"country": "US",
+"listeners": 35884
+},
+{
+"artist": "Rancid",
+"title": "Roots Radicals",
+"year": 1995,
+"genre": "punk",
+"country": "",
+"listeners": 35807
+},
+{
+"artist": "Black Flag",
+"title": "Depression",
+"year": 1980,
+"genre": "punk",
+"country": "US",
+"listeners": 35487
+},
+{
+"artist": "Bad Brains",
+"title": "Banned in D.C.",
+"year": 1982,
+"genre": "punk",
+"country": "US",
+"listeners": 33512
+},
+{
+"artist": "NOFX",
+"title": "Leave It Alone",
+"year": 1994,
+"genre": "punk",
+"country": "US",
+"listeners": 32925
+},
+{
+"artist": "Bad Brains",
+"title": "Pay to Cum",
+"year": 1980,
+"genre": "punk",
+"country": "US",
+"listeners": 32912
+},
+{
+"artist": "Rancid",
+"title": "Fall Back Down",
+"year": 2003,
+"genre": "punk",
+"country": "",
+"listeners": 32191
+},
+{
 "artist": "Bad Religion",
 "title": "I Want to Conquer the World",
 "year": 1989,
@@ -27960,12 +30144,388 @@
 "listeners": 31918
 },
 {
+"artist": "NOFX",
+"title": "Dinosaurs Will Die",
+"year": 2000,
+"genre": "punk",
+"country": "US",
+"listeners": 31389
+},
+{
+"artist": "Bad Brains",
+"title": "Sailin’ On",
+"year": 1982,
+"genre": "punk",
+"country": "US",
+"listeners": 30853
+},
+{
+"artist": "The Stooges",
+"title": "I Need Somebody",
+"year": 1988,
+"genre": "punk",
+"country": "US",
+"listeners": 30286
+},
+{
+"artist": "The Damned",
+"title": "New Rose",
+"year": 1976,
+"genre": "punk",
+"country": "GB",
+"listeners": 29915
+},
+{
+"artist": "Dropkick Murphys",
+"title": "Sunshine Highway",
+"year": 2005,
+"genre": "punk",
+"country": "US",
+"listeners": 29661
+},
+{
+"artist": "Dropkick Murphys",
+"title": "The Dirty Glass",
+"year": 2002,
+"genre": "punk",
+"country": "US",
+"listeners": 29605
+},
+{
+"artist": "Bad Brains",
+"title": "Attitude",
+"year": 1982,
+"genre": "punk",
+"country": "US",
+"listeners": 29350
+},
+{
+"artist": "Rancid",
+"title": "The 11th Hour",
+"year": 1995,
+"genre": "punk",
+"country": "",
+"listeners": 28940
+},
+{
+"artist": "NOFX",
+"title": "Murder the Government",
+"year": 1996,
+"genre": "punk",
+"country": "US",
+"listeners": 28829
+},
+{
+"artist": "Social Distortion",
+"title": "Ring of Fire",
+"year": 1990,
+"genre": "punk",
+"country": "US",
+"listeners": 28712
+},
+{
+"artist": "Buzzcocks",
+"title": "I Don’t Mind",
+"year": 1978,
+"genre": "punk",
+"country": "GB",
+"listeners": 28174
+},
+{
+"artist": "Dropkick Murphys",
+"title": "Worker’s Song",
+"year": 2003,
+"genre": "punk",
+"country": "US",
+"listeners": 28161
+},
+{
+"artist": "Descendents",
+"title": "Suburban Home",
+"year": 1982,
+"genre": "punk",
+"country": "US",
+"listeners": 28136
+},
+{
 "artist": "blink-182",
 "title": "Dammit",
 "year": 1997,
 "genre": "punk",
 "country": "US",
 "listeners": 26519
+},
+{
+"artist": "Social Distortion",
+"title": "Ball and Chain",
+"year": 1990,
+"genre": "punk",
+"country": "US",
+"listeners": 26136
+},
+{
+"artist": "Buzzcocks",
+"title": "Promises",
+"year": 1978,
+"genre": "punk",
+"country": "GB",
+"listeners": 26023
+},
+{
+"artist": "The Damned",
+"title": "Neat Neat Neat",
+"year": 1977,
+"genre": "punk",
+"country": "GB",
+"listeners": 25831
+},
+{
+"artist": "Bad Brains",
+"title": "Big Takeover",
+"year": 1982,
+"genre": "punk",
+"country": "US",
+"listeners": 25727
+},
+{
+"artist": "Descendents",
+"title": "Hope",
+"year": 1982,
+"genre": "punk",
+"country": "US",
+"listeners": 25320
+},
+{
+"artist": "Buzzcocks",
+"title": "Everybody’s Happy Nowadays",
+"year": 1979,
+"genre": "punk",
+"country": "GB",
+"listeners": 24959
+},
+{
+"artist": "Descendents",
+"title": "Myage",
+"year": 1982,
+"genre": "punk",
+"country": "US",
+"listeners": 24878
+},
+{
+"artist": "Stiff Little Fingers",
+"title": "Alternative Ulster",
+"year": 1978,
+"genre": "punk",
+"country": "GB",
+"listeners": 24374
+},
+{
+"artist": "Descendents",
+"title": "I’m Not a Loser",
+"year": 1982,
+"genre": "punk",
+"country": "US",
+"listeners": 24244
+},
+{
+"artist": "Bad Brains",
+"title": "Right Brigade",
+"year": 1982,
+"genre": "punk",
+"country": "US",
+"listeners": 24019
+},
+{
+"artist": "Social Distortion",
+"title": "I Was Wrong",
+"year": 1996,
+"genre": "punk",
+"country": "US",
+"listeners": 23576
+},
+{
+"artist": "Social Distortion",
+"title": "Reach for the Sky",
+"year": 2004,
+"genre": "punk",
+"country": "US",
+"listeners": 23235
+},
+{
+"artist": "Pennywise",
+"title": "Bro Hymn",
+"year": 1991,
+"genre": "punk",
+"country": "US",
+"listeners": 23050
+},
+{
+"artist": "Descendents",
+"title": "I Wanna Be a Bear",
+"year": 1982,
+"genre": "punk",
+"country": "US",
+"listeners": 23002
+},
+{
+"artist": "Social Distortion",
+"title": "Don’t Drag Me Down",
+"year": 1996,
+"genre": "punk",
+"country": "US",
+"listeners": 21617
+},
+{
+"artist": "Descendents",
+"title": "Bikeage",
+"year": 1982,
+"genre": "punk",
+"country": "US",
+"listeners": 21611
+},
+{
+"artist": "Stiff Little Fingers",
+"title": "Suspect Device",
+"year": 1978,
+"genre": "punk",
+"country": "GB",
+"listeners": 21170
+},
+{
+"artist": "Pennywise",
+"title": "Fuck Authority",
+"year": 2001,
+"genre": "punk",
+"country": "US",
+"listeners": 19669
+},
+{
+"artist": "Pennywise",
+"title": "Stand by Me",
+"year": 1992,
+"genre": "punk",
+"country": "US",
+"listeners": 16895
+},
+{
+"artist": "Pennywise",
+"title": "Fight Till You Die",
+"year": 1997,
+"genre": "punk",
+"country": "US",
+"listeners": 15302
+},
+{
+"artist": "Pennywise",
+"title": "Society",
+"year": 1996,
+"genre": "punk",
+"country": "US",
+"listeners": 15191
+},
+{
+"artist": "The Damned",
+"title": "Love Song",
+"year": 1979,
+"genre": "punk",
+"country": "GB",
+"listeners": 14934
+},
+{
+"artist": "Pennywise",
+"title": "Alien",
+"year": 1999,
+"genre": "punk",
+"country": "US",
+"listeners": 14019
+},
+{
+"artist": "The Undertones",
+"title": "Here Comes the Summer",
+"year": 1979,
+"genre": "punk",
+"country": "GB",
+"listeners": 13974
+},
+{
+"artist": "Stiff Little Fingers",
+"title": "At the Edge",
+"year": 1980,
+"genre": "punk",
+"country": "GB",
+"listeners": 13862
+},
+{
+"artist": "The Exploited",
+"title": "Punk’s Not Dead",
+"year": 1981,
+"genre": "punk",
+"country": "GB",
+"listeners": 13562
+},
+{
+"artist": "The Undertones",
+"title": "Jimmy Jimmy",
+"year": 1979,
+"genre": "punk",
+"country": "GB",
+"listeners": 13139
+},
+{
+"artist": "The Undertones",
+"title": "My Perfect Cousin",
+"year": 1980,
+"genre": "punk",
+"country": "GB",
+"listeners": 12965
+},
+{
+"artist": "The Damned",
+"title": "Fan Club",
+"year": 1977,
+"genre": "punk",
+"country": "GB",
+"listeners": 12778
+},
+{
+"artist": "The Undertones",
+"title": "Get Over You",
+"year": 1979,
+"genre": "punk",
+"country": "GB",
+"listeners": 12707
+},
+{
+"artist": "The Damned",
+"title": "I Fall",
+"year": 1977,
+"genre": "punk",
+"country": "GB",
+"listeners": 11973
+},
+{
+"artist": "The Damned",
+"title": "Born to Kill",
+"year": 1977,
+"genre": "punk",
+"country": "GB",
+"listeners": 11413
+},
+{
+"artist": "The Exploited",
+"title": "Sex and Violence",
+"year": 1981,
+"genre": "punk",
+"country": "GB",
+"listeners": 11230
+},
+{
+"artist": "Stiff Little Fingers",
+"title": "Barbed Wire Love",
+"year": 1979,
+"genre": "punk",
+"country": "GB",
+"listeners": 10241
 },
 {
 "artist": "blink-182",
@@ -27984,12 +30544,68 @@
 "listeners": 10115
 },
 {
+"artist": "The Exploited",
+"title": "Army Life (Part 2)",
+"year": 1981,
+"genre": "punk",
+"country": "GB",
+"listeners": 9387
+},
+{
 "artist": "blink-182",
 "title": "What’s My Age Again?",
 "year": 1998,
 "genre": "punk",
 "country": "US",
 "listeners": 9309
+},
+{
+"artist": "Stiff Little Fingers",
+"title": "Johnny Was",
+"year": 1979,
+"genre": "punk",
+"country": "GB",
+"listeners": 8865
+},
+{
+"artist": "The Exploited",
+"title": "Cop Cars",
+"year": 1981,
+"genre": "punk",
+"country": "GB",
+"listeners": 8671
+},
+{
+"artist": "The Undertones",
+"title": "Family Entertainment",
+"year": 1979,
+"genre": "punk",
+"country": "GB",
+"listeners": 8639
+},
+{
+"artist": "Stiff Little Fingers",
+"title": "State of Emergency",
+"year": 1979,
+"genre": "punk",
+"country": "GB",
+"listeners": 8586
+},
+{
+"artist": "The Exploited",
+"title": "Exploited Barmy Army",
+"year": 1980,
+"genre": "punk",
+"country": "GB",
+"listeners": 8507
+},
+{
+"artist": "The Exploited",
+"title": "Dogs of War",
+"year": 1981,
+"genre": "punk",
+"country": "GB",
+"listeners": 7757
 },
 {
 "artist": "blink-182",
@@ -28032,12 +30648,28 @@
 "listeners": 2709
 },
 {
+"artist": "Anti-Flag",
+"title": "The Press Corpse",
+"year": 2005,
+"genre": "punk",
+"country": "US",
+"listeners": 2315
+},
+{
 "artist": "Klamydia",
 "title": "Pienen pojan elämää",
 "year": 2005,
 "genre": "punk",
 "country": "FI",
 "listeners": 2286
+},
+{
+"artist": "Anti-Flag",
+"title": "This Is the End (for You My Friend)",
+"year": 2006,
+"genre": "punk",
+"country": "US",
+"listeners": 2215
 },
 {
 "artist": "Klamydia",
@@ -28072,12 +30704,244 @@
 "listeners": 1906
 },
 {
+"artist": "Anti-Flag",
+"title": "Broken Bones",
+"year": 2012,
+"genre": "punk",
+"country": "US",
+"listeners": 1483
+},
+{
+"artist": "Anti-Flag",
+"title": "American Attraction",
+"year": 2017,
+"genre": "punk",
+"country": "US",
+"listeners": 1471
+},
+{
+"artist": "Ratsia",
+"title": "Lontoon skidit",
+"year": 1979,
+"genre": "punk",
+"country": "FI",
+"listeners": 1455
+},
+{
+"artist": "Anti-Flag",
+"title": "Turncoat",
+"year": 2003,
+"genre": "punk",
+"country": "US",
+"listeners": 1356
+},
+{
+"artist": "Terveet Kädet",
+"title": "Tornion kevät",
+"year": 1982,
+"genre": "punk",
+"country": "FI",
+"listeners": 1267
+},
+{
+"artist": "Terveet Kädet",
+"title": "Pissaa ja paskaa",
+"year": 1982,
+"genre": "punk",
+"country": "FI",
+"listeners": 1266
+},
+{
+"artist": "Terveet Kädet",
+"title": "Musta jumala",
+"year": 1982,
+"genre": "punk",
+"country": "FI",
+"listeners": 1215
+},
+{
+"artist": "Anti-Flag",
+"title": "A New Kind of Army",
+"year": 1999,
+"genre": "punk",
+"country": "US",
+"listeners": 1182
+},
+{
+"artist": "Terveet Kädet",
+"title": "Outo maa",
+"year": 1982,
+"genre": "punk",
+"country": "FI",
+"listeners": 1055
+},
+{
+"artist": "Lama",
+"title": "Totuus löytyy kaurapuurosta",
+"year": 1980,
+"genre": "punk",
+"country": "FI",
+"listeners": 944
+},
+{
+"artist": "Ratsia",
+"title": "Täältä tulee yö",
+"year": 1980,
+"genre": "punk",
+"country": "FI",
+"listeners": 915
+},
+{
+"artist": "Terveet Kädet",
+"title": "Haistelijat",
+"year": 1982,
+"genre": "punk",
+"country": "FI",
+"listeners": 900
+},
+{
+"artist": "Terveet Kädet",
+"title": "T. tuho",
+"year": 1982,
+"genre": "punk",
+"country": "FI",
+"listeners": 831
+},
+{
+"artist": "Ratsia",
+"title": "Ole hyvä nyt",
+"year": 1979,
+"genre": "punk",
+"country": "FI",
+"listeners": 820
+},
+{
+"artist": "Riistetyt",
+"title": "Mieletöntä väkivaltaa",
+"year": 1983,
+"genre": "punk",
+"country": "FI",
+"listeners": 806
+},
+{
 "artist": "Pelle Miljoona",
 "title": "Lähdetään kiitämään",
 "year": 1990,
 "genre": "punk",
 "country": "FI",
 "listeners": 734
+},
+{
+"artist": "Lama",
+"title": "Anarkomarko",
+"year": 1982,
+"genre": "punk",
+"country": "FI",
+"listeners": 726
+},
+{
+"artist": "Riistetyt",
+"title": "Poliisivaltio",
+"year": 1982,
+"genre": "punk",
+"country": "FI",
+"listeners": 707
+},
+{
+"artist": "Kollaa Kestää",
+"title": "Kirjoituksia kellarista",
+"year": 1979,
+"genre": "punk",
+"country": "FI",
+"listeners": 697
+},
+{
+"artist": "Maukka Perusjätkä",
+"title": "Vaatteet",
+"year": 1980,
+"genre": "punk",
+"country": "FI",
+"listeners": 697
+},
+{
+"artist": "Maukka Perusjätkä",
+"title": "Säpinää",
+"year": 1979,
+"genre": "punk",
+"country": "FI",
+"listeners": 696
+},
+{
+"artist": "Lama",
+"title": "Turpa kiinni ja nussi",
+"year": 1982,
+"genre": "punk",
+"country": "FI",
+"listeners": 601
+},
+{
+"artist": "Ratsia",
+"title": "Yksin",
+"year": 1979,
+"genre": "punk",
+"country": "FI",
+"listeners": 597
+},
+{
+"artist": "Kollaa Kestää",
+"title": "Musti sotakoira",
+"year": 1978,
+"genre": "punk",
+"country": "FI",
+"listeners": 591
+},
+{
+"artist": "Riistetyt",
+"title": "Elintilaa",
+"year": 1982,
+"genre": "punk",
+"country": "FI",
+"listeners": 562
+},
+{
+"artist": "Ratsia",
+"title": "Päästäkää mut irti",
+"year": 1979,
+"genre": "punk",
+"country": "FI",
+"listeners": 558
+},
+{
+"artist": "Kollaa Kestää",
+"title": "Kaupunkisissi",
+"year": 1979,
+"genre": "punk",
+"country": "FI",
+"listeners": 557
+},
+{
+"artist": "Lama",
+"title": "Olen homo",
+"year": 1982,
+"genre": "punk",
+"country": "FI",
+"listeners": 542
+},
+{
+"artist": "Lama",
+"title": "Väliaikainen",
+"year": 1981,
+"genre": "punk",
+"country": "FI",
+"listeners": 541
+},
+{
+"artist": "Lama",
+"title": "Bussi",
+"year": 1980,
+"genre": "punk",
+"country": "FI",
+"listeners": 535
 },
 {
 "artist": "Pelle Miljoona",
@@ -28088,12 +30952,76 @@
 "listeners": 527
 },
 {
+"artist": "Riistetyt",
+"title": "Punainen vaara",
+"year": 1982,
+"genre": "punk",
+"country": "FI",
+"listeners": 526
+},
+{
+"artist": "Riistetyt",
+"title": "Orjuus",
+"year": 1982,
+"genre": "punk",
+"country": "FI",
+"listeners": 520
+},
+{
+"artist": "Ratsia",
+"title": "Ihohygieniaa",
+"year": 1979,
+"genre": "punk",
+"country": "FI",
+"listeners": 517
+},
+{
+"artist": "Kollaa Kestää",
+"title": "Jäähyväiset aseille",
+"year": 1979,
+"genre": "punk",
+"country": "FI",
+"listeners": 516
+},
+{
+"artist": "Riistetyt",
+"title": "Protest & Survive",
+"year": 1983,
+"genre": "punk",
+"country": "FI",
+"listeners": 491
+},
+{
+"artist": "Kollaa Kestää",
+"title": "Advert's Blues",
+"year": 1995,
+"genre": "punk",
+"country": "FI",
+"listeners": 471
+},
+{
+"artist": "Kollaa Kestää",
+"title": "Tonttuarmeija",
+"year": 1978,
+"genre": "punk",
+"country": "FI",
+"listeners": 442
+},
+{
 "artist": "Pelle Miljoona",
 "title": "Kaks maailmaa",
 "year": 2010,
 "genre": "punk",
 "country": "FI",
 "listeners": 192
+},
+{
+"artist": "Maukka Perusjätkä",
+"title": "Sotaa apatiaa vastaan",
+"year": 1979,
+"genre": "punk",
+"country": "FI",
+"listeners": 120
 },
 {
 "artist": "Pelle Miljoona",
@@ -28142,6 +31070,30 @@
 "genre": "punk",
 "country": "FI",
 "listeners": 64
+},
+{
+"artist": "Maukka Perusjätkä",
+"title": "Meidän perhe",
+"year": 1979,
+"genre": "punk",
+"country": "FI",
+"listeners": 45
+},
+{
+"artist": "Maukka Perusjätkä",
+"title": "Herneenpalot",
+"year": 1979,
+"genre": "punk",
+"country": "FI",
+"listeners": 41
+},
+{
+"artist": "Maukka Perusjätkä",
+"title": "Kallio",
+"year": 2004,
+"genre": "punk",
+"country": "FI",
+"listeners": 40
 },
 {
 "artist": "Bob Marley & The Wailers",
@@ -28240,12 +31192,316 @@
 "listeners": 70114
 },
 {
+"artist": "Matisyahu",
+"title": "King Without a Crown",
+"year": 2004,
+"genre": "reggae/reggaeton",
+"country": "US",
+"listeners": 56152
+},
+{
+"artist": "Sean Paul",
+"title": "Temperature",
+"year": 2005,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 49983
+},
+{
+"artist": "Sean Paul",
+"title": "Get Busy",
+"year": 2002,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 46251
+},
+{
+"artist": "Damian Marley",
+"title": "Welcome to Jamrock",
+"year": 2004,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 42290
+},
+{
+"artist": "UB40",
+"title": "Red Red Wine",
+"year": 1983,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 39063
+},
+{
+"artist": "Eddy Grant",
+"title": "Electric Avenue",
+"year": 1982,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 35450
+},
+{
+"artist": "Matisyahu",
+"title": "Jerusalem",
+"year": 2006,
+"genre": "reggae/reggaeton",
+"country": "US",
+"listeners": 34412
+},
+{
 "artist": "Shaggy",
 "title": "Angel",
 "year": 2000,
 "genre": "reggae/reggaeton",
 "country": "JM",
 "listeners": 33109
+},
+{
+"artist": "Sean Paul",
+"title": "She Doesn’t Mind",
+"year": 2011,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 33018
+},
+{
+"artist": "Inner Circle",
+"title": "Sweat (A La La La La Long)",
+"year": 1992,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 31562
+},
+{
+"artist": "Matisyahu",
+"title": "Time of Your Song",
+"year": 2006,
+"genre": "reggae/reggaeton",
+"country": "US",
+"listeners": 31201
+},
+{
+"artist": "Matisyahu",
+"title": "Youth",
+"year": 2006,
+"genre": "reggae/reggaeton",
+"country": "US",
+"listeners": 31135
+},
+{
+"artist": "Don Omar",
+"title": "Danza kuduro",
+"year": 2010,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 30195
+},
+{
+"artist": "Jimmy Cliff",
+"title": "The Harder They Come",
+"year": 1972,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 29337
+},
+{
+"artist": "Damian Marley",
+"title": "Road To Zion",
+"year": 2005,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 27695
+},
+{
+"artist": "Sean Paul",
+"title": "Like Glue",
+"year": 2001,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 26599
+},
+{
+"artist": "Desmond Dekker",
+"title": "Israelites",
+"year": 1973,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 26573
+},
+{
+"artist": "Peter Tosh",
+"title": "Legalize It",
+"year": 1976,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 26490
+},
+{
+"artist": "Daddy Yankee",
+"title": "Gasolina",
+"year": 2004,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 26299
+},
+{
+"artist": "UB40",
+"title": "Kingston Town",
+"year": 1989,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 26115
+},
+{
+"artist": "Jimmy Cliff",
+"title": "Many Rivers to Cross",
+"year": 1969,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 25339
+},
+{
+"artist": "Damian Marley",
+"title": "There for You",
+"year": 2005,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 24500
+},
+{
+"artist": "Matisyahu",
+"title": "Chop 'em Down",
+"year": 2004,
+"genre": "reggae/reggaeton",
+"country": "US",
+"listeners": 23794
+},
+{
+"artist": "Matisyahu",
+"title": "Dispatch the Troops",
+"year": 2006,
+"genre": "reggae/reggaeton",
+"country": "US",
+"listeners": 22937
+},
+{
+"artist": "Jimmy Cliff",
+"title": "You Can Get It If You Really Want",
+"year": 1971,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 22014
+},
+{
+"artist": "Damian Marley",
+"title": "Confrontation",
+"year": 2005,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 21817
+},
+{
+"artist": "Inner Circle",
+"title": "Bad Boys",
+"year": 1987,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 21454
+},
+{
+"artist": "Damian Marley",
+"title": "The Master Has Come Back",
+"year": 2005,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 21453
+},
+{
+"artist": "Gregory Isaacs",
+"title": "Night Nurse",
+"year": 1982,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 21237
+},
+{
+"artist": "Jimmy Cliff",
+"title": "I Can See Clearly Now",
+"year": 1993,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 21120
+},
+{
+"artist": "Damian Marley",
+"title": "As We Enter",
+"year": 2010,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 20913
+},
+{
+"artist": "Big Mountain",
+"title": "Baby I Love Your Way",
+"year": 1994,
+"genre": "reggae/reggaeton",
+"country": "US",
+"listeners": 20172
+},
+{
+"artist": "Sean Paul",
+"title": "Gimme the Light",
+"year": 2001,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 18345
+},
+{
+"artist": "Peter Tosh",
+"title": "Johnny B. Goode",
+"year": 1973,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 17597
+},
+{
+"artist": "UB40",
+"title": "(I Can’t Help) Falling in Love With You",
+"year": 1993,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 17186
+},
+{
+"artist": "Burning Spear",
+"title": "Marcus Garvey",
+"year": 1975,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 16761
+},
+{
+"artist": "Sean Paul",
+"title": "Do You Remember",
+"year": 2009,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 16418
+},
+{
+"artist": "Ziggy Marley",
+"title": "True to Myself",
+"year": 2003,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 14845
+},
+{
+"artist": "Ziggy Marley",
+"title": "Love Is My Religion",
+"year": 2006,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 14836
 },
 {
 "artist": "Shaggy",
@@ -28256,6 +31512,230 @@
 "listeners": 14087
 },
 {
+"artist": "Ziggy Marley",
+"title": "Beach in Hawaii",
+"year": 2006,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 13881
+},
+{
+"artist": "Toots and the Maytals",
+"title": "Sweet and Dandy",
+"year": 1968,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 13646
+},
+{
+"artist": "Dennis Brown",
+"title": "Money in My Pocket",
+"year": 1979,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 13315
+},
+{
+"artist": "Desmond Dekker",
+"title": "You Can Get It If You Really Want",
+"year": 1970,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 12906
+},
+{
+"artist": "Chaka Demus & Pliers",
+"title": "Murder She Wrote",
+"year": 1992,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 12727
+},
+{
+"artist": "Peter Tosh",
+"title": "Why Must I Cry",
+"year": 1976,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 12519
+},
+{
+"artist": "Jimmy Cliff",
+"title": "Wonderful World, Beautiful People",
+"year": 1969,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 12441
+},
+{
+"artist": "Peter Tosh",
+"title": "Burial",
+"year": 1976,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 12364
+},
+{
+"artist": "Wayne Wonder",
+"title": "No Letting Go",
+"year": 2002,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 12270
+},
+{
+"artist": "Desmond Dekker",
+"title": "007 (Shanty Town)",
+"year": 1989,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 12259
+},
+{
+"artist": "Peter Tosh",
+"title": "Bush Doctor",
+"year": 1978,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 12227
+},
+{
+"artist": "Eddy Grant",
+"title": "Gimme Hope Jo’Anna",
+"year": 1988,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 12075
+},
+{
+"artist": "Peter Tosh",
+"title": "Get Up, Stand Up",
+"year": 1977,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 11912
+},
+{
+"artist": "UB40",
+"title": "Cherry Oh Baby",
+"year": 1983,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 11761
+},
+{
+"artist": "Burning Spear",
+"title": "Slavery Days",
+"year": 1975,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 11716
+},
+{
+"artist": "Black Uhuru",
+"title": "Guess Who's Coming to Dinner",
+"year": 1979,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 11521
+},
+{
+"artist": "Maxi Priest",
+"title": "Close to You",
+"year": 1990,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 11254
+},
+{
+"artist": "UB40",
+"title": "Food for Thought",
+"year": 1980,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 11221
+},
+{
+"artist": "Aswad",
+"title": "Don’t Turn Around",
+"year": 1988,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 11110
+},
+{
+"artist": "Jimmy Cliff",
+"title": "Sitting in Limbo",
+"year": 1971,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 10973
+},
+{
+"artist": "UB40",
+"title": "One In Ten",
+"year": 1981,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 10798
+},
+{
+"artist": "Black Uhuru",
+"title": "Sponji Reggae",
+"year": 1981,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 10745
+},
+{
+"artist": "Don Omar",
+"title": "Conteo",
+"year": 2006,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 10568
+},
+{
+"artist": "Steel Pulse",
+"title": "Ku Klux Klan",
+"year": 1978,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 10427
+},
+{
+"artist": "Toots and the Maytals",
+"title": "Let Down",
+"year": 2006,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 10297
+},
+{
+"artist": "Eddy Grant",
+"title": "I Don’t Wanna Dance",
+"year": 1982,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 9771
+},
+{
+"artist": "Maxi Priest",
+"title": "Wild World",
+"year": 1987,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 9719
+},
+{
+"artist": "Black Uhuru",
+"title": "Sinsemilla",
+"year": 1980,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 9638
+},
+{
 "artist": "Shaggy",
 "title": "In the Summertime",
 "year": 1995,
@@ -28264,12 +31744,436 @@
 "listeners": 9279
 },
 {
+"artist": "Ziggy Marley",
+"title": "Dragonfly",
+"year": 2003,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 9137
+},
+{
 "artist": "Shaggy",
 "title": "Hey Sexy Lady",
 "year": 2002,
 "genre": "reggae/reggaeton",
 "country": "JM",
 "listeners": 9108
+},
+{
+"artist": "Steel Pulse",
+"title": "Handsworth Revolution",
+"year": 1978,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 9002
+},
+{
+"artist": "Toots and the Maytals",
+"title": "Pomps and Pride",
+"year": 1972,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 8984
+},
+{
+"artist": "Toots and the Maytals",
+"title": "Do the Reggay",
+"year": 1971,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 8970
+},
+{
+"artist": "Toots and the Maytals",
+"title": "Bam Bam",
+"year": 1966,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 8741
+},
+{
+"artist": "Buju Banton",
+"title": "Murderer",
+"year": 1993,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 8500
+},
+{
+"artist": "Buju Banton",
+"title": "Champion",
+"year": 1994,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 8372
+},
+{
+"artist": "Ziggy Marley",
+"title": "Rainbow in the Sky",
+"year": 2003,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 8117
+},
+{
+"artist": "Chaka Demus & Pliers",
+"title": "Tease Me",
+"year": 1992,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 8026
+},
+{
+"artist": "Black Uhuru",
+"title": "Youth of Eglington",
+"year": 1981,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 8008
+},
+{
+"artist": "Burning Spear",
+"title": "Tradition",
+"year": 1975,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 7789
+},
+{
+"artist": "Bad Bunny",
+"title": "DtMF",
+"year": 2025,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 7693
+},
+{
+"artist": "Black Uhuru",
+"title": "Happiness",
+"year": 1980,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 7610
+},
+{
+"artist": "Don Omar",
+"title": "Virtual Diva",
+"year": 2009,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 7609
+},
+{
+"artist": "Aswad",
+"title": "Shine",
+"year": 1994,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 7599
+},
+{
+"artist": "Beenie Man",
+"title": "King of the Dancehall",
+"year": 2004,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 7400
+},
+{
+"artist": "Gregory Isaacs",
+"title": "Cool Down the Pace",
+"year": 1982,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 7162
+},
+{
+"artist": "J Balvin",
+"title": "I Like It",
+"year": 2018,
+"genre": "reggae/reggaeton",
+"country": "CO",
+"listeners": 7006
+},
+{
+"artist": "Bad Bunny",
+"title": "I Like It",
+"year": 2018,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 7005
+},
+{
+"artist": "Burning Spear",
+"title": "Jordan River",
+"year": 1975,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 6946
+},
+{
+"artist": "Black Uhuru",
+"title": "Chill Out",
+"year": 1982,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 6926
+},
+{
+"artist": "Ziggy Marley",
+"title": "A Lifetime",
+"year": 2006,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 6917
+},
+{
+"artist": "Toots and the Maytals",
+"title": "Monkey Man",
+"year": 1968,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 6854
+},
+{
+"artist": "Daddy Yankee",
+"title": "La despedida",
+"year": 2010,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 6790
+},
+{
+"artist": "Don Omar",
+"title": "Dile",
+"year": 2003,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 6760
+},
+{
+"artist": "Tego Calderón",
+"title": "Latin Thugs",
+"year": 2004,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 6717
+},
+{
+"artist": "Bad Bunny",
+"title": "NUEVAYoL",
+"year": 2025,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 6674
+},
+{
+"artist": "Steel Pulse",
+"title": "Prodigal Son",
+"year": 1978,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 6624
+},
+{
+"artist": "Steel Pulse",
+"title": "Soldiers",
+"year": 1978,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 6619
+},
+{
+"artist": "Desmond Dekker",
+"title": "It Mek",
+"year": 1969,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 6558
+},
+{
+"artist": "Desmond Dekker",
+"title": "Get Up Edina",
+"year": 1985,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 6517
+},
+{
+"artist": "Don Omar",
+"title": "Taboo",
+"year": 2010,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 6454
+},
+{
+"artist": "Dennis Brown",
+"title": "Westbound Train",
+"year": 1975,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 6450
+},
+{
+"artist": "Buju Banton",
+"title": "Hills and Valleys",
+"year": 1997,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 6446
+},
+{
+"artist": "Inner Circle",
+"title": "Games People Play",
+"year": 1994,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 6385
+},
+{
+"artist": "Dennis Brown",
+"title": "Revolution",
+"year": 1984,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 6375
+},
+{
+"artist": "Desmond Dekker",
+"title": "Shanty Town",
+"year": 2008,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 6246
+},
+{
+"artist": "Beenie Man",
+"title": "Who Am I",
+"year": 1997,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 6227
+},
+{
+"artist": "Wisin & Yandel",
+"title": "No me digas que no",
+"year": 2010,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 6086
+},
+{
+"artist": "Don Omar",
+"title": "Dale Don dale",
+"year": 2003,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 6056
+},
+{
+"artist": "J Balvin",
+"title": "Mi gente",
+"year": 2017,
+"genre": "reggae/reggaeton",
+"country": "CO",
+"listeners": 5869
+},
+{
+"artist": "Steel Pulse",
+"title": "Your House",
+"year": 1982,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 5868
+},
+{
+"artist": "Burning Spear",
+"title": "Man in the Hills",
+"year": 1976,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 5831
+},
+{
+"artist": "Bad Bunny",
+"title": "BAILE INoLVIDABLE",
+"year": 2025,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 5829
+},
+{
+"artist": "Steel Pulse",
+"title": "Reggae Fever",
+"year": 1980,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 5725
+},
+{
+"artist": "Gregory Isaacs",
+"title": "Objection Overruled",
+"year": 1982,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 5626
+},
+{
+"artist": "Third World",
+"title": "Now That We've Found Love",
+"year": 1978,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 5610
+},
+{
+"artist": "Daddy Yankee",
+"title": "Lo que pasó, pasó",
+"year": 2004,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 5606
+},
+{
+"artist": "Daddy Yankee",
+"title": "Llamado de emergencia",
+"year": 2008,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 5596
+},
+{
+"artist": "Burning Spear",
+"title": "Columbus",
+"year": 1980,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 5588
+},
+{
+"artist": "Daddy Yankee",
+"title": "Pose",
+"year": 2008,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 5569
+},
+{
+"artist": "Bad Bunny",
+"title": "Tití me preguntó",
+"year": 2022,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 5478
+},
+{
+"artist": "Buju Banton",
+"title": "Untold Stories",
+"year": 1995,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 5081
 },
 {
 "artist": "Shaggy",
@@ -28288,12 +32192,52 @@
 "listeners": 5001
 },
 {
+"artist": "Gregory Isaacs",
+"title": "Slave Master",
+"year": 1979,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 4976
+},
+{
+"artist": "Gregory Isaacs",
+"title": "Public Eyes",
+"year": 1978,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 4910
+},
+{
+"artist": "Buju Banton",
+"title": "Can’t Be My Lover",
+"year": 2008,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 4896
+},
+{
 "artist": "Jukka Poika",
 "title": "Silkkii",
 "year": 2011,
 "genre": "reggae/reggaeton",
 "country": "FI",
 "listeners": 4849
+},
+{
+"artist": "Wisin & Yandel",
+"title": "Rakata",
+"year": 2005,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 4796
+},
+{
+"artist": "Becky G",
+"title": "Shower",
+"year": 2014,
+"genre": "reggae/reggaeton",
+"country": "US",
+"listeners": 4784
 },
 {
 "artist": "Raappana",
@@ -28304,12 +32248,36 @@
 "listeners": 4597
 },
 {
+"artist": "Bad Bunny",
+"title": "EoO",
+"year": 2025,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 4435
+},
+{
 "artist": "Jukka Poika",
 "title": "Kylmästä lämpimään",
 "year": 2010,
 "genre": "reggae/reggaeton",
 "country": "FI",
 "listeners": 4391
+},
+{
+"artist": "Wisin & Yandel",
+"title": "Sexy movimiento",
+"year": 2007,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 4349
+},
+{
+"artist": "Chaka Demus & Pliers",
+"title": "Bam Bam",
+"year": 1992,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 4347
 },
 {
 "artist": "Raappana",
@@ -28320,12 +32288,108 @@
 "listeners": 4343
 },
 {
+"artist": "Dennis Brown",
+"title": "Here I Come",
+"year": 1977,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 4327
+},
+{
+"artist": "Gregory Isaacs",
+"title": "Stranger in Town",
+"year": 1982,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 4312
+},
+{
+"artist": "Buju Banton",
+"title": "Wanna Be Loved",
+"year": 1995,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 4247
+},
+{
+"artist": "Beenie Man",
+"title": "Girls Dem Sugar",
+"year": 1996,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 4209
+},
+{
+"artist": "Inner Circle",
+"title": "Rock With You",
+"year": 1992,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 4194
+},
+{
+"artist": "Daddy Yankee",
+"title": "Limbo",
+"year": 2012,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 4150
+},
+{
+"artist": "Dennis Brown",
+"title": "Black Magic Woman",
+"year": 1972,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 4133
+},
+{
 "artist": "Jukka Poika",
 "title": "Älä tyri nyt",
 "year": 2012,
 "genre": "reggae/reggaeton",
 "country": "FI",
 "listeners": 3970
+},
+{
+"artist": "J Balvin",
+"title": "Say My Name",
+"year": 2018,
+"genre": "reggae/reggaeton",
+"country": "CO",
+"listeners": 3936
+},
+{
+"artist": "Wisin & Yandel",
+"title": "Irresistible",
+"year": 2010,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 3873
+},
+{
+"artist": "Wisin & Yandel",
+"title": "Abusadora",
+"year": 2002,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 3859
+},
+{
+"artist": "Dennis Brown",
+"title": "Man Next Door",
+"year": 1980,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 3844
+},
+{
+"artist": "Aswad",
+"title": "Back to Africa",
+"year": 1982,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 3752
 },
 {
 "artist": "Luis Fonsi",
@@ -28336,12 +32400,68 @@
 "listeners": 3701
 },
 {
+"artist": "Ozuna",
+"title": "Taki Taki",
+"year": 2018,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 3700
+},
+{
+"artist": "Beenie Man",
+"title": "Dude",
+"year": 2003,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 3665
+},
+{
+"artist": "Wisin & Yandel",
+"title": "Follow the Leader",
+"year": 2012,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 3616
+},
+{
+"artist": "Chaka Demus & Pliers",
+"title": "Twist & Shout",
+"year": 1992,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 3605
+},
+{
+"artist": "Eddy Grant",
+"title": "Do You Feel My Love",
+"year": 1980,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 3573
+},
+{
+"artist": "KAROL G",
+"title": "Si antes te hubiera conocido",
+"year": 2024,
+"genre": "reggae/reggaeton",
+"country": "CO",
+"listeners": 3554
+},
+{
 "artist": "Jukka Poika",
 "title": "Ikirouta",
 "year": 2010,
 "genre": "reggae/reggaeton",
 "country": "FI",
 "listeners": 3263
+},
+{
+"artist": "Beenie Man",
+"title": "Street Life",
+"year": 2002,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 3243
 },
 {
 "artist": "Jukka Poika",
@@ -28352,12 +32472,52 @@
 "listeners": 3234
 },
 {
+"artist": "Shabba Ranks",
+"title": "Mr. Loverman",
+"year": 1991,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 3183
+},
+{
 "artist": "Raappana",
 "title": "Karu totuus",
 "year": 2010,
 "genre": "reggae/reggaeton",
 "country": "FI",
 "listeners": 3180
+},
+{
+"artist": "Aswad",
+"title": "Dub Fire",
+"year": 1982,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 3175
+},
+{
+"artist": "J Balvin",
+"title": "LA CANCIÓN",
+"year": 2019,
+"genre": "reggae/reggaeton",
+"country": "CO",
+"listeners": 3167
+},
+{
+"artist": "Maxi Priest",
+"title": "That Girl",
+"year": 1996,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 3137
+},
+{
+"artist": "Maluma",
+"title": "Chantaje",
+"year": 2016,
+"genre": "reggae/reggaeton",
+"country": "CO",
+"listeners": 3127
 },
 {
 "artist": "Raappana",
@@ -28368,12 +32528,52 @@
 "listeners": 3115
 },
 {
+"artist": "Third World",
+"title": "Reggae Ambassador",
+"year": 1989,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 3012
+},
+{
+"artist": "KAROL G",
+"title": "Tusa",
+"year": 2019,
+"genre": "reggae/reggaeton",
+"country": "CO",
+"listeners": 3003
+},
+{
+"artist": "Soul Captain Band",
+"title": "Hypnoosiin",
+"year": 2001,
+"genre": "reggae/reggaeton",
+"country": "FI",
+"listeners": 2977
+},
+{
+"artist": "Beenie Man",
+"title": "Hmm Hmm",
+"year": 2006,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 2961
+},
+{
 "artist": "Raappana",
 "title": "Kotipoika",
 "year": 2007,
 "genre": "reggae/reggaeton",
 "country": "FI",
 "listeners": 2902
+},
+{
+"artist": "Wayne Wonder",
+"title": "Hold Me Now (50 First Dates)",
+"year": 2004,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 2895
 },
 {
 "artist": "Raappana",
@@ -28384,12 +32584,196 @@
 "listeners": 2864
 },
 {
+"artist": "Shabba Ranks",
+"title": "Love You No More",
+"year": 2009,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 2735
+},
+{
+"artist": "Third World",
+"title": "Jah Glory",
+"year": 1977,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 2729
+},
+{
+"artist": "J Balvin",
+"title": "Con altura",
+"year": 2019,
+"genre": "reggae/reggaeton",
+"country": "CO",
+"listeners": 2640
+},
+{
+"artist": "Rauw Alejandro",
+"title": "Todo de ti",
+"year": 2021,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 2638
+},
+{
+"artist": "Aswad",
+"title": "Warrior Charge",
+"year": 1980,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 2601
+},
+{
+"artist": "KAROL G",
+"title": "PROVENZA",
+"year": 2022,
+"genre": "reggae/reggaeton",
+"country": "CO",
+"listeners": 2593
+},
+{
+"artist": "Third World",
+"title": "Try Jah Love",
+"year": 1982,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 2585
+},
+{
+"artist": "Shabba Ranks",
+"title": "Ting‐A‐Ling",
+"year": 1992,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 2576
+},
+{
+"artist": "Eddy Grant",
+"title": "Living on the Frontline",
+"year": 1978,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 2569
+},
+{
+"artist": "Inner Circle",
+"title": "Da Bomb",
+"year": 1996,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 2524
+},
+{
+"artist": "KAROL G",
+"title": "Don't Be Shy",
+"year": 2021,
+"genre": "reggae/reggaeton",
+"country": "CO",
+"listeners": 2520
+},
+{
+"artist": "Soul Captain Band",
+"title": "Nousee",
+"year": 2001,
+"genre": "reggae/reggaeton",
+"country": "FI",
+"listeners": 2380
+},
+{
+"artist": "Soul Captain Band",
+"title": "Mitä suurempi puu",
+"year": 2001,
+"genre": "reggae/reggaeton",
+"country": "FI",
+"listeners": 2371
+},
+{
+"artist": "Maxi Priest",
+"title": "Some Guys Have All the Luck",
+"year": 1987,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 2318
+},
+{
+"artist": "Maluma",
+"title": "Hawái",
+"year": 2020,
+"genre": "reggae/reggaeton",
+"country": "CO",
+"listeners": 2300
+},
+{
+"artist": "Third World",
+"title": "1865 (96º in the Shade)",
+"year": 1989,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 2293
+},
+{
+"artist": "J Balvin",
+"title": "Loco Contigo",
+"year": 2019,
+"genre": "reggae/reggaeton",
+"country": "CO",
+"listeners": 2272
+},
+{
+"artist": "Aswad",
+"title": "Give a Little Love",
+"year": 1988,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 2249
+},
+{
 "artist": "Luis Fonsi",
 "title": "Nada es para siempre",
 "year": 2005,
 "genre": "reggae/reggaeton",
 "country": "PR",
 "listeners": 2238
+},
+{
+"artist": "Rauw Alejandro",
+"title": "Qué pasaría…",
+"year": 2024,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 2219
+},
+{
+"artist": "Rauw Alejandro",
+"title": "Party",
+"year": 2022,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 2212
+},
+{
+"artist": "Rauw Alejandro",
+"title": "BESO",
+"year": 2023,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 2209
+},
+{
+"artist": "Third World",
+"title": "96 Degrees In The Shade",
+"year": 1980,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 2200
+},
+{
+"artist": "Eddy Grant",
+"title": "Baby Come Back",
+"year": 1986,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 2137
 },
 {
 "artist": "Luis Fonsi",
@@ -28400,12 +32784,548 @@
 "listeners": 2124
 },
 {
+"artist": "Shabba Ranks",
+"title": "Wicked Inna Bed",
+"year": 1990,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 2123
+},
+{
+"artist": "Soul Captain Band",
+"title": "Taistelun arvoinen",
+"year": 2001,
+"genre": "reggae/reggaeton",
+"country": "FI",
+"listeners": 2107
+},
+{
+"artist": "Chaka Demus & Pliers",
+"title": "Gal Wine",
+"year": 1992,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 2010
+},
+{
+"artist": "Inner Circle",
+"title": "Bad Bad Boys (Theme From Cops)",
+"year": 1999,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 1983
+},
+{
+"artist": "Becky G",
+"title": "Oath",
+"year": 2012,
+"genre": "reggae/reggaeton",
+"country": "US",
+"listeners": 1983
+},
+{
+"artist": "Ozuna",
+"title": "MAMACITA",
+"year": 2020,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 1975
+},
+{
+"artist": "Becky G",
+"title": "GIANTS",
+"year": 2019,
+"genre": "reggae/reggaeton",
+"country": "US",
+"listeners": 1956
+},
+{
+"artist": "Soul Captain Band",
+"title": "Vapauden kaiho",
+"year": 2001,
+"genre": "reggae/reggaeton",
+"country": "FI",
+"listeners": 1950
+},
+{
+"artist": "Soul Captain Band",
+"title": "Aseistariisumistyyli",
+"year": 2001,
+"genre": "reggae/reggaeton",
+"country": "FI",
+"listeners": 1920
+},
+{
+"artist": "KAROL G",
+"title": "TQG",
+"year": 2023,
+"genre": "reggae/reggaeton",
+"country": "CO",
+"listeners": 1919
+},
+{
+"artist": "KAROL G",
+"title": "China",
+"year": 2019,
+"genre": "reggae/reggaeton",
+"country": "CO",
+"listeners": 1865
+},
+{
+"artist": "Ozuna",
+"title": "China",
+"year": 2019,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 1865
+},
+{
 "artist": "Luis Fonsi",
 "title": "Baby",
 "year": 2018,
 "genre": "reggae/reggaeton",
 "country": "PR",
 "listeners": 1829
+},
+{
+"artist": "Chaka Demus & Pliers",
+"title": "She Don’t Let Nobody",
+"year": 1992,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 1796
+},
+{
+"artist": "Shabba Ranks",
+"title": "Dem Bow",
+"year": 1990,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 1767
+},
+{
+"artist": "Maluma",
+"title": "Felices los 4",
+"year": 2017,
+"genre": "reggae/reggaeton",
+"country": "CO",
+"listeners": 1765
+},
+{
+"artist": "Shabba Ranks",
+"title": "Wicked in Bed",
+"year": 1990,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 1760
+},
+{
+"artist": "Wayne Wonder",
+"title": "Bounce Along",
+"year": 1997,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 1758
+},
+{
+"artist": "Becky G",
+"title": "Chicken Noodle Soup",
+"year": 2019,
+"genre": "reggae/reggaeton",
+"country": "US",
+"listeners": 1757
+},
+{
+"artist": "Becky G",
+"title": "Mayores",
+"year": 2017,
+"genre": "reggae/reggaeton",
+"country": "US",
+"listeners": 1736
+},
+{
+"artist": "Ozuna",
+"title": "Se preparó",
+"year": 2017,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 1679
+},
+{
+"artist": "Ozuna",
+"title": "Yo x ti, tú x mí",
+"year": 2019,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 1677
+},
+{
+"artist": "Tego Calderón",
+"title": "Pa’ que retozen",
+"year": 2003,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 1589
+},
+{
+"artist": "Rauw Alejandro",
+"title": "Te felicito",
+"year": 2022,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 1521
+},
+{
+"artist": "Ozuna",
+"title": "Baila baila baila",
+"year": 2019,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 1520
+},
+{
+"artist": "Maluma",
+"title": "Borró cassette",
+"year": 2015,
+"genre": "reggae/reggaeton",
+"country": "CO",
+"listeners": 1472
+},
+{
+"artist": "Rauw Alejandro",
+"title": "Desesperados",
+"year": 2021,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 1442
+},
+{
+"artist": "Nicky Jam",
+"title": "X",
+"year": 2018,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 1428
+},
+{
+"artist": "Nopsajalka",
+"title": "Haluun takas",
+"year": 2006,
+"genre": "reggae/reggaeton",
+"country": "FI",
+"listeners": 1408
+},
+{
+"artist": "Nicky Jam",
+"title": "Hasta el amanecer",
+"year": 2016,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 1399
+},
+{
+"artist": "Tego Calderón",
+"title": "Sin exagerar",
+"year": 2007,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 1249
+},
+{
+"artist": "Kapteeni Ä-ni",
+"title": "Rullaan",
+"year": 2002,
+"genre": "reggae/reggaeton",
+"country": "FI",
+"listeners": 1244
+},
+{
+"artist": "Nopsajalka",
+"title": "Lanteilla",
+"year": 2009,
+"genre": "reggae/reggaeton",
+"country": "FI",
+"listeners": 1239
+},
+{
+"artist": "Nopsajalka",
+"title": "Luonnollinen nainen",
+"year": 2006,
+"genre": "reggae/reggaeton",
+"country": "FI",
+"listeners": 1230
+},
+{
+"artist": "Tego Calderón",
+"title": "Punto y aparte",
+"year": 2004,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 1222
+},
+{
+"artist": "Becky G",
+"title": "Mad Love",
+"year": 2010,
+"genre": "reggae/reggaeton",
+"country": "US",
+"listeners": 1219
+},
+{
+"artist": "Nopsajalka",
+"title": "Mäsäks",
+"year": 2006,
+"genre": "reggae/reggaeton",
+"country": "FI",
+"listeners": 1205
+},
+{
+"artist": "Maluma",
+"title": "Clandestino",
+"year": 2018,
+"genre": "reggae/reggaeton",
+"country": "CO",
+"listeners": 1167
+},
+{
+"artist": "Nopsajalka",
+"title": "Kuumotus",
+"year": 2006,
+"genre": "reggae/reggaeton",
+"country": "FI",
+"listeners": 1146
+},
+{
+"artist": "Nopsajalka",
+"title": "Lisää liekkii",
+"year": 2006,
+"genre": "reggae/reggaeton",
+"country": "FI",
+"listeners": 1140
+},
+{
+"artist": "Wayne Wonder",
+"title": "Saddest Day",
+"year": 1993,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 1137
+},
+{
+"artist": "Maxi Priest",
+"title": "Just a Little Bit Longer",
+"year": 1990,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 1136
+},
+{
+"artist": "Nicky Jam",
+"title": "El perdón",
+"year": 2015,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 1106
+},
+{
+"artist": "Kapteeni Ä-ni",
+"title": "Syyää eka",
+"year": 2001,
+"genre": "reggae/reggaeton",
+"country": "FI",
+"listeners": 1095
+},
+{
+"artist": "Kapteeni Ä-ni",
+"title": "Qleeko galaxi?",
+"year": 2002,
+"genre": "reggae/reggaeton",
+"country": "FI",
+"listeners": 1084
+},
+{
+"artist": "Kapteeni Ä-ni",
+"title": "Herra on mun moottori",
+"year": 2002,
+"genre": "reggae/reggaeton",
+"country": "FI",
+"listeners": 1070
+},
+{
+"artist": "Nicky Jam",
+"title": "Perro fiel",
+"year": 2017,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 1065
+},
+{
+"artist": "Maluma",
+"title": "Corazón",
+"year": 2017,
+"genre": "reggae/reggaeton",
+"country": "CO",
+"listeners": 1058
+},
+{
+"artist": "Nicky Jam",
+"title": "El amante",
+"year": 2017,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 1045
+},
+{
+"artist": "Kapteeni Ä-ni",
+"title": "Tiettyä tunnelmaa",
+"year": 2001,
+"genre": "reggae/reggaeton",
+"country": "FI",
+"listeners": 1037
+},
+{
+"artist": "Kapteeni Ä-ni",
+"title": "KaiQQlttuuria",
+"year": 2002,
+"genre": "reggae/reggaeton",
+"country": "FI",
+"listeners": 1002
+},
+{
+"artist": "Maxi Priest",
+"title": "Set the Night to Music",
+"year": 1991,
+"genre": "reggae/reggaeton",
+"country": "GB",
+"listeners": 959
+},
+{
+"artist": "Puppa J",
+"title": "Lopussa kiitos seisoo",
+"year": 2010,
+"genre": "reggae/reggaeton",
+"country": "FI",
+"listeners": 957
+},
+{
+"artist": "Wayne Wonder",
+"title": "Something Different",
+"year": 1995,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 867
+},
+{
+"artist": "Puppa J",
+"title": "Matkalaulu",
+"year": 2009,
+"genre": "reggae/reggaeton",
+"country": "FI",
+"listeners": 741
+},
+{
+"artist": "Nicky Jam",
+"title": "Travesuras",
+"year": 2014,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 704
+},
+{
+"artist": "Tego Calderón",
+"title": "Al natural",
+"year": 2003,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 690
+},
+{
+"artist": "Wayne Wonder",
+"title": "I Still Believe",
+"year": 1997,
+"genre": "reggae/reggaeton",
+"country": "JM",
+"listeners": 676
+},
+{
+"artist": "Tego Calderón",
+"title": "Mírame (2)",
+"year": 2005,
+"genre": "reggae/reggaeton",
+"country": "PR",
+"listeners": 670
+},
+{
+"artist": "Big Mountain",
+"title": "Let’s Stay Together",
+"year": 1994,
+"genre": "reggae/reggaeton",
+"country": "US",
+"listeners": 642
+},
+{
+"artist": "Big Mountain",
+"title": "Caribbean Blue",
+"year": 1994,
+"genre": "reggae/reggaeton",
+"country": "US",
+"listeners": 596
+},
+{
+"artist": "Big Mountain",
+"title": "Sweet Sensual Love",
+"year": 1994,
+"genre": "reggae/reggaeton",
+"country": "US",
+"listeners": 566
+},
+{
+"artist": "Big Mountain",
+"title": "Get Together",
+"year": 1994,
+"genre": "reggae/reggaeton",
+"country": "US",
+"listeners": 559
+},
+{
+"artist": "Puppa J",
+"title": "Omat jalat",
+"year": 2009,
+"genre": "reggae/reggaeton",
+"country": "FI",
+"listeners": 531
+},
+{
+"artist": "Puppa J",
+"title": "Huolii",
+"year": 2009,
+"genre": "reggae/reggaeton",
+"country": "FI",
+"listeners": 527
+},
+{
+"artist": "Puppa J",
+"title": "Santa Maria",
+"year": 2009,
+"genre": "reggae/reggaeton",
+"country": "FI",
+"listeners": 505
+},
+{
+"artist": "Puppa J",
+"title": "Noitatyylei",
+"year": 2009,
+"genre": "reggae/reggaeton",
+"country": "FI",
+"listeners": 502
+},
+{
+"artist": "Big Mountain",
+"title": "I Would Find a Way",
+"year": 1994,
+"genre": "reggae/reggaeton",
+"country": "US",
+"listeners": 459
 },
 {
 "artist": "Nirvana",
