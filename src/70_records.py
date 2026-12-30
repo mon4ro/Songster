@@ -429,7 +429,7 @@ def setup_info():
             "clicking": PLAYER.clicker is not None, "message": PLAYER.setup_message,
             "scanning": PLAYER.scanning, "join": JOIN, "board": leaderboard(), "added": ADDED,
             "last": LAST,
-            "build": BUILD,
+            "build": BUILD, "compat": "" if COMPAT["ok"] else COMPAT["text"],
             "kids": sum(s["kids"] for s in SONGS.values()),
             "films": sum(s["genre"] == FILM for s in SONGS.values()), "facts": len(FACTS),
             "genres": GENRES, "eras": {e[0]: e[3] for e in ERAS}}

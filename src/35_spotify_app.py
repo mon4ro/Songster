@@ -26,5 +26,5 @@ class SpotifyApp:
     def _not_ready(self, *args):
         raise RuntimeError(self.problem())
 
-    play_track = pause = resume = seek = _not_ready
+    version = play_track = pause = resume = seek = _not_ready
     duration = position = now_playing = is_playing = _not_ready

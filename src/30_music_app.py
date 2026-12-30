@@ -46,8 +46,8 @@ end run
 
 class MusicApp:
     """The Music app on a Mac, by AppleScript. Every player app offers the same methods:
-    problem, library, play_track, pause, resume, duration, position, seek, now_playing,
-    is_playing, searcher and cover."""
+    version, problem, library, play_track, pause, resume, duration, position, seek,
+    now_playing, is_playing, searcher and cover."""
     name = "Music"
 
     def script(self, code, *args, js=False, timeout=30):
@@ -72,6 +72,9 @@ class MusicApp:
             return float(self.tell(words).replace(",", "."))  # Finnish decimal comma
         except (RuntimeError, ValueError):
             return None
+
+    def version(self):
+        return self.tell("get version")
 
     def problem(self):
         """Why sound can't work on this computer, or ""."""

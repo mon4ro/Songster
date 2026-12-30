@@ -151,6 +151,14 @@ def main():
             check("%s%s" % (title[:22], ", covered" if one else ""), play(song, 1 if one else 2))
         check("Pause and jump", controls)
     say("\n" + ("FAILED: " + ", ".join(FAILED) if FAILED else "ALL OK"))
+    if not FAILED:
+        try:
+            pair = (g.short_version(platform.mac_ver()[0]), g.short_version(g.PLAYER.app.version()))
+        except RuntimeError:
+            pair = None
+        if pair and pair not in g.TESTED:
+            say("This macOS and Music weren't tested before. To mark them as tested, add\n"
+                "this to TESTED in src/36_compat.py:  %r," % (pair,))
     with open(os.path.join(HERE, "mac_check.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(REPORT) + "\n")
     print("Details are in mac_check.txt")

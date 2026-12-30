@@ -25,6 +25,7 @@ import hashlib
 import io
 import json
 import os
+import platform
 import queue
 import random
 import re
@@ -416,7 +417,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261230-133428"  # when this version was made
+BUILD = "20261230-155235"  # when this version was made
 
 # Film music: film | composer | premiere | what the piece is called | other names of the film |
 # others who may be named as the composer. Only pieces with a name of their own are here: a
@@ -822,8 +823,8 @@ end run
 
 class MusicApp:
     """The Music app on a Mac, by AppleScript. Every player app offers the same methods:
-    problem, library, play_track, pause, resume, duration, position, seek, now_playing,
-    is_playing, searcher and cover."""
+    version, problem, library, play_track, pause, resume, duration, position, seek,
+    now_playing, is_playing, searcher and cover."""
     name = "Music"
 
     def script(self, code, *args, js=False, timeout=30):
@@ -848,6 +849,9 @@ class MusicApp:
             return float(self.tell(words).replace(",", "."))  # Finnish decimal comma
         except (RuntimeError, ValueError):
             return None
+
+    def version(self):
+        return self.tell("get version")
 
     def problem(self):
         """Why sound can't work on this computer, or ""."""
@@ -1552,8 +1556,39 @@ class SpotifyApp:
     def _not_ready(self, *args):
         raise RuntimeError(self.problem())
 
-    play_track = pause = resume = seek = _not_ready
+    version = play_track = pause = resume = seek = _not_ready
     duration = position = now_playing = is_playing = _not_ready
+
+# ---------- the computers that Songster has been checked on ----------
+# A line is added when mac_check.py passes on another macOS and Music: it prints the line.
+TESTED = [("26.6", "1.6")]  # macOS, Music: 2026-12-30, all checks and all anime songs
+COMPAT = {"ok": True, "text": ""}  # this computer, found out when the game starts
+
+
+def short_version(text):
+    """"26.6.2" -> "26.6": small updates don't change how Music looks."""
+    return ".".join(re.findall(r"\d+", text or "")[:2])
+
+
+def compatibility(app):
+    """(True, None or False, what to tell): tested, not tested yet, or won't work."""
+    if sys.version_info < (3, 10):
+        return False, "Songster needs Python 3.10 or newer. Run the setup wizard again."
+    if sys.platform == "win32":
+        return False, ("Sound with Spotify on Windows isn't ready yet. Play with titles shown: "
+                       "More settings > Play with > Titles shown, no sound.")
+    if sys.platform != "darwin":
+        return False, "Sound needs a Mac with the Music app. Games with titles shown work."
+    mac = short_version(platform.mac_ver()[0])
+    try:
+        music = short_version(app.version())
+    except RuntimeError:
+        return None, "The Music app didn't answer, so its version isn't known."
+    if (mac, music) in TESTED:
+        return True, "Tested on macOS %s with Music %s." % (mac, music)
+    return None, ("macOS %s with Music %s hasn't been tested yet. If songs don't start, run "
+                  "mac_check.py and send mac_check.txt to whoever gave you Songster."
+                  % (mac, music))
 # ---------- choosing songs ----------
 
 def deal(credits, weights):
@@ -2854,7 +2889,7 @@ def setup_info():
             "clicking": PLAYER.clicker is not None, "message": PLAYER.setup_message,
             "scanning": PLAYER.scanning, "join": JOIN, "board": leaderboard(), "added": ADDED,
             "last": LAST,
-            "build": BUILD,
+            "build": BUILD, "compat": "" if COMPAT["ok"] else COMPAT["text"],
             "kids": sum(s["kids"] for s in SONGS.values()),
             "films": sum(s["genre"] == FILM for s in SONGS.values()), "facts": len(FACTS),
             "genres": GENRES, "eras": {e[0]: e[3] for e in ERAS}}
@@ -3523,7 +3558,7 @@ function soundInfo() {
   let t = S.message;
   if (!t && S.clicking) t = "Any song can play: the game finds it in your Music app and clicks Play. Leave the mouse and keyboard alone while it does that.";
   else if (!t) t = S.playable ? S.playable + " songs are in your Music library and can play (" + S.finnish + " Finnish)." : "None of the songs are in your Music library. Start the game with --allow-clicking to play any song, or play with titles shown.";
-  $("soundInfo").textContent = t + " Using " + S.source + (S.source.startsWith("your") ? " of " + S.songs + " songs." : ".") + (S.facts ? " " + S.facts + " songs have a fact from Wikipedia." : "");
+  $("soundInfo").textContent = (S.compat ? S.compat + " " : "") + t + " Using " + S.source + (S.source.startsWith("your") ? " of " + S.songs + " songs." : ".") + (S.facts ? " " + S.facts + " songs have a fact from Wikipedia." : "");
   $("rescan").disabled = S.scanning; $("libRow").hidden = S.clicking;
   $("qr1").innerHTML = $("qr2").innerHTML = S.join.qr; $("link").textContent = $("link2").textContent = S.join.url;
   if (!touched) $("sound").value = S.playable >= 20 ? "1" : "";
@@ -4497,6 +4532,10 @@ JOIN = {"url": "", "qr": ""}
 
 def main():
     global GAME, KEY
+    if "--compat" in sys.argv[1:]:  # for the setup wizard: 0 tested, 1 not yet, 2 won't work
+        ok, text = compatibility(PLAYER.app)
+        print(text)
+        sys.exit({True: 0, None: 1, False: 2}[ok])
     for stream in (sys.stdout, sys.stderr):  # a Windows console may lack letters like ä
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")
@@ -4523,7 +4562,11 @@ def main():
     threading.Thread(target=clock, daemon=True).start()
     threading.Thread(target=PLAYER.scan, args=(SONGS,), daemon=True).start()
     address = "http://localhost:%d" % PORT
+    ok, COMPAT["text"] = compatibility(PLAYER.app)
+    COMPAT["ok"] = ok
     print("Songster build %s" % BUILD)
+    if ok is not True:
+        print(COMPAT["text"])
     print("Songster is running at %s (open it on this Mac)\nPhones: scan the QR code on "
           "the page.\nIf macOS asks about Music or incoming connections, allow them.\n"
           "Press Ctrl + C to stop." % address)

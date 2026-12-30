@@ -25,6 +25,7 @@ import hashlib
 import io
 import json
 import os
+import platform
 import queue
 import random
 import re

@@ -91,6 +91,7 @@ class FakeMusic:
         self.missing = set()      # ids of songs that Apple Music doesn't have
         self.new_macos = False    # macOS 27 writes "Name, Song · Artist" in one text
         self.cards = False        # Music 1.7: results are cards with an Apple Music id
+        self.version = "1.6.6"
         self.moving = []          # rows that later looks at the page show instead
         self.no_buttons = False   # rows never show a Play button
         self.dead_clicks = 0      # how many clicks Music ignores
@@ -167,6 +168,8 @@ class FakeMusic:
             return self.now
         elif words == "get player state":
             return "playing" if self.playing else "paused"
+        elif words == "get version":
+            return self.version
         else:
             raise AssertionError("unknown command: " + words)
         return ""

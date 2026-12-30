@@ -222,6 +222,10 @@ JOIN = {"url": "", "qr": ""}
 
 def main():
     global GAME, KEY
+    if "--compat" in sys.argv[1:]:  # for the setup wizard: 0 tested, 1 not yet, 2 won't work
+        ok, text = compatibility(PLAYER.app)
+        print(text)
+        sys.exit({True: 0, None: 1, False: 2}[ok])
     for stream in (sys.stdout, sys.stderr):  # a Windows console may lack letters like ä
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")
@@ -248,7 +252,11 @@ def main():
     threading.Thread(target=clock, daemon=True).start()
     threading.Thread(target=PLAYER.scan, args=(SONGS,), daemon=True).start()
     address = "http://localhost:%d" % PORT
+    ok, COMPAT["text"] = compatibility(PLAYER.app)
+    COMPAT["ok"] = ok
     print("Songster build %s" % BUILD)
+    if ok is not True:
+        print(COMPAT["text"])
     print("Songster is running at %s (open it on this Mac)\nPhones: scan the QR code on "
           "the page.\nIf macOS asks about Music or incoming connections, allow them.\n"
           "Press Ctrl + C to stop." % address)

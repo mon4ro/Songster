@@ -365,6 +365,15 @@ class StartPage(PageCase):
         tv.wait_for_function("document.querySelectorAll('#games tr').length === 11")
 
 
+class Compatibility(PageCase):
+    def test_an_untested_mac_is_told_first(self):
+        self.g.COMPAT.update(ok=None, text="macOS 27.0 with Music 1.7 hasn't been tested yet.")
+        tv = self.tv()
+        text = tv.inner_text("#soundInfo")
+        self.assertTrue(text.startswith("macOS 27.0 with Music 1.7 hasn't been tested yet."), text)
+        self.assertIn("Using ", text)                      # the rest is still there
+
+
 class FixNames(PageCase):
     files = {"results.json": [
         {"time": 1798470000 + i, "game": "lightning", "goal": 5, "winner": w, "songs": 8,
