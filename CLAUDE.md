@@ -172,6 +172,9 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 
 ## Open
 
+- **2.12.0 and 3.0.0 have not run on Windows yet** (the user tests on the Mac only for now):
+  `Songster.bat` with `start_songster.py`, "Update now", the move into `data/`, and "Write an
+  email" by Simple MAPI. On the Mac all of them were tried by hand on 2026-12-30.
 - Windows: `setup_wizard.bat` ran for the first time on 2026-12-30; the 7 tests that failed
   are fixed, and the game runs with titles shown or in Spotify. Also seen: `.\setup_wizard.bat`
   doesn't work in Git Bash (use `./setup_wizard.bat` or PowerShell), and step 4's "press
