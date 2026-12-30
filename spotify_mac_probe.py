@@ -251,7 +251,53 @@ def main():
     finish(0)
 
 
+def ask_test():
+    """Which way of asking makes Spotify show its page to a reader? About 20 seconds."""
+    say("Spotify ask test, %s, macOS %s" % (time.strftime("%Y-%m-%d %H:%M"), platform.mac_ver()[0]))
+    pid = spotify_pid()
+    if not pid or not AX.AXIsProcessTrusted():
+        say("Spotify isn't running, or this Terminal may not read other apps' windows.")
+        finish(1)
+    app = AX.AXUIElementCreateApplication(pid)
+
+    def count(label):
+        items = read_here(False, 6000, 6.0)["items"]
+        links = sum(1 for i in items if "/track/" in i[3])
+        say("  %-44s %5d elements, %d track links" % (label, len(items), links))
+
+    windows = attribute(app, "AXWindows")
+    n = CF.CFArrayGetCount(windows) if windows and CF.CFGetTypeID(windows) == CF.CFArrayGetTypeID() else 0
+    titles = [text_of(attribute(CF.CFArrayGetValueAtIndex(windows, i), "AXTitle")) for i in range(n)]
+    say("  windows: %d %r" % (n, titles))
+    for name in ("AXManualAccessibility", "AXEnhancedUserInterface"):
+        value = P()
+        code = AX.AXUIElementCopyAttributeValue(app, cfstr(name), ctypes.byref(value))
+        say("  %s now: code %d, value %r" % (name, code, value.value))
+    count("before asking")
+    true = ctypes.c_void_p.in_dll(CF, "kCFBooleanTrue")
+    for name in ("AXManualAccessibility", "AXEnhancedUserInterface"):
+        code = AX.AXUIElementSetAttributeValue(app, cfstr(name), true)
+        time.sleep(2)
+        count("after setting %s (code %d)" % (name, code))
+    code, out = osa('''tell application "System Events" to tell process "Spotify"
+  try
+    set value of attribute "AXManualAccessibility" to true
+  end try
+  try
+    set value of attribute "AXEnhancedUserInterface" to true
+  end try
+end tell''')
+    time.sleep(2)
+    count("after asking through System Events (%s)" % (code if code == 0 else out))
+    code, out = osa('open location "spotify:search:%s"' % urllib.parse.quote("a-ha Take On Me", safe=""))
+    time.sleep(4)
+    count("after a search for a-ha Take On Me")
+    finish(0)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--ask-test"]:
+        ask_test()
     if sys.argv[1:2] == ["--read"]:  # one reading, for read() above
         print(json.dumps(read_here(sys.argv[2] == "ask", int(sys.argv[3]), float(sys.argv[4]))))
         sys.exit(0)
