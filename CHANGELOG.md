@@ -2,6 +2,10 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 2.8.1 (2026-12-30 19:15)
+
+- After an update, Songster tells what's new since the version you had
+
 ## 2.8.0 (2026-12-30 19:03)
 
 - songster_report asks what went wrong, in the player's own words, and puts that first
