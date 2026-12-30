@@ -419,7 +419,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261230-184055"  # when this version was made
+BUILD = "20261230-184212"  # when this version was made
 RELEASE = "2.6.2"  # from the VERSION file: major.minor.patch, raised by release.py
 
 
@@ -3592,7 +3592,7 @@ button.quiet{background:none;border-color:transparent;color:var(--soft);padding:
 #setup{max-width:860px;margin:0 auto;padding:44px 24px 70px}
 h1{font:700 52px/1 var(--year);margin:0 0 10px}
 h2{font-size:20px;margin:34px 0 10px}
-.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}
+.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}#soundLine{margin:2px 0 6px}#soundState{color:var(--soft)}#soundLine.warn #soundState{color:var(--key)}
 #names{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
 input[type=text],select,textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
@@ -3675,6 +3675,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <main id="setup" hidden>
 <h1>Songster</h1>
 <p class="lead">Hear a song and place it on a timeline by year.</p>
+<p id="soundLine" role="status"><b id="soundApp"></b><span id="soundState"></span></p>
 <h2>Who's playing?</h2><div id="names"></div>
 <div class="row" id="soloHint" hidden style="margin-top:10px"><span>Playing alone?</span><button type="button" id="soloRun">Score run: 10 songs</button><button type="button" id="soloTrial">Time trial: 7 tiles</button></div>
 <h2>Game</h2>
@@ -4143,7 +4144,15 @@ function appInfo() {  // only when it matters: a game with titles shown needs no
   box.dataset.t = t.text; box.replaceChildren(t.text);
   if (t.link) { const a = el("a", "", t.name); a.href = t.link; if (t.link.startsWith("http")) { a.target = "_blank"; a.rel = "noopener" } box.append(" ", a) }
 }
+function soundLine() {  // which music service this computer uses, and whether it's ready
+  $("soundApp").textContent = "Sound: " + (S.app === "Spotify" ? "Spotify (the Spotify app)" : "Apple Music (the Music app)");
+  const state = S.message ? S.message : S.trouble ? S.trouble.text
+    : S.compat ? "not tested on this computer yet: see below" : !S.clicking ? "only songs in your Music library" : "ready";
+  $("soundState").textContent = " · " + state;
+  $("soundLine").classList.toggle("warn", state !== "ready");
+}
 function soundInfo() {
+  soundLine();
   $("build").textContent = $("build2").textContent = "Songster " + S.version;
   $("addInfo").hidden = !S.added.message; $("addInfo").textContent = S.added.message; $("addGo").disabled = S.added.busy;
   let t = S.message;

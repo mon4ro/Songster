@@ -449,3 +449,33 @@ class FixNames(PageCase):
             tv.wait_for_selector("#fixList >> text=%s is hidden." % name)
         self.assertFalse(tv.is_hidden("#boardBox"))
         self.assertTrue(tv.is_hidden("#board"))
+
+
+class SoundLine(PageCase):
+    """The start page says which music service this computer uses, and whether it's ready."""
+
+    def line(self, **setup):
+        tv = self.tv()
+        for k, v in setup.items():
+            tv.evaluate("([k, v]) => { S[k] = v; soundInfo() }", [k, v])
+        return tv.inner_text("#soundLine"), tv.evaluate("document.getElementById('soundLine').className")
+
+    def test_music_on_a_mac(self):
+        text, cls = self.line(app="Music", message="", trouble=None, compat="", clicking=True)
+        self.assertEqual(text, "Sound: Apple Music (the Music app) · ready")
+        self.assertEqual(cls, "")
+
+    def test_spotify_and_its_trouble(self):
+        text, _ = self.line(app="Spotify", message="", trouble=None, compat="", clicking=True)
+        self.assertEqual(text, "Sound: Spotify (the Spotify app) · ready")
+        text, cls = self.line(app="Spotify", trouble={"text": "Spotify isn't open."})
+        self.assertEqual(text, "Sound: Spotify (the Spotify app) · Spotify isn't open.")
+        self.assertEqual(cls, "warn")
+
+    def test_untested_or_library_only(self):
+        text, _ = self.line(app="Music", message="", trouble=None, compat="Not tested.", clicking=True)
+        self.assertIn("not tested on this computer yet", text)
+        text, _ = self.line(app="Music", message="", trouble=None, compat="", clicking=False)
+        self.assertIn("only songs in your Music library", text)
+        text, _ = self.line(app="Music", message="Sound needs a Mac with the Music app.")
+        self.assertIn("· Sound needs a Mac with the Music app.", text)
