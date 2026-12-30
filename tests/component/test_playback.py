@@ -649,3 +649,38 @@ class Anime(Sound):
         self.assertEqual(clicker.matches([right], g.SONGS["Hiroaki Tominaga - JoJo ~Sono Chi no Sadame~"]),
                          [right])
 
+
+class PlayerApps(Sound):
+    """The game asks its player app by meaning; Music and Spotify offer the same."""
+    METHODS = ("problem", "library", "play_track", "pause", "resume", "duration", "position",
+               "seek", "now_playing", "is_playing", "searcher", "cover")
+
+    def test_both_apps_offer_the_same(self):
+        for app in (self.g.MusicApp, self.g.SpotifyApp):
+            self.assertEqual([m for m in self.METHODS if not callable(getattr(app, m, None))], [],
+                             app.__name__)
+
+    def test_windows_gets_spotify_and_is_told_that_sound_waits(self):
+        from unittest import mock
+        with mock.patch.object(self.g.sys, "platform", "win32"):
+            app = self.g.player_app()
+            self.assertIsInstance(app, self.g.SpotifyApp)
+            player = self.g.Player(app)
+            player.scan(self.g.SONGS)
+            self.assertIn("isn't ready yet", player.setup_message)
+            self.assertFalse(player.can_play(next(iter(self.g.SONGS))))
+        self.assertIsInstance(self.g.player_app(), self.g.MusicApp)
+
+    def test_the_game_goes_through_the_app(self):
+        """Pausing, jumping and resuming reach Music only through MusicApp."""
+        self.begin()
+        calls = []
+        app = self.player.app
+        for name in ("pause", "resume", "seek", "position", "duration"):
+            real = getattr(app, name)
+            setattr(app, name, lambda *a, _n=name, _r=real: calls.append(_n) or _r(*a))
+        self.player.obey(("move", 30))
+        self.player.obey(("pause",))
+        self.assertEqual(calls[:4], ["duration", "position", "seek", "resume"])
+        self.assertIn("pause", calls)
+

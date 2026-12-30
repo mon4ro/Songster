@@ -209,7 +209,12 @@ MISSING = read_json(MISSING_FILE, {})
 PLAYED = load_played()
 LAST = read_json(SETTINGS_FILE, {})
 FACTS = read_json(FACTS_FILE, {})
-PLAYER = Player()
+def player_app():
+    """The program that plays the music on this computer."""
+    return MusicApp() if sys.platform == "darwin" else SpotifyApp()
+
+
+PLAYER = Player(player_app())
 GAME = None
 KEY = ""
 JOIN = {"url": "", "qr": ""}
@@ -217,6 +222,9 @@ JOIN = {"url": "", "qr": ""}
 
 def main():
     global GAME, KEY
+    for stream in (sys.stdout, sys.stderr):  # a Windows console may lack letters like ä
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     saved = read_json(SAVE_FILE, None)
     if saved and "turn" in saved["settings"]:
         GAME = open_game(saved)
@@ -233,7 +241,7 @@ def main():
     JOIN["qr"] = qr_svg(JOIN["url"])
     if "--allow-clicking" in sys.argv[1:]:
         try:
-            PLAYER.clicker = Clicker()
+            PLAYER.clicker = PLAYER.app.searcher()
         except RuntimeError as e:
             sys.exit(str(e))
     threading.Thread(target=PLAYER.work, daemon=True).start()

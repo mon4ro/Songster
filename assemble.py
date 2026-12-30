@@ -25,7 +25,11 @@ def build():
             page = page.replace(mark, read("src", part).strip())
         pages[name] = page
     assert '"""' not in "".join(pages.values())
-    stamp = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Helsinki")).strftime("%Y%m%d-%H%M%S")
+    try:
+        zone = zoneinfo.ZoneInfo("Europe/Helsinki")
+    except zoneinfo.ZoneInfoNotFoundError:  # Windows has no time zones without tzdata
+        zone = None
+    stamp = datetime.datetime.now(zone).strftime("%Y%m%d-%H%M%S")
     for mark, text in (("@@BUILD@@", stamp), ("@@SONGS@@", songs), ("@@PAGE@@", pages["tv"]),
                        ("@@PHONE@@", pages["phone"])):
         assert code.count(mark) == 1, mark

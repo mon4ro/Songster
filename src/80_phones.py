@@ -69,8 +69,8 @@ def qr_svg(text):
 
 
 def lan_address():
-    """This Mac's address on the home network."""
-    for port in ("en0", "en1"):
+    """This computer's address on the home network."""
+    for port in ("en0", "en1") if sys.platform == "darwin" else ():
         try:
             found = subprocess.run(["ipconfig", "getifaddr", port], capture_output=True,
                                    text=True, timeout=5).stdout.strip()

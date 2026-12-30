@@ -416,7 +416,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261230-120524"  # when this version was made
+BUILD = "20261230-130233"  # when this version was made
 
 # Film music: film | composer | premiere | what the piece is called | other names of the film |
 # others who may be named as the composer. Only pieces with a name of their own are here: a
@@ -820,30 +820,11 @@ end run
 """
 
 
-class Player:
-    """Plays songs in the Music app, one command at a time, in the background."""
-
-    def __init__(self):
-        self.tracks = {}      # song id -> (track id, playlist id, title, artist): your library
-        self.clicker = None   # finds and starts any other song, if you allow clicking
-        self.setup_message = ""
-        self.scanning = False
-        self.state = "idle"   # idle, searching, playing, paused or error
-        self.message = ""
-        self.loaded = None    # the song that Music has ready
-        self.wanted = None    # the song the game asked for last
-        self.misses = []      # songs not found, in a row
-        self.failures = 0     # songs that wouldn't start, in a row
-        self.timer = None
-        self.found = (None, [])  # the next song's search results, on Music's screen now
-        self.asked = 0.0      # when the game asked for the song
-        self.commands = queue.Queue()
-        self.guard = threading.Lock()
-        self.busy = threading.Lock()  # held while a command is carried out
-        self.closing = False          # Songster is stopping: no more commands
-
-    def can_play(self, song_id):
-        return song_id in self.tracks or (self.clicker is not None and song_id not in MISSING)
+class MusicApp:
+    """The Music app on a Mac, by AppleScript. Every player app offers the same methods:
+    problem, library, play_track, pause, resume, duration, position, seek, now_playing,
+    is_playing, searcher and cover."""
+    name = "Music"
 
     def script(self, code, *args, js=False, timeout=30):
         cmd = ["osascript"] + (["-l", "JavaScript"] if js else []) + ["-e", code] + list(args)
@@ -868,18 +849,94 @@ class Player:
         except (RuntimeError, ValueError):
             return None
 
+    def problem(self):
+        """Why sound can't work on this computer, or ""."""
+        return "" if shutil.which("osascript") else "Sound needs a Mac with the Music app."
+
+    def library(self, songs):
+        """{song id: (track, playlist, title, artist)} of the songs in your own library."""
+        return match(songs, json.loads(self.script(SCAN, js=True, timeout=600)))
+
+    def play_track(self, track, playlist):
+        self.script(PLAY, track, playlist, "0")
+
+    def pause(self):
+        self.tell("pause")
+
+    def resume(self):
+        self.tell("play")
+
+    def duration(self):
+        return self.number("get duration of current track")
+
+    def position(self):
+        return self.number("get player position")
+
+    def seek(self, seconds):
+        self.tell("set player position to %d" % seconds)
+
+    def now_playing(self):
+        return self.tell("get name of current track")
+
+    def is_playing(self):
+        return "playing" in self.tell("get player state")
+
+    def searcher(self):
+        """What finds and starts songs that aren't in the library: here, clicking."""
+        return Clicker()
+
+    def cover(self, searcher, *text):
+        """Hides the screen while the song is looked for, when everyone sees one screen."""
+        return Curtain(searcher, *text)
+
+
+class Player:
+    """Plays songs in the Music app, one command at a time, in the background."""
+
+    def __init__(self, app=None):
+        self.app = app or MusicApp()  # the program that plays the music
+        self.tracks = {}      # song id -> (track id, playlist id, title, artist): your library
+        self.clicker = None   # finds and starts any other song, if you allow clicking
+        self.setup_message = ""
+        self.scanning = False
+        self.state = "idle"   # idle, searching, playing, paused or error
+        self.message = ""
+        self.loaded = None    # the song that Music has ready
+        self.wanted = None    # the song the game asked for last
+        self.misses = []      # songs not found, in a row
+        self.failures = 0     # songs that wouldn't start, in a row
+        self.timer = None
+        self.found = (None, [])  # the next song's search results, on Music's screen now
+        self.asked = 0.0      # when the game asked for the song
+        self.commands = queue.Queue()
+        self.guard = threading.Lock()
+        self.busy = threading.Lock()  # held while a command is carried out
+        self.closing = False          # Songster is stopping: no more commands
+
+    def can_play(self, song_id):
+        return song_id in self.tracks or (self.clicker is not None and song_id not in MISSING)
+
+    # The app's own commands, for mac_check.py and the tests.
+    def script(self, code, *args, js=False, timeout=30):
+        return self.app.script(code, *args, js=js, timeout=timeout)
+
+    def tell(self, words):
+        return self.app.tell(words)
+
+    def number(self, words):
+        return self.app.number(words)
+
     def scan(self, songs):
         """Which songs are in the library? Those start faster, without clicking."""
-        if not shutil.which("osascript"):
-            self.setup_message = "Sound needs a Mac with the Music app."
+        if self.app.problem():
+            self.setup_message = self.app.problem()
             return
         with self.guard:
             if self.scanning:
                 return
             self.scanning = True
         try:
-            rows = json.loads(self.script(SCAN, js=True, timeout=600))
-            self.tracks = match(songs, rows)
+            self.tracks = self.app.library(songs)
             self.setup_message = ""
         except (RuntimeError, ValueError) as e:
             self.setup_message = str(e)
@@ -930,11 +987,11 @@ class Player:
         self.found = (None, [])
         if song["id"] in self.tracks:
             track, playlist, *label = self.tracks[song["id"]]
-            self.script(PLAY, track, playlist, "0")
+            self.app.play_track(track, playlist)
         elif self.clicker:
-            self.tell("pause")
+            self.app.pause()
             one = settings["screens"] == 1
-            with Curtain(self.clicker, next_player(song)) if one else contextlib.nullcontext():
+            with self.app.cover(self.clicker, next_player(song)) if one else contextlib.nullcontext():
                 began = time.time()
                 found, problem = self.clicker.play_found(ready), ""
                 if not found:
@@ -943,10 +1000,10 @@ class Player:
                 if found and problem and time.time() - began < 13:  # one more try
                     found, problem = self.clicker.play(song, began + 15)
             if song["id"] != self.wanted:
-                self.tell("pause")
+                self.app.pause()
                 return self.moved_on()
             if not found:
-                self.tell("pause")
+                self.app.pause()
                 self.misses.append(song["id"])
                 if len(self.misses) < 5:
                     return replace_missing(song["id"], problem)
@@ -954,7 +1011,7 @@ class Player:
                 raise RuntimeError("Five songs in a row weren't found. Check that Music is "
                                    "signed in and online, then try again.")
             if problem:  # it is in Apple Music, but wouldn't start: play something else
-                self.tell("pause")
+                self.app.pause()
                 self.failures += 1
                 if self.failures < 3:
                     return replace_missing(song["id"], problem, remember=False)
@@ -966,8 +1023,7 @@ class Player:
         self.misses, self.failures = [], 0
         self.loaded = song["id"]
         if settings["start"] == "middle":
-            length = self.number("get duration of current track") or 180
-            self.tell("set player position to %d" % (length * 0.35))
+            self.app.seek((self.app.duration() or 180) * 0.35)
         log("playing", song["id"], "%.1f s" % (time.time() - self.asked),
             "found in advance" if ready else "")
         song_started(song["id"], self.playing(), *label)
@@ -982,7 +1038,7 @@ class Player:
                     time.sleep(0.2)
                     if not is_queued(song["id"]):
                         return
-                with Curtain(self.clicker, *answer):
+                with self.app.cover(self.clicker, *answer):
                     options, problem = self.clicker.find(song)
             else:
                 options, problem = self.clicker.find(song)
@@ -1011,8 +1067,8 @@ class Player:
 
     def playing(self):
         """Stop just before the end, or Music would go on to another song."""
-        length = self.number("get duration of current track") or 180
-        left = max(1, length - (self.number("get player position") or 0) - 2)
+        length = self.app.duration() or 180
+        left = max(1, length - (self.app.position() or 0) - 2)
         self.stop_timer()
         self.timer = threading.Timer(left, self.order, ("pause",))
         self.timer.daemon = True
@@ -1025,7 +1081,7 @@ class Player:
         self.closing = True
         self.stop_timer()
         self.busy.acquire(timeout=5)  # one under way may finish first, but not for long
-        self.tell("pause")
+        self.app.pause()
 
     def stop_timer(self):
         if self.timer:
@@ -1034,24 +1090,23 @@ class Player:
 
     def do_pause(self):
         self.stop_timer()
-        self.tell("pause")
+        self.app.pause()
         if self.state == "playing":
             self.set("paused")
 
     def do_resume(self):
         if self.loaded and self.loaded == self.wanted:
-            self.tell("play")
+            self.app.resume()
             self.playing()
 
     def do_move(self, seconds):
         """Jump ahead, or back to the start when seconds is 0."""
         if not self.loaded or self.loaded != self.wanted:
             return
-        length = self.number("get duration of current track") or 180
-        now = self.number("get player position") or 0
-        target = 0 if not seconds else (now + seconds) % max(1, length - 20)
-        self.tell("set player position to %d" % target)
-        self.tell("play")
+        length = self.app.duration() or 180
+        now = self.app.position() or 0
+        self.app.seek(0 if not seconds else (now + seconds) % max(1, length - 20))
+        self.app.resume()
         self.playing()
 
 
@@ -1323,9 +1378,8 @@ end tell""" % (self.app._SCROLL_AREA, number, body))
         while time.time() < until:
             time.sleep(0.25)
             try:
-                if (plain(name) in plain(PLAYER.tell("get name of current track"))
-                        and "playing" in PLAYER.tell("get player state")):
-                    at = PLAYER.number("get player position")
+                if plain(name) in plain(PLAYER.app.now_playing()) and PLAYER.app.is_playing():
+                    at = PLAYER.app.position()
                     if at is None:
                         return True  # Music doesn't say: trust the state, as before
                     if first is not None and at > first:
@@ -1457,6 +1511,36 @@ def match(songs, rows):
     return found
 
 
+
+# ---------- Windows: the Spotify app ----------
+# Songster plays in the Spotify app the way a person would. How to start a song there
+# reliably is being found out with spotify_probe.py; until then this explains that sound
+# isn't ready, and games are played with the titles shown.
+
+class SpotifyApp:
+    """The Spotify app on Windows. Offers the same methods as MusicApp."""
+    name = "Spotify"
+
+    def problem(self):
+        if sys.platform != "win32":
+            return "Sound with Spotify works on Windows only."
+        return ("Sound with Spotify on Windows isn't ready yet. Play with titles shown: "
+                "More settings > Play with > No sound.")
+
+    def library(self, songs):
+        return {}  # Spotify's songs are all searched for
+
+    def searcher(self):
+        raise RuntimeError(self.problem())
+
+    def cover(self, searcher, *text):
+        return contextlib.nullcontext()
+
+    def _not_ready(self, *args):
+        raise RuntimeError(self.problem())
+
+    play_track = pause = resume = seek = _not_ready
+    duration = position = now_playing = is_playing = _not_ready
 # ---------- choosing songs ----------
 
 def deal(credits, weights):
@@ -2848,8 +2932,8 @@ def qr_svg(text):
 
 
 def lan_address():
-    """This Mac's address on the home network."""
-    for port in ("en0", "en1"):
+    """This computer's address on the home network."""
+    for port in ("en0", "en1") if sys.platform == "darwin" else ():
         try:
             found = subprocess.run(["ipconfig", "getifaddr", port], capture_output=True,
                                    text=True, timeout=5).stdout.strip()
@@ -4387,7 +4471,12 @@ MISSING = read_json(MISSING_FILE, {})
 PLAYED = load_played()
 LAST = read_json(SETTINGS_FILE, {})
 FACTS = read_json(FACTS_FILE, {})
-PLAYER = Player()
+def player_app():
+    """The program that plays the music on this computer."""
+    return MusicApp() if sys.platform == "darwin" else SpotifyApp()
+
+
+PLAYER = Player(player_app())
 GAME = None
 KEY = ""
 JOIN = {"url": "", "qr": ""}
@@ -4395,6 +4484,9 @@ JOIN = {"url": "", "qr": ""}
 
 def main():
     global GAME, KEY
+    for stream in (sys.stdout, sys.stderr):  # a Windows console may lack letters like ä
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     saved = read_json(SAVE_FILE, None)
     if saved and "turn" in saved["settings"]:
         GAME = open_game(saved)
@@ -4411,7 +4503,7 @@ def main():
     JOIN["qr"] = qr_svg(JOIN["url"])
     if "--allow-clicking" in sys.argv[1:]:
         try:
-            PLAYER.clicker = Clicker()
+            PLAYER.clicker = PLAYER.app.searcher()
         except RuntimeError as e:
             sys.exit(str(e))
     threading.Thread(target=PLAYER.work, daemon=True).start()
