@@ -2,6 +2,11 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 3.1.1 (2026-12-31 00:02)
+
+- The setup on its own downloads Songster into the folder you are in, not always into your home folder
+- Check for updates shows the version you really have
+
 ## 3.1.0 (2026-12-30 23:49)
 
 - A tidy main folder: only Songster.command and Songster.bat to start it, the game, and the setup; the rest is in the tools, songs and dev folders
