@@ -2,6 +2,12 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 2.5.0 (2026-12-30 17:59)
+
+- Solo mode: score runs of 10, 15 or 20 songs, with a speed bonus and personal bests
+- songster_report: one file to send when something goes wrong, without players' names
+- Windows: the game runs, with sound in the Spotify app (first version, not yet tried in a whole evening's game)
+
 ## 2.4.0 (2026-12-30 17:44)
 
 - Compatibility check: the game and the wizard say when a Mac's macOS or Music hasn't been tested
