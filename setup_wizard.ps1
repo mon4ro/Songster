@@ -97,20 +97,22 @@ Step "     Songster's own tests"
 Say "Over 400 small tests of the game's rules, songs, pages and saving (about 15 s)..."
 & $py tests\run.py *> setup_tests.txt
 $last = (Get-Content -LiteralPath setup_tests.txt -Tail 1)
-# They haven't been run on Windows before: a failure is reported, but doesn't stop the setup.
+# A failure is reported, but doesn't stop the setup.
 if ($LASTEXITCODE -eq 0) { Ok $last } else {
     Warn $last
     Say "Send setup_tests.txt (in this folder) to whoever gave you Songster."
 }
 
 # ---------------------------------------------------------------- 3. media controls
-Step "3/6  The part that reads what Spotify plays"
-$have = Test-Path -LiteralPath "lib\winrt"
+Step "3/6  The parts that find and play songs in Spotify"
+# All of them, not only the folder: the first version of this wizard left one out.
+$parts = "lib\comtypes", "lib\winrt\windows\media\control", "lib\winrt\windows\foundation\collections"
+$have = -not ($parts | Where-Object { -not (Test-Path -LiteralPath $_) })
 if ($have) { Ok "Already installed" }
 elseif ($Check) { Bad "Not installed yet" }
 else {
-    Say "Downloading Windows' media controls for Python into the lib folder..."
-    & $py -m pip install --quiet --disable-pip-version-check --upgrade --target lib winrt-runtime winrt-Windows.Media.Control winrt-Windows.Foundation
+    Say "Downloading them into the lib folder..."
+    & $py -m pip install --quiet --disable-pip-version-check --upgrade --target lib winrt-runtime winrt-Windows.Media.Control winrt-Windows.Foundation winrt-Windows.Foundation.Collections comtypes
     if ($LASTEXITCODE -ne 0) { Stop-Setup "The download didn't work. Check the internet connection." }
     Ok "Installed"
 }
@@ -159,14 +161,15 @@ if ($net -and "$($net.NetworkCategory)" -eq "Public") {
 
 # ---------------------------------------------------------------- 6. a real test
 Step "6/6  A real test"
-Say "Sound with Spotify is still being made. This test shows what works on this PC."
 if ($Check) {
     Ok "Skipped (only checking)"
-} elseif (Yes "Try starting 3 songs in Spotify? About 3 minutes: don't touch the mouse or keyboard.") {
-    & $py spotify_probe.py --allow-typing
-    Say "spotify_probe.txt in this folder tells what worked: send it to whoever gave you Songster."
+} elseif (Yes "Play a few songs in Spotify for some seconds each? About a minute. Pause Spotify first.") {
+    & $py spotify_check.py --allow-playing
+    if ($LASTEXITCODE -eq 0) { Ok "Songs play in Spotify" } else {
+        Warn "Something didn't work. Send spotify_check.txt (in this folder) to whoever gave you Songster."
+    }
 } else {
-    Warn "Skipped. Run it later with: py spotify_probe.py --allow-typing"
+    Warn "Skipped. Run it later with: py spotify_check.py --allow-playing"
 }
 
 Write-Host ""

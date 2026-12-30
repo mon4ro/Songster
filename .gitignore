@@ -40,6 +40,7 @@ old/
 
 # What spotify_probe.py saw on a Windows machine
 spotify_probe.txt
+spotify_check.txt
 setup_tests.txt
 backups/
 update_tests.txt

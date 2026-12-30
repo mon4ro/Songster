@@ -51,13 +51,13 @@ the update is undone.
 The game and the setup wizard tell when a Mac isn't in this list. If songs don't start
 there, run the music check below and send `mac_check.txt`. Windows: see below.
 
-## On Windows (in progress)
+## On Windows
 
 Songster runs on Windows too, playing the music in the **Spotify app** (Premium). Sound
-with Spotify is still being made: until it's ready, play with the titles shown
-(More settings > Play with > Titles shown, no sound). Setup: double-click `setup_wizard.bat`. It
-installs Python and Spotify if needed and tests what works on the PC; then start the
-game with `Songster.bat`.
+is new there: if songs don't start, run `py spotify_check.py --allow-playing` and send
+`spotify_check.txt`, or play with the titles shown (More settings > Play with > Titles
+shown, no sound). Setup: double-click `setup_wizard.bat`. It installs Python and Spotify if
+needed and plays a few songs as a test; then start the game with `Songster.bat`.
 
 ## If something doesn't work
 

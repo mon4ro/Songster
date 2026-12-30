@@ -235,8 +235,8 @@ class Player:
                 if len(self.misses) < 5:
                     return replace_missing(song["id"], problem)
                 self.forgive()
-                raise RuntimeError("Five songs in a row weren't found. Check that Music is "
-                                   "signed in and online, then try again.")
+                raise RuntimeError("Five songs in a row weren't found. Check that %s is "
+                                   "signed in and online, then try again." % self.app.name)
             if problem:  # it is in Apple Music, but wouldn't start: play something else
                 self.app.pause()
                 self.failures += 1
@@ -246,7 +246,7 @@ class Player:
                 raise RuntimeError("Three songs in a row wouldn't start. " + problem)
             label = self.clicker.label
         else:
-            raise RuntimeError("This song isn't in your Music library.")
+            raise RuntimeError("This song isn't in your %s library." % self.app.name)
         self.misses, self.failures = [], 0
         self.loaded = song["id"]
         if settings["start"] == "middle":
@@ -435,6 +435,11 @@ class Clicker:
                                "Privacy & Security > %s, then restart the game."
                                % macperms.ui_permission())
 
+    def look_up(self, query):
+        """(did the search work?, results, what went wrong)"""
+        ok, results, why = self.app.ui_search_catalog(self.typeable(query))
+        return ok, self.settled(results) if ok else [], why
+
     def find(self, song):
         """(the results that are this song, best first; what went wrong or "")"""
         title, options, results = plain_title(song["title"]), [], []
@@ -448,11 +453,10 @@ class Clicker:
         if song["genre"] == ANIME and song["also_titles"]:  # by the name Music gives it
             queries.append(song["artist"] + " " + plain_title(song["also_titles"][0]))
         for n, query in enumerate(queries):
-            ok, results, why = self.app.ui_search_catalog(self.typeable(query))
+            ok, results, why = self.look_up(query)
             if not ok:
                 log("search failed", song["id"], why)
-                return [], "Couldn't search in Music: " + why
-            results = self.settled(results)
+                return [], "Couldn't search in %s: %s" % (PLAYER.app.name, why)
             options = self.matches(results, song, any_artist=n > 0)
             if options:
                 break

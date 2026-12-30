@@ -8,8 +8,11 @@ from helpers import ROOT, Case
 
 
 class App:
-    def __init__(self, version):
-        self.v = version
+    def __init__(self, version, problem=""):
+        self.v, self.trouble = version, problem
+
+    def problem(self):
+        return self.trouble
 
     def version(self):
         if self.v is None:
@@ -40,11 +43,20 @@ class Compatibility(Case):
     def test_music_that_does_not_answer(self):
         self.assertIsNone(self.check("26.6", None)[0])
 
-    def test_windows_and_others_are_told_that_sound_waits(self):
-        ok, text = self.check("", "1.6", "win32")
-        self.assertEqual(ok, False)
-        self.assertIn("Spotify on Windows isn't ready yet", text)
-        self.assertIn("Titles shown, no sound", text)
+    def test_windows_goes_by_the_version_of_spotify(self):
+        self.g.TESTED_SPOTIFY = ["1.3"]
+        self.assertEqual(self.check("", "1.3.14.3042", "win32"),
+                         (True, "Tested on Windows with Spotify 1.3."))
+        ok, text = self.check("", "1.4.1", "win32")
+        self.assertIsNone(ok)
+        self.assertIn("Spotify 1.4 hasn't been tested yet", text)
+        self.assertIn("spotify_check.py", text)
+        self.assertIn("Open Spotify", self.check("", None, "win32")[1])
+
+    def test_windows_without_its_parts_and_others_have_no_sound(self):
+        with mock.patch.object(self.g.sys, "platform", "win32"):
+            self.assertEqual(self.g.compatibility(App("1.3", "Run setup_wizard.bat.")),
+                             (False, "Run setup_wizard.bat."))
         self.assertEqual(self.check("", "1.6", "linux")[0], False)
 
     def test_versions_in_the_table_are_short(self):

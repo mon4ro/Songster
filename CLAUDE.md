@@ -14,8 +14,11 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 - `src/30_music_app.py`: `MusicApp` (the Mac's Music app by AppleScript), `Player` (the
   game's side: command queue, misses, timers, Ctrl + C), `Clicker` (finds songs that aren't
   in the library by searching and clicking in Music, with the package in `lib/`).
-- `src/35_spotify_app.py`: `SpotifyApp` for Windows. **Not done yet**: it only says that
-  sound isn't ready. **Decided with the user:** it controls the Spotify desktop app the way
+- `src/35_spotify_app.py`: `SpotifyApp` for Windows. It opens `spotify:search:...`, reads the
+  results and presses the song's Play button by UI Automation (`comtypes`), and pauses, seeks
+  and reads the position by Windows' media controls (`winrt`); both are in `lib/`. Rows are
+  told apart by links (`/track/`) and order, never by words: Spotify's language varies.
+  `SpotifySearcher` shares `Clicker`'s rules for choosing the song. **Decided with the user:** it controls the Spotify desktop app the way
   a person would (search, keys, what Windows shows as playing), like the Mac version does in
   Music; not Spotify's Web API. The game host has Spotify Premium. It must offer the same methods as `MusicApp`: `version, problem,
   library, play_track, pause, resume, duration, position, seek, now_playing, is_playing,
@@ -42,8 +45,9 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 - `mac_check.py --allow-clicking` plays 4 songs in the real Music app (`--anime`, with
   `--only "a,b"`, checks the anime list). It must run in the user's own Terminal: a process
   started by Claude Code isn't allowed to click.
-- `spotify_probe.py --allow-typing` (Windows): tries keypresses to start songs in the
-  Spotify app and writes `spotify_probe.txt`. Its results decide how `SpotifyApp` works.
+- `spotify_check.py --allow-playing` (Windows): plays 4 songs in the real Spotify and writes
+  `spotify_check.txt`; it stops if somebody else's music plays. When it passes, add the
+  version to `TESTED_SPOTIFY`. (`spotify_probe.py`, which typed keys, isn't needed any more.)
 - Nothing that clicks, types or plays music runs without the user's go-ahead.
 
 ## Setup and updates
@@ -91,9 +95,12 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 ## Open
 
 - Windows: `setup_wizard.bat` ran for the first time on 2026-12-30; the 7 tests that failed
-  are fixed, and the game runs with titles shown, no sound. Also seen: `.\setup_wizard.bat`
+  are fixed, and the game runs with titles shown or in Spotify. Also seen: `.\setup_wizard.bat`
   doesn't work in Git Bash (use `./setup_wizard.bat` or PowerShell), and step 4's "press
-  Enter" wait was easy to miss. Next: `SpotifyApp`.
+  Enter" wait was easy to miss. `SpotifyApp`
+  passed `spotify_check.py` with Spotify 1.3 (from the Microsoft Store, in Finnish); a whole
+  evening's game with phones hasn't been played yet. After a new search Spotify keeps showing
+  the last one's songs for 1-3 s under the new name: never trust them.
 - macOS 27 with Music 1.7: search results are cards, pressed by their Apple Music id. The
   fix is waiting for a real `mac_check.py` there. A classical search returned no results.
 - Solo mode, decided with the user: a **score run** is done (points mode for one player,

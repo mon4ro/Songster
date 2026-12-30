@@ -108,7 +108,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <label><span>Region</span><select id="region"><option value="30">Finnish (30%)</option><option value="5">General (5% Finnish)</option><option value="60">Very Finnish (60%)</option><option value="0">No Finnish songs</option></select></label>
 <label><span>Songs</span><select id="level"><option value="easy">Big hits</option><option value="normal" selected>Mixed</option><option value="hard">Deep cuts too</option></select></label>
 <label><span>On others' turns</span><select id="everyone"><option value="">Only stealing</option><option value="1">Pätemismode: name the song for half a token</option></select></label>
-<label><span>Screens</span><select id="screens"><option value="2">TV and computer</option><option value="1">Only one (hides Music)</option></select></label>
+<label><span>Screens</span><select id="screens"><option value="2">TV and computer</option><option value="1">Only one (hides the music app)</option></select></label>
 </div>
 <p id="modeInfo" class="lead" style="margin-top:16px" hidden></p>
 <div id="fine"><h2>Genres and eras</h2>
@@ -349,7 +349,7 @@ function soundInfo() {
   $("build").textContent = $("build2").textContent = "Songster " + S.version;
   $("addInfo").hidden = !S.added.message; $("addInfo").textContent = S.added.message; $("addGo").disabled = S.added.busy;
   let t = S.message;
-  if (!t && S.clicking) t = "Any song can play: the game finds it in your Music app and clicks Play. Leave the mouse and keyboard alone while it does that.";
+  if (!t && S.clicking) t = S.app === "Spotify" ? "Any song can play: the game finds it in the Spotify app and starts it. Keep Spotify open and signed in." : "Any song can play: the game finds it in your Music app and clicks Play. Leave the mouse and keyboard alone while it does that.";
   else if (!t) t = S.playable ? S.playable + " songs are in your Music library and can play (" + S.finnish + " Finnish)." : "None of the songs are in your Music library. Start the game with --allow-clicking to play any song, or play with titles shown.";
   $("soundInfo").textContent = (S.compat && S.compat !== t ? S.compat + " " : "") + t + " Using " + S.source + (S.source.startsWith("your") ? " of " + S.songs + " songs." : ".") + (S.facts ? " " + S.facts + " songs have a fact from Wikipedia." : "");
   $("rescan").disabled = S.scanning; $("libRow").hidden = S.clicking;

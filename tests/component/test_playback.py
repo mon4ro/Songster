@@ -691,14 +691,15 @@ class PlayerApps(Sound):
             self.assertEqual([m for m in self.METHODS if not callable(getattr(app, m, None))], [],
                              app.__name__)
 
-    def test_windows_gets_spotify_and_is_told_that_sound_waits(self):
+    def test_windows_gets_spotify_and_is_told_what_is_missing(self):
         from unittest import mock
         with mock.patch.object(self.g.sys, "platform", "win32"):
             app = self.g.player_app()
             self.assertIsInstance(app, self.g.SpotifyApp)
             player = self.g.Player(app)
             player.scan(self.g.SONGS)
-            self.assertIn("isn't ready yet", player.setup_message)
+            self.assertIn("Run setup_wizard.bat", player.setup_message)
+            self.assertIsNone(app.searcher())
             self.assertFalse(player.can_play(next(iter(self.g.SONGS))))
         with mock.patch.object(self.g.sys, "platform", "darwin"):
             self.assertIsInstance(self.g.player_app(), self.g.MusicApp)

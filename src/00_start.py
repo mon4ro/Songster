@@ -2,13 +2,14 @@
 """
 Songster: place songs on a timeline by year.
 
-Run:   python3.13 songster.py --allow-clicking
+Run:   python3.13 songster.py --allow-clicking      (on Windows: Songster.bat)
 Stop:  Ctrl + C   (an unfinished game is kept)
 
-The game runs on this Mac: show its page on the TV and join with phones by
+The game runs on this computer: show its page on the TV and join with phones by
 scanning the QR code (same Wi-Fi).
 
-Sound comes from your own Music app and Apple Music subscription. With
+On Windows, sound comes from the Spotify app (Premium), with the "lib" folder made by
+setup_wizard.bat. On a Mac it comes from your own Music app and Apple Music subscription. With
 --allow-clicking the game searches songs in Music and clicks Play for you, so
 any song can play; Terminal needs the Accessibility permission for that, and the
 "lib" folder made by setup_wizard.command (Python 3.10 or newer). Without it, only songs
@@ -36,6 +37,7 @@ import sys
 import threading
 import time
 import unicodedata
+import urllib.parse
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 

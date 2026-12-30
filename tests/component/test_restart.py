@@ -88,7 +88,7 @@ class Restart(Case):
             self.g.GameServer(first.server_address, self.g.Handler).server_close()
 
     def test_windows_starts_without_sound(self):
-        """Songster.bat always asks for clicking: that mustn't stop the game from starting."""
+        """Songster.bat always asks for clicking: a missing part mustn't stop the game."""
         self.g.PLAYER = self.g.Player(self.g.SpotifyApp())
         with mock.patch.object(self.g.sys, "platform", "win32"):
             text = self.main("--allow-clicking", "--no-browser")
