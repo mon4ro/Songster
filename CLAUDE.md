@@ -38,6 +38,8 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 - On the Mac the project uses `.venv/bin/python` (Homebrew Python blocks global installs).
 - `tests/helpers.py` has `FakeMusic`, a stand-in Music app; tests never touch the real one.
 - **A fixed bug gets a test that fails without the fix**: check that it does.
+- Tests run on both computers: file addresses by `pathlib.Path(p).as_uri()`, not
+  `"file://" + p`, and files that are compared are written with `newline="\n"`.
 - On Windows the unit, component and page tests pass; the Windows wizard still only warns
   when they fail.
 

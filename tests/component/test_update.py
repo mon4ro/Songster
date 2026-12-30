@@ -61,7 +61,7 @@ class Update(unittest.TestCase):
         path = os.path.join(self.tmp, "tags.json")
         with open(path, "w", encoding="utf-8") as f:
             json.dump([{"name": n, "commit": {"sha": "x"}} for n in names], f)
-        return "file://" + path
+        return pathlib.Path(path).as_uri()
 
     def get(self, name):
         with open(os.path.join(self.folder, name), encoding="utf-8") as f:
@@ -160,7 +160,7 @@ class Update(unittest.TestCase):
         code, said = self.update(tags=self.releases("main", "test"))
         self.assertEqual(code, 1)
         self.assertIn("no Songster release yet", said)
-        code, said = self.update(tags="file://" + os.path.join(self.tmp, "nothing.json"))
+        code, said = self.update(tags=pathlib.Path(self.tmp, "nothing.json").as_uri())
         self.assertEqual(code, 1)
         self.assertIn("Couldn't ask GitHub", said)
         self.assertEqual(self.get("songster.py"), OLD["songster.py"])
