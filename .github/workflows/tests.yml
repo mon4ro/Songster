@@ -1,14 +1,13 @@
-# Songster's tests on GitHub's own Macs and Windows PCs: after every push to main, for
-# every pull request and release tag, and by hand from the Actions tab.
+# Songster's tests on GitHub's own Macs and Windows PCs. For now only by hand, from the
+# Actions tab (Tests > Run workflow): runs started by pushes waited in the queue for hours
+# without a machine. To run it after every push again, add under "on:":
+#   push: {branches: [main], tags: ["v*"]}
+#   pull_request:
 # Not here: the real Music app, Spotify and clicking. mac_check.py and spotify_check.py
 # check those on real computers.
 name: Tests
 
 on:
-  push:
-    branches: [main]
-    tags: ["v*"]
-  pull_request:
   workflow_dispatch:
 
 concurrency:

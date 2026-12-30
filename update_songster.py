@@ -44,6 +44,14 @@ def say(text=""):
     print(text, flush=True)
 
 
+def get_help():
+    """The last line when something went wrong."""
+    script = "songster_report.bat" if sys.platform == "win32" else "songster_report.command"
+    if os.path.exists(os.path.join(HERE, "songster_report.py")):
+        say("If you need help: double-click %s in the Songster folder, and send the file it "
+            "makes." % script)
+
+
 def numbers(version):
     """"v1.2.3" or "1.2.3" -> (1, 2, 3); anything else -> None."""
     m = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)", (version or "").strip())
@@ -160,6 +168,7 @@ def update(folder=HERE, tags_url=TAGS, zip_url=ZIP, port=PORT, tests=run_tests, 
         new = download(zip_url.format(tag=tag))
     except RuntimeError as e:
         say(str(e))
+        get_help()
         return 1
     mine = os.path.join(folder, "songster.py")
     changes, extra = [], []
@@ -211,6 +220,7 @@ def update(folder=HERE, tags_url=TAGS, zip_url=ZIP, port=PORT, tests=run_tests, 
         shutil.copy2(os.path.join(backup, name), os.path.join(folder, name))
     say("The new version's tests failed on this computer, so the update was undone: Songster")
     say("is as it was. Send update_tests.txt (in this folder) to whoever gave you Songster.")
+    get_help()
     return 1
 
 

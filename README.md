@@ -1,6 +1,5 @@
 # Songster
 
-[![Tests](https://github.com/mon4ro/Songster/actions/workflows/tests.yml/badge.svg)](https://github.com/mon4ro/Songster/actions/workflows/tests.yml)
 
 A music timeline game for a TV and phones. A song plays from Apple Music, and players
 place it on their timeline by the year it came out. Get the place right and you keep

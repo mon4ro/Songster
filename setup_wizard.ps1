@@ -22,6 +22,7 @@ function Stop-Setup($text) {
     Write-Host ""
     Write-Host "  Setup stopped: $text" -ForegroundColor Red
     Write-Host "  When that is sorted, run setup_wizard.bat again. Nothing is lost."
+    if (Test-Path -LiteralPath "songster_report.bat") { Write-Host "  If you need help: double-click songster_report.bat, and send the file it makes." }
     exit 1
 }
 

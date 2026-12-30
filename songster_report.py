@@ -161,10 +161,11 @@ def setup(folder):
     return lines
 
 
-def report(folder=HERE, tests=True, music_check=False):
-    """The report's text."""
+def report(folder=HERE, tests=True, music_check=False, said=""):
+    """The report's text. said: what the player wrote about what went wrong."""
     clean, players = anonymizer(folder)
-    parts = [("About this report", ABOUT),
+    parts = [("What the player says", said.strip() or "(nothing written)"),
+             ("About this report", ABOUT),
              ("Made", time.strftime("%Y-%m-%d %H:%M") + ", %d player names replaced" % players),
              ("Computer", "\n".join(computer(folder))),
              ("Setup", "\n".join(setup(folder)))]
@@ -196,14 +197,33 @@ def where_to_save():
     return HERE
 
 
+def ask_what_happened():
+    """A few lines from the player, ended by an empty line."""
+    print("What went wrong? Write what you did and what happened, in your own words.")
+    print("Press Enter on an empty line when you're done (or right away to skip).")
+    lines = []
+    while True:
+        try:
+            line = input("> " if not lines else "  ")
+        except EOFError:
+            break
+        if not line.strip():
+            break
+        lines.append(line.rstrip())
+    return "\n".join(lines)
+
+
 def main(args):
-    print("Songster report: looking at this computer and Songster (about 30 seconds)...")
+    print("Songster report: one file that tells what's wrong, for whoever helps you.\n")
+    said = ask_what_happened() if sys.stdin.isatty() and "--no-questions" not in args else ""
     music = False
-    if sys.platform == "darwin" and "--no-music" not in args and sys.stdin.isatty():
+    if sys.platform == "darwin" and "--no-music" not in args and "--no-questions" not in args \
+            and sys.stdin.isatty():
         answer = input("Also play 4 songs as a test? Takes a minute: don't touch the mouse "
                        "or keyboard. Quit Songster first. (y/n) ")
         music = answer.strip().lower().startswith(("y", "k"))
-    text = report(HERE, tests="--no-tests" not in args, music_check=music)
+    print("Looking at this computer and Songster (about 30 seconds)...")
+    text = report(HERE, tests="--no-tests" not in args, music_check=music, said=said)
     folder = os.environ.get("SONGSTER_REPORT_DIR") or where_to_save()
     path = os.path.join(folder, "Songster report %s.txt" % time.strftime("%Y-%m-%d %H%M"))
     with open(path, "w", encoding="utf-8") as f:

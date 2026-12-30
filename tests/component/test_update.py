@@ -119,6 +119,7 @@ class Update(unittest.TestCase):
         self.assertEqual({n: self.get(n) for n in before}, before)
         self.assertFalse(os.path.exists(os.path.join(self.folder, "update_songster.command")))
         self.assertIn("the update was undone", said)
+        self.assertIn("If you need help: double-click songster_report", said)
         self.assertIn("update_tests.txt", said)
 
     @unittest.skipIf(os.name == "nt", "Windows has no runnable mark on files")
@@ -179,6 +180,7 @@ class Update(unittest.TestCase):
         code, said = self.update(tags=refused)
         self.assertEqual(code, 1)
         self.assertIn("Couldn't ask GitHub", said)
+        self.assertIn("If you need help: double-click songster_report", said)
         code, said = self.update(tags=refused, feed=self.feed("main"))
         self.assertIn("no Songster release yet", said)
         self.assertEqual(self.get("songster.py"), OLD["songster.py"])

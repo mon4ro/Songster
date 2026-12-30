@@ -23,6 +23,7 @@ yes() { [ -n "$CHECK_ONLY" ] && return 1; local a; read -r -p "    $1 (y/n) " a 
 stop() {
   echo; echo "  ${R}Setup stopped:${N} $1"
   echo "  When that is sorted, run ./setup_wizard.command again. Nothing is lost."
+  [ -f songster_report.command ] && echo "  If you need help: double-click songster_report.command, and send the file it makes."
   exit 1
 }
 

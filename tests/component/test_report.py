@@ -81,6 +81,23 @@ class Report(unittest.TestCase):
             self.assertIn(part, text)
         self.assertNotIn("results.json =====", text)    # results themselves aren't sent
 
+    def test_the_players_own_words_come_first(self):
+        text = self.r.report(self.folder, tests=False,
+                             said="Aarne pressed Play,\nbut no song started.")
+        first = text.split("=====")[1:3]
+        self.assertEqual(first[0].strip(), "What the player says")
+        self.assertIn("Player", first[1])
+        self.assertIn("pressed Play,\nbut no song started.", first[1])
+        self.assertNotIn("Aarne", text)
+        self.assertIn("(nothing written)", self.r.report(self.folder, tests=False))
+
+    def test_asking_ends_at_an_empty_line(self):
+        from unittest import mock
+        for answers, said in ((["It hangs", "after the 3rd song", "", "not this"], "It hangs\nafter the 3rd song"),
+                              ([""], "")):
+            with mock.patch("builtins.input", side_effect=answers), mock.patch("builtins.print"):
+                self.assertEqual(self.r.ask_what_happened(), said)
+
     def test_a_copy_from_before_versions(self):
         os.remove(os.path.join(self.folder, "VERSION"))
         self.assertIn("no VERSION file", self.r.report(self.folder, tests=False))
@@ -115,7 +132,7 @@ class Report(unittest.TestCase):
         out = tempfile.mkdtemp(prefix="report")
         self.addCleanup(shutil.rmtree, out, True)
         done = subprocess.run([sys.executable, os.path.join(self.folder, "songster_report.py"),
-                               "--no-tests", "--no-music", "--no-show"], stdin=subprocess.DEVNULL,
+                               "--no-tests", "--no-questions", "--no-show"], stdin=subprocess.DEVNULL,
                               capture_output=True, text=True, timeout=120,
                               env=dict(os.environ, SONGSTER_REPORT_DIR=out))
         self.assertEqual(done.returncode, 0, done.stderr)
