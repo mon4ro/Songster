@@ -508,7 +508,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261231-161638"  # when this version was made
+BUILD = "20261231-162840"  # when this version was made
 RELEASE = "3.2.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -830,7 +830,14 @@ def write_json(path, value):
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(value, f, ensure_ascii=False)
-    os.replace(tmp, path)
+    for left in range(20, -1, -1):  # Windows refuses while another program has the file open:
+        try:                        # a virus scanner or a report, for a moment
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            if not left:
+                raise
+            time.sleep(0.05)
 
 
 # ---------- songs ----------
