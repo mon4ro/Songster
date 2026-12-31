@@ -2,6 +2,12 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 3.5.2 (2027-01-01 00:28)
+
+- The QR code follows the computer's Wi-Fi: started without a network, it used to stay unreachable until Songster was restarted. The start page also says when the computer isn't on a network
+- Naming is more forgiving with names in other spellings and left-out middle names: Tsaikovski, Pyotr Tchaikovsky, Rahmaninov, Prokofjev
+- A player without a phone can name the song on the main screen, also when the others play with phones
+
 ## 3.5.1 (2026-12-31 23:38)
 
 - Tokens for naming the song work again when the main screen is used: its empty name fields could replace what was typed on the phone, after the phones' screens had locked
