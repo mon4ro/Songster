@@ -301,6 +301,12 @@ def played_song(game):
                      winner="" if result["winner"] is None else names[result["winner"]],
                      named=d["bonus"] is True, knew=[names[x["team"]] for x in d.get("others", [])
                                              if x["artist_ok"] and x["title_ok"]])
+        naming = d.get("naming")
+        entry.update(typed=bool(naming), artist_ok=bool(naming and naming["artist_ok"]),
+                     title_ok=bool(naming and naming["title_ok"]),
+                     steals=[{"player": names[s["team"]], "right": s["right"]}
+                             for s in d.get("stolen_by") or []],
+                     tokens={t["name"]: t["tokens"] for t in d["teams"]})
     return entry
 
 

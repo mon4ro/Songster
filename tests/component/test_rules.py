@@ -644,3 +644,61 @@ class Secrets(Rules):
         game.lock({"artist": game.d["song"]["artist"], "title": game.d["song"]["title"]})
         self.assertIsNone(game.d["naming"])
         self.assertFalse(game.d["bonus"])
+
+
+class EmptyNamesWipeNothing(Case):
+    """2026-12-31: a screen's untouched name fields replaced what the player had typed."""
+
+    def setUp(self):
+        super().setUp()
+        self.silent_player()
+
+    def test_an_empty_answer_doesnt_replace_a_typed_one(self):
+        game = self.g.Game.new(self.settings("Aino", "Mikko", sound=True))
+        game.name({"artist": "Queen", "title": "Bohemian Rhapsody"})
+        game.name({"artist": "", "title": ""})                       # the TV's empty fields
+        self.assertEqual(game.d["naming"], {"artist": "Queen", "title": "Bohemian Rhapsody"})
+        game.name({"artist": "Queen", "title": ""})                   # a real change still counts
+        self.assertEqual(game.d["naming"]["title"], "")
+
+    def test_locking_with_empty_fields_keeps_the_answer(self):
+        game = self.g.Game.new(self.settings("Aino", "Mikko", sound=True, cards=1))
+        game.name({"artist": "Queen", "title": "Bohemian Rhapsody"})
+        game.place({"gap": 0})
+        game.lock({"artist": "", "title": ""})
+        self.assertEqual({k: game.d["naming"][k] for k in ("artist", "title")},
+                         {"artist": "Queen", "title": "Bohemian Rhapsody"})  # checked at the reveal
+
+    def test_others_guesses_too(self):
+        game = self.g.Game.new(self.settings("Aino", "Mikko", sound=True, everyone=True))
+        other = 1 - game.d["turn"]
+        game.name({"team": other, "artist": "Queen", "title": "x"})
+        game.name({"team": other, "artist": "", "title": ""})
+        self.assertEqual(game.d["guesses"][str(other)]["artist"], "Queen")
+
+
+class WhatIsRecorded(Rules):
+    """Each song's record tells the steals and the name check, for when a report comes."""
+
+    def test_steals_and_names_are_recorded(self):
+        game = self.table(year=2011, cards=(1980, 2000), tokens=2, steal=15)
+        game.name(dict(RIGHT))
+        game.place({"gap": 0})                                       # wrong
+        game.lock({})
+        game.place({"gap": 2, "team": 1})                            # right
+        game.place({"gap": 1, "team": 2})                            # wrong
+        if game.d["phase"] == "steal":
+            game.reveal({})
+        entry = self.g.played_song(game)
+        self.assertEqual(entry["steals"], [{"player": "B", "right": True}, {"player": "C", "right": False}])
+        self.assertEqual((entry["typed"], entry["artist_ok"], entry["title_ok"]), (True, True, True))
+        self.assertEqual(entry["winner"], "B")
+        self.assertEqual(entry["tokens"]["B"], 1)
+        story = " | ".join(game.story())
+        self.assertIn("named: artist right, song right", story)
+        self.assertIn("steals: B right, C wrong", story)
+
+
+
+for _name in [n for n in dir(Rules) if n.startswith("test_") and n not in WhatIsRecorded.__dict__]:
+    setattr(WhatIsRecorded, _name, None)  # only its own test, not Rules' again

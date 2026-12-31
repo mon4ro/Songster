@@ -121,8 +121,9 @@ function winners() {
 let nameId = null, nameTimer;
 const canName = () => open_() && !G.settings.trial && G.settings.sound && G.settings.naming !== "aloud" && (G.phase === "guess" || SPEAKER() != null);
 const typing = () => G && !$("name").hidden && canName();
+let nameTyped = false;  // typed into on this screen, for this song? Untouched fields are never sent
 function typed() {
-  if (!typing()) return {};
+  if (!typing() || !nameTyped) return {};
   const who = SPEAKER(), t = {artist: $("nA").value, title: $("nT").value};
   return who == null ? t : {team: who, ...t};
 }
@@ -131,8 +132,9 @@ function nameForm(show) {
   const id = G ? [G.began, G.round, G.turn, SPEAKER()].join("/") : null;
   if (id !== nameId) {
     if (nameId) TYPED[nameId] = [$("nA").value, $("nT").value];
-    nameId = id; clearTimeout(nameTimer);
+    nameId = id; clearTimeout(nameTimer); nameTyped = false;
     [$("nA").value, $("nT").value] = TYPED[id] || ["", ""];
+    nameTyped = !!TYPED[id];
   }
   $("name").hidden = !(show && G && canName());
   if ($("name").hidden) return;
@@ -144,7 +146,7 @@ function nameForm(show) {
     : "Name the " + what[1].toLowerCase() + " for a token";
 }
 const saveTyped = () => { if (typing()) keep({round: G.round, ...typed()}) };
-$("name").oninput = () => { clearTimeout(nameTimer); const id = nameId;
+$("name").oninput = () => { nameTyped = true; clearTimeout(nameTimer); const id = nameId;
   nameTimer = setTimeout(() => { if (nameId === id) saveTyped() }, 350) };
 $("name").addEventListener("focusout", () => { clearTimeout(nameTimer); saveTyped() });
 $("name").onsubmit = e => { e.preventDefault();

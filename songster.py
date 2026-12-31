@@ -508,7 +508,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261231-204712"  # when this version was made
+BUILD = "20261231-233308"  # when this version was made
 RELEASE = "3.5.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -3054,7 +3054,7 @@ class Game:
     def next_song(self):
         self.d["round"] = self.d.get("round", 0) + 1
         song = self.d.pop("queued", None) or self.draw()  # queued: found during the last answer
-        self.d.update(song=self.use(song), phase="guess", guesses={}, others=[], steals=[],
+        self.d.update(song=self.use(song), phase="guess", guesses={}, others=[], steals=[], stolen_by=[],
                       passed=[], result=None,
                       gap=None if self.active["cards"] else 0, naming=None,
                       bonus=False, before=None, deadline=None, paused=None)
@@ -3120,17 +3120,21 @@ class Game:
         self.all_answered()
 
     def name(self, r):
-        """Keep what a team has typed; it is checked at the reveal."""
+        """Keep what a team has typed; it is checked at the reveal. Empty fields never replace
+        an answer: another screen's untouched fields once wiped the player's typed names."""
         typed = {k: str(r.get(k) or "").strip()[:80] for k in ("artist", "title")}
         who = r.get("team")
+        empty = not (typed["artist"] or typed["title"])
         if who is None or int(who) == self.d["turn"]:
             self.need("guess")
-            self.d["naming"] = typed
+            if not (empty and self.d.get("naming")):
+                self.d["naming"] = typed
             return
         self.need("guess", "steal")
         if not self.d["settings"].get("everyone") or not 0 <= int(who) < len(self.d["teams"]):
             raise Oops("Only the player whose turn it is can name this song.")
-        self.d["guesses"][str(int(who))] = typed
+        if not (empty and self.d["guesses"].get(str(int(who)))):
+            self.d["guesses"][str(int(who))] = typed
 
     def lock(self, r, time_up=False):
         """The team at turn is done. Nothing can be changed after this."""
@@ -3192,6 +3196,8 @@ class Game:
                           None)
         if winner is not None:
             d["teams"][winner]["stats"]["placed" if winner == d["turn"] else "stolen"] += 1
+        d["stolen_by"] = [{"team": s["team"], "right": fits(cards, s["gap"], song["year"])}
+                          for s in d["steals"]]  # for the records: who tried, and how it went
         self.settle(winner)
 
     def remember(self):
@@ -3251,7 +3257,20 @@ class Game:
             d["tied"] = []
         if d["places"] and (not before or not self.remaining):
             d["phase"] = "won"
-        log("reveal", song["id"], "winner:", "-" if winner is None else d["teams"][winner]["name"])
+        log("reveal", song["id"], "winner:", "-" if winner is None else d["teams"][winner]["name"],
+            *self.story())
+
+    def story(self):
+        """For the log: the name check, the steals and the tokens after this song."""
+        d, names = self.d, [t["name"] for t in self.d["teams"]]
+        n = d.get("naming")
+        named = ("named: not typed" if not n else "named: artist %s, song %s" % (
+            "right" if n["artist_ok"] else "wrong", "right" if n["title_ok"] else "wrong"))
+        steals = ", ".join("%s %s" % (names[s["team"]], "right" if s["right"] else "wrong")
+                           for s in d.get("stolen_by") or [])
+        return [named + ("; token" if d.get("bonus") else ""),
+                "steals: " + (steals or "none"),
+                "tokens: " + " ".join("%s %s" % (t["name"], t["tokens"]) for t in d["teams"])]
 
     def finish(self, who):
         self.d["places"].append(who)
@@ -3849,6 +3868,12 @@ def played_song(game):
                      winner="" if result["winner"] is None else names[result["winner"]],
                      named=d["bonus"] is True, knew=[names[x["team"]] for x in d.get("others", [])
                                              if x["artist_ok"] and x["title_ok"]])
+        naming = d.get("naming")
+        entry.update(typed=bool(naming), artist_ok=bool(naming and naming["artist_ok"]),
+                     title_ok=bool(naming and naming["title_ok"]),
+                     steals=[{"player": names[s["team"]], "right": s["right"]}
+                             for s in d.get("stolen_by") or []],
+                     tokens={t["name"]: t["tokens"] for t in d["teams"]})
     return entry
 
 
@@ -4992,8 +5017,9 @@ function winners() {
 let nameId = null, nameTimer;
 const canName = () => open_() && !G.settings.trial && G.settings.sound && G.settings.naming !== "aloud" && (G.phase === "guess" || SPEAKER() != null);
 const typing = () => G && !$("name").hidden && canName();
+let nameTyped = false;  // typed into on this screen, for this song? Untouched fields are never sent
 function typed() {
-  if (!typing()) return {};
+  if (!typing() || !nameTyped) return {};
   const who = SPEAKER(), t = {artist: $("nA").value, title: $("nT").value};
   return who == null ? t : {team: who, ...t};
 }
@@ -5002,8 +5028,9 @@ function nameForm(show) {
   const id = G ? [G.began, G.round, G.turn, SPEAKER()].join("/") : null;
   if (id !== nameId) {
     if (nameId) TYPED[nameId] = [$("nA").value, $("nT").value];
-    nameId = id; clearTimeout(nameTimer);
+    nameId = id; clearTimeout(nameTimer); nameTyped = false;
     [$("nA").value, $("nT").value] = TYPED[id] || ["", ""];
+    nameTyped = !!TYPED[id];
   }
   $("name").hidden = !(show && G && canName());
   if ($("name").hidden) return;
@@ -5015,7 +5042,7 @@ function nameForm(show) {
     : "Name the " + what[1].toLowerCase() + " for a token";
 }
 const saveTyped = () => { if (typing()) keep({round: G.round, ...typed()}) };
-$("name").oninput = () => { clearTimeout(nameTimer); const id = nameId;
+$("name").oninput = () => { nameTyped = true; clearTimeout(nameTimer); const id = nameId;
   nameTimer = setTimeout(() => { if (nameId === id) saveTyped() }, 350) };
 $("name").addEventListener("focusout", () => { clearTimeout(nameTimer); saveTyped() });
 $("name").onsubmit = e => { e.preventDefault();
@@ -5872,8 +5899,9 @@ function winners() {
 let nameId = null, nameTimer;
 const canName = () => open_() && !G.settings.trial && G.settings.sound && G.settings.naming !== "aloud" && (G.phase === "guess" || SPEAKER() != null);
 const typing = () => G && !$("name").hidden && canName();
+let nameTyped = false;  // typed into on this screen, for this song? Untouched fields are never sent
 function typed() {
-  if (!typing()) return {};
+  if (!typing() || !nameTyped) return {};
   const who = SPEAKER(), t = {artist: $("nA").value, title: $("nT").value};
   return who == null ? t : {team: who, ...t};
 }
@@ -5882,8 +5910,9 @@ function nameForm(show) {
   const id = G ? [G.began, G.round, G.turn, SPEAKER()].join("/") : null;
   if (id !== nameId) {
     if (nameId) TYPED[nameId] = [$("nA").value, $("nT").value];
-    nameId = id; clearTimeout(nameTimer);
+    nameId = id; clearTimeout(nameTimer); nameTyped = false;
     [$("nA").value, $("nT").value] = TYPED[id] || ["", ""];
+    nameTyped = !!TYPED[id];
   }
   $("name").hidden = !(show && G && canName());
   if ($("name").hidden) return;
@@ -5895,7 +5924,7 @@ function nameForm(show) {
     : "Name the " + what[1].toLowerCase() + " for a token";
 }
 const saveTyped = () => { if (typing()) keep({round: G.round, ...typed()}) };
-$("name").oninput = () => { clearTimeout(nameTimer); const id = nameId;
+$("name").oninput = () => { nameTyped = true; clearTimeout(nameTimer); const id = nameId;
   nameTimer = setTimeout(() => { if (nameId === id) saveTyped() }, 350) };
 $("name").addEventListener("focusout", () => { clearTimeout(nameTimer); saveTyped() });
 $("name").onsubmit = e => { e.preventDefault();

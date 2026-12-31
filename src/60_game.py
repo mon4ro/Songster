@@ -234,7 +234,7 @@ class Game:
     def next_song(self):
         self.d["round"] = self.d.get("round", 0) + 1
         song = self.d.pop("queued", None) or self.draw()  # queued: found during the last answer
-        self.d.update(song=self.use(song), phase="guess", guesses={}, others=[], steals=[],
+        self.d.update(song=self.use(song), phase="guess", guesses={}, others=[], steals=[], stolen_by=[],
                       passed=[], result=None,
                       gap=None if self.active["cards"] else 0, naming=None,
                       bonus=False, before=None, deadline=None, paused=None)
@@ -300,17 +300,21 @@ class Game:
         self.all_answered()
 
     def name(self, r):
-        """Keep what a team has typed; it is checked at the reveal."""
+        """Keep what a team has typed; it is checked at the reveal. Empty fields never replace
+        an answer: another screen's untouched fields once wiped the player's typed names."""
         typed = {k: str(r.get(k) or "").strip()[:80] for k in ("artist", "title")}
         who = r.get("team")
+        empty = not (typed["artist"] or typed["title"])
         if who is None or int(who) == self.d["turn"]:
             self.need("guess")
-            self.d["naming"] = typed
+            if not (empty and self.d.get("naming")):
+                self.d["naming"] = typed
             return
         self.need("guess", "steal")
         if not self.d["settings"].get("everyone") or not 0 <= int(who) < len(self.d["teams"]):
             raise Oops("Only the player whose turn it is can name this song.")
-        self.d["guesses"][str(int(who))] = typed
+        if not (empty and self.d["guesses"].get(str(int(who)))):
+            self.d["guesses"][str(int(who))] = typed
 
     def lock(self, r, time_up=False):
         """The team at turn is done. Nothing can be changed after this."""
@@ -372,6 +376,8 @@ class Game:
                           None)
         if winner is not None:
             d["teams"][winner]["stats"]["placed" if winner == d["turn"] else "stolen"] += 1
+        d["stolen_by"] = [{"team": s["team"], "right": fits(cards, s["gap"], song["year"])}
+                          for s in d["steals"]]  # for the records: who tried, and how it went
         self.settle(winner)
 
     def remember(self):
@@ -431,7 +437,20 @@ class Game:
             d["tied"] = []
         if d["places"] and (not before or not self.remaining):
             d["phase"] = "won"
-        log("reveal", song["id"], "winner:", "-" if winner is None else d["teams"][winner]["name"])
+        log("reveal", song["id"], "winner:", "-" if winner is None else d["teams"][winner]["name"],
+            *self.story())
+
+    def story(self):
+        """For the log: the name check, the steals and the tokens after this song."""
+        d, names = self.d, [t["name"] for t in self.d["teams"]]
+        n = d.get("naming")
+        named = ("named: not typed" if not n else "named: artist %s, song %s" % (
+            "right" if n["artist_ok"] else "wrong", "right" if n["title_ok"] else "wrong"))
+        steals = ", ".join("%s %s" % (names[s["team"]], "right" if s["right"] else "wrong")
+                           for s in d.get("stolen_by") or [])
+        return [named + ("; token" if d.get("bonus") else ""),
+                "steals: " + (steals or "none"),
+                "tokens: " + " ".join("%s %s" % (t["name"], t["tokens"]) for t in d["teams"])]
 
     def finish(self, who):
         self.d["places"].append(who)
