@@ -177,9 +177,15 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 
 ## Open
 
-- **2.12.0 and 3.0.0 have not run on Windows yet** (the user tests on the Mac only for now):
-  `Songster.bat` with `start_songster.py`, "Update now", the move into `data/`, and "Write an
-  email" by Simple MAPI. On the Mac all of them were tried by hand on 2026-12-30.
+- **Next work: `dev/docs/plan_modes_and_fair_play.md`** (phones locked to their player and a
+  developer mode, Cooperative, Pro and Expert). It says what the user has decided, what is only
+  proposed, and what to ask.
+- Windows, tried on 2026-12-31 with 3.3.0: `Songster.bat` with `start_songster.py`, "Update
+  now", the move into `data/` and the report work. Not tried: "Write an email" by Simple MAPI.
+  The commits of 3.3.0 haven't run on a Mac yet.
+- **Tests must pass on both computers before a release**: the updater runs them, and undoes the
+  update where they fail. 2.12.0 to 3.2.0 couldn't be installed as updates on Windows because
+  of tests that needed `osascript`.
 - Windows: `setup_wizard.bat` ran for the first time on 2026-12-30; the 7 tests that failed
   are fixed, and the game runs with titles shown or in Spotify. Also seen: `.\setup_wizard.bat`
   doesn't work in Git Bash (use `./setup_wizard.bat` or PowerShell), and step 4's "press
