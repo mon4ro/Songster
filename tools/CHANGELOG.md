@@ -2,6 +2,11 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 3.5.1 (2026-12-31 23:38)
+
+- Tokens for naming the song work again when the main screen is used: its empty name fields could replace what was typed on the phone, after the phones' screens had locked
+- Each song's record now tells what was typed, each steal and whether it was right, and the tokens after, so that a report shows what happened
+
 ## 3.5.0 (2026-12-31 20:47)
 
 - Go back to an earlier version: after Check for updates, the start page offers up to 5 earlier versions (3.1.0 or newer). Your games, names and settings stay, and you can update again later
