@@ -38,8 +38,12 @@ function ends() {  // who got a place with this song?
 }
 const order = () => G.places.map((i, n) => ord(n + 1) + " " + G.teams[i].name).join("  ·  ");
 const earns = () => G.settings.sound && !G.result.bought && (G.result.right || G.settings.earn === "names");
-const bonusText = () => G.settings.naming === "aloud" ? (G.bonus ? "✓ " : "") + "Named title and artist: +1 token"
-  : G.bonus ? "✓ +1 token (tap to undo)" : "Count it as right: +1 token";
+const bonusText = () => G.settings.naming === "aloud" ? (G.bonus === true ? "✓ " : "") + "Named title and artist: +1 token"
+  : G.bonus === true ? "✓ +1 token (tap to undo)" : "Count it as right: +1 token";
+const halfText = () => G.settings.naming === "aloud" ? (G.bonus === "half" ? "✓ " : "") + "Named one of them: +½ token"
+  : G.bonus === "half" ? "✓ +½ token (tap to undo)" : "Count one as right: +½ token";
+const bonuses = () => !earns() ? [] : [[bonusText(), {}, G.bonus === true],  // text, what to send, chosen?
+  ...(G.settings.partial ? [[halfText(), {half: true}, G.bonus === "half"]] : [])];
 function verdict(good) {
   const w = G.result.winner, T = G.teams[G.turn];
   return ends() || (G.result.bought ? T.name + " bought this tile." : G.result.right ? good
@@ -136,6 +140,7 @@ function nameForm(show) {
   $("nA").placeholder = what[0]; $("nT").placeholder = what[1];
   $("nameWhy").textContent = isPoints() ? what[0] + " and " + what[1].toLowerCase() + ": 1 point each"
     : SPEAKER() != null ? "Do you know it? Both right: half a token"
+    : G.settings.partial ? "Both right: a token. Only one: half a token"
     : "Name the " + what[1].toLowerCase() + " for a token";
 }
 const saveTyped = () => { if (typing()) keep({round: G.round, ...typed()}) };

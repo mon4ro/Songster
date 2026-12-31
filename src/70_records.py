@@ -299,7 +299,7 @@ def played_song(game):
     else:
         entry.update(player=names[d["turn"]], right=result["right"], bought=result["bought"],
                      winner="" if result["winner"] is None else names[result["winner"]],
-                     named=d["bonus"], knew=[names[x["team"]] for x in d.get("others", [])
+                     named=d["bonus"] is True, knew=[names[x["team"]] for x in d.get("others", [])
                                              if x["artist_ok"] and x["title_ok"]])
     return entry
 

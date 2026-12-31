@@ -54,7 +54,7 @@ class TvWorks(PageCase):
         for name, value in (("sound", "1"), ("region", "60"), ("mode", "metal,4"), ("era", "new"),
                             ("level", "hard"), ("goal", "classic,7"), ("history", "players"),
                             ("turnTime", "45"), ("stealTime", "0"), ("tokens", "1"), ("cards", "0"),
-                            ("earn", "names"), ("naming", "strict"), ("order", "random"), ("equal", ""),
+                            ("earn", "names"), ("partial", "half"), ("naming", "strict"), ("order", "random"), ("equal", ""),
                             ("everyone", "1"), ("rising", "grow"),
                             ("screens", "1"), ("start", "middle")):
             tv.select_option("#" + name, value)
@@ -64,7 +64,7 @@ class TvWorks(PageCase):
         self.assertFalse(s.pop("kids") or s.pop("film"))
         self.assertEqual({k: s[k] for k in s if k not in ("genres", "eras")}, {
             "teams": ["Aino", "Mikko"], "sound": True, "finnish": 60, "level": "hard", "goal": 7,
-            "game": "classic", "history": "players", "tokens": 1, "cards": 0, "earn": "names", "turn": 45, "steal": 0, "naming": "strict",
+            "game": "classic", "history": "players", "tokens": 1, "cards": 0, "earn": "names", "partial": "half", "turn": 45, "steal": 0, "naming": "strict",
             "screens": 1, "start": "middle", "order": "random", "equal": False,
             "everyone": True, "known": True, "rising": "grow"})
         self.assertEqual((s["genres"]["metal"], s["genres"]["jazz"]), (40, 10))
@@ -104,6 +104,7 @@ class TvWorks(PageCase):
         tv.locator("#names input").nth(0).fill("Aino")
         for name, key, read in (("turnTime", "turn", int), ("stealTime", "steal", int),
                                 ("tokens", "tokens", int), ("cards", "cards", int), ("earn", "earn", str),
+                                ("partial", "partial", str),
                                 ("history", "history", str), ("naming", "naming", str),
                                 ("screens", "screens", int), ("start", "start", str),
                                 ("level", "level", str), ("region", "finnish", int),
@@ -118,6 +119,7 @@ class TvWorks(PageCase):
         tv.click("#begin")
         tv.wait_for_selector("#table")
         team = self.g.GAME.d["teams"][0]
+        self.assertEqual(self.g.GAME.d["settings"]["partial"], "")
         self.assertEqual((team["tokens"], len(team["cards"])), (2, 1))
         self.assertEqual(tv.locator("#line .card").count(), 1)
 
@@ -319,7 +321,7 @@ class StartPage(PageCase):
         tv = self.tv()
         tv.select_option("#naming", "aloud")
         tv.select_option("#goal", "points,15")
-        for hidden in ("#tokens", "#cards", "#earn", "#stealTime", "#order", "#equal", "#everyone"):
+        for hidden in ("#tokens", "#cards", "#earn", "#partial", "#stealTime", "#order", "#equal", "#everyone"):
             self.assertFalse(tv.is_visible(hidden), hidden)
         self.assertEqual(tv.input_value("#naming"), "lenient")
         tv.select_option("#mode", "film")

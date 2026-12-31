@@ -9,7 +9,7 @@ class Settings(Case):
     def test_good_settings_pass_unchanged(self):
         given = self.settings(naming="strict", turn=30, steal=0, screens=1, start="middle",
                               level="hard", history="players", kids=False,
-                              tokens=2, earn="names", everyone=True, film=False, known=True)
+                              tokens=2, earn="names", partial="half", everyone=True, film=False, known=True)
         self.assertEqual({k: v for k, v in self.g.clean_settings(given).items()}, given)
 
     def test_names(self):
@@ -50,6 +50,7 @@ class Settings(Case):
         for odd in (99, None, "x"):
             s = self.clean(tokens=odd, cards=odd, earn="x")
             self.assertEqual((s["tokens"], s["cards"], s["earn"]), (2, 1, "all"))
+            self.assertEqual(self.clean(partial=odd)["partial"], "")
 
     def test_the_childrens_game_is_always_short(self):
         for goal, wanted in ((3, 3), (5, 5), (10, 5), (15, 5), (2, 3)):

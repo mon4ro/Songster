@@ -127,6 +127,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <label><span>Cards at the start</span><select id="cards"><option value="1">1 (classic rules)</option><option value="0">None</option></select></label>
 <label><span>Tokens at the start</span><select id="tokens"><option value="2">2 (classic rules)</option><option value="1">1</option><option value="0">None</option></select></label>
 <label><span>A token is earned for</span><select id="earn"><option value="all">Place, artist and song</option><option value="names">Artist and song (classic rules)</option></select></label>
+<label><span>Only the artist or the song right</span><select id="partial"><option value="">Nothing (classic rules)</option><option value="half">Half a token</option></select></label>
 <label><span>Naming the song</span><select id="naming"><option value="lenient">Typed, lenient</option><option value="strict">Typed, strict</option><option value="aloud">Said aloud</option></select></label>
 <label><span>Songs played before</span><select id="history"><option value="never">Avoid all of them</option><option value="players">Avoid if a player has heard it</option><option value="all">Include all (new group)</option></select></label>
 <label><span>Play with</span><select id="sound"><option value="1">Sound</option><option value="">Titles shown, no sound</option></select></label>
@@ -332,7 +333,7 @@ function modeChanged() {
   $("fine").hidden = !!m;
   const p = pointsMode();
   const t = trialMode();
-  for (const id of ["everyone", "order", "equal", "stealTime", "cards", "tokens", "earn"]) show(id, !p && !t);
+  for (const id of ["everyone", "order", "equal", "stealTime", "cards", "tokens", "earn", "partial"]) show(id, !p && !t);
   show("naming", !t);
   for (const o of $("naming").options) o.disabled = p && o.value === "aloud";
   if (p && $("naming").value === "aloud") $("naming").value = "lenient";
@@ -349,7 +350,7 @@ $("goal").onchange = () => { modeChanged(); soloHint() };
 $("region").onchange = $("level").onchange = $("known").onchange = $("history").onchange = preview;
 
 const NUMBERS = {turn: "turnTime", steal: "stealTime", tokens: "tokens", cards: "cards", finnish: "region", screens: "screens"};
-const TEXTS = ["naming", "earn", "history", "level", "start", "order", "rising"];
+const TEXTS = ["naming", "earn", "partial", "history", "level", "start", "order", "rising"];
 function settings() {
   const [game, goal] = $("goal").value.split(","), s = {game, goal: +goal, kids: special() === "kids", film: special() === "film",
     teams: [...$("names").children].filter(n => !n.hidden).map(n => n.value), sound: !!$("sound").value,
@@ -651,9 +652,9 @@ function drawTurn() {
       const b = withId(el("div", "board"), "wonBoard"); b.append(board());
       box.append(b, rowOf(endButtons()));
     } else {
-      const b = btn(bonusText(), () => act("bonus"));
-      b.setAttribute("aria-pressed", G.bonus); if (G.bonus) b.style.borderColor = "var(--good)";
-      box.append(rowOf([...(earns() ? [b] : []), btn("Next song", () => act("next"), "key")]));
+      const extra = bonuses().map(([text, body, on]) => { const b = btn(text, () => act("bonus", body));
+        b.setAttribute("aria-pressed", on); if (on) b.style.borderColor = "var(--good)"; return b });
+      box.append(rowOf([...extra, btn("Next song", () => act("next"), "key")]));
     }
   }
   $("stage").replaceChildren(box, open_() ? "" : factBox(), missedBox);

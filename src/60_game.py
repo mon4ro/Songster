@@ -30,6 +30,7 @@ def clean_settings(raw):
          "steal": choice("steal", (0, 10, 15, 20, 30), 15),          # seconds, 0 = no limit
          "tokens": choice("tokens", (0, 1), 2), "cards": choice("cards", (0,), 1),  # at the start
          "earn": choice("earn", ("names",), "all"),  # names: also when the place was wrong
+         "partial": choice("partial", ("half",), ""),  # half: a half token for one of the names
          "finnish": number(raw["finnish"], 0, 100), "sound": bool(raw["sound"]),
          "level": raw["level"] if raw["level"] in ("easy", "normal", "hard") else "normal",
          "rising": choice("rising", ("grow",), ""),  # grow: the songs get harder to place
@@ -346,10 +347,14 @@ class Game:
                 if found["artist_ok"] and found["title_ok"]:
                     team = self.d["teams"][int(i)]
                     team["stats"]["knew"] = team["stats"].get("knew", 0) + 1
-                    if team["tokens"] < MAX_TOKENS:
-                        team["half"] = team.get("half", 0) + 1
-                        if team["half"] == 2:
-                            team["tokens"], team["half"] = team["tokens"] + 1, 0
+                    self.give_half(team)
+
+    @staticmethod
+    def give_half(team):
+        if team["tokens"] < MAX_TOKENS:
+            team["half"] = team.get("half", 0) + 1
+            if team["half"] == 2:
+                team["tokens"], team["half"] = team["tokens"] + 1, 0
 
     def reveal(self, r):
         self.need("steal")
@@ -405,8 +410,10 @@ class Game:
                 dict({k: song[k] for k in ("artist", "title", "year")},
                      stolen=None if winner is None else d["teams"][winner]["name"]))
         d["result"] = {"winner": winner, "right": winner == d["turn"], "bought": bought}
-        d["bonus"] = bool(self.may_earn() and d["naming"]
-                          and d["naming"]["artist_ok"] and d["naming"]["title_ok"])
+        # True: a token; "half": only one of the names was right, if the settings give for that
+        known = [d["naming"][k] for k in ("artist_ok", "title_ok")] if d["naming"] else [False]
+        d["bonus"] = self.may_earn() and (
+            all(known) or ("half" if any(known) and d["settings"].get("partial") else False))
         d["phase"], d["deadline"] = "revealed", None
         before = len(d["places"])
         d["no_turn"] = []  # left out of this round: they can't reach the goal any more
@@ -472,9 +479,15 @@ class Game:
         self.need("revealed", "won")
         if not self.may_earn():
             raise Oops("A token needs the right place too.")
-        self.d["bonus"] = not self.d["bonus"]
+        if r.get("half") and not self.d["settings"].get("partial"):
+            raise Oops("Half tokens aren't in use in this game.")
+        pressed = "half" if r.get("half") else True
+        self.d["bonus"] = False if self.d["bonus"] == pressed else pressed
 
     def pay_bonus(self):
+        if self.d["bonus"] == "half":
+            self.give_half(self.active)
+            self.d["bonus"] = False
         if self.d["bonus"]:
             self.active["tokens"] = min(MAX_TOKENS, self.active["tokens"] + 1)
             self.active["stats"]["named"] += 1

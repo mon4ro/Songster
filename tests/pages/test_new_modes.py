@@ -149,6 +149,31 @@ class Extras(PageCase):
         self.update(mikko)
         self.assertIn("Tokens: ½", mikko.inner_text("#head"))
 
+    def test_half_a_token_for_the_artist(self):
+        game = self.a_game("Aino", "Mikko", cards=2, tokens=0, partial="half", earn="names")
+        for t in game.d["teams"]:
+            t.update(tokens=0)
+        self.show(game)
+        aino, tv = self.phone_page("Aino"), self.tv()
+        self.assertIn("half a token", aino.inner_text("#nameWhy"))
+        aino.fill("#nA", game.d["song"]["artist"])
+        aino.locator("#line .gap").nth(0).click()
+        aino.wait_for_function("G.gap === 0")
+        aino.click('text="Lock in"')
+        for page in (aino, tv):
+            page.wait_for_selector("text=✓ +½ token (tap to undo)")
+            self.assertEqual(page.evaluate(LAYOUT), [])
+        aino.click("text=Count it as right: +1 token")                 # the friends say it was right
+        aino.wait_for_selector("text=✓ +1 token (tap to undo)")
+        aino.click("text=Count one as right: +½ token")
+        aino.wait_for_selector("text=✓ +½ token (tap to undo)")
+        aino.click('text="Next song"')
+        tv.wait_for_selector("text=Tokens: ½")
+
+    def test_no_half_button_with_the_classic_rules(self):
+        self.show(self.a_game("Aino", "Mikko", cards=2, earn="names", phase="revealed"))
+        self.assertNotIn("½", self.tv().inner_text("#stage"))
+
     def test_no_fields_on_other_phones_when_it_is_off(self):
         self.show(self.a_game("Aino", "Mikko", cards=2))
         self.assertFalse(self.phone_page("Mikko").is_visible("#name"))

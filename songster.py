@@ -508,7 +508,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261231-002931"  # when this version was made
+BUILD = "20261231-160731"  # when this version was made
 RELEASE = "3.2.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -2843,6 +2843,7 @@ def clean_settings(raw):
          "steal": choice("steal", (0, 10, 15, 20, 30), 15),          # seconds, 0 = no limit
          "tokens": choice("tokens", (0, 1), 2), "cards": choice("cards", (0,), 1),  # at the start
          "earn": choice("earn", ("names",), "all"),  # names: also when the place was wrong
+         "partial": choice("partial", ("half",), ""),  # half: a half token for one of the names
          "finnish": number(raw["finnish"], 0, 100), "sound": bool(raw["sound"]),
          "level": raw["level"] if raw["level"] in ("easy", "normal", "hard") else "normal",
          "rising": choice("rising", ("grow",), ""),  # grow: the songs get harder to place
@@ -3159,10 +3160,14 @@ class Game:
                 if found["artist_ok"] and found["title_ok"]:
                     team = self.d["teams"][int(i)]
                     team["stats"]["knew"] = team["stats"].get("knew", 0) + 1
-                    if team["tokens"] < MAX_TOKENS:
-                        team["half"] = team.get("half", 0) + 1
-                        if team["half"] == 2:
-                            team["tokens"], team["half"] = team["tokens"] + 1, 0
+                    self.give_half(team)
+
+    @staticmethod
+    def give_half(team):
+        if team["tokens"] < MAX_TOKENS:
+            team["half"] = team.get("half", 0) + 1
+            if team["half"] == 2:
+                team["tokens"], team["half"] = team["tokens"] + 1, 0
 
     def reveal(self, r):
         self.need("steal")
@@ -3218,8 +3223,10 @@ class Game:
                 dict({k: song[k] for k in ("artist", "title", "year")},
                      stolen=None if winner is None else d["teams"][winner]["name"]))
         d["result"] = {"winner": winner, "right": winner == d["turn"], "bought": bought}
-        d["bonus"] = bool(self.may_earn() and d["naming"]
-                          and d["naming"]["artist_ok"] and d["naming"]["title_ok"])
+        # True: a token; "half": only one of the names was right, if the settings give for that
+        known = [d["naming"][k] for k in ("artist_ok", "title_ok")] if d["naming"] else [False]
+        d["bonus"] = self.may_earn() and (
+            all(known) or ("half" if any(known) and d["settings"].get("partial") else False))
         d["phase"], d["deadline"] = "revealed", None
         before = len(d["places"])
         d["no_turn"] = []  # left out of this round: they can't reach the goal any more
@@ -3285,9 +3292,15 @@ class Game:
         self.need("revealed", "won")
         if not self.may_earn():
             raise Oops("A token needs the right place too.")
-        self.d["bonus"] = not self.d["bonus"]
+        if r.get("half") and not self.d["settings"].get("partial"):
+            raise Oops("Half tokens aren't in use in this game.")
+        pressed = "half" if r.get("half") else True
+        self.d["bonus"] = False if self.d["bonus"] == pressed else pressed
 
     def pay_bonus(self):
+        if self.d["bonus"] == "half":
+            self.give_half(self.active)
+            self.d["bonus"] = False
         if self.d["bonus"]:
             self.active["tokens"] = min(MAX_TOKENS, self.active["tokens"] + 1)
             self.active["stats"]["named"] += 1
@@ -3825,7 +3838,7 @@ def played_song(game):
     else:
         entry.update(player=names[d["turn"]], right=result["right"], bought=result["bought"],
                      winner="" if result["winner"] is None else names[result["winner"]],
-                     named=d["bonus"], knew=[names[x["team"]] for x in d.get("others", [])
+                     named=d["bonus"] is True, knew=[names[x["team"]] for x in d.get("others", [])
                                              if x["artist_ok"] and x["title_ok"]])
     return entry
 
@@ -4665,6 +4678,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <label><span>Cards at the start</span><select id="cards"><option value="1">1 (classic rules)</option><option value="0">None</option></select></label>
 <label><span>Tokens at the start</span><select id="tokens"><option value="2">2 (classic rules)</option><option value="1">1</option><option value="0">None</option></select></label>
 <label><span>A token is earned for</span><select id="earn"><option value="all">Place, artist and song</option><option value="names">Artist and song (classic rules)</option></select></label>
+<label><span>Only the artist or the song right</span><select id="partial"><option value="">Nothing (classic rules)</option><option value="half">Half a token</option></select></label>
 <label><span>Naming the song</span><select id="naming"><option value="lenient">Typed, lenient</option><option value="strict">Typed, strict</option><option value="aloud">Said aloud</option></select></label>
 <label><span>Songs played before</span><select id="history"><option value="never">Avoid all of them</option><option value="players">Avoid if a player has heard it</option><option value="all">Include all (new group)</option></select></label>
 <label><span>Play with</span><select id="sound"><option value="1">Sound</option><option value="">Titles shown, no sound</option></select></label>
@@ -4764,8 +4778,12 @@ function ends() {  // who got a place with this song?
 }
 const order = () => G.places.map((i, n) => ord(n + 1) + " " + G.teams[i].name).join("  ·  ");
 const earns = () => G.settings.sound && !G.result.bought && (G.result.right || G.settings.earn === "names");
-const bonusText = () => G.settings.naming === "aloud" ? (G.bonus ? "✓ " : "") + "Named title and artist: +1 token"
-  : G.bonus ? "✓ +1 token (tap to undo)" : "Count it as right: +1 token";
+const bonusText = () => G.settings.naming === "aloud" ? (G.bonus === true ? "✓ " : "") + "Named title and artist: +1 token"
+  : G.bonus === true ? "✓ +1 token (tap to undo)" : "Count it as right: +1 token";
+const halfText = () => G.settings.naming === "aloud" ? (G.bonus === "half" ? "✓ " : "") + "Named one of them: +½ token"
+  : G.bonus === "half" ? "✓ +½ token (tap to undo)" : "Count one as right: +½ token";
+const bonuses = () => !earns() ? [] : [[bonusText(), {}, G.bonus === true],  // text, what to send, chosen?
+  ...(G.settings.partial ? [[halfText(), {half: true}, G.bonus === "half"]] : [])];
 function verdict(good) {
   const w = G.result.winner, T = G.teams[G.turn];
   return ends() || (G.result.bought ? T.name + " bought this tile." : G.result.right ? good
@@ -4862,6 +4880,7 @@ function nameForm(show) {
   $("nA").placeholder = what[0]; $("nT").placeholder = what[1];
   $("nameWhy").textContent = isPoints() ? what[0] + " and " + what[1].toLowerCase() + ": 1 point each"
     : SPEAKER() != null ? "Do you know it? Both right: half a token"
+    : G.settings.partial ? "Both right: a token. Only one: half a token"
     : "Name the " + what[1].toLowerCase() + " for a token";
 }
 const saveTyped = () => { if (typing()) keep({round: G.round, ...typed()}) };
@@ -5075,7 +5094,7 @@ function modeChanged() {
   $("fine").hidden = !!m;
   const p = pointsMode();
   const t = trialMode();
-  for (const id of ["everyone", "order", "equal", "stealTime", "cards", "tokens", "earn"]) show(id, !p && !t);
+  for (const id of ["everyone", "order", "equal", "stealTime", "cards", "tokens", "earn", "partial"]) show(id, !p && !t);
   show("naming", !t);
   for (const o of $("naming").options) o.disabled = p && o.value === "aloud";
   if (p && $("naming").value === "aloud") $("naming").value = "lenient";
@@ -5092,7 +5111,7 @@ $("goal").onchange = () => { modeChanged(); soloHint() };
 $("region").onchange = $("level").onchange = $("known").onchange = $("history").onchange = preview;
 
 const NUMBERS = {turn: "turnTime", steal: "stealTime", tokens: "tokens", cards: "cards", finnish: "region", screens: "screens"};
-const TEXTS = ["naming", "earn", "history", "level", "start", "order", "rising"];
+const TEXTS = ["naming", "earn", "partial", "history", "level", "start", "order", "rising"];
 function settings() {
   const [game, goal] = $("goal").value.split(","), s = {game, goal: +goal, kids: special() === "kids", film: special() === "film",
     teams: [...$("names").children].filter(n => !n.hidden).map(n => n.value), sound: !!$("sound").value,
@@ -5394,9 +5413,9 @@ function drawTurn() {
       const b = withId(el("div", "board"), "wonBoard"); b.append(board());
       box.append(b, rowOf(endButtons()));
     } else {
-      const b = btn(bonusText(), () => act("bonus"));
-      b.setAttribute("aria-pressed", G.bonus); if (G.bonus) b.style.borderColor = "var(--good)";
-      box.append(rowOf([...(earns() ? [b] : []), btn("Next song", () => act("next"), "key")]));
+      const extra = bonuses().map(([text, body, on]) => { const b = btn(text, () => act("bonus", body));
+        b.setAttribute("aria-pressed", on); if (on) b.style.borderColor = "var(--good)"; return b });
+      box.append(rowOf([...extra, btn("Next song", () => act("next"), "key")]));
     }
   }
   $("stage").replaceChildren(box, open_() ? "" : factBox(), missedBox);
@@ -5603,8 +5622,12 @@ function ends() {  // who got a place with this song?
 }
 const order = () => G.places.map((i, n) => ord(n + 1) + " " + G.teams[i].name).join("  ·  ");
 const earns = () => G.settings.sound && !G.result.bought && (G.result.right || G.settings.earn === "names");
-const bonusText = () => G.settings.naming === "aloud" ? (G.bonus ? "✓ " : "") + "Named title and artist: +1 token"
-  : G.bonus ? "✓ +1 token (tap to undo)" : "Count it as right: +1 token";
+const bonusText = () => G.settings.naming === "aloud" ? (G.bonus === true ? "✓ " : "") + "Named title and artist: +1 token"
+  : G.bonus === true ? "✓ +1 token (tap to undo)" : "Count it as right: +1 token";
+const halfText = () => G.settings.naming === "aloud" ? (G.bonus === "half" ? "✓ " : "") + "Named one of them: +½ token"
+  : G.bonus === "half" ? "✓ +½ token (tap to undo)" : "Count one as right: +½ token";
+const bonuses = () => !earns() ? [] : [[bonusText(), {}, G.bonus === true],  // text, what to send, chosen?
+  ...(G.settings.partial ? [[halfText(), {half: true}, G.bonus === "half"]] : [])];
 function verdict(good) {
   const w = G.result.winner, T = G.teams[G.turn];
   return ends() || (G.result.bought ? T.name + " bought this tile." : G.result.right ? good
@@ -5701,6 +5724,7 @@ function nameForm(show) {
   $("nA").placeholder = what[0]; $("nT").placeholder = what[1];
   $("nameWhy").textContent = isPoints() ? what[0] + " and " + what[1].toLowerCase() + ": 1 point each"
     : SPEAKER() != null ? "Do you know it? Both right: half a token"
+    : G.settings.partial ? "Both right: a token. Only one: half a token"
     : "Name the " + what[1].toLowerCase() + " for a token";
 }
 const saveTyped = () => { if (typing()) keep({round: G.round, ...typed()}) };
@@ -5968,7 +5992,7 @@ function answer(me, out) {
     if (G.teams.length > 2) out.push(el("p", "sub", order()));
     out.push(el("p", "sub", "Or start a new game on the TV.")); bottom(again());
   } else if (mine) {
-    if (earns()) { const b = btn(bonusText(), () => act("bonus"), G.bonus ? "on" : ""); b.style.width = "100%"; out.push(b) }
+    for (const [text, body, on] of bonuses()) { const b = btn(text, () => act("bonus", body), on ? "on" : ""); b.style.width = "100%"; out.push(b) }
     bottom(btn("Next song", () => act("next"), "key"));
   } else out.push(el("p", "sub", T.name + " starts the next song."));
   out.push(factBox(), reportButton());

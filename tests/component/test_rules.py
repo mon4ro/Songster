@@ -348,6 +348,56 @@ class ClassicRules(Rules):
             game.next({})
             self.assertEqual(game.d["teams"][0]["tokens"], 2 + gained, earn)
 
+    def half(self, typed, place=1, **changes):
+        """Team A's (tokens, half) after this answer to a song that belongs in place 2."""
+        game = self.table(**dict({"partial": "half"}, **changes))
+        game.place({"gap": 2 if place else 0})
+        game.lock(typed)
+        self.pass_all(game)
+        stats = game.d["teams"][0]["stats"]
+        story = self.g.played_song(game)
+        game.next({})
+        a = game.d["teams"][0]
+        self.assertEqual(story["named"], stats["named"] == 1)      # only a whole answer counts
+        return a["tokens"], a["half"]
+
+    def test_half_a_token_for_one_of_the_names(self):
+        artist, title = dict(RIGHT, title="Wrong"), dict(RIGHT, artist="")
+        for one in (artist, title):
+            self.assertEqual(self.half(one), (2, 1))
+            self.assertEqual(self.half(one, partial=""), (2, 0))          # classic: nothing
+        self.assertEqual(self.half(RIGHT), (3, 0))                        # both: one token, no more
+        self.assertEqual(self.half({"artist": "x", "title": "y"}), (2, 0))
+        # The place counts for the half just as it does for the whole token.
+        self.assertEqual(self.half(artist, place=0), (2, 0))
+        self.assertEqual(self.half(artist, place=0, earn="names"), (2, 1))
+        self.assertEqual(self.half(artist, tokens=5), (5, 0))             # never more than five
+
+    def test_two_halves_make_a_token(self):
+        game = self.table(partial="half")
+        game.d["teams"][0]["half"] = 1
+        game.place({"gap": 2})
+        game.lock(dict(RIGHT, title=""))
+        self.pass_all(game)
+        self.assertEqual(game.d["bonus"], "half")
+        game.next({})
+        self.assertEqual((game.d["teams"][0]["tokens"], game.d["teams"][0]["half"]), (3, 0))
+
+    def test_players_overrule_the_half(self):
+        game = self.table(partial="half", naming="aloud")
+        game.place({"gap": 2})
+        game.lock({})
+        self.pass_all(game)
+        for press, now in (({"half": True}, "half"), ({}, True), ({"half": True}, "half"),
+                           ({"half": True}, False), ({}, True), ({}, False)):
+            game.bonus(press)
+            self.assertEqual(game.d["bonus"], now)
+        game = self.table()
+        game.place({"gap": 2})
+        game.lock({})
+        self.pass_all(game)
+        self.refuses("Half tokens", game.bonus, {"half": True})
+
     def test_a_tile_for_three_tokens(self):
         game = self.table(year=1990, tokens=3)
         game.buy({})

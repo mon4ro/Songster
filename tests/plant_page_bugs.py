@@ -8,7 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GAME = os.path.join(ROOT, "songster.py")
 BUGS = [  # what goes wrong, the right text, the planted text
     ("no compact layout for laptops", "@media(max-height:900px)", "@media(max-height:1px)"),
-    ("the history setting isn't sent", '["naming", "earn", "history",', '["naming", "earn",'),
+    ("the history setting isn't sent", '"partial", "history",', '"partial",'),
     ("one press ends the game", "let timer = null;", "let timer = 1;"),
     ("missed songs aren't shown", "missedBox.hidden = !all.length", "missedBox.hidden = true"),
     ("no reload after an update", "location.reload(); return", "return"),

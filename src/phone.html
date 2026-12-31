@@ -248,7 +248,7 @@ function answer(me, out) {
     if (G.teams.length > 2) out.push(el("p", "sub", order()));
     out.push(el("p", "sub", "Or start a new game on the TV.")); bottom(again());
   } else if (mine) {
-    if (earns()) { const b = btn(bonusText(), () => act("bonus"), G.bonus ? "on" : ""); b.style.width = "100%"; out.push(b) }
+    for (const [text, body, on] of bonuses()) { const b = btn(text, () => act("bonus", body), on ? "on" : ""); b.style.width = "100%"; out.push(b) }
     bottom(btn("Next song", () => act("next"), "key"));
   } else out.push(el("p", "sub", T.name + " starts the next song."));
   out.push(factBox(), reportButton());

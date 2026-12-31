@@ -193,7 +193,7 @@ class EqualTurns(Fair):
         game.next({})
         for k in ("lap", "tied", "first", "songs", "began", "mix", "guesses", "others"):
             game.d.pop(k)
-        for k in ("order", "equal", "everyone", "film"):
+        for k in ("order", "equal", "everyone", "film", "partial"):
             game.d["settings"].pop(k)
         for t in game.d["teams"]:
             t.pop("half"), t.pop("points"), t["stats"].pop("knew")
