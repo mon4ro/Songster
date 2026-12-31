@@ -508,7 +508,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261231-162921"  # when this version was made
+BUILD = "20261231-175952"  # when this version was made
 RELEASE = "3.3.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 

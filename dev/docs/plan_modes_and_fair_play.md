@@ -9,7 +9,8 @@ the user hasn't answered: ask before building something that depends on it.
 - **3.3.0 is released** from the Windows PC: half tokens (`partial`), the classic token rule as
   the default (`earn` = "names"), "Rules: classic, except ..." on the start page, saving that
   tries again on Windows, and updates that work on Windows again.
-- **Not run on a Mac yet**: the commits after 3.2.0. Run `tests/run.py all` there first.
+- **On the Mac too** (2026-12-31): `tests/run.py all` passed with 3.3.0 and this plan, 719
+  tests including the pages and the system tests.
 - Windows updates: see "Windows checks" at the end.
 
 ## Order of work

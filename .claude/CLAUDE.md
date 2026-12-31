@@ -182,7 +182,7 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   proposed, and what to ask.
 - Windows, tried on 2026-12-31 with 3.3.0: `Songster.bat` with `start_songster.py`, "Update
   now", the move into `data/` and the report work. Not tried: "Write an email" by Simple MAPI.
-  The commits of 3.3.0 haven't run on a Mac yet.
+  3.3.0's tests also pass on the Mac (all 719, 2026-12-31).
 - **Tests must pass on both computers before a release**: the updater runs them, and undoes the
   update where they fail. 2.12.0 to 3.2.0 couldn't be installed as updates on Windows because
   of tests that needed `osascript`.
