@@ -2,6 +2,11 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 3.5.0 (2026-12-31 20:47)
+
+- Go back to an earlier version: after Check for updates, the start page offers up to 5 earlier versions (3.1.0 or newer). Your games, names and settings stay, and you can update again later
+- A test that could fail on a busy computer, and so undo an update, is fixed
+
 ## 3.4.0 (2026-12-31 19:18)
 
 - Fair play: each phone plays for its own player. A phone chooses its name once (it can be changed until the first song is over) and can then play only that player's turn, steals and answers
