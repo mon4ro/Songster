@@ -97,6 +97,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 .big{font-size:80px}#wonBoard{max-height:220px;overflow:auto}.card,.gap{min-height:118px}#steal{min-height:0}#foot{margin-top:2px}}
 @media(max-width:700px){#table{padding:12px}#ask{font-size:34px}.big{font-size:72px}.name{font-size:25px}h1{font-size:42px}.sliders{grid-template-columns:1fr}#line{justify-content:flex-start}}
 </style></head><body>
+<p id="devMode" hidden style="margin:0;padding:6px 12px;background:var(--hot,#c33);color:#fff;font-weight:700">Developer mode: phones may do everything, also for other players.</p>
 <main id="setup" hidden>
 <h1>Songster</h1>
 <p class="lead">Hear a song and place it on a timeline by year.</p>
@@ -111,6 +112,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <label><span>Songs</span><select id="level"><option value="easy">Big hits</option><option value="normal" selected>Mixed</option><option value="hard">Deep cuts too</option></select></label>
 <label><span>Years</span><select id="rising"><option value="">Any order</option><option value="grow">Harder towards the end</option></select></label>
 <label><span>On others' turns</span><select id="everyone"><option value="">Only stealing</option><option value="1">Pätemismode: name the song for half a token</option></select></label>
+<label><span>Phones</span><select id="phones"><option value="own">Each player has their own</option><option value="passed">One is passed around</option></select></label>
 <label><span>Screens</span><select id="screens"><option value="2">TV and computer</option><option value="1">Only one (hides the music app)</option></select></label>
 </div>
 <p id="modeInfo" class="lead" style="margin-top:16px" hidden></p>
@@ -209,6 +211,7 @@ async function act(action, body) { const d = await send(action, body); if (d) dr
 function take(d) {
   if (d.version !== "@VERSION@") { location.reload(); return }
   S = d.setup; G = d.game; N = d.sound; rev = d.rev; phones = d.phones; gotTime();
+  $("devMode").hidden = !d.dev;
 }
 async function refresh() {
   if (busy) return;
@@ -369,7 +372,7 @@ $("goal").onchange = () => { modeChanged(); soloHint() };
 $("region").onchange = $("level").onchange = $("known").onchange = $("history").onchange = preview;
 
 const NUMBERS = {turn: "turnTime", steal: "stealTime", tokens: "tokens", cards: "cards", finnish: "region", screens: "screens"};
-const TEXTS = ["naming", "earn", "partial", "history", "level", "start", "order", "rising"];
+const TEXTS = ["naming", "earn", "partial", "history", "level", "start", "order", "rising", "phones"];
 function settings() {
   const [game, goal] = $("goal").value.split(","), s = {game, goal: +goal, kids: special() === "kids", film: special() === "film",
     teams: [...$("names").children].filter(n => !n.hidden).map(n => n.value), sound: !!$("sound").value,

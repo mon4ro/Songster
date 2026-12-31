@@ -44,10 +44,24 @@ class Handler(BaseHTTPRequestHandler):
         PHONE_SEEN = time.time()
         return True
 
+    def from_phone(self):
+        """A request from a phone, not from the main screen (nor a test calling do())."""
+        return getattr(self, "headers", None) is not None and not self.on_mac()
+
+    def phone(self):
+        """This phone's own id (see src/85_fair_play.py); None on the main screen."""
+        if not self.from_phone():
+            return None
+        return (self.headers.get("X-Phone") or "")[:64] or ""
+
     def state(self):
         out = {"rev": REV, "version": VERSION, "game": GAME.view() if GAME else None,
                "sound": {"state": PLAYER.state, "message": PLAYER.message},
-               "phones": time.time() - PHONE_SEEN < 15}
+               "phones": time.time() - PHONE_SEEN < 15, "dev": DEV["on"]}
+        if GAME and self.from_phone():
+            me = phone_player(GAME, self.phone())
+            out["me"] = GAME.d["teams"][me]["name"] if me is not None else None
+            out["may_change"] = not locked_phones(GAME) or may_change_player(GAME)
         if self.on_mac():
             out["setup"] = setup_info()
         return out
@@ -110,7 +124,11 @@ class Handler(BaseHTTPRequestHandler):
         extra = {}
         story = played_song(GAME) if GAME else None
         if action in ("new", "rematch"):
+            old = GAME
             start_game(r if action == "new" else None)
+            keep_ties(old, GAME)
+        elif action == "join" and GAME:
+            join(GAME, self.phone(), r)
         elif action == "quit":
             store_result()
             GAME, PLAYER.wanted = None, None
@@ -142,6 +160,8 @@ class Handler(BaseHTTPRequestHandler):
         elif action == "sound" and GAME:
             control_sound(r["do"])
         elif GAME and action in GAME.ACTIONS:
+            if self.from_phone():
+                check_phone(GAME, self.phone(), action, r)
             trial = open_game(copy.deepcopy(GAME.d))  # a failed move changes nothing
             getattr(trial, action)(r)
             GAME = trial
@@ -307,6 +327,9 @@ def main():
     KEY = phone_key()
     JOIN["url"] = "http://%s:%d/p?k=%s" % (lan_address(), PORT, KEY)
     JOIN["qr"] = qr_svg(JOIN["url"])
+    if "--dev" in sys.argv[1:]:  # developer mode: phones may do everything, as before
+        DEV["on"] = True
+        print("Developer mode: phones may do everything, also for other players.")
     if "--allow-clicking" in sys.argv[1:]:
         CLICKING["on"] = True
         try:

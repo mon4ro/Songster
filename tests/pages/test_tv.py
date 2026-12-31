@@ -55,7 +55,7 @@ class TvWorks(PageCase):
                             ("level", "hard"), ("goal", "classic,7"), ("history", "players"),
                             ("turnTime", "45"), ("stealTime", "0"), ("tokens", "1"), ("cards", "0"),
                             ("earn", "names"), ("partial", "half"), ("naming", "strict"), ("order", "random"), ("equal", ""),
-                            ("everyone", "1"), ("rising", "grow"),
+                            ("everyone", "1"), ("rising", "grow"), ("phones", "passed"),
                             ("screens", "1"), ("start", "middle")):
             tv.select_option("#" + name, value)
         tv.click("#begin")
@@ -66,7 +66,7 @@ class TvWorks(PageCase):
             "teams": ["Aino", "Mikko"], "sound": True, "finnish": 60, "level": "hard", "goal": 7,
             "game": "classic", "history": "players", "tokens": 1, "cards": 0, "earn": "names", "partial": "half", "turn": 45, "steal": 0, "naming": "strict",
             "screens": 1, "start": "middle", "order": "random", "equal": False,
-            "everyone": True, "known": True, "rising": "grow"})
+            "everyone": True, "known": True, "rising": "grow", "phones": "passed"})
         self.assertEqual((s["genres"]["metal"], s["genres"]["jazz"]), (40, 10))
         self.assertGreater(s["eras"]["2010s"], 7)
         self.assertEqual(s["eras"]["1950s"], 0)

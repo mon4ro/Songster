@@ -508,7 +508,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261231-175952"  # when this version was made
+BUILD = "20261231-183348"  # when this version was made
 RELEASE = "3.3.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -2854,6 +2854,7 @@ def clean_settings(raw):
          "finnish": number(raw["finnish"], 0, 100), "sound": bool(raw["sound"]),
          "level": raw["level"] if raw["level"] in ("easy", "normal", "hard") else "normal",
          "rising": choice("rising", ("grow",), ""),  # grow: the songs get harder to place
+         "phones": choice("phones", ("passed",), "own"),  # own: each phone plays for one player
          "start": "middle" if raw.get("start") == "middle" else "beginning",
          "screens": 1 if raw.get("screens") == 1 else 2,
          "genres": {g: number(raw["genres"].get(g, 0), 0, 100) for g in GENRES},
@@ -2926,7 +2927,8 @@ def open_game(data):
 
 class Game:
     """One turn: guess (the team at turn), steal (the others), revealed."""
-    SECRET = {"picker", "before", "before_rest", "before_places", "deadline", "queued", "mix"}
+    SECRET = {"picker", "before", "before_rest", "before_places", "deadline", "queued", "mix",
+              "phones_tied"}
     UNDO = ("places", "lap", "tied", "songs")  # besides the teams, for a song that was no good
 
     def __init__(self, data):
@@ -4542,6 +4544,104 @@ def phone_key():
     return key
 
 
+
+# ---------- fair play: each phone plays for one player ----------
+# Every phone has the same key from the QR code, so a request alone doesn't say who sent it.
+# Each phone makes a random id once and sends it as X-Phone; "join" ties it to a player. In a
+# game where each player has their own phone (settings "phones" = "own", the default), the
+# server lets a phone do only what its own player may. The main screen may do everything.
+# Developer mode (start with --dev) lets phones do everything, as before.
+
+DEV = {"on": False}
+
+# Who may do each game action from a phone. Every action of Game.ACTIONS and
+# PointsGame.ACTIONS is here (a test checks it):
+#   "turn"   only the player whose turn it is
+#   "self"   only for oneself (the action's "team")
+#   "any"    anybody: it gives nobody anything
+#   "screen" only the main screen
+PHONE_RULES = {
+    "classic": {"place": "turn or self", "name": "turn or self", "lock": "turn", "skip": "turn",
+                "buy": "turn", "swap": "turn", "unsteal": "self", "no_steal": "self",
+                "bonus": "screen", "freeze": "any", "unfreeze": "any", "reveal": "any",
+                "next": "any", "go_on": "any", "bad": "any"},
+    "points": {"place": "self", "name": "self", "lock": "self", "unlock": "self",
+               "swap": "any", "freeze": "any", "unfreeze": "any", "reveal": "any",
+               "next": "any", "bad": "any"},
+}
+
+
+def tied(game):
+    return game.d.setdefault("phones_tied", {})  # phone id -> player name; in Game.SECRET
+
+
+def phone_player(game, phone):
+    """The index of the player this phone is tied to, or None."""
+    name = tied(game).get(phone or "")
+    names = [t["name"] for t in game.d["teams"]]
+    return names.index(name) if name in names else None
+
+
+def locked_phones(game):
+    return not DEV["on"] and game.d["settings"].get("phones", "own") == "own"
+
+
+def may_change_player(game):
+    """A wrong tap can be put right until the first song of the game is over."""
+    return game.d.get("round", 1) <= 1 and game.d["phase"] in ("guess", "steal")
+
+
+def join(game, phone, r):
+    """A phone says which player holds it."""
+    if not locked_phones(game):
+        return
+    if not phone:
+        raise Oops("This phone couldn't be told apart from the others. Reload the page.")
+    names = [t["name"] for t in game.d["teams"]]
+    name = str(r.get("team") or "")
+    if name not in names:
+        raise Oops("No such player.")
+    ties = tied(game)
+    mine = ties.get(phone)
+    if mine == name:
+        return
+    if mine in names and not may_change_player(game):
+        raise Oops("This phone plays as %s in this game." % mine)
+    if name in ties.values():
+        raise Oops("Another phone plays as %s already." % name)
+    ties[phone] = name
+
+
+def check_phone(game, phone, action, r):
+    """Refuses what this phone's player may not do. Only for requests from phones."""
+    rules = PHONE_RULES["points" if isinstance(game, PointsGame) else "classic"]
+    rule = rules.get(action)
+    if rule == "screen" and not DEV["on"]:
+        raise Oops("That is done on the main screen.")
+    if not locked_phones(game) or rule in (None, "any", "screen"):
+        return
+    me = phone_player(game, phone)
+    if me is None:
+        raise Oops("Choose your name on this phone first.")
+    who = r.get("team")
+    for part in rule.split(" or "):
+        if part == "turn" and who is None and me == game.d["turn"]:
+            return
+        if part == "turn" and who is not None and int(who) == me == game.d["turn"]:
+            return
+        if part == "self" and who is not None and int(who) == me:
+            return
+    raise Oops("That is for %s's phone." % (
+        game.d["teams"][game.d["turn"]]["name"]
+        if "turn" in rule and who is None and game.d.get("turn") is not None
+        else "another player"))
+
+
+def keep_ties(old, new):
+    """A rematch or a new game with the same names keeps the phones as they were."""
+    if old and new:
+        names = {t["name"] for t in new.d["teams"]}
+        tied(new).update({p: n for p, n in tied(old).items() if n in names})
 # ---------- the pages and the server ----------
 
 PAGE = r"""<!DOCTYPE html>
@@ -4655,6 +4755,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 .big{font-size:80px}#wonBoard{max-height:220px;overflow:auto}.card,.gap{min-height:118px}#steal{min-height:0}#foot{margin-top:2px}}
 @media(max-width:700px){#table{padding:12px}#ask{font-size:34px}.big{font-size:72px}.name{font-size:25px}h1{font-size:42px}.sliders{grid-template-columns:1fr}#line{justify-content:flex-start}}
 </style></head><body>
+<p id="devMode" hidden style="margin:0;padding:6px 12px;background:var(--hot,#c33);color:#fff;font-weight:700">Developer mode: phones may do everything, also for other players.</p>
 <main id="setup" hidden>
 <h1>Songster</h1>
 <p class="lead">Hear a song and place it on a timeline by year.</p>
@@ -4669,6 +4770,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <label><span>Songs</span><select id="level"><option value="easy">Big hits</option><option value="normal" selected>Mixed</option><option value="hard">Deep cuts too</option></select></label>
 <label><span>Years</span><select id="rising"><option value="">Any order</option><option value="grow">Harder towards the end</option></select></label>
 <label><span>On others' turns</span><select id="everyone"><option value="">Only stealing</option><option value="1">Pätemismode: name the song for half a token</option></select></label>
+<label><span>Phones</span><select id="phones"><option value="own">Each player has their own</option><option value="passed">One is passed around</option></select></label>
 <label><span>Screens</span><select id="screens"><option value="2">TV and computer</option><option value="1">Only one (hides the music app)</option></select></label>
 </div>
 <p id="modeInfo" class="lead" style="margin-top:16px" hidden></p>
@@ -4977,6 +5079,7 @@ async function act(action, body) { const d = await send(action, body); if (d) dr
 function take(d) {
   if (d.version !== "@VERSION@") { location.reload(); return }
   S = d.setup; G = d.game; N = d.sound; rev = d.rev; phones = d.phones; gotTime();
+  $("devMode").hidden = !d.dev;
 }
 async function refresh() {
   if (busy) return;
@@ -5137,7 +5240,7 @@ $("goal").onchange = () => { modeChanged(); soloHint() };
 $("region").onchange = $("level").onchange = $("known").onchange = $("history").onchange = preview;
 
 const NUMBERS = {turn: "turnTime", steal: "stealTime", tokens: "tokens", cards: "cards", finnish: "region", screens: "screens"};
-const TEXTS = ["naming", "earn", "partial", "history", "level", "start", "order", "rising"];
+const TEXTS = ["naming", "earn", "partial", "history", "level", "start", "order", "rising", "phones"];
 function settings() {
   const [game, goal] = $("goal").value.split(","), s = {game, goal: +goal, kids: special() === "kids", film: special() === "film",
     teams: [...$("names").children].filter(n => !n.hidden).map(n => n.value), sound: !!$("sound").value,
@@ -5606,6 +5709,12 @@ details{margin-top:22px;color:var(--soft)}summary{padding:8px 0}
 <div id="oops" role="alert" hidden></div>
 <script>
 let G, N = {state: "idle"}, rev = -1, busy = false, stealer = null, started = false, who = null, ownOpen = false, oopsTimer;
+let dev = false, me_ = null, mayChange = true, joinTried = "";  /* from the game: developer mode, this phone's player, may it change? */
+/* this phone's own id, made once: the game ties it to one player (fair play) */
+let PHONE_ID = "";
+try { PHONE_ID = localStorage.songsterPhone || "" } catch (e) {}
+if (!PHONE_ID) { PHONE_ID = Math.random().toString(36).slice(2) + Date.now().toString(36); try { localStorage.songsterPhone = PHONE_ID } catch (e) {} }
+const ownPhones = () => G && (G.settings.phones || "own") === "own" && !dev;
 const KEY = new URLSearchParams(location.search).get("k") || "";
 const NO_CONTACT = "No contact with the game. Same Wi-Fi as the computer?";
 /* ---- used by both pages ---- */
@@ -5821,6 +5930,13 @@ $("repClose").onclick = () => $("report").hidden = true;
 /* ---- this phone ---- */
 try { who = JSON.parse(localStorage.songsterWho || localStorage.songWho || "null") } catch (e) {}
 function setWho(w) {
+  if (w && w.team && ownPhones() && w.team !== me_) {  /* the game ties this phone to the player */
+    act("join", {team: w.team}).then(ok => { if (ok) setWho2(w) });
+    return;
+  }
+  setWho2(w);
+}
+function setWho2(w) {
   who = w; stealer = null;
   try { localStorage.songsterWho = JSON.stringify(w) } catch (e) {}
   draw(); scrollTo(0, 0);
@@ -5859,11 +5975,20 @@ function take(d) {
   if (d.version !== "@VERSION@") { location.reload(); return }
   const round = G && G.round, phase = G && G.phase;
   G = d.game; N = d.sound; rev = d.rev; started = true; gotTime();
+  dev = !!d.dev; me_ = d.me || null; mayChange = d.may_change !== false;
+  if (G && ownPhones()) {  /* the game says who this phone is; a name chosen earlier joins once */
+    const want = who;
+    who = me_ ? {team: me_} : null;
+    if (!me_ && want && want.team && mayChange && joinTried !== want.team + G.began) {
+      joinTried = want.team + G.began;
+      setTimeout(() => setWho(want));
+    }
+  }
   if (!G || G.round !== round) stealer = null;
   if (G && (G.round !== round || G.phase !== phase)) setTimeout(() => scrollTo(0, 0));
 }
 async function call(path, body) {
-  const o = {headers: {"X-Key": KEY}};
+  const o = {headers: {"X-Key": KEY, "X-Phone": PHONE_ID}};
   if (body) { o.method = "POST"; o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(body) }
   const r = await fetch(path, o), d = await r.json();
   if (!r.ok) throw Object.assign(new Error(d.error), {said: 1});
@@ -5912,10 +6037,13 @@ function render() {
   if (!me) {
     const s = el("div", "stack");
     G.teams.forEach(t => s.append(btn(t.name, () => setWho({team: t.name}))));
-    if (G.teams.length > 1) s.append(btn("One phone for everyone", () => setWho({all: 1}), "key"));
-    return main.replaceChildren(el("h1", "", "Who's holding this phone?"), el("p", "sub", "You can change this at any time."), s);
+    if (G.teams.length > 1 && !ownPhones()) s.append(btn("One phone for everyone", () => setWho({all: 1}), "key"));
+    return main.replaceChildren(el("h1", "", "Who's holding this phone?"),
+      el("p", "sub", ownPhones() ? "Each player plays with their own phone. You can change this only until the first song is over." : "You can change this at any time."), s);
   }
-  head.append(btn((me.all ? "Everyone" : G.teams[me.i].name) + " ▾", () => setWho(null)));
+  if (!ownPhones() || mayChange) head.append(btn((me.all ? "Everyone" : G.teams[me.i].name) + " ▾", () => setWho(null)));
+  else head.append(el("b", "", G.teams[me.i].name));
+  if (dev) head.append(el("span", "sub", "Developer mode"));
   if (open_()) head.append(el("span", "clock"));
   if (isPoints()) head.append(el("b", "", me.all ? G.number + " / " + G.settings.goal : "Points: " + G.teams[me.i].points));
   else if (G.settings.trial) head.append(el("b", "", trialTime()));
@@ -6018,7 +6146,8 @@ function answer(me, out) {
     if (G.teams.length > 2) out.push(el("p", "sub", order()));
     out.push(el("p", "sub", "Or start a new game on the TV.")); bottom(again());
   } else if (mine) {
-    for (const [text, body, on] of bonuses()) { const b = btn(text, () => act("bonus", body), on ? "on" : ""); b.style.width = "100%"; out.push(b) }
+    if (dev) for (const [text, body, on] of bonuses()) { const b = btn(text, () => act("bonus", body), on ? "on" : ""); b.style.width = "100%"; out.push(b) }
+    else if (bonuses().length) out.push(el("p", "sub", "Was the check wrong? Fix it on the main screen."));
     bottom(btn("Next song", () => act("next"), "key"));
   } else out.push(el("p", "sub", T.name + " starts the next song."));
   out.push(factBox(), reportButton());
@@ -6128,10 +6257,24 @@ class Handler(BaseHTTPRequestHandler):
         PHONE_SEEN = time.time()
         return True
 
+    def from_phone(self):
+        """A request from a phone, not from the main screen (nor a test calling do())."""
+        return getattr(self, "headers", None) is not None and not self.on_mac()
+
+    def phone(self):
+        """This phone's own id (see src/85_fair_play.py); None on the main screen."""
+        if not self.from_phone():
+            return None
+        return (self.headers.get("X-Phone") or "")[:64] or ""
+
     def state(self):
         out = {"rev": REV, "version": VERSION, "game": GAME.view() if GAME else None,
                "sound": {"state": PLAYER.state, "message": PLAYER.message},
-               "phones": time.time() - PHONE_SEEN < 15}
+               "phones": time.time() - PHONE_SEEN < 15, "dev": DEV["on"]}
+        if GAME and self.from_phone():
+            me = phone_player(GAME, self.phone())
+            out["me"] = GAME.d["teams"][me]["name"] if me is not None else None
+            out["may_change"] = not locked_phones(GAME) or may_change_player(GAME)
         if self.on_mac():
             out["setup"] = setup_info()
         return out
@@ -6194,7 +6337,11 @@ class Handler(BaseHTTPRequestHandler):
         extra = {}
         story = played_song(GAME) if GAME else None
         if action in ("new", "rematch"):
+            old = GAME
             start_game(r if action == "new" else None)
+            keep_ties(old, GAME)
+        elif action == "join" and GAME:
+            join(GAME, self.phone(), r)
         elif action == "quit":
             store_result()
             GAME, PLAYER.wanted = None, None
@@ -6226,6 +6373,8 @@ class Handler(BaseHTTPRequestHandler):
         elif action == "sound" and GAME:
             control_sound(r["do"])
         elif GAME and action in GAME.ACTIONS:
+            if self.from_phone():
+                check_phone(GAME, self.phone(), action, r)
             trial = open_game(copy.deepcopy(GAME.d))  # a failed move changes nothing
             getattr(trial, action)(r)
             GAME = trial
@@ -6391,6 +6540,9 @@ def main():
     KEY = phone_key()
     JOIN["url"] = "http://%s:%d/p?k=%s" % (lan_address(), PORT, KEY)
     JOIN["qr"] = qr_svg(JOIN["url"])
+    if "--dev" in sys.argv[1:]:  # developer mode: phones may do everything, as before
+        DEV["on"] = True
+        print("Developer mode: phones may do everything, also for other players.")
     if "--allow-clicking" in sys.argv[1:]:
         CLICKING["on"] = True
         try:

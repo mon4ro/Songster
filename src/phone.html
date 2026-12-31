@@ -44,6 +44,12 @@ details{margin-top:22px;color:var(--soft)}summary{padding:8px 0}
 <header id="head"></header><main id="main"></main><!--@@SHARED_NAME@@--><div id="after"></div><div id="bar" hidden></div><!--@@SHARED_BOXES@@-->
 <script>
 let G, N = {state: "idle"}, rev = -1, busy = false, stealer = null, started = false, who = null, ownOpen = false, oopsTimer;
+let dev = false, me_ = null, mayChange = true, joinTried = "";  /* from the game: developer mode, this phone's player, may it change? */
+/* this phone's own id, made once: the game ties it to one player (fair play) */
+let PHONE_ID = "";
+try { PHONE_ID = localStorage.songsterPhone || "" } catch (e) {}
+if (!PHONE_ID) { PHONE_ID = Math.random().toString(36).slice(2) + Date.now().toString(36); try { localStorage.songsterPhone = PHONE_ID } catch (e) {} }
+const ownPhones = () => G && (G.settings.phones || "own") === "own" && !dev;
 const KEY = new URLSearchParams(location.search).get("k") || "";
 const NO_CONTACT = "No contact with the game. Same Wi-Fi as the computer?";
 /*@@SHARED@@*/
@@ -51,6 +57,13 @@ const NO_CONTACT = "No contact with the game. Same Wi-Fi as the computer?";
 /* ---- this phone ---- */
 try { who = JSON.parse(localStorage.songsterWho || localStorage.songWho || "null") } catch (e) {}
 function setWho(w) {
+  if (w && w.team && ownPhones() && w.team !== me_) {  /* the game ties this phone to the player */
+    act("join", {team: w.team}).then(ok => { if (ok) setWho2(w) });
+    return;
+  }
+  setWho2(w);
+}
+function setWho2(w) {
   who = w; stealer = null;
   try { localStorage.songsterWho = JSON.stringify(w) } catch (e) {}
   draw(); scrollTo(0, 0);
@@ -89,11 +102,20 @@ function take(d) {
   if (d.version !== "@VERSION@") { location.reload(); return }
   const round = G && G.round, phase = G && G.phase;
   G = d.game; N = d.sound; rev = d.rev; started = true; gotTime();
+  dev = !!d.dev; me_ = d.me || null; mayChange = d.may_change !== false;
+  if (G && ownPhones()) {  /* the game says who this phone is; a name chosen earlier joins once */
+    const want = who;
+    who = me_ ? {team: me_} : null;
+    if (!me_ && want && want.team && mayChange && joinTried !== want.team + G.began) {
+      joinTried = want.team + G.began;
+      setTimeout(() => setWho(want));
+    }
+  }
   if (!G || G.round !== round) stealer = null;
   if (G && (G.round !== round || G.phase !== phase)) setTimeout(() => scrollTo(0, 0));
 }
 async function call(path, body) {
-  const o = {headers: {"X-Key": KEY}};
+  const o = {headers: {"X-Key": KEY, "X-Phone": PHONE_ID}};
   if (body) { o.method = "POST"; o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(body) }
   const r = await fetch(path, o), d = await r.json();
   if (!r.ok) throw Object.assign(new Error(d.error), {said: 1});
@@ -142,10 +164,13 @@ function render() {
   if (!me) {
     const s = el("div", "stack");
     G.teams.forEach(t => s.append(btn(t.name, () => setWho({team: t.name}))));
-    if (G.teams.length > 1) s.append(btn("One phone for everyone", () => setWho({all: 1}), "key"));
-    return main.replaceChildren(el("h1", "", "Who's holding this phone?"), el("p", "sub", "You can change this at any time."), s);
+    if (G.teams.length > 1 && !ownPhones()) s.append(btn("One phone for everyone", () => setWho({all: 1}), "key"));
+    return main.replaceChildren(el("h1", "", "Who's holding this phone?"),
+      el("p", "sub", ownPhones() ? "Each player plays with their own phone. You can change this only until the first song is over." : "You can change this at any time."), s);
   }
-  head.append(btn((me.all ? "Everyone" : G.teams[me.i].name) + " ▾", () => setWho(null)));
+  if (!ownPhones() || mayChange) head.append(btn((me.all ? "Everyone" : G.teams[me.i].name) + " ▾", () => setWho(null)));
+  else head.append(el("b", "", G.teams[me.i].name));
+  if (dev) head.append(el("span", "sub", "Developer mode"));
   if (open_()) head.append(el("span", "clock"));
   if (isPoints()) head.append(el("b", "", me.all ? G.number + " / " + G.settings.goal : "Points: " + G.teams[me.i].points));
   else if (G.settings.trial) head.append(el("b", "", trialTime()));
@@ -248,7 +273,8 @@ function answer(me, out) {
     if (G.teams.length > 2) out.push(el("p", "sub", order()));
     out.push(el("p", "sub", "Or start a new game on the TV.")); bottom(again());
   } else if (mine) {
-    for (const [text, body, on] of bonuses()) { const b = btn(text, () => act("bonus", body), on ? "on" : ""); b.style.width = "100%"; out.push(b) }
+    if (dev) for (const [text, body, on] of bonuses()) { const b = btn(text, () => act("bonus", body), on ? "on" : ""); b.style.width = "100%"; out.push(b) }
+    else if (bonuses().length) out.push(el("p", "sub", "Was the check wrong? Fix it on the main screen."));
     bottom(btn("Next song", () => act("next"), "key"));
   } else out.push(el("p", "sub", T.name + " starts the next song."));
   out.push(factBox(), reportButton());

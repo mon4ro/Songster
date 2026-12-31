@@ -34,6 +34,7 @@ def clean_settings(raw):
          "finnish": number(raw["finnish"], 0, 100), "sound": bool(raw["sound"]),
          "level": raw["level"] if raw["level"] in ("easy", "normal", "hard") else "normal",
          "rising": choice("rising", ("grow",), ""),  # grow: the songs get harder to place
+         "phones": choice("phones", ("passed",), "own"),  # own: each phone plays for one player
          "start": "middle" if raw.get("start") == "middle" else "beginning",
          "screens": 1 if raw.get("screens") == 1 else 2,
          "genres": {g: number(raw["genres"].get(g, 0), 0, 100) for g in GENRES},
@@ -106,7 +107,8 @@ def open_game(data):
 
 class Game:
     """One turn: guess (the team at turn), steal (the others), revealed."""
-    SECRET = {"picker", "before", "before_rest", "before_places", "deadline", "queued", "mix"}
+    SECRET = {"picker", "before", "before_rest", "before_places", "deadline", "queued", "mix",
+              "phones_tied"}
     UNDO = ("places", "lap", "tied", "songs")  # besides the teams, for a song that was no good
 
     def __init__(self, data):

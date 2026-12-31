@@ -32,6 +32,11 @@ as a level for each player. Pro and Expert change the same buttons and the same 
 
 ## 1. Fair play, and a developer mode
 
+**Built on the Mac on 2026-12-31** (src/85_fair_play.py; see CLAUDE.md). Not built from the
+proposals below: several phones for one name, and "Let Aino use another phone" (not chosen).
+"Report a song", "Reveal", "Next" and the pause stay open to every phone (question 3, as
+proposed). What remains of this section is the plan as it was written.
+
 Decided, in the user's words turned into rules:
 - In a normal game, the button that overrules the answer check (gives the token) is **only on
   the main screen**, not on phones.

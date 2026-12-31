@@ -160,13 +160,15 @@ class Extras(PageCase):
         aino.locator("#line .gap").nth(0).click()
         aino.wait_for_function("G.gap === 0")
         aino.click('text="Lock in"')
+        tv.wait_for_selector("text=✓ +½ token (tap to undo)")
+        aino.wait_for_selector("text=Fix it on the main screen")       # fair play: not on phones
+        self.assertEqual(aino.locator("text=✓ +½ token (tap to undo)").count(), 0)
         for page in (aino, tv):
-            page.wait_for_selector("text=✓ +½ token (tap to undo)")
             self.assertEqual(page.evaluate(LAYOUT), [])
-        aino.click("text=Count it as right: +1 token")                 # the friends say it was right
-        aino.wait_for_selector("text=✓ +1 token (tap to undo)")
-        aino.click("text=Count one as right: +½ token")
-        aino.wait_for_selector("text=✓ +½ token (tap to undo)")
+        tv.click("text=Count it as right: +1 token")                   # the friends say it was right
+        tv.wait_for_selector("text=✓ +1 token (tap to undo)")
+        tv.click("text=Count one as right: +½ token")
+        tv.wait_for_selector("text=✓ +½ token (tap to undo)")
         aino.click('text="Next song"')
         tv.wait_for_selector("text=Tokens: ½")
 
@@ -210,3 +212,47 @@ class Extras(PageCase):
         self.show(game)
         for page in (self.tv(), self.phone_page("Liisa")):
             self.assertIn("No turn for Liisa: 4 tiles are out of reach.", page.inner_text("body"))
+
+
+class OwnPhones(PageCase):
+    """Each player has their own phone: it plays only for its player, and can't switch later."""
+
+    def test_two_phones_each_their_own_player(self):
+        game = self.a_game("Aino", "Mikko", cards=2, tokens=2, phones="own")
+        game.d["turn"] = 0
+        self.show(game)
+        aino, mikko = self.phone_page(), self.phone_page()
+        self.assertEqual(aino.locator('text="One phone for everyone"').count(), 0)
+        self.assertIn("only until the first song is over", aino.inner_text("#main"))
+        aino.click('text="Aino"')
+        aino.wait_for_function("me_ === 'Aino'")
+        mikko.click('text="Aino"')                                   # taken
+        mikko.wait_for_selector("text=Another phone plays as Aino already.")
+        mikko.click('text="Mikko"')
+        mikko.wait_for_function("me_ === 'Mikko'")
+        self.assertEqual(self.g.phone_player(self.g.GAME, aino.evaluate("PHONE_ID")), 0)
+        # Later in the game the name can't be opened for another player.
+        self.g.GAME.d["round"] = 3
+        self.g.changed()
+        self.update(aino)
+        aino.wait_for_function("mayChange === false")
+        self.assertEqual(aino.locator("#head button", has_text="Aino").count(), 0)
+        self.assertIn("Aino", aino.inner_text("#head"))
+
+    def test_a_reload_remembers_the_player(self):
+        game = self.a_game("Aino", "Mikko", cards=2, phones="own")
+        self.show(game)
+        aino = self.phone_page("Aino")
+        aino.wait_for_function("me_ === 'Aino'")
+        aino.reload()
+        aino.wait_for_function("started && me_ === 'Aino'")
+        self.assertIn("Aino", aino.inner_text("#head"))
+
+    def test_developer_mode_is_shown(self):
+        self.g.DEV["on"] = True
+        self.addCleanup(self.g.DEV.update, on=False)
+        game = self.a_game("Aino", "Mikko", cards=2, phones="own")
+        self.show(game)
+        tv, phone = self.tv(), self.phone_page("Mikko")
+        tv.wait_for_selector("#devMode", state="visible")
+        phone.wait_for_selector("text=Developer mode")

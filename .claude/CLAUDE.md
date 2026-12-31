@@ -60,6 +60,20 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 - When a file moves out of the main folder, add it to `MOVED_OUT` in `src/00_start.py`: a
   player's Songster then moves the old copy to `data/backups` when it starts.
 
+## Fair play (src/85_fair_play.py)
+
+- Phones all have the same key, so each phone makes a random id (`X-Phone`, in localStorage)
+  and "join" ties it to a player (`phones_tied` in the game, in `Game.SECRET`, kept for a
+  rematch). With the setting `phones` = "own" (the default) the server lets a phone do only
+  what `PHONE_RULES` says: "turn", "self", "any", or "screen" (only the main screen: `bonus`,
+  the overrule). **A new game action needs a line in `PHONE_RULES`** (a test checks it).
+- A phone can change its player only until the first song of the game is over; decided
+  with the user: no "use another phone" button for now. `phones` = "passed" (one phone passed
+  around) lets a phone play for anybody, except the overrule.
+- Developer mode: start with `--dev`; phones may do everything, and both screens say so.
+- Tests: the helpers' settings use `phones` = "passed", as the old tests were written; fair
+  play has its own tests (`test_fair_play.py`, `OwnPhones` in the page tests).
+
 ## Tests
 
 - `python tests/run.py`: unit + component, a few seconds. `python tests/run.py all`: also
