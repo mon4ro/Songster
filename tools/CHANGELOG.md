@@ -2,6 +2,14 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 3.3.0 (2026-12-31 16:29)
+
+- New setting "Only the artist or the song right": nothing (classic rules), or half a token.
+- The classic rule for tokens is now the default: the artist and the song give a token also when the place was wrong. Needing the right place too is a choice in More settings.
+- The start page says which rules are in use and what differs from the classic rules, and has a button that brings the classic rules back.
+- Windows: updating works again. Updates to 2.12.0 - 3.2.0 were undone on Windows, because some of their tests needed a Mac.
+- Windows: a press no longer gets lost when another program, such as a virus scanner, has the saved game open.
+
 ## 3.2.0 (2026-12-31 00:29)
 
 - New setting, Years: Harder towards the end. Early songs come in any order; near the goal, the songs land within a few years of a card on your timeline, so the last tiles aren't free
