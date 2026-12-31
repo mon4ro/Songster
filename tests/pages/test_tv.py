@@ -696,3 +696,20 @@ class HarderTowardsTheEnd(PageCase):
         tv.reload()
         tv.wait_for_function("S && S.last")
         self.assertEqual(tv.input_value("#rising"), "grow")
+
+
+class GoingBack(PageCase):
+    def test_earlier_versions_to_go_back_to(self):
+        self.g.HELP["update"].update(checked=True, older=["3.3.0", "3.2.0"])
+        tv = self.tv()
+        tv.wait_for_selector("#backBox", state="visible")
+        self.assertEqual(tv.locator("#backTo option").all_inner_texts(), ["Songster 3.3.0", "Songster 3.2.0"])
+        tv.on("dialog", lambda d: d.dismiss())                      # "Go back to ...?" No
+        tv.click("#goBack")
+        self.assertFalse(self.g.os.path.exists(self.path("data/update_wanted.json")))
+        self.assertEqual(tv.evaluate(LAYOUT), [])
+
+    def test_nothing_to_go_back_to(self):
+        self.g.HELP["update"].update(checked=True, older=[])
+        tv = self.tv()
+        self.assertTrue(tv.is_hidden("#backBox"))

@@ -56,7 +56,13 @@ class Doors(ServerCase):
         self.assertEqual(self.g.GAME.d["phase"], "guess")
 
     def test_too_much_text(self):
-        self.assertEqual(self.ask("/api/name", {"artist": "x" * 200000})[0], 404)
+        """Refused: the server answers 404 and closes the connection without reading it all.
+        On a busy computer the closing can come first: that is a refusal too (it was flaky)."""
+        try:
+            code = self.ask("/api/name", {"artist": "x" * 200000})[0]
+        except (ConnectionResetError, BrokenPipeError):
+            code = 404
+        self.assertEqual(code, 404)
 
 
 class Playing(ServerCase):

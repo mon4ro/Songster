@@ -164,6 +164,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <p class="row"><span id="updateInfo" role="status"></span><button id="checkUpdates">Check for updates</button><button id="seeNews" class="key" hidden>See what's new</button></p>
 <div id="newsBox" hidden><h3 id="newsTitle"></h3><ul id="newsList"></ul>
 <div class="row"><button id="updateNow" class="key">Update now</button><button id="notNow">Not now</button></div><p id="updateSays" role="status"></p></div>
+<p class="row" id="backBox" hidden><span>Trouble with this version?</span><select id="backTo" aria-label="Earlier version"></select><button id="goBack">Go back to it</button><span id="backSays" role="status"></span></p>
 <h3>Test the sound</h3>
 <p class="lead">Plays 4 songs in the music app, a few seconds each: about a minute. Don't touch the mouse or keyboard meanwhile.</p>
 <div class="row"><button id="soundTest">Test the sound</button><span id="soundTestInfo" role="status"></span></div>
@@ -448,6 +449,10 @@ let newsOpen = false, updating = false, resultSeen = false, closed = false;
 function updateInfo() {
   const u = (S.help || {}).update || {};
   $("checkUpdates").disabled = !!u.checking;
+  const older = u.older || [];
+  $("backBox").hidden = !older.length || !!u.git;
+  if (older.join() !== [...$("backTo").options].map(o => o.value).join())
+    $("backTo").replaceChildren(...older.map(v => { const o = document.createElement("option"); o.value = v; o.textContent = "Songster " + v; return o }));
   const res = u.result;
   $("updateResult").hidden = !res || resultSeen;
   if (res) {
@@ -477,6 +482,15 @@ $("updateResultOk").onclick = () => { resultSeen = true; updateInfo() };
 $("updateReport").onclick = () => { $("said").value = $("said").value || "The update didn't work."; act("make_report", {said: $("said").value}) };
 $("seeNews").onclick = () => { newsOpen = true; $("updateSays").textContent = ""; updateInfo() };
 $("notNow").onclick = () => { newsOpen = false; updateInfo() };
+$("goBack").onclick = async () => {
+  const v = $("backTo").value;
+  if (!v || !confirm("Go back to Songster " + v + "? Your games, names and settings stay, and you can update again later.")) return;
+  const r = await post("go_back", {version: v}), j = await r.json().catch(() => ({}));
+  if (!r.ok) { $("backSays").textContent = j.error || ""; return }
+  updating = true;
+  $("backSays").textContent = "Going back to " + v + ". This takes about a minute: this page comes back by itself.";
+  $("goBack").disabled = true;
+};
 $("updateNow").onclick = async () => {
   const r = await post("update_now", {}), j = await r.json().catch(() => ({}));
   if (!r.ok) { $("updateSays").textContent = j.error || ""; return }

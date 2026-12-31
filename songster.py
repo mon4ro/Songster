@@ -508,7 +508,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261231-191829"  # when this version was made
+BUILD = "20261231-192053"  # when this version was made
 RELEASE = "3.4.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -4289,8 +4289,11 @@ def check_updates(pressed=False):
                         news = u.news(r.read().decode("utf-8", "replace"), have, newest)
                 except (OSError, ValueError):
                     news = ["(What's new couldn't be read from GitHub.)"]
+            older = []
+            if hasattr(u, "earlier_releases"):
+                older = [u.shown(v) for v in u.earlier_releases(u.TAGS, u.FEED, have)]
             state.update(newest=u.shown(newest) if newest > have else "", news=news, checked=True,
-                         have=u.shown(have) if have > (0, 0, 0) else "")
+                         have=u.shown(have) if have > (0, 0, 0) else "", older=older)
             log("update check", "newest %s, here %s" % (u.shown(newest), RELEASE))
         except (Oops, RuntimeError, OSError, ValueError) as e:
             state["error"] = "Couldn't check for updates." if pressed else ""
@@ -4299,6 +4302,20 @@ def check_updates(pressed=False):
             state["checking"] = False
             changed()
     threading.Thread(target=work, daemon=True).start()
+
+
+def go_back(version):
+    """Back to an earlier release, chosen on the start page: as "Update now", but the
+    updater is told which release to install (data/update_wanted.json)."""
+    version = str(version or "")
+    if version not in HELP["update"].get("older", []):
+        raise Oops("Check for updates first, then choose the version to go back to.")
+    if git_copy() or GAME and GAME.d["phase"] != "won" or os.environ.get("SONGSTER_STARTER") != "1":
+        return update_now()  # says why not
+    os.makedirs(DATA, exist_ok=True)
+    write_json(os.path.join(DATA, "update_wanted.json"), {"version": version})
+    log("update", "going back to %s" % version)
+    update_now()
 
 
 def update_now():
@@ -4340,6 +4357,7 @@ def help_info():
     return {"report": {"busy": r["busy"], "error": r["error"],
                        "zip": os.path.basename(r["zip"]) if r["zip"] else ""},
             "update": {"checking": u["checking"], "error": u["error"], "checked": u["checked"],
+                       "older": u.get("older", []),
                        "newest": u["newest"], "news": u["news"],
                        "have": u.get("have") or RELEASE,  # the installed one, as updates see it
                        "git": git_copy(), "result": u["result"], "updating": u["updating"]},
@@ -4822,6 +4840,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <p class="row"><span id="updateInfo" role="status"></span><button id="checkUpdates">Check for updates</button><button id="seeNews" class="key" hidden>See what's new</button></p>
 <div id="newsBox" hidden><h3 id="newsTitle"></h3><ul id="newsList"></ul>
 <div class="row"><button id="updateNow" class="key">Update now</button><button id="notNow">Not now</button></div><p id="updateSays" role="status"></p></div>
+<p class="row" id="backBox" hidden><span>Trouble with this version?</span><select id="backTo" aria-label="Earlier version"></select><button id="goBack">Go back to it</button><span id="backSays" role="status"></span></p>
 <h3>Test the sound</h3>
 <p class="lead">Plays 4 songs in the music app, a few seconds each: about a minute. Don't touch the mouse or keyboard meanwhile.</p>
 <div class="row"><button id="soundTest">Test the sound</button><span id="soundTestInfo" role="status"></span></div>
@@ -5316,6 +5335,10 @@ let newsOpen = false, updating = false, resultSeen = false, closed = false;
 function updateInfo() {
   const u = (S.help || {}).update || {};
   $("checkUpdates").disabled = !!u.checking;
+  const older = u.older || [];
+  $("backBox").hidden = !older.length || !!u.git;
+  if (older.join() !== [...$("backTo").options].map(o => o.value).join())
+    $("backTo").replaceChildren(...older.map(v => { const o = document.createElement("option"); o.value = v; o.textContent = "Songster " + v; return o }));
   const res = u.result;
   $("updateResult").hidden = !res || resultSeen;
   if (res) {
@@ -5345,6 +5368,15 @@ $("updateResultOk").onclick = () => { resultSeen = true; updateInfo() };
 $("updateReport").onclick = () => { $("said").value = $("said").value || "The update didn't work."; act("make_report", {said: $("said").value}) };
 $("seeNews").onclick = () => { newsOpen = true; $("updateSays").textContent = ""; updateInfo() };
 $("notNow").onclick = () => { newsOpen = false; updateInfo() };
+$("goBack").onclick = async () => {
+  const v = $("backTo").value;
+  if (!v || !confirm("Go back to Songster " + v + "? Your games, names and settings stay, and you can update again later.")) return;
+  const r = await post("go_back", {version: v}), j = await r.json().catch(() => ({}));
+  if (!r.ok) { $("backSays").textContent = j.error || ""; return }
+  updating = true;
+  $("backSays").textContent = "Going back to " + v + ". This takes about a minute: this page comes back by itself.";
+  $("goBack").disabled = true;
+};
 $("updateNow").onclick = async () => {
   const r = await post("update_now", {}), j = await r.json().catch(() => ({}));
   if (!r.ok) { $("updateSays").textContent = j.error || ""; return }
@@ -6219,7 +6251,7 @@ draw(); poll(); setInterval(poll, 1000);
 
 ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app", "make_report",
                "show_report", "email_report", "check_updates", "update_now",
-               "sound_test", "close"}
+               "sound_test", "close", "go_back"}
 
 
 def changed():
@@ -6366,6 +6398,8 @@ class Handler(BaseHTTPRequestHandler):
             check_updates(pressed=True)
         elif action == "update_now":
             update_now()
+        elif action == "go_back":
+            go_back(r.get("version"))
         elif action == "sound_test":
             start_sound_test()
         elif action == "close":

@@ -131,6 +131,10 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   `update_result.json`) and starts Songster again with `--no-browser`; a new version that
   stops with an error in its first 15 s is undone from `backups/`. **Keep the starter small
   and the .bat files unchanged from now on**: Windows reads a .bat while it runs.
+- Going back: after "Check for updates" the start page offers up to 5 earlier releases
+  (`earlier_releases()` in `tools/update_songster.py`), none before 3.1.0, whose folders it
+  wouldn't know. "Go back to it" writes `data/update_wanted.json` and stops as "Update now"
+  does; the updater installs that release instead of the newest. Tested like an update.
 - Sound test (`src/76_sound_test.py`): the running Songster plays `SOUND_SONGS` with its own
   `PLAYER` (between games, not while other music plays) and writes `sound_test.txt`, which
   goes in the report. `mac_check.py` and `spotify_check.py` use the same `SOUND_SONGS`,

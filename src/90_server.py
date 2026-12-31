@@ -6,7 +6,7 @@ PHONE = r"""@@PHONE@@"""
 
 ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app", "make_report",
                "show_report", "email_report", "check_updates", "update_now",
-               "sound_test", "close"}
+               "sound_test", "close", "go_back"}
 
 
 def changed():
@@ -153,6 +153,8 @@ class Handler(BaseHTTPRequestHandler):
             check_updates(pressed=True)
         elif action == "update_now":
             update_now()
+        elif action == "go_back":
+            go_back(r.get("version"))
         elif action == "sound_test":
             start_sound_test()
         elif action == "close":

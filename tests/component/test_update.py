@@ -90,7 +90,8 @@ class Update(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             code = self.u.update(self.folder, kw.get("tags", self.tags), kw.get("url", self.url),
                                  kw.get("port", self.port), tests,
-                                 kw.get("feed", pathlib.Path(self.tmp, "no-feed.atom").as_uri()))
+                                 kw.get("feed", pathlib.Path(self.tmp, "no-feed.atom").as_uri()),
+                                 back_to=kw.get("back_to"))
         return code, out.getvalue()
 
     def test_the_new_version_comes_and_the_players_files_stay(self):
@@ -304,3 +305,47 @@ class CleanUp(Update):
 
     def test_line_endings_dont_matter(self):
         self.assertEqual(self.u.fingerprint(b"a\r\nb\r\n"), self.u.fingerprint(b"a\nb\n"))
+
+
+class GoingBack(Update):
+    """Back to an earlier release, chosen on the start page: at most 5, none before 3.1.0."""
+
+    def setUp(self):
+        super().setUp()
+        self.put("tools/VERSION", "3.4.0\n")
+        self.tags = self.releases("v3.4.0", "v3.3.0", "v3.2.0", "v3.1.1", "v3.1.0", "v3.0.0",
+                                  "v2.12.0")
+        self.url = self.zip(dict(NEW, **{"tools/VERSION": "3.2.0\n"}))
+
+    def test_which_releases_are_offered(self):
+        found = self.u.earlier_releases(self.tags, "file:///nowhere", (3, 4, 0))
+        self.assertEqual(found, [(3, 3, 0), (3, 2, 0), (3, 1, 1), (3, 1, 0)])
+        many = self.releases(*["v3.%d.0" % n for n in range(12)])
+        self.assertEqual(len(self.u.earlier_releases(many, "file:///nowhere", (3, 11, 0))), 5)
+
+    def test_going_back_installs_the_chosen_one(self):
+        os.makedirs(os.path.join(self.folder, "data"), exist_ok=True)
+        self.put("data/update_wanted.json", json.dumps({"version": "3.2.0"}))
+        code, said = self.update()
+        self.assertEqual(code, 0, said)
+        self.assertIn("Going back to Songster 3.2.0", said)
+        self.assertEqual(self.get("tools/VERSION"), "3.2.0\n")
+        self.assertFalse(os.path.exists(os.path.join(self.folder, "data", "update_wanted.json")))
+        result = json.loads(self.get("data/update_result.json"))
+        self.assertEqual((result["ok"], result["before"], result["after"]), (True, "3.4.0", "3.2.0"))
+        for name, text in MINE.items():                              # the games stay
+            self.assertEqual(self.get(name), text, name)
+
+    def test_not_further_back_than_3_1_0(self):
+        code, said = self.update(back_to=(3, 0, 0))
+        self.assertEqual(code, 1)
+        self.assertIn("can't be chosen", said)
+        self.assertEqual(self.get("tools/VERSION"), "3.4.0\n")
+
+    def test_without_a_choice_it_updates_as_usual(self):
+        code, said = self.update()
+        self.assertIn("already the newest", said)
+
+
+for _name in [n for n in dir(Update) if n.startswith("test_") and n not in GoingBack.__dict__]:
+    setattr(GoingBack, _name, None)  # its own tests only: the setup above is for going back

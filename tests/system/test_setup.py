@@ -198,7 +198,7 @@ class UpdateFromThePage(Wizard):
         result = until(lambda: ask("/api/state")[1]["setup"]["help"]["update"]["result"], 240)
         if not result["ok"]:
             os.killpg(starter.pid, signal.SIGINT)
-            with open(os.path.join(self.folder, "update_tests.txt"), errors="replace") as f:
+            with open(os.path.join(self.folder, "data", "update_tests.txt"), errors="replace") as f:
                 tests = [l for l in f.read().splitlines() if l.startswith(("FAILED", "AssertionError", "  File"))]
             self.fail("%s\n%s\n%s" % (result, starter.communicate(timeout=30)[0][-2000:],
                                          "\n".join(tests[:30])))

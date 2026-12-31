@@ -244,8 +244,11 @@ def check_updates(pressed=False):
                         news = u.news(r.read().decode("utf-8", "replace"), have, newest)
                 except (OSError, ValueError):
                     news = ["(What's new couldn't be read from GitHub.)"]
+            older = []
+            if hasattr(u, "earlier_releases"):
+                older = [u.shown(v) for v in u.earlier_releases(u.TAGS, u.FEED, have)]
             state.update(newest=u.shown(newest) if newest > have else "", news=news, checked=True,
-                         have=u.shown(have) if have > (0, 0, 0) else "")
+                         have=u.shown(have) if have > (0, 0, 0) else "", older=older)
             log("update check", "newest %s, here %s" % (u.shown(newest), RELEASE))
         except (Oops, RuntimeError, OSError, ValueError) as e:
             state["error"] = "Couldn't check for updates." if pressed else ""
@@ -254,6 +257,20 @@ def check_updates(pressed=False):
             state["checking"] = False
             changed()
     threading.Thread(target=work, daemon=True).start()
+
+
+def go_back(version):
+    """Back to an earlier release, chosen on the start page: as "Update now", but the
+    updater is told which release to install (data/update_wanted.json)."""
+    version = str(version or "")
+    if version not in HELP["update"].get("older", []):
+        raise Oops("Check for updates first, then choose the version to go back to.")
+    if git_copy() or GAME and GAME.d["phase"] != "won" or os.environ.get("SONGSTER_STARTER") != "1":
+        return update_now()  # says why not
+    os.makedirs(DATA, exist_ok=True)
+    write_json(os.path.join(DATA, "update_wanted.json"), {"version": version})
+    log("update", "going back to %s" % version)
+    update_now()
 
 
 def update_now():
@@ -295,6 +312,7 @@ def help_info():
     return {"report": {"busy": r["busy"], "error": r["error"],
                        "zip": os.path.basename(r["zip"]) if r["zip"] else ""},
             "update": {"checking": u["checking"], "error": u["error"], "checked": u["checked"],
+                       "older": u.get("older", []),
                        "newest": u["newest"], "news": u["news"],
                        "have": u.get("have") or RELEASE,  # the installed one, as updates see it
                        "git": git_copy(), "result": u["result"], "updating": u["updating"]},

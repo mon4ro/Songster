@@ -211,8 +211,38 @@ class Updates(ServerCase):
             f.write("{broken")
         self.assertIsNone(self.g.last_update())
 
+    def test_earlier_releases_are_offered_to_go_back_to(self):
+        with open(self.path("gh/tags.json"), "w") as f:
+            f.write('[{"name": "v3.4.0"}, {"name": "v3.3.0"}, {"name": "v3.1.0"}, {"name": "v3.0.0"}]')
+        with open(self.path("VERSION"), "w") as f:
+            f.write("3.4.0\n")
+        self.assertEqual(self.check()["older"], ["3.3.0", "3.1.0"])
+
+    def test_going_back_tells_the_updater_and_stops_for_the_starter(self):
+        from unittest import mock
+        stopped = []
+        self.g.EXIT["it"] = stopped.append
+        self.assertIn("Check for updates first", self.ask("/api/go_back", {"version": "3.3.0"})[1]["error"])
+        self.g.HELP["update"]["older"] = ["3.3.0", "3.2.0"]
+        self.assertIn("Check for updates first", self.ask("/api/go_back", {"version": "2.0.0"})[1]["error"])
+        with mock.patch.dict(os.environ, {"SONGSTER_STARTER": "1"}):
+            code, answer = self.ask("/api/go_back", {"version": "3.2.0"})
+        self.assertEqual(code, 200, answer)
+        self.assertEqual(self.read("data/update_wanted.json"), {"version": "3.2.0"})
+        end = time.time() + 5
+        while not stopped and time.time() < end:
+            time.sleep(0.02)
+        self.assertEqual(stopped, [75])
+
+    def test_going_back_waits_for_the_game(self):
+        self.g.HELP["update"]["older"] = ["3.3.0"]
+        self.ask("/api/new", self.settings("Aino", "Mikko"))
+        self.assertEqual(self.ask("/api/go_back", {"version": "3.3.0"})[1]["error"],
+                         "Finish or end the game first.")
+        self.assertFalse(os.path.exists(self.path("data/update_wanted.json")))
+
     def test_only_on_the_computer(self):
-        for action in ("check_updates", "update_now"):
+        for action in ("check_updates", "update_now", "go_back"):
             self.assertEqual(self.phone("/api/" + action, {})[0], 403, action)
 
 

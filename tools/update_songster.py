@@ -224,8 +224,36 @@ def no_longer_listed(folder, new):
     return gone
 
 
-def update(folder=HERE, tags_url=TAGS, zip_url=ZIP, port=PORT, tests=run_tests, feed_url=FEED):
-    """0 updated or already newest, 1 not done. Says what happens, and writes it in RESULT."""
+WANTED = "update_wanted.json"  # in data/: an earlier release chosen on the start page
+OLDEST_BACK = (3, 1, 0)       # going back further would leave folders that version doesn't know
+BACK = 5                      # how many earlier releases the start page offers
+
+
+def earlier_releases(tags_url=TAGS, feed_url=FEED, have=None):
+    """Up to BACK releases before `have`, newest first, none older than OLDEST_BACK."""
+    found = sorted({numbers(n) for n in tag_names(tags_url, feed_url) if numbers(n)}, reverse=True)
+    return [v for v in found if OLDEST_BACK <= v < have][:BACK]
+
+
+def wanted(folder):
+    """The earlier release chosen on the start page, once; None for the newest."""
+    path = os.path.join(folder, "data", WANTED)
+    try:
+        with open(path, encoding="utf-8") as f:
+            version = numbers(json.load(f).get("version"))
+    except (OSError, ValueError, AttributeError):
+        return None
+    try:
+        os.remove(path)
+    except OSError:
+        pass
+    return version
+
+
+def update(folder=HERE, tags_url=TAGS, zip_url=ZIP, port=PORT, tests=run_tests, feed_url=FEED,
+           back_to=None):
+    """0 updated or already newest, 1 not done. Says what happens, and writes it in RESULT.
+    back_to: an earlier release to go back to instead (from the start page)."""
     if os.path.isdir(os.path.join(folder, ".git")):
         say("This folder is a git copy of Songster: update it with  git pull  instead.")
         return 1
@@ -233,9 +261,16 @@ def update(folder=HERE, tags_url=TAGS, zip_url=ZIP, port=PORT, tests=run_tests, 
         say("Songster is running. Stop it first (Ctrl + C in its window), then update.")
         return 1
     before = installed(folder)
+    back_to = back_to or wanted(folder)
     try:
-        newest, tag = newest_release(tags_url, feed_url)
-        if newest <= before:
+        if back_to:
+            if back_to not in earlier_releases(tags_url, feed_url, before):
+                raise RuntimeError("Songster %s can't be chosen to go back to." % shown(back_to))
+            newest, tag = back_to, "v" + shown(back_to)
+            say("Going back to Songster %s..." % shown(newest))
+        else:
+            newest, tag = newest_release(tags_url, feed_url)
+        if not back_to and newest <= before:
             say("Songster is already the newest version (%s)." % shown(before))
             tell(folder, ok=True, before=shown(before), after=shown(before))
             return 0
