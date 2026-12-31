@@ -48,8 +48,8 @@ class Settings(Case):
 
     def test_without_a_choice_the_classic_start(self):
         for odd in (99, None, "x"):
-            s = self.clean(tokens=odd, cards=odd, earn="x")
-            self.assertEqual((s["tokens"], s["cards"], s["earn"]), (2, 1, "all"))
+            s = self.clean(tokens=odd, cards=odd, earn=odd)
+            self.assertEqual((s["tokens"], s["cards"], s["earn"]), (2, 1, "names"))
             self.assertEqual(self.clean(partial=odd)["partial"], "")
 
     def test_the_childrens_game_is_always_short(self):

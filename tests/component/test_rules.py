@@ -136,7 +136,7 @@ class Turn(Rules):
 
 class Tokens(Rules):
     def earned(self, gap, naming="lenient", **typed):
-        game = self.table(naming=naming)
+        game = self.table(naming=naming, earn="all")          # the place is needed too
         game.place({"gap": gap})
         game.lock(typed)
         self.pass_all(game)
@@ -173,7 +173,7 @@ class Tokens(Rules):
         self.pass_all(game)
         game.bonus({})
         self.assertFalse(game.d["bonus"])
-        game = self.table()
+        game = self.table(earn="all")
         game.place({"gap": 0})
         game.lock(RIGHT)
         self.pass_all(game)
@@ -369,7 +369,7 @@ class ClassicRules(Rules):
         self.assertEqual(self.half(RIGHT), (3, 0))                        # both: one token, no more
         self.assertEqual(self.half({"artist": "x", "title": "y"}), (2, 0))
         # The place counts for the half just as it does for the whole token.
-        self.assertEqual(self.half(artist, place=0), (2, 0))
+        self.assertEqual(self.half(artist, place=0, earn="all"), (2, 0))
         self.assertEqual(self.half(artist, place=0, earn="names"), (2, 1))
         self.assertEqual(self.half(artist, tokens=5), (5, 0))             # never more than five
 

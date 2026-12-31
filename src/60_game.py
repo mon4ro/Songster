@@ -29,7 +29,7 @@ def clean_settings(raw):
          "turn": choice("turn", (0, 15, 30, 45, 60, 90, 120, 180), 120),   # seconds, 0 = full song
          "steal": choice("steal", (0, 10, 15, 20, 30), 15),          # seconds, 0 = no limit
          "tokens": choice("tokens", (0, 1), 2), "cards": choice("cards", (0,), 1),  # at the start
-         "earn": choice("earn", ("names",), "all"),  # names: also when the place was wrong
+         "earn": choice("earn", ("all",), "names"),  # names: also when the place was wrong
          "partial": choice("partial", ("half",), ""),  # half: a half token for one of the names
          "finnish": number(raw["finnish"], 0, 100), "sound": bool(raw["sound"]),
          "level": raw["level"] if raw["level"] in ("easy", "normal", "hard") else "normal",

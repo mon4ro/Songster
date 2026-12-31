@@ -119,9 +119,31 @@ class TvWorks(PageCase):
         tv.click("#begin")
         tv.wait_for_selector("#table")
         team = self.g.GAME.d["teams"][0]
-        self.assertEqual(self.g.GAME.d["settings"]["partial"], "")
+        self.assertEqual([self.g.GAME.d["settings"][k] for k in ("partial", "earn")], ["", "names"])
         self.assertEqual((team["tokens"], len(team["cards"])), (2, 1))
         self.assertEqual(tv.locator("#line .card").count(), 1)
+
+    def test_the_rules_are_said_in_words(self):
+        tv = self.tv()
+        rules = lambda: tv.inner_text("#rulesNow")
+        self.assertEqual(rules(), "Rules: classic, except 5 tiles and everyone gets equal turns")
+        for name, value, said in (("tokens", "0", "no tokens at the start"), ("cards", "0", "no card at the start"),
+                                  ("earn", "all", "a token needs the right place too"),
+                                  ("partial", "half", "half a token for one right name"),
+                                  ("everyone", "1", "others can name the song too")):
+            tv.select_option("#" + name, value)
+            self.assertIn(said, rules())
+        self.assertEqual(tv.evaluate(LAYOUT), [])
+        tv.click("#rulesNow")
+        tv.click("#useClassic")
+        self.assertEqual(rules(), "Rules: classic")
+        self.assertTrue(tv.is_disabled("#useClassic"))
+        s = tv.evaluate("settings()")
+        self.assertEqual([s[k] for k in ("game", "goal", "equal", "everyone", "cards", "tokens", "earn", "partial")],
+                         ["classic", 10, False, False, 1, 2, "names", ""])
+        for other in ("points,10", "trial,7"):
+            tv.select_option("#goal", other)
+            self.assertFalse(tv.is_visible("#rules"))
 
     def test_an_error_is_shown(self):
         tv = self.tv()

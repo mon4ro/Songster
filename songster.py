@@ -508,7 +508,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261231-160731"  # when this version was made
+BUILD = "20261231-161638"  # when this version was made
 RELEASE = "3.2.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -2842,7 +2842,7 @@ def clean_settings(raw):
          "turn": choice("turn", (0, 15, 30, 45, 60, 90, 120, 180), 120),   # seconds, 0 = full song
          "steal": choice("steal", (0, 10, 15, 20, 30), 15),          # seconds, 0 = no limit
          "tokens": choice("tokens", (0, 1), 2), "cards": choice("cards", (0,), 1),  # at the start
-         "earn": choice("earn", ("names",), "all"),  # names: also when the place was wrong
+         "earn": choice("earn", ("all",), "names"),  # names: also when the place was wrong
          "partial": choice("partial", ("half",), ""),  # half: a half token for one of the names
          "finnish": number(raw["finnish"], 0, 100), "sound": bool(raw["sound"]),
          "level": raw["level"] if raw["level"] in ("easy", "normal", "hard") else "normal",
@@ -4665,6 +4665,9 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <label><span>Screens</span><select id="screens"><option value="2">TV and computer</option><option value="1">Only one (hides the music app)</option></select></label>
 </div>
 <p id="modeInfo" class="lead" style="margin-top:16px" hidden></p>
+<details id="rules" style="margin-top:16px"><summary id="rulesNow"></summary>
+<p class="lead" style="margin-top:10px"><b>The classic rules:</b> everyone starts with 1 card and 2 tokens. Place each song on your timeline by its year: in the right place, you keep the card. Name the artist and the song, and you get a token, even if the place was wrong. A token skips a song, or steals a card that somebody else put in the wrong place. 3 tokens buy a card. The first to have 10 cards wins.</p>
+<button id="useClassic">Use the classic rules</button></details>
 <div id="fine"><h2>Genres and eras</h2>
 <p class="lead" id="mixInfo" role="status"></p>
 <div class="sliders"><div><h3>Genres</h3><div id="gs"></div><label style="margin-top:14px"><span>Punk, hip-hop, electronic and reggae</span><select id="known"><option value="1">Well-known artists</option><option value="">All artists</option></select></label></div>
@@ -4672,12 +4675,12 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <details id="more"><summary>More settings: times, tokens, order of play</summary>
 <div class="grid" style="margin-top:14px">
 <label><span>First player</span><select id="order"><option value="start">Drawn, then as listed</option><option value="random">Whole order drawn</option><option value="listed">As listed</option></select></label>
-<label><span>End of the game</span><select id="equal"><option value="1">Everyone gets equal turns</option><option value="">The first to the goal wins at once</option></select></label>
+<label><span>End of the game</span><select id="equal"><option value="1">Everyone gets equal turns</option><option value="">The first to the goal wins at once (classic rules)</option></select></label>
 <label><span>Time per turn</span><select id="turnTime"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">1 minute</option><option value="90">1.5 minutes</option><option value="120" selected>2 minutes</option><option value="180">3 minutes</option><option value="0">The whole song</option></select></label>
 <label><span>Time to steal</span><select id="stealTime"><option value="10">10 seconds</option><option value="15" selected>15 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="0">No limit</option></select></label>
 <label><span>Cards at the start</span><select id="cards"><option value="1">1 (classic rules)</option><option value="0">None</option></select></label>
 <label><span>Tokens at the start</span><select id="tokens"><option value="2">2 (classic rules)</option><option value="1">1</option><option value="0">None</option></select></label>
-<label><span>A token is earned for</span><select id="earn"><option value="all">Place, artist and song</option><option value="names">Artist and song (classic rules)</option></select></label>
+<label><span>A token is earned for</span><select id="earn"><option value="names">Artist and song (classic rules)</option><option value="all">Place, artist and song</option></select></label>
 <label><span>Only the artist or the song right</span><select id="partial"><option value="">Nothing (classic rules)</option><option value="half">Half a token</option></select></label>
 <label><span>Naming the song</span><select id="naming"><option value="lenient">Typed, lenient</option><option value="strict">Typed, strict</option><option value="aloud">Said aloud</option></select></label>
 <label><span>Songs played before</span><select id="history"><option value="never">Avoid all of them</option><option value="players">Avoid if a player has heard it</option><option value="all">Include all (new group)</option></select></label>
@@ -5105,7 +5108,23 @@ function modeChanged() {
   if (p && soloMode()) info.push("One player: right place 3 points, one place off 1, artist 1, song 1, and for all three right within 15 seconds 2 more (within 30 seconds 1). Answer on this screen or with a phone. Your best scores are kept.");
   else if (p) info.push("Everyone guesses every song at the same time, each with a phone: right place 3 points, one place off 1, artist 1, song 1.");
   $("modeInfo").textContent = info.join(" "); $("modeInfo").hidden = !info.length;
+  rulesInfo();
 }
+/* the rules: what differs from the classic ones, always said in words */
+const CLASSIC = {goal: "classic,10", equal: "", everyone: "", cards: "1", tokens: "2", earn: "names", partial: ""};
+const DIFFERS = {goal: v => v.split(",")[1] + " tiles", equal: () => "everyone gets equal turns",
+  everyone: () => "others can name the song too", cards: () => "no card at the start",
+  tokens: v => v === "1" ? "1 token at the start" : "no tokens at the start",
+  earn: () => "a token needs the right place too", partial: () => "half a token for one right name"};
+function rulesInfo() {
+  $("rules").hidden = pointsMode() || trialMode() || special() === "kids";
+  const other = Object.keys(CLASSIC).filter(k => $(k).value !== CLASSIC[k]).map(k => DIFFERS[k]($(k).value));
+  $("rulesNow").textContent = other.length ? "Rules: classic, except " + listed(other) : "Rules: classic";
+  $("useClassic").disabled = !other.length;
+}
+$("useClassic").onclick = () => { for (const k in CLASSIC) $(k).value = CLASSIC[k]; modeChanged(); soloHint() };
+$("setup").addEventListener("change", rulesInfo);
+
 $("mode").onchange = () => { modeChanged(); if (!special() && $("mode").value !== "own") setGenres(); preview() };
 $("goal").onchange = () => { modeChanged(); soloHint() };
 $("region").onchange = $("level").onchange = $("known").onchange = $("history").onchange = preview;
