@@ -2,6 +2,13 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 3.4.0 (2026-12-31 19:18)
+
+- Fair play: each phone plays for its own player. A phone chooses its name once (it can be changed until the first song is over) and can then play only that player's turn, steals and answers
+- Overruling the answer check (Count it as right) is done on the main screen, not on phones
+- New setting, Phones: each player has their own, or one is passed around (as before)
+- Developer mode: start Songster with --dev to let phones do everything
+
 ## 3.3.0 (2026-12-31 16:29)
 
 - New setting "Only the artist or the song right": nothing (classic rules), or half a token.
