@@ -713,3 +713,16 @@ class GoingBack(PageCase):
         self.g.HELP["update"].update(checked=True, older=[])
         tv = self.tv()
         self.assertTrue(tv.is_hidden("#backBox"))
+
+
+class JoiningAfterWifi(PageCase):
+    def test_the_qr_code_changes_when_the_computer_joins_a_wifi(self):
+        self.g.refresh_join("127.0.0.1")
+        tv = self.tv()
+        tv.wait_for_selector("#offline1", state="visible")
+        self.assertIn("127.0.0.1", tv.inner_text("#link"))
+        self.g.refresh_join("192.168.1.23")
+        self.g.changed()
+        tv.wait_for_function("document.getElementById('link').textContent.includes('192.168.1.23')")
+        self.assertTrue(tv.is_hidden("#offline1"))
+        self.assertEqual(tv.evaluate(LAYOUT), [])

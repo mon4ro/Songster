@@ -327,8 +327,8 @@ def main():
     except OSError:
         sys.exit("Port %d is in use. Is Songster already running?" % PORT)
     KEY = phone_key()
-    JOIN["url"] = "http://%s:%d/p?k=%s" % (lan_address(), PORT, KEY)
-    JOIN["qr"] = qr_svg(JOIN["url"])
+    refresh_join()
+    threading.Thread(target=watch_network, daemon=True).start()
     if "--dev" in sys.argv[1:]:  # developer mode: phones may do everything, as before
         DEV["on"] = True
         print("Developer mode: phones may do everything, also for other players.")

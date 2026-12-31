@@ -86,6 +86,32 @@ def lan_address():
         return "127.0.0.1"
 
 
+def refresh_join(address=None):
+    """The QR code follows this computer's address: it changes when the computer joins a
+    Wi-Fi after Songster was started (it was 127.0.0.1 then, which no phone can reach).
+    True if it changed."""
+    address = address or lan_address()
+    offline = address.startswith("127.")
+    url = "http://%s:%d/p?k=%s" % (address, PORT, KEY)
+    if url == JOIN.get("url") and offline == JOIN.get("offline"):
+        return False
+    JOIN.update(url=url, qr=qr_svg(url), offline=offline)
+    log("network", "phones join at %s" % ("nothing: not on a network" if offline else address))
+    return True
+
+
+def watch_network(every=5):
+    """Every few seconds: has the computer joined or changed a network?"""
+    while True:
+        time.sleep(every)
+        try:
+            with LOCK:
+                if refresh_join():
+                    changed()
+        except Exception as e:  # the game goes on; the address is tried again
+            log("network check failed", repr(e))
+
+
 def phone_key():
     try:
         with open(KEY_FILE, encoding="utf-8") as f:

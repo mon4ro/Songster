@@ -508,7 +508,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261231-233844"  # when this version was made
+BUILD = "20261231-234230"  # when this version was made
 RELEASE = "3.5.1"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -4573,6 +4573,32 @@ def lan_address():
         return "127.0.0.1"
 
 
+def refresh_join(address=None):
+    """The QR code follows this computer's address: it changes when the computer joins a
+    Wi-Fi after Songster was started (it was 127.0.0.1 then, which no phone can reach).
+    True if it changed."""
+    address = address or lan_address()
+    offline = address.startswith("127.")
+    url = "http://%s:%d/p?k=%s" % (address, PORT, KEY)
+    if url == JOIN.get("url") and offline == JOIN.get("offline"):
+        return False
+    JOIN.update(url=url, qr=qr_svg(url), offline=offline)
+    log("network", "phones join at %s" % ("nothing: not on a network" if offline else address))
+    return True
+
+
+def watch_network(every=5):
+    """Every few seconds: has the computer joined or changed a network?"""
+    while True:
+        time.sleep(every)
+        try:
+            with LOCK:
+                if refresh_join():
+                    changed()
+        except Exception as e:  # the game goes on; the address is tried again
+            log("network check failed", repr(e))
+
+
 def phone_key():
     try:
         with open(KEY_FILE, encoding="utf-8") as f:
@@ -4718,7 +4744,7 @@ button.quiet{background:none;border-color:transparent;color:var(--soft);padding:
 #setup{max-width:860px;margin:0 auto;padding:44px 24px 70px}
 h1{font:700 52px/1 var(--year);margin:0 0 10px}
 h2{font-size:20px;margin:34px 0 10px}
-.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}#soundLine{margin:2px 0 6px}#helpBox textarea{width:min(640px,100%);font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}#reportInfo,#updateInfo,#soundTestInfo{color:var(--soft)}#newsList li.head{list-style:none;margin:8px 0 2px -18px;font-weight:700}#soundPick{width:auto;min-height:36px;padding:4px 8px;font-size:15px}#soundState{color:var(--soft)}#soundLine.warn #soundState{color:var(--key)}
+.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}#soundLine{margin:2px 0 6px}.warn{color:var(--hot,#ff7a59)}#helpBox textarea{width:min(640px,100%);font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}#reportInfo,#updateInfo,#soundTestInfo{color:var(--soft)}#newsList li.head{list-style:none;margin:8px 0 2px -18px;font-weight:700}#soundPick{width:auto;min-height:36px;padding:4px 8px;font-size:15px}#soundState{color:var(--soft)}#soundLine.warn #soundState{color:var(--key)}
 #names{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
 input[type=text],select,textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
@@ -4842,7 +4868,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <p class="lead" id="appInfo" role="status" hidden></p>
 <button class="key" id="begin">Start game</button>
 <h2>Phones</h2>
-<div class="sound phones"><div class="qr" id="qr1"></div><div><p>Scan to use a phone as the controller. One phone can be passed around, or each team can use its own.</p><p>The phone must be on the same Wi-Fi as this computer. You can also play with just this page.</p><p id="link" style="color:var(--soft);overflow-wrap:anywhere"></p></div></div>
+<div class="sound phones"><div class="qr" id="qr1"></div><p id="offline1" class="warn" hidden><b>This computer isn't on a network, so phones can't join.</b> Connect it to the same Wi-Fi as the phones: the QR code changes by itself.</p><div><p>Scan to use a phone as the controller. One phone can be passed around, or each team can use its own.</p><p>The phone must be on the same Wi-Fi as this computer. You can also play with just this page.</p><p id="link" style="color:var(--soft);overflow-wrap:anywhere"></p></div></div>
 <h2>Sound</h2>
 <div class="sound"><p id="soundInfo" role="status"></p>
 <div class="row" id="libRow"><button id="rescan">Check my library again</button><button id="copy">Copy 200 songs to add</button></div>
@@ -4889,7 +4915,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <div id="paused" hidden><div><h2>Paused</h2><p id="pInfo"></p><div class="row"><button class="key" id="goOn">Continue</button><button id="stop">End game</button></div></div></div>
 <div id="report" hidden><form><h2>Report a song</h2><p id="repSong"></p><div id="kinds" role="radiogroup" aria-label="What's wrong?"></div><input id="repText" type="text" maxlength="300" autocomplete="off" aria-label="Details"><div class="row"><button type="submit" class="key" id="repSend">Save report</button><button type="button" id="repReplay">Save and play another song instead</button><button type="button" class="quiet" id="repClose">Cancel</button></div></form></div>
 <div id="oops" role="alert" hidden></div>
-<div id="join" hidden><div><div class="qr" id="qr2"></div><p>Scan to join with a phone</p><small id="link2"></small><br><button id="closeJoin">Close</button></div></div>
+<div id="join" hidden><div><div class="qr" id="qr2"></div><p>Scan to join with a phone</p><p id="offline2" class="warn" hidden>This computer isn't on a network: connect it to the phones' Wi-Fi, and the code changes by itself.</p><small id="link2"></small><br><button id="closeJoin">Close</button></div></div>
 
 <script>
 let S, G, N = {state: "idle"}, rev = -1, lost = false, stealer = null, busy = false, phones = false, oopsTimer;
@@ -5445,7 +5471,7 @@ function soundInfo() {
   else if (!t) t = S.playable ? S.playable + " songs are in your Music library and can play (" + S.finnish + " Finnish)." : "None of the songs are in your Music library. Start the game with --allow-clicking to play any song, or play with titles shown.";
   $("soundInfo").textContent = (S.compat && S.compat !== t ? S.compat + " " : "") + t + " Using " + S.source + (S.source.startsWith("your") ? " of " + S.songs + " songs." : ".") + (S.facts ? " " + S.facts + " songs have a fact from Wikipedia." : "");
   $("rescan").disabled = S.scanning; $("libRow").hidden = S.clicking;
-  $("qr1").innerHTML = $("qr2").innerHTML = S.join.qr; $("link").textContent = $("link2").textContent = S.join.url;
+  joinInfo();
   if (!touched) $("sound").value = S.playable >= 20 ? "1" : "";
   appInfo();
 }
@@ -5543,7 +5569,15 @@ function cardEl(c, isNew) {
   e.title = c.artist + " – " + c.title;
   return e;
 }
+let shownJoin = null;
+function joinInfo() {  /* the QR code follows the computer's address, e.g. after joining a Wi-Fi */
+  if (!S || !S.join || S.join.url === shownJoin) return;
+  shownJoin = S.join.url;
+  $("qr1").innerHTML = $("qr2").innerHTML = S.join.qr; $("link").textContent = $("link2").textContent = S.join.url;
+  for (const id of ["offline1", "offline2"]) $(id).hidden = !S.join.offline;
+}
 function draw() {
+  joinInfo();
   $("setup").hidden = !!G; $("table").hidden = !G;
   $("build2").textContent = "Songster " + S.version;
   if (G) { if (open_() || !stealer) stealer = isPoints() || G.phase !== "steal" || !G.thieves.includes(stealer) ? null : stealer; $("missed").hidden = true }
@@ -6601,8 +6635,8 @@ def main():
     except OSError:
         sys.exit("Port %d is in use. Is Songster already running?" % PORT)
     KEY = phone_key()
-    JOIN["url"] = "http://%s:%d/p?k=%s" % (lan_address(), PORT, KEY)
-    JOIN["qr"] = qr_svg(JOIN["url"])
+    refresh_join()
+    threading.Thread(target=watch_network, daemon=True).start()
     if "--dev" in sys.argv[1:]:  # developer mode: phones may do everything, as before
         DEV["on"] = True
         print("Developer mode: phones may do everything, also for other players.")

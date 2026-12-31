@@ -17,7 +17,7 @@ button.quiet{background:none;border-color:transparent;color:var(--soft);padding:
 #setup{max-width:860px;margin:0 auto;padding:44px 24px 70px}
 h1{font:700 52px/1 var(--year);margin:0 0 10px}
 h2{font-size:20px;margin:34px 0 10px}
-.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}#soundLine{margin:2px 0 6px}#helpBox textarea{width:min(640px,100%);font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}#reportInfo,#updateInfo,#soundTestInfo{color:var(--soft)}#newsList li.head{list-style:none;margin:8px 0 2px -18px;font-weight:700}#soundPick{width:auto;min-height:36px;padding:4px 8px;font-size:15px}#soundState{color:var(--soft)}#soundLine.warn #soundState{color:var(--key)}
+.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}#soundLine{margin:2px 0 6px}.warn{color:var(--hot,#ff7a59)}#helpBox textarea{width:min(640px,100%);font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}#reportInfo,#updateInfo,#soundTestInfo{color:var(--soft)}#newsList li.head{list-style:none;margin:8px 0 2px -18px;font-weight:700}#soundPick{width:auto;min-height:36px;padding:4px 8px;font-size:15px}#soundState{color:var(--soft)}#soundLine.warn #soundState{color:var(--key)}
 #names{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
 input[type=text],select,textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
@@ -141,7 +141,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <p class="lead" id="appInfo" role="status" hidden></p>
 <button class="key" id="begin">Start game</button>
 <h2>Phones</h2>
-<div class="sound phones"><div class="qr" id="qr1"></div><div><p>Scan to use a phone as the controller. One phone can be passed around, or each team can use its own.</p><p>The phone must be on the same Wi-Fi as this computer. You can also play with just this page.</p><p id="link" style="color:var(--soft);overflow-wrap:anywhere"></p></div></div>
+<div class="sound phones"><div class="qr" id="qr1"></div><p id="offline1" class="warn" hidden><b>This computer isn't on a network, so phones can't join.</b> Connect it to the same Wi-Fi as the phones: the QR code changes by itself.</p><div><p>Scan to use a phone as the controller. One phone can be passed around, or each team can use its own.</p><p>The phone must be on the same Wi-Fi as this computer. You can also play with just this page.</p><p id="link" style="color:var(--soft);overflow-wrap:anywhere"></p></div></div>
 <h2>Sound</h2>
 <div class="sound"><p id="soundInfo" role="status"></p>
 <div class="row" id="libRow"><button id="rescan">Check my library again</button><button id="copy">Copy 200 songs to add</button></div>
@@ -186,7 +186,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <div id="foot"><div class="row" id="fl"></div><div class="row"><span id="build2" style="color:var(--soft);font-size:13px"></span><button class="quiet" id="quit">End game</button></div></div>
 </main>
 <!--@@SHARED_BOXES@@-->
-<div id="join" hidden><div><div class="qr" id="qr2"></div><p>Scan to join with a phone</p><small id="link2"></small><br><button id="closeJoin">Close</button></div></div>
+<div id="join" hidden><div><div class="qr" id="qr2"></div><p>Scan to join with a phone</p><p id="offline2" class="warn" hidden>This computer isn't on a network: connect it to the phones' Wi-Fi, and the code changes by itself.</p><small id="link2"></small><br><button id="closeJoin">Close</button></div></div>
 
 <script>
 let S, G, N = {state: "idle"}, rev = -1, lost = false, stealer = null, busy = false, phones = false, oopsTimer;
@@ -532,7 +532,7 @@ function soundInfo() {
   else if (!t) t = S.playable ? S.playable + " songs are in your Music library and can play (" + S.finnish + " Finnish)." : "None of the songs are in your Music library. Start the game with --allow-clicking to play any song, or play with titles shown.";
   $("soundInfo").textContent = (S.compat && S.compat !== t ? S.compat + " " : "") + t + " Using " + S.source + (S.source.startsWith("your") ? " of " + S.songs + " songs." : ".") + (S.facts ? " " + S.facts + " songs have a fact from Wikipedia." : "");
   $("rescan").disabled = S.scanning; $("libRow").hidden = S.clicking;
-  $("qr1").innerHTML = $("qr2").innerHTML = S.join.qr; $("link").textContent = $("link2").textContent = S.join.url;
+  joinInfo();
   if (!touched) $("sound").value = S.playable >= 20 ? "1" : "";
   appInfo();
 }
@@ -630,7 +630,15 @@ function cardEl(c, isNew) {
   e.title = c.artist + " – " + c.title;
   return e;
 }
+let shownJoin = null;
+function joinInfo() {  /* the QR code follows the computer's address, e.g. after joining a Wi-Fi */
+  if (!S || !S.join || S.join.url === shownJoin) return;
+  shownJoin = S.join.url;
+  $("qr1").innerHTML = $("qr2").innerHTML = S.join.qr; $("link").textContent = $("link2").textContent = S.join.url;
+  for (const id of ["offline1", "offline2"]) $(id).hidden = !S.join.offline;
+}
 function draw() {
+  joinInfo();
   $("setup").hidden = !!G; $("table").hidden = !G;
   $("build2").textContent = "Songster " + S.version;
   if (G) { if (open_() || !stealer) stealer = isPoints() || G.phase !== "steal" || !G.thieves.includes(stealer) ? null : stealer; $("missed").hidden = true }

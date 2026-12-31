@@ -383,3 +383,20 @@ class AddArtist(ServerCase):
         self.g.add_artist("Dirty Loops", "jazz", "")
         self.assertIn("too busy", self.g.ADDED["message"])
         self.assertLess(index.time.now - 1_800_000_000, 300)
+
+
+class Network(ServerCase):
+    """2026-12-31: started without Wi-Fi, the QR code kept 127.0.0.1 until a restart."""
+
+    def test_the_qr_code_follows_the_address(self):
+        g = self.g
+        self.assertTrue(g.refresh_join("127.0.0.1"))
+        join = self.ask("/api/state")[1]["setup"]["join"]
+        self.assertTrue(join["offline"])
+        self.assertIn("127.0.0.1", join["url"])
+        self.assertTrue(g.refresh_join("192.168.1.23"))               # joined the Wi-Fi
+        join = self.ask("/api/state")[1]["setup"]["join"]
+        self.assertFalse(join["offline"])
+        self.assertEqual(join["url"], "http://192.168.1.23:%d/p?k=abc234" % g.PORT)
+        self.assertIn("<svg", join["qr"])
+        self.assertFalse(g.refresh_join("192.168.1.23"))              # nothing new: nothing done
