@@ -508,7 +508,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261231-235656"  # when this version was made
+BUILD = "20270101-002503"  # when this version was made
 RELEASE = "3.5.1"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -3449,6 +3449,8 @@ class Game:
 
     def view(self):
         d = {k: v for k, v in self.d.items() if k not in self.SECRET}
+        names = [t["name"] for t in self.d["teams"]]
+        d["with_phone"] = sorted({names.index(n) for n in tied(self).values() if n in names})
         d["standings"] = self.standings()
         d["can_go_on"] = self.can_go_on()
         if d["settings"].get("trial"):
@@ -5615,6 +5617,9 @@ function cardEl(c, isNew) {
   e.title = c.artist + " – " + c.title;
   return e;
 }
+/* the main screen is the phone of whoever has none: on their turn it asks for the names */
+const hostPlays = () => !!G && !isPoints() && (G.settings.phones || "own") === "own" && G.turn != null
+  && !(G.with_phone || []).includes(G.turn);
 let shownJoin = null;
 function joinInfo() {  /* the QR code follows the computer's address, e.g. after joining a Wi-Fi */
   if (!S || !S.join || S.join.url === shownJoin) return;
@@ -5627,7 +5632,7 @@ function draw() {
   $("setup").hidden = !!G; $("table").hidden = !G;
   $("build2").textContent = "Songster " + S.version;
   if (G) { if (open_() || !stealer) stealer = isPoints() || G.phase !== "steal" || !G.thieves.includes(stealer) ? null : stealer; $("missed").hidden = true }
-  nameForm(!phones && (!G || !isPoints() || (G.settings.solo && G.phase === "guess"))); pausedBox();
+  nameForm((!phones || hostPlays()) && (!G || !isPoints() || (G.settings.solo && G.phase === "guess"))); pausedBox();
   if (!G) { trimNames(); soloHint(); soundInfo(); showStatistics(); return }
   if (isPoints()) drawPoints(); else drawTurn();
   tick();
@@ -5663,7 +5668,7 @@ function drawTurn() {
     if (!G.settings.sound) box.append(el("div", "name", s.title), el("div", "by", s.artist));
     box.append(withId(el("p", "", stealer != null ? G.teams[stealer].name + ": where does it really go?" : steal ? G.gap == null ? "Time's up! Anyone stealing?" : "Anyone stealing?"
       : T.cards.length ? "Where does this song go?" : "Your first tile"), "ask"), withId(el("div", "clock"), "time"));
-    const main = steal ? btn("Reveal now", () => act("reveal"), "key") : btn("Lock in", () => act("lock", phones ? {} : typed()), "key"), buttons = [main];
+    const main = steal ? btn("Reveal now", () => act("reveal"), "key") : btn("Lock in", () => act("lock", typed()), "key"), buttons = [main];
     main.disabled = guess && G.gap == null;
     if (G.settings.sound) stageSound(box, buttons);
     box.append(rowOf(buttons));
@@ -5781,7 +5786,7 @@ addEventListener("keydown", e => {
     const n = G.teams[G.turn].cards.length, d = e.key === "ArrowLeft" ? -1 : 1;
     act("place", {gap: G.gap == null ? d < 0 ? 0 : n : Math.max(0, Math.min(n, G.gap + d))});
   } else if (e.key === "Enter" && idle) {
-    if (guess && G.gap != null) act("lock", phones ? {} : typed());
+    if (guess && G.gap != null) act("lock", typed());
     else if (G.phase === "revealed") act("next");
   } else if (e.key === "Escape") $("join").hidden = true;
 });

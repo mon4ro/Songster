@@ -99,3 +99,37 @@ class SleepingPhones(PageCase):
         tv.click('text="Lock in"')
         tv.wait_for_function("G.phase !== 'guess'")
         self.assertEqual(self.g.GAME.d["naming"], {"artist": song["artist"], "title": song["title"]})
+
+
+class PlayingOnTheHost(PageCase):
+    """One player with a phone, another on the main screen (2027-01-01: the main screen hid
+    its name fields as soon as any phone was there)."""
+
+    def test_the_main_screen_asks_the_names_of_the_player_without_a_phone(self):
+        game = self.a_game("Aino", "Mikko", cards=2, phones="own")
+        game.d["turn"] = 1                                           # Mikko: no phone
+        song, cards = game.d["song"], game.active["cards"]
+        gap = sum(c["year"] <= song["year"] for c in cards)
+        self.show(game)
+        aino, tv = self.phone_page("Aino"), self.tv()
+        aino.wait_for_function("me_ === 'Aino'")
+        tv.wait_for_function("G.with_phone.includes(0) && phones")
+        tv.wait_for_selector("#name", state="visible")               # Mikko types here
+        tv.fill("#nA", song["artist"])
+        tv.fill("#nT", song["title"])
+        tv.locator("#line .gap").nth(gap).click()
+        tv.wait_for_function("G.gap === %d" % gap)
+        tv.click('text="Lock in"')
+        tv.wait_for_function("G.phase !== 'guess'")
+        if self.g.GAME.d["phase"] == "steal":
+            self.ask("/api/reveal", {"round": self.g.GAME.d["round"]})
+        self.assertIs(self.g.GAME.d["bonus"], True)
+
+    def test_on_a_phone_players_turn_the_main_screen_leaves_the_names_to_the_phone(self):
+        game = self.a_game("Aino", "Mikko", cards=2, phones="own")
+        game.d["turn"] = 0                                           # Aino: has a phone
+        self.show(game)
+        aino, tv = self.phone_page("Aino"), self.tv()
+        aino.wait_for_function("me_ === 'Aino'")
+        tv.wait_for_function("G.with_phone.includes(0) && phones")
+        self.assertTrue(tv.is_hidden("#name"))

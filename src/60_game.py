@@ -583,6 +583,8 @@ class Game:
 
     def view(self):
         d = {k: v for k, v in self.d.items() if k not in self.SECRET}
+        names = [t["name"] for t in self.d["teams"]]
+        d["with_phone"] = sorted({names.index(n) for n in tied(self).values() if n in names})
         d["standings"] = self.standings()
         d["can_go_on"] = self.can_go_on()
         if d["settings"].get("trial"):
