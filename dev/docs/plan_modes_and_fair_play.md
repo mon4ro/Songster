@@ -15,9 +15,20 @@ the user hasn't answered: ask before building something that depends on it.
 
 ## Order of work
 
-Decided: Cooperative first, then Pro and Expert as a level for each player. Fair play (below)
-was asked for at the same time; its place in the order is open. Proposed: fair play first,
-because Pro and Expert change the same buttons and the same `bonus` action.
+**Decided (2026-12-31, on the Mac): fair play first**, then Cooperative, then Pro and Expert
+as a level for each player. Pro and Expert change the same buttons and the same `bonus` action.
+
+## Answers the user gave (2026-12-31)
+
+- **Overrule button: on the main screen only.** No phone can give a token that way, also not
+  another player's phone.
+- **Phones: keep "one phone passed around"** as a choice on the start page ("each player has
+  their own phone" / "one phone is passed around"; only the second offers "Everyone").
+- **Not chosen**: several phones for one name, and "Let Aino use another phone" on the main
+  screen. Ask again before building a way out for a flat battery or a wrong tap: without one,
+  a phone that lost its tie can't play until a new game (or developer mode).
+- **Cooperative: naming the artist and the song earns a token, up to 5**, as a choice on the
+  start page.
 
 ## 1. Fair play, and a developer mode
 
@@ -53,9 +64,8 @@ Proposed:
   nobody turns it on in the middle of a game. The screens should show that it is on.
 
 Open questions for the user:
-1. Without the button on phones, somebody has to go to the main screen when the check is wrong.
-   Is that all right when the TV is far from the computer?
-2. May several phones join the same name?
+1. (Answered: the main screen only.)
+2. (Answered: no, not chosen for now.)
 3. Should `bad` / "report a song", "Reveal", "Next" and the pause stay open to every phone?
    (Proposed: yes; they don't give anybody anything.)
 
@@ -76,8 +86,7 @@ Proposed:
   games out of the leaderboard, like score runs.
 - Tests: win, lose on the last token, saved and continued, never two tokens for one mistake.
 
-Open: does naming the artist and song give a token here? The rules that were read don't say.
-Proposed: yes, up to 5, as a choice on the start page.
+Decided: naming the artist and song gives a token, up to 5, as a choice on the start page.
 
 ## 3. Pro and Expert, for each player
 
