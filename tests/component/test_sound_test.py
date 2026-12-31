@@ -11,6 +11,7 @@ class SoundTest(Case):
     def setUp(self):
         super().setUp()
         self.g.COMPAT.update(ok=True, text="")
+        self.player.app.problem = lambda: ""  # the stand-in works on Windows too, without osascript
         typed = self.g.Clicker.typeable
         for artist, title, *_ in self.g.SOUND_SONGS[:3]:
             self.music.catalogue[typed(artist + " " + self.g.plain_title(title))] = [
