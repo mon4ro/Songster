@@ -242,6 +242,7 @@ LOCK = threading.RLock()
 SONGS, SOURCE = load_songs()
 ARTISTS = {"".join(artist_words(s["artist"])): artist_words(s["artist"]) for s in SONGS.values()
            if s["genre"] != FILM}
+FOLDED = {"".join(fold(w) for w in words): [fold(w) for w in words] for words in ARTISTS.values()}
 TITLES = {"".join(answer_words(f)) for s in SONGS.values() if s["genre"] != FILM
           for f in title_forms(s["title"])[:2]}
 HISTORY = read_json(HISTORY_FILE, {})

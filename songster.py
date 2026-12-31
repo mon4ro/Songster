@@ -508,7 +508,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20261231-234230"  # when this version was made
+BUILD = "20261231-235656"  # when this version was made
 RELEASE = "3.5.1"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -2736,6 +2736,50 @@ def artist_words(name):
     return found[:-1] if len(found) > 1 and found[-1] in ("i", "ii") else found  # Strauss II
 
 
+# Names written in other languages: Tšaikovski, Rahmaninov, Prokofjev, Stravinski. Folded the
+# same way on both sides, only when the name itself didn't match.
+FOLDS = [("tch", "c"), ("sch", "c"), ("ch", "c"), ("sh", "c"), ("kh", "h"), ("ck", "k"),
+         ("ff", "v"), ("w", "v"), ("ph", "f"), ("y", "i"), ("j", "i"), ("ts", "c"), ("tz", "c"),
+         ("cz", "c"), ("z", "s")]
+
+
+def fold(word):
+    for a, b in FOLDS:
+        word = word.replace(a, b)
+    return re.sub(r"(.)\1", r"\1", word)  # double letters once
+
+
+def in_order(a, name):
+    """Every typed word is a word of the name, in the same order, and the last one is the
+    name's last word: "Pyotr Tchaikovsky" for Pyotr Ilyich Tchaikovsky."""
+    if len(a) < 2 or len(a) >= len(name):
+        return False
+    rest = iter(name)
+    found = all(any(distance(w, n) is not None for n in rest) for w in a)
+    return found and distance(a[-1], name[-1]) is not None
+
+
+def folded_artist(a, name):
+    """The same checks, with the names folded (see FOLDS); a part must fit only this artist."""
+    fa, fname = [fold(w) for w in a], [fold(w) for w in name]
+    typed, own = "".join(fa), "".join(fname)
+    if typed in FOLDED and typed != own:  # that is somebody else's name
+        return False
+    if distance(typed, own) is not None or in_order(fa, fname):
+        return True
+    if len(typed) < 5:
+        return False
+    mine = best_run(typed, fname)
+    if mine is None:
+        return False
+    for other, words in FOLDED.items():
+        if other != own:
+            d = best_run(typed, words)
+            if d is not None and d <= mine:  # it fits somebody else as well
+                return False
+    return True
+
+
 def right_artist(answer, artist, lenient):
     a, name = artist_words(answer), artist_words(artist)
     typed, full = "".join(a), "".join(name)
@@ -2743,7 +2787,9 @@ def right_artist(answer, artist, lenient):
         return bool(typed)
     if not lenient or typed in ARTISTS:  # in ARTISTS: that is somebody else's name
         return False
-    if distance(typed, full) is not None or sorted(a) == sorted(name):
+    if distance(typed, full) is not None or sorted(a) == sorted(name) or in_order(a, name):
+        return True
+    if folded_artist(a, name):
         return True
     if len(full) >= 4 and full in runs(a):  # "Mark Ronson and Bruno Mars"
         return True
@@ -6550,6 +6596,7 @@ LOCK = threading.RLock()
 SONGS, SOURCE = load_songs()
 ARTISTS = {"".join(artist_words(s["artist"])): artist_words(s["artist"]) for s in SONGS.values()
            if s["genre"] != FILM}
+FOLDED = {"".join(fold(w) for w in words): [fold(w) for w in words] for words in ARTISTS.values()}
 TITLES = {"".join(answer_words(f)) for s in SONGS.values() if s["genre"] != FILM
           for f in title_forms(s["title"])[:2]}
 HISTORY = read_json(HISTORY_FILE, {})

@@ -134,3 +134,31 @@ class Matching(Case):
 
     def test_library_without_the_song(self):
         self.assertEqual(self.g.match({"pop": dict(self.pop, id="pop")}, []), {})
+
+
+class ComposersAndSpellings(Case):
+    """2026-12-31: "Pyotr Tchaikovsky" and the Finnish "Tsaikovski" were counted wrong."""
+
+    def right(self, typed, artist):
+        song = {"artist": artist, "also_artists": []}
+        return self.g.any_artist(typed, song, True)
+
+    def test_a_middle_name_can_be_left_out(self):
+        self.assertTrue(self.right("Pyotr Tchaikovsky", "Pyotr Ilyich Tchaikovsky"))
+        self.assertTrue(self.right("Wolfgang Mozart", "Wolfgang Amadeus Mozart"))
+
+    def test_other_languages_spellings(self):
+        for typed, artist in (("Tsaikovski", "Pyotr Ilyich Tchaikovsky"),
+                              ("Tšaikovski", "Pyotr Ilyich Tchaikovsky"),
+                              ("Rahmaninov", "Sergei Rachmaninoff"),
+                              ("Prokofjev", "Sergei Prokofiev"),
+                              ("Stravinski", "Igor Stravinsky"),
+                              ("Pjotr Tšaikovski", "Pyotr Ilyich Tchaikovsky")):
+            with self.subTest(typed):
+                self.assertTrue(self.right(typed, artist))
+
+    def test_wrong_ones_stay_wrong(self):
+        for typed, artist in (("Mozart", "Pyotr Ilyich Tchaikovsky"), ("Bach", "Johann Strauss II"),
+                              ("Rahmaninov", "Sergei Prokofiev"), ("Tsai", "Pyotr Ilyich Tchaikovsky")):
+            with self.subTest(typed):
+                self.assertFalse(self.right(typed, artist))

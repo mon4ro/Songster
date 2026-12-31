@@ -35,7 +35,7 @@ ARTISTS = [
     ('Johann Strauss', 'Johann Strauss II', YES, YES),
     ('Strauss', 'Johann Strauss II', NO, NO),
     ('Beethoven', 'Ludwig van Beethoven', NO, YES),
-    ('tsaikovski', 'Pyotr Ilyich Tchaikovsky', NO, EITHER),
+    ('tsaikovski', 'Pyotr Ilyich Tchaikovsky', NO, YES),
     ('Tchaikovski', 'Pyotr Ilyich Tchaikovsky', NO, YES),
     ('RUN DMC', 'Run-D.M.C.', YES, YES),
     ('U2', 'U2', YES, YES),
@@ -97,6 +97,7 @@ class Wide(Case):
         self.artists = sorted(artists | {s["artist"] for s in g.SONGS.values()})
         self.titles = sorted(titles | {s["title"] for s in g.SONGS.values()})
         g.ARTISTS = {"".join(g.artist_words(n)): g.artist_words(n) for n in self.artists}
+        g.FOLDED = {"".join(g.fold(w) for w in ws): [g.fold(w) for w in ws] for ws in g.ARTISTS.values()}
         g.TITLES = {"".join(g.answer_words(f)) for t in self.titles for f in g.title_forms(t)[:2]}
 
     def table(self, judge, rows):
