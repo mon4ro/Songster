@@ -12,7 +12,12 @@ before starting, and keep to your own area.
 | Later | 3.8.0 Finnish, 3.9.0 the card turning, 3.10.0 statistics | **W2**, after 3.5.3 is released |
 
 `songster.py` clashes whenever both change `src/`: rebuild it with `python dev/assemble.py`
-(see CLAUDE.md). Release from one computer at a time, when the user asks.
+(see CLAUDE.md). **Only the Mac releases**, when the user asks; the Windows PC pushes finished
+work to `main`.
+
+**Waiting for the Mac's next release** (pushed from the Windows PC; 3.9.1 if it goes out alone):
+- A game saved for later and continued is recorded in its own file again (`c75f1ff`). Players
+  don't notice it, but a report about such a game couldn't be played again.
 
 ## Mac
 
