@@ -508,7 +508,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20270101-155828"  # when this version was made
+BUILD = "20270101-160158"  # when this version was made
 RELEASE = "3.10.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -3998,6 +3998,8 @@ def played_song(game):
     if d["turn"] is None:
         entry["points"] = {n: x["points"] for n, x in zip(names, d["scores"])}
         entry["placed"] = {n: x["place"] == game.PLACE for n, x in zip(names, d["scores"])}
+        entry["names"] = {n: [bool(x["artist"] or x["title"]), x["artist_ok"], x["title_ok"]]
+                          for n, x in zip(names, d["scores"])}  # typed, artist right, song right
     else:
         entry.update(player=names[d["turn"]], right=result["right"], bought=result["bought"],
                      winner="" if result["winner"] is None else names[result["winner"]],
@@ -4217,7 +4219,8 @@ def shopping_list(raw):
 # ---------- statistics for each player: decades, genres, streaks and head to head ----------
 # From PLAYED (every song that was played to its answer) and RESULTS (the games). Names are
 # counted as on the leaderboard: merged names together, hidden ones left out. Nothing new is
-# saved, except that points mode's songs tell since 2027-01-01 who placed them right ("placed").
+# saved, except that points mode's songs tell since 2027-01-01 who placed them right ("placed")
+# and who named them ("names").
 
 ENOUGH = 5  # guesses of a decade or a genre before it can be somebody's strongest or weakest
 
@@ -4228,6 +4231,15 @@ def guesses(song):
         return list(song["placed"].items())
     if song.get("player") and song.get("right") is not None and not song.get("bought"):
         return [(song["player"], song["right"])]
+    return []
+
+
+def namings(song):
+    """[(player's name, [typed something, artist right, song right])] for a played song."""
+    if isinstance(song.get("names"), dict):  # points mode
+        return list(song["names"].items())
+    if song.get("player") and "typed" in song and not song.get("bought"):
+        return [(song["player"], [song["typed"], song.get("artist_ok"), song.get("title_ok")])]
     return []
 
 
@@ -4263,13 +4275,25 @@ def ranks(g):
 
 def player_statistics():
     """[{name, turns, placed, best_run, run, best_wins, wins_run, eras, genres, strong, weak,
-    against}] of everybody who has guessed or finished a game, the most guesses first."""
+    naming: [songs, artist right, song right], steals: [tried, right], against}] of everybody who has guessed or finished a game, the most guesses first."""
     people = {}
 
     def person(name):
         return people.setdefault(name.casefold(), {"name": name, "hits": [], "won": [], "era": {},
-                                                   "genre": {}, "against": {}})
+                                                   "genre": {}, "against": {},
+                                                   "naming": [0, 0, 0], "steals": [0, 0]})
+    # Names are typed in most games, but not when they are said aloud or shown: those songs
+    # would count as not known. A game where nobody typed anything is left out of the naming.
+    with_names = {song.get("game") for song in PLAYED if any(n[0] for _, n in namings(song))}
     for song in PLAYED:
+        for name, (_, artist, title) in namings(song) if song.get("game") in with_names else ():
+            if not hidden(name):
+                count = person(board_name(name))["naming"]
+                count[:] = [count[0] + 1, count[1] + bool(artist), count[2] + bool(title)]
+        for steal in song.get("steals") or []:
+            if not hidden(steal["player"]):
+                count = person(board_name(steal["player"]))["steals"]
+                count[:] = [count[0] + 1, count[1] + bool(steal["right"])]
         for name, right in guesses(song):
             if hidden(name):
                 continue
@@ -4306,7 +4330,7 @@ def player_statistics():
                     "best_run": best, "run": run, "games": len(who["won"]), "wins": sum(who["won"]),
                     "best_wins": wins, "wins_run": wins_run, "eras": rows["era"],
                     "genres": rows["genre"], "strong": [s for s in strong if s],
-                    "weak": [w for w in weak if w],
+                    "weak": [w for w in weak if w], "naming": who["naming"], "steals": who["steals"],
                     "against": sorted(who["against"].values(), key=lambda a: (-a[1], a[0].casefold()))})
     return sorted(out, key=lambda p: (-p["turns"], p["name"].casefold()))
 
@@ -6120,6 +6144,9 @@ function drawPlayer() {
     fact(p.best_run, "right in a row at best" + (p.run > 1 ? ", " + p.run + " now" : "")));
   if (p.games) facts.append(fact(p.wins + " of " + p.games, "games won"),
     fact(p.best_wins, "wins in a row at best" + (p.wins_run > 1 ? ", " + p.wins_run + " now" : "")));
+  const [songs, artists, titles] = p.naming, [tried, stolen] = p.steals;
+  if (songs) facts.append(fact(percent(artists, songs), "artists named right"), fact(percent(titles, songs), "songs named right, of " + songs));
+  if (tried) facts.append(fact(stolen + " of " + tried, "steals right"));
   const names = list => list.map(r => r[0] + " (" + percent(r[1], r[2]) + ")").join(" and ");
   box.replaceChildren(facts);
   if (p.strong.length) box.append(el("p", "", "Strongest: " + names(p.strong) + ". Weakest: " + names(p.weak) + "."));

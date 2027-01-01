@@ -18,7 +18,8 @@ work to `main`.
 **Waiting for the Mac's next release**: work pushed from the Windows PC that players don't
 have yet. The Mac lists it here in the release notes and empties the list after releasing.
 - Statistics in the menu: each player's strongest and weakest decades and genres, hit rate,
-  streaks and head to head. Points mode counts from this release on.
+  streaks, head to head, how often the artist and the song are named right, and steals right of
+  those tried. Points mode counts from this release on.
 - The leaderboard is sorted by any column: press its heading. A hit rate from fewer than 10
   turns goes last.
 - A game thrown away, or deleted after saving, isn't counted in the statistics.

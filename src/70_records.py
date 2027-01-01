@@ -299,6 +299,8 @@ def played_song(game):
     if d["turn"] is None:
         entry["points"] = {n: x["points"] for n, x in zip(names, d["scores"])}
         entry["placed"] = {n: x["place"] == game.PLACE for n, x in zip(names, d["scores"])}
+        entry["names"] = {n: [bool(x["artist"] or x["title"]), x["artist_ok"], x["title_ok"]]
+                          for n, x in zip(names, d["scores"])}  # typed, artist right, song right
     else:
         entry.update(player=names[d["turn"]], right=result["right"], bought=result["bought"],
                      winner="" if result["winner"] is None else names[result["winner"]],

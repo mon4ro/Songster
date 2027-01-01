@@ -474,18 +474,24 @@ class SortedAndCounted(PageCase):
     def test_a_players_statistics(self):
         self.results()
         one = {"game": 1, "round": 1, "time": 1, "bought": False}
-        self.g.PLAYED[:] = [dict(one, player="Aino", right=i % 4 > 0, era="1980s", genre="pop") for i in range(8)] + [
+        self.g.PLAYED[:] = [dict(one, player="Aino", right=i % 4 > 0, era="1980s", genre="pop", typed=True,
+                                 artist_ok=i < 4, title_ok=i < 2, steals=[{"player": "Aino", "right": i < 3}])
+                            for i in range(8)] + [
             dict(one, player="Aino", right=False, era="1960s", genre="soul/funk/disco")] * 5 + [
             dict(one, player="Mikko", right=True, era="1990s", genre="rock")]
         tv = self.tv()
         self.reach(tv, "#statWho")
         tv.wait_for_selector("#statBox >> text=Strongest: 1980s (75%) and pop (75%). Weakest: 1960s (0%)")
         self.assertIn("6 / 8", tv.inner_text("#statBox"))
+        facts = " ".join(tv.inner_text("#statBox .facts").split())
+        for fact in ("50% artists named right", "25% songs named right, of 8", "3 of 8 steals right"):
+            self.assertIn(fact, facts)
         self.assertEqual(tv.locator("#statBox .board td:first-child").all_inner_texts(), ["Liisa", "Mikko"])
         self.assertEqual(tv.evaluate(LAYOUT), [])
         tv.select_option("#statWho", "Mikko")
         self.assertIn("1 / 1", tv.inner_text("#statBox"))
         self.assertNotIn("Strongest", tv.inner_text("#statBox"))
+        self.assertNotIn("named right", tv.inner_text("#statBox"))    # nothing known: nothing said
 
     def test_no_statistics_yet(self):
         tv = self.tv()

@@ -65,6 +65,21 @@ class Players(Case):
         p = self.of("Aino")
         self.assertEqual((p["turns"], p["eras"], p["genres"]), (1, [["?", 1, 1]], [["salsa", 1, 1]]))
 
+    def test_naming_and_steals(self):
+        named = lambda who, artist, title, game=1: song(who, True, game=game, typed=artist or title,
+                                                        artist_ok=artist, title_ok=title)
+        self.g.PLAYED[:] = [named("Aino", True, True), named("Aino", True, False), named("Aino", False, False),
+                            named("Mikko", False, False),
+                            named("Aino", False, False, game=2),        # said aloud: nobody typed
+                            song("Aino", True, game=1, typed=True, artist_ok=True, title_ok=True, bought=True),
+                            song("Aino", True),                          # from before this was saved
+                            song("Aino", False, steals=[{"player": "Mikko", "right": True},
+                                                        {"player": "Liisa", "right": False}]),
+                            song("Aino", False, steals=[{"player": "Mikko", "right": False}])]
+        self.assertEqual((self.of("Aino")["naming"], self.of("Aino")["steals"]), ([3, 2, 1], [0, 0]))
+        self.assertEqual((self.of("Mikko")["naming"], self.of("Mikko")["steals"]), ([1, 0, 0], [2, 1]))
+        self.assertEqual(self.of("Liisa")["steals"], [1, 0])
+
     def test_nobody(self):
         self.assertEqual(self.g.player_statistics(), [])
 
@@ -100,3 +115,13 @@ class FromAGame(ServerCase):
         self.ask("/api/quit", {})
         found = {p["name"]: (p["placed"], p["turns"]) for p in self.ask("/api/statistics")[1]["players"]}
         self.assertEqual(found, {"Aino": (1, 1), "Mikko": (0, 1)})
+
+    def test_points_mode_tells_who_named_it(self):
+        self.silent_player()
+        self.ask("/api/new", self.settings("Aino", "Mikko", game="points", goal=10, sound=True))
+        d = self.g.GAME.d
+        self.ask("/api/name", {"team": 0, "artist": d["song"]["artist"], "title": "something else"})
+        self.ask("/api/reveal", {})
+        self.ask("/api/quit", {})
+        found = {p["name"]: p["naming"] for p in self.ask("/api/statistics")[1]["players"]}
+        self.assertEqual(found, {"Aino": [1, 1, 0], "Mikko": [1, 0, 0]})

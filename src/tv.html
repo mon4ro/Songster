@@ -731,6 +731,9 @@ function drawPlayer() {
     fact(p.best_run, "right in a row at best" + (p.run > 1 ? ", " + p.run + " now" : "")));
   if (p.games) facts.append(fact(p.wins + " of " + p.games, "games won"),
     fact(p.best_wins, "wins in a row at best" + (p.wins_run > 1 ? ", " + p.wins_run + " now" : "")));
+  const [songs, artists, titles] = p.naming, [tried, stolen] = p.steals;
+  if (songs) facts.append(fact(percent(artists, songs), "artists named right"), fact(percent(titles, songs), "songs named right, of " + songs));
+  if (tried) facts.append(fact(stolen + " of " + tried, "steals right"));
   const names = list => list.map(r => r[0] + " (" + percent(r[1], r[2]) + ")").join(" and ");
   box.replaceChildren(facts);
   if (p.strong.length) box.append(el("p", "", "Strongest: " + names(p.strong) + ". Weakest: " + names(p.weak) + "."));
