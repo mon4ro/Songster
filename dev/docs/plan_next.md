@@ -9,7 +9,7 @@ before starting, and keep to your own area.
 |---|---|---|
 | Area | the screens: `src/tv.html`, `src/phone.html`, `src/shared.*`, the Finnish texts | Windows checks, and the game's record of actions (a new `src/` file, small hooks in `src/90_server.py`) |
 | Now | 3.5.3 (fixes), then 3.6.0 (the host screen) | **W1** |
-| Later | 3.7.0 Finnish, 3.8.0 the card turning, 3.9.0 statistics | **W2**, after 3.5.3 is released |
+| Later | 3.8.0 Finnish, 3.9.0 the card turning, 3.10.0 statistics | **W2**, after 3.5.3 is released |
 
 `songster.py` clashes whenever both change `src/`: rebuild it with `python dev/assemble.py`
 (see CLAUDE.md). Release from one computer at a time, when the user asks.
@@ -35,11 +35,11 @@ before starting, and keep to your own area.
    count it" (as now, unfinished on the leaderboard), "Save it for later" (kept aside, not
    counted; the start page lists saved games with Continue and Delete, the newest 10 stay;
    phones join again on Continue) and "Keep playing".
-3. **3.7.0, Finnish**: every text players see in one table, English and Finnish; chosen in the
+3. **3.8.0, Finnish**: every text players see in one table, English and Finnish; chosen in the
    menu; phones follow. Layout tests in both languages.
-4. **3.8.0, the card turning** at the reveal: the card turns to show the year and moves into
+4. **3.9.0, the card turning** at the reveal: the card turns to show the year and moves into
    its place; tokens visibly change. Short, and off for "reduce motion".
-5. **3.9.0, statistics** for players: strongest and weakest decades and genres, head to head,
+5. **3.10.0, statistics** for players: strongest and weakest decades and genres, head to head,
    streaks. A page in the menu, from `played.json`.
 
 **On hold** (the user, 2027-01-01): Cooperative, Pro and Expert
@@ -57,7 +57,7 @@ before starting, and keep to your own area.
   `game_log.txt`: each reveal line now says what was named, the steals and the tokens.
 - Write what was found into the "Windows" part of CLAUDE.md's Open section.
 
-**W2: a record of every action** (built on the Windows PC on 2027-01-01, not released yet)
+**W2: a record of every action** (built on the Windows PC on 2027-01-01, released as 3.7.0)
 - Every action that changes a game (`do()` in `src/90_server.py`: the action, its fields, the
   phone's player, the time) goes to a file beside the game in `data/`, and the report takes it
   in. With it, a game that went wrong can be played again exactly: a test that replays a
