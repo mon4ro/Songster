@@ -508,7 +508,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20270101-155122"  # when this version was made
+BUILD = "20270101-155828"  # when this version was made
 RELEASE = "3.10.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -5341,11 +5341,12 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <div class="row" id="libRow"><button id="rescan">Check my library again</button><button id="copy">Copy 200 songs to add</button></div>
 <p id="copyInfo" hidden style="margin-top:12px"></p><textarea id="listBox" rows="5" hidden aria-label="Songs to add"></textarea></div>
 </div></div>
-<div class="shade" id="helpPanel" hidden><div class="panel" role="dialog" aria-label="Help and updates"><div class="ptop"><h3>Help and updates</h3><button class="key" data-close>Done</button></div><section id="helpBox"><div class="row" id="updateResult" hidden><b id="updateResultText"></b><button id="updateReport">Make a report</button><button id="updateResultOk">OK</button></div><div id="resultNews" hidden><h3>What's new</h3><ul class="verNotes" id="resultNewsList"></ul></div>
+<div class="shade" id="helpPanel" hidden><div class="panel" role="dialog" aria-label="Help and updates"><div class="ptop"><h3>Help and updates</h3><button class="key" data-close>Done</button></div><section id="helpBox"><div class="row" id="updateResult" hidden><b id="updateResultText"></b><button id="updateReport">Make a report</button><button id="updateResultOk">OK</button></div>
 <p class="row"><span id="updateInfo" role="status"></span><button id="checkUpdates">Check for updates</button><button id="seeNews" class="key" hidden>See what's new</button></p>
 <div id="newsBox" hidden><h3 id="newsTitle"></h3>
 <div class="row"><button id="updateNow" class="key">Update now</button><button id="notNow">Not now</button></div><p id="updateSays" role="status"></p><ul class="verNotes" id="newsList"></ul></div>
 <p class="row" id="backBox" hidden><span>Trouble with this version?</span><select id="backTo" aria-label="Earlier version"></select><button id="goBack">Go back to it</button><span id="backSays" role="status"></span></p>
+<div id="resultNews" hidden><h3>What the update brought</h3><ul class="verNotes" id="resultNewsList"></ul></div>
 </section></div></div>
 <div class="shade" id="soundTestPanel" hidden><div class="panel" role="dialog" aria-label="Test the sound"><div class="ptop"><h3>Test the sound</h3><button class="key" data-close>Done</button></div>
 <p class="lead">Plays 4 songs in the music app, a few seconds each: about a minute. Don't touch the mouse or keyboard meanwhile.</p>

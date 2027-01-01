@@ -955,3 +955,18 @@ class DefaultSettings(PageCase):
         tv.wait_for_selector("#setup", state="visible")
         self.assertIsNone(self.g.GAME)
         self.assertEqual(self.g.RESULTS, [])
+
+
+class HelpPanelOrder(PageCase):
+    """2027-01-01: the controls and what the newest version brings come first; the notes of
+    every installed version (a long list after a big update) at the bottom."""
+
+    def test_controls_first_the_long_list_last(self):
+        self.g.HELP["update"].update(checked=True, newest="9.9.9", news=["## 9.9.9", "- Snow"], older=["3.9.0"],
+                                     result={"ok": True, "version": "3.10.0", "crashed": False,
+                                             "news": ["## 3.10.0", "- A", "## 3.9.0", "- B"]})
+        tv = self.tv()
+        tv.wait_for_selector("#helpPanel", state="visible")
+        order = tv.evaluate("""['updateResult', 'checkUpdates', 'newsBox', 'backBox', 'resultNews']
+            .map(id => document.getElementById(id)).map(e => [...document.querySelectorAll('#helpBox *')].indexOf(e))""")
+        self.assertEqual(order, sorted(order))
