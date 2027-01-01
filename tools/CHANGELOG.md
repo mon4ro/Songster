@@ -2,6 +2,11 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 3.10.0 (2027-01-01 15:50)
+
+- End game has a fourth choice, Throw it away: not counted and not saved, for a test or a game that never got going
+- A report about a game that was saved and continued is complete again
+
 ## 3.9.0 (2027-01-01 15:36)
 
 - End game asks first: end and count it, save it for later, or keep playing. Saved games are on the start page, with Continue and Delete; they aren't counted until they end
