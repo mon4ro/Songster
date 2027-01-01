@@ -2,6 +2,12 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 3.6.0 (2027-01-01 14:36)
+
+- The start page fits one screen: players, game, music and region, a one-line summary of the rules with Change, and Start; on the right a larger QR code and a short leaderboard
+- The other settings are in a Settings panel with tabs: Rules, Music mix, Phones and screens
+- The menu in the top corner holds the leaderboard and games, adding an artist, the library, help and updates (a dot shows a new version), the sound test, reports and Close Songster
+
 ## 3.5.3 (2027-01-01 14:06)
 
 - An earned token shows at once as (+1) next to the count, also on the turn that wins the game
