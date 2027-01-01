@@ -482,7 +482,7 @@ def setup_info():
             "clicking": PLAYER.clicker is not None, "app": PLAYER.app.name, "apps": player_apps(), "message": PLAYER.setup_message,
             "scanning": PLAYER.scanning, "join": JOIN, "board": leaderboard(), "added": ADDED,
             "last": LAST,
-            "build": BUILD, "version": version_text(), "help": help_info(), "trouble": TROUBLE["now"],
+            "build": BUILD, "version": version_text(), "help": help_info(), "lobby": lobby_for_screen(), "trouble": TROUBLE["now"],
             "compat": "" if COMPAT["ok"] or stopped else COMPAT["text"],
             "kids": sum(s["kids"] for s in SONGS.values()),
             "films": sum(s["genre"] == FILM for s in SONGS.values()), "facts": len(FACTS),

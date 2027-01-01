@@ -6,7 +6,7 @@ PHONE = r"""@@PHONE@@"""
 
 ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app", "make_report",
                "show_report", "email_report", "check_updates", "update_now",
-               "sound_test", "close", "go_back", "free_phone"}
+               "sound_test", "close", "go_back", "free_phone", "lobby_remove"}
 
 
 def changed():
@@ -58,6 +58,8 @@ class Handler(BaseHTTPRequestHandler):
         out = {"rev": REV, "version": VERSION, "game": GAME.view() if GAME else None,
                "sound": {"state": PLAYER.state, "message": PLAYER.message},
                "phones": time.time() - PHONE_SEEN < 15, "dev": DEV["on"]}
+        if not GAME and self.from_phone():
+            out["lobby"] = lobby_for_phone(self.phone())
         if GAME and self.from_phone():
             me = phone_player(GAME, self.phone())
             out["me"] = GAME.d["teams"][me]["name"] if me is not None else None
@@ -130,12 +132,20 @@ class Handler(BaseHTTPRequestHandler):
             old = GAME
             start_game(r if action == "new" else None)
             keep_ties(old, GAME)
+            lobby_to_game(GAME)
+        elif action == "lobby_join":
+            lobby_join(self.phone(), r.get("name"))
+        elif action == "lobby_leave":
+            lobby_leave(self.phone())
+        elif action == "lobby_remove":
+            lobby_remove(r.get("name"))
         elif action == "join" and GAME:
             join(GAME, self.phone(), r)
         elif action == "free_phone" and GAME:
             free_player(GAME, str(r.get("team") or ""))
         elif action == "quit":
             store_result()
+            game_to_lobby(GAME)  # the phones stay in as their players, for the next game
             GAME, PLAYER.wanted = None, None
             PLAYER.order("pause")
         elif action == "list":

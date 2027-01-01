@@ -103,6 +103,7 @@ function take(d) {
   const round = G && G.round, phase = G && G.phase;
   G = d.game; N = d.sound; rev = d.rev; started = true; gotTime();
   dev = !!d.dev; me_ = d.me || null; mayChange = d.may_change !== false;
+  if (d.lobby) lobbyData = d.lobby;
   if (G && ownPhones()) {  /* the game says who this phone is; a name chosen earlier joins once */
     const want = who;
     who = me_ ? {team: me_} : null;
@@ -155,11 +156,35 @@ const between = (cards, i) => !cards.length ? "First tile" : i === 0 ? "Before "
   : i === cards.length ? "After " + cards[i - 1].year : "Between " + cards[i - 1].year + " and " + cards[i].year;
 const bottom = (...buttons) => { $("bar").append(...buttons); $("bar").hidden = false };
 
+/* before the game: choose your name here, and it appears on the main screen */
+let lobbyData = null, lobbyTyped = "";
+async function lobbyDo(action, body) {
+  if (busy) return;
+  busy = true;
+  try { take(await call("/api/" + action, body || {})); $("oops").hidden = true; draw() }
+  catch (e) { oops(e.said ? e.message : NO_CONTACT) }
+  finally { busy = false }
+}
+function lobby(main) {
+  const L = lobbyData || {recent: [], taken: []};
+  if (L.me) return main.replaceChildren(el("h1", "", "You're in as " + L.me),
+    el("p", "sub", "Waiting for the game to start on the main screen."), btn("Not you? Change", () => lobbyDo("lobby_leave")));
+  const s = el("div", "stack");
+  L.recent.forEach(n => s.append(btn(n, () => lobbyDo("lobby_join", {name: n}))));
+  const f = el("form", "stack"), input = el("input");
+  const typing = document.activeElement && document.activeElement.id === "newName";
+  input.placeholder = "Someone new: your name"; input.maxLength = 18; input.id = "newName"; input.setAttribute("aria-label", "Your name");
+  input.value = lobbyTyped; input.oninput = () => lobbyTyped = input.value;  /* kept while others join */
+  f.append(input, btn("Join", () => {}, "key"));
+  f.onsubmit = e => { e.preventDefault(); if (input.value.trim()) lobbyDo("lobby_join", {name: input.value}) };
+  main.replaceChildren(el("h1", "", "Who are you?"), el("p", "sub", "Choose your name, and it appears on the main screen."), s, f);
+  if (typing) { input.focus(); input.setSelectionRange(input.value.length, input.value.length) }
+}
 function render() {
   const head = $("head"), main = $("main");
   $("bar").hidden = true; $("bar").replaceChildren(); head.replaceChildren(); $("after").replaceChildren();
   if (!started) return main.replaceChildren(el("h1", "", "Connecting..."));
-  if (!G) return main.replaceChildren(el("h1", "", "Welcome to Songster"), el("p", "sub", "You're in. Waiting for the game to start on the TV."));
+  if (!G) return lobby(main);
   const me = holder();
   if (!me) {
     const s = el("div", "stack");

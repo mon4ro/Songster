@@ -45,6 +45,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 #begin{font-size:24px;padding:14px 40px;border-radius:14px}
 .right h2:first-child{margin-top:0}.right .phones{flex-direction:column;text-align:center;gap:10px}.right .phones .qr{width:230px}.right .phones>div:last-child{flex:none}
 #mixShort{font-size:15px;margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}.chip{border:1px solid var(--line);border-radius:999px;padding:3px 6px 3px 12px;font-size:15px;color:var(--soft);display:inline-flex;align-items:center;gap:2px}.chip:not(.on){padding-right:12px}.chip.on{border-color:var(--good);color:var(--good)}.chip button{padding:0 6px;font-size:14px;color:inherit}
 #boardMini h2{margin:22px 0 8px}#boardMini table{width:100%;border-collapse:collapse;font-size:16px}#boardMini td{padding:5px 0;border-bottom:1px solid var(--line)}#boardMini td+td{text-align:right}
 #boardMini button{margin-top:8px}
 .shade{position:fixed;inset:0;background:rgba(18,13,24,.82);z-index:6;display:grid;place-items:center;padding:20px}
@@ -134,7 +135,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <button class="key" id="begin">Start game</button>
 <p class="lead" id="mixShort"></p>
 </section><aside class="right">
-<h2>Join with a phone</h2><div class="sound phones"><div class="qr" id="qr1"></div><p id="offline1" class="warn" hidden><b>This computer isn't on a network, so phones can't join.</b> Connect it to the same Wi-Fi as the phones: the QR code changes by itself.</p><div><p>Scan with the phone's camera. The phone must be on <b>the same Wi-Fi</b> as this computer. Or play on this screen only.</p><p id="link" style="color:var(--soft);overflow-wrap:anywhere;font-size:15px"></p></div></div>
+<h2>Join with a phone</h2><div class="sound phones"><div class="qr" id="qr1"></div><p id="offline1" class="warn" hidden><b>This computer isn't on a network, so phones can't join.</b> Connect it to the same Wi-Fi as the phones: the QR code changes by itself.</p><div><p>Scan with the phone's camera. The phone must be on <b>the same Wi-Fi</b> as this computer. Or play on this screen only.</p><p id="link" style="color:var(--soft);overflow-wrap:anywhere;font-size:15px"></p></div></div><div id="joinedChips" class="chips" aria-live="polite"></div>
 <div id="boardMini"></div>
 </aside></div>
 <div class="shade" id="settingsPanel" hidden><div class="panel" role="dialog" aria-label="Settings"><div class="ptop"><h3>Settings</h3><button class="key" data-close>Done</button></div><div class="tabs" role="tablist"><button data-tab="0" class="on">Rules</button><button data-tab="1">Music mix</button><button data-tab="2">Phones and screens</button></div><div class="tab"><div class="grid"><label><span>First player</span><select id="order"><option value="start">Drawn, then as listed</option><option value="random">Whole order drawn</option><option value="listed">As listed</option></select></label><label><span>End of the game</span><select id="equal"><option value="1">Everyone gets equal turns</option><option value="">The first to the goal wins at once (classic rules)</option></select></label><label><span>Time per turn</span><select id="turnTime"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">1 minute</option><option value="90">1.5 minutes</option><option value="120" selected>2 minutes</option><option value="180">3 minutes</option><option value="0">The whole song</option></select></label><label><span>Time to steal</span><select id="stealTime"><option value="10">10 seconds</option><option value="15" selected>15 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="0">No limit</option></select></label><label><span>Cards at the start</span><select id="cards"><option value="1">1 (classic rules)</option><option value="0">None</option></select></label><label><span>Tokens at the start</span><select id="tokens"><option value="2">2 (classic rules)</option><option value="1">1</option><option value="0">None</option></select></label><label><span>A token is earned for</span><select id="earn"><option value="names">Artist and song (classic rules)</option><option value="all">Place, artist and song</option></select></label><label><span>Only the artist or the song right</span><select id="partial"><option value="">Nothing (classic rules)</option><option value="half">Half a token</option></select></label><label><span>Naming the song</span><select id="naming"><option value="lenient">Typed, lenient</option><option value="strict">Typed, strict</option><option value="aloud">Said aloud</option></select></label><label><span>On others' turns</span><select id="everyone"><option value="">Only stealing</option><option value="1">Pätemismode: name the song for half a token</option></select></label></div><details id="rules" style="margin-top:16px"><summary id="rulesNow"></summary>
@@ -245,7 +246,29 @@ function trimNames() {
   all.forEach((n, i) => { if (n.value.trim()) last = i + 1 });
   all.forEach((n, i) => n.hidden = i > Math.max(1, last));
 }
-$("names").oninput = () => { trimNames(); soloHint() };
+$("names").oninput = () => { trimNames(); soloHint(); joinedChips() };
+/* the lobby: names chosen on phones come into "Who's playing?", and go when the phone leaves */
+const fromPhones = new Map();  // name (folded) -> the name box it was put in
+function lobbyNames() {
+  const joined = ((S.lobby || {}).joined || []), boxes = [...$("names").children], fold = n => n.trim().toLowerCase();
+  const now = new Set(joined.map(fold));
+  for (const [key, box] of [...fromPhones]) if (!now.has(key)) { if (fold(box.value) === key) box.value = ""; fromPhones.delete(key) }
+  for (const name of joined) {
+    if (fromPhones.has(fold(name)) || boxes.some(b => fold(b.value) === fold(name))) { fromPhones.set(fold(name), boxes.find(b => fold(b.value) === fold(name)) || fromPhones.get(fold(name))); continue }
+    const free = boxes.find(b => !b.value.trim());
+    if (free) { free.value = name; fromPhones.set(fold(name), free) }
+  }
+  trimNames(); soloHint(); joinedChips();
+}
+function joinedChips() {
+  const joined = new Set(((S && S.lobby || {}).joined || []).map(n => n.toLowerCase()));
+  const names = [...$("names").children].map(b => b.value.trim()).filter(Boolean);
+  $("joinedChips").replaceChildren(...names.map(n => {
+    const phone = joined.has(n.toLowerCase()), chip = el("span", "chip" + (phone ? " on" : ""), phone ? n + " ✓" : n + " · plays here");
+    if (phone) chip.append(btn("✕", () => act("lobby_remove", {name: n}), "quiet"));
+    return chip;
+  }));
+}
 function soloHint() {  // one name typed: point to the games for one player
   const one = [...$("names").children].filter(n => n.value.trim()).length === 1;
   $("soloHint").hidden = !one || /^(solo|trial),/.test($("goal").value);
@@ -700,7 +723,7 @@ function draw() {
   $("build2").textContent = "Songster " + S.version;
   if (G) { if (open_() || !stealer) stealer = isPoints() || G.phase !== "steal" || !G.thieves.includes(stealer) ? null : stealer; $("missed").hidden = true }
   nameForm((!phones || hostPlays()) && (!G || !isPoints() || (G.settings.solo && G.phase === "guess"))); pausedBox();
-  if (!G) { trimNames(); soloHint(); soundInfo(); showStatistics(); boardMini(); menuDot(); summary(); return }
+  if (!G) { lobbyNames(); soundInfo(); showStatistics(); boardMini(); menuDot(); summary(); return }
   if (isPoints()) drawPoints(); else drawTurn();
   tick();
 }

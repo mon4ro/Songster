@@ -508,7 +508,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20270101-150540"  # when this version was made
+BUILD = "20270101-151042"  # when this version was made
 RELEASE = "3.7.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -4179,7 +4179,7 @@ def setup_info():
             "clicking": PLAYER.clicker is not None, "app": PLAYER.app.name, "apps": player_apps(), "message": PLAYER.setup_message,
             "scanning": PLAYER.scanning, "join": JOIN, "board": leaderboard(), "added": ADDED,
             "last": LAST,
-            "build": BUILD, "version": version_text(), "help": help_info(), "trouble": TROUBLE["now"],
+            "build": BUILD, "version": version_text(), "help": help_info(), "lobby": lobby_for_screen(), "trouble": TROUBLE["now"],
             "compat": "" if COMPAT["ok"] or stopped else COMPAT["text"],
             "kids": sum(s["kids"] for s in SONGS.values()),
             "films": sum(s["genre"] == FILM for s in SONGS.values()), "facts": len(FACTS),
@@ -4766,6 +4766,82 @@ def phone_key():
 
 
 
+# ---------- the lobby: phones join before the game starts ----------
+# A phone that scans the QR code before "Start game" chooses its name: one of the recent
+# players, or someone new. The name appears in "Who's playing?" on the main screen, and when
+# the game starts the phone is already tied to that player (see src/85_fair_play.py).
+
+LOBBY = {"phones": {}}  # phone id -> name, in the order they joined; only before a game
+RECENT = 8              # how many recent players a phone is offered
+
+
+def recent_players():
+    """The players of the newest games, newest first, as the leaderboard names them;
+    never a name hidden on the leaderboard."""
+    found = []
+    for game in reversed(RESULTS):
+        for p in game.get("players", []):
+            name = board_name(p["name"])
+            if not hidden(name) and name.casefold() not in {f.casefold() for f in found}:
+                found.append(name)
+    return found[:RECENT]
+
+
+def lobby_open():
+    return GAME is None
+
+
+def lobby_join(phone, name):
+    if not lobby_open():
+        raise Oops("The game has started: choose your name in the game.")
+    if not phone:
+        raise Oops("This phone couldn't be told apart from the others. Reload the page.")
+    name = " ".join(str(name or "").split())[:18]
+    if not name:
+        raise Oops("Write your name first.")
+    for other, taken in LOBBY["phones"].items():
+        if other != phone and taken.casefold() == name.casefold():
+            raise Oops("Another phone is %s already." % taken)
+    LOBBY["phones"][phone] = name
+    log("lobby", "a phone joined")
+
+
+def lobby_leave(phone):
+    LOBBY["phones"].pop(phone or "", None)
+
+
+def lobby_remove(name):
+    """The main screen takes a name away: its phone chooses again."""
+    for phone in [p for p, n in LOBBY["phones"].items() if n.casefold() == str(name).casefold()]:
+        del LOBBY["phones"][phone]
+
+
+def lobby_to_game(game):
+    """At "Start game": the phones that joined are tied to their players."""
+    names = {t["name"].casefold(): t["name"] for t in game.d["teams"]}
+    for phone, name in LOBBY["phones"].items():
+        if name.casefold() in names:
+            tied(game)[phone] = names[name.casefold()]
+    LOBBY["phones"].clear()
+
+
+def game_to_lobby(game):
+    """When a game ends, its phones stay in as their players for the next one."""
+    if game:
+        for phone, name in tied(game).items():
+            LOBBY["phones"][phone] = name
+
+
+def lobby_for_phone(phone):
+    taken = [n for p, n in LOBBY["phones"].items() if p != phone]
+    return {"me": LOBBY["phones"].get(phone or ""), "taken": taken,
+            "recent": [n for n in recent_players()
+                       if n.casefold() not in {t.casefold() for t in taken}]}
+
+
+def lobby_for_screen():
+    return {"joined": list(LOBBY["phones"].values())}
+
 # ---------- fair play: each phone plays for one player ----------
 # Every phone has the same key from the QR code, so a request alone doesn't say who sent it.
 # Each phone makes a random id once and sends it as X-Phone; "join" ties it to a player. In a
@@ -4935,6 +5011,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 #begin{font-size:24px;padding:14px 40px;border-radius:14px}
 .right h2:first-child{margin-top:0}.right .phones{flex-direction:column;text-align:center;gap:10px}.right .phones .qr{width:230px}.right .phones>div:last-child{flex:none}
 #mixShort{font-size:15px;margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}.chip{border:1px solid var(--line);border-radius:999px;padding:3px 6px 3px 12px;font-size:15px;color:var(--soft);display:inline-flex;align-items:center;gap:2px}.chip:not(.on){padding-right:12px}.chip.on{border-color:var(--good);color:var(--good)}.chip button{padding:0 6px;font-size:14px;color:inherit}
 #boardMini h2{margin:22px 0 8px}#boardMini table{width:100%;border-collapse:collapse;font-size:16px}#boardMini td{padding:5px 0;border-bottom:1px solid var(--line)}#boardMini td+td{text-align:right}
 #boardMini button{margin-top:8px}
 .shade{position:fixed;inset:0;background:rgba(18,13,24,.82);z-index:6;display:grid;place-items:center;padding:20px}
@@ -5024,7 +5101,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <button class="key" id="begin">Start game</button>
 <p class="lead" id="mixShort"></p>
 </section><aside class="right">
-<h2>Join with a phone</h2><div class="sound phones"><div class="qr" id="qr1"></div><p id="offline1" class="warn" hidden><b>This computer isn't on a network, so phones can't join.</b> Connect it to the same Wi-Fi as the phones: the QR code changes by itself.</p><div><p>Scan with the phone's camera. The phone must be on <b>the same Wi-Fi</b> as this computer. Or play on this screen only.</p><p id="link" style="color:var(--soft);overflow-wrap:anywhere;font-size:15px"></p></div></div>
+<h2>Join with a phone</h2><div class="sound phones"><div class="qr" id="qr1"></div><p id="offline1" class="warn" hidden><b>This computer isn't on a network, so phones can't join.</b> Connect it to the same Wi-Fi as the phones: the QR code changes by itself.</p><div><p>Scan with the phone's camera. The phone must be on <b>the same Wi-Fi</b> as this computer. Or play on this screen only.</p><p id="link" style="color:var(--soft);overflow-wrap:anywhere;font-size:15px"></p></div></div><div id="joinedChips" class="chips" aria-live="polite"></div>
 <div id="boardMini"></div>
 </aside></div>
 <div class="shade" id="settingsPanel" hidden><div class="panel" role="dialog" aria-label="Settings"><div class="ptop"><h3>Settings</h3><button class="key" data-close>Done</button></div><div class="tabs" role="tablist"><button data-tab="0" class="on">Rules</button><button data-tab="1">Music mix</button><button data-tab="2">Phones and screens</button></div><div class="tab"><div class="grid"><label><span>First player</span><select id="order"><option value="start">Drawn, then as listed</option><option value="random">Whole order drawn</option><option value="listed">As listed</option></select></label><label><span>End of the game</span><select id="equal"><option value="1">Everyone gets equal turns</option><option value="">The first to the goal wins at once (classic rules)</option></select></label><label><span>Time per turn</span><select id="turnTime"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">1 minute</option><option value="90">1.5 minutes</option><option value="120" selected>2 minutes</option><option value="180">3 minutes</option><option value="0">The whole song</option></select></label><label><span>Time to steal</span><select id="stealTime"><option value="10">10 seconds</option><option value="15" selected>15 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="0">No limit</option></select></label><label><span>Cards at the start</span><select id="cards"><option value="1">1 (classic rules)</option><option value="0">None</option></select></label><label><span>Tokens at the start</span><select id="tokens"><option value="2">2 (classic rules)</option><option value="1">1</option><option value="0">None</option></select></label><label><span>A token is earned for</span><select id="earn"><option value="names">Artist and song (classic rules)</option><option value="all">Place, artist and song</option></select></label><label><span>Only the artist or the song right</span><select id="partial"><option value="">Nothing (classic rules)</option><option value="half">Half a token</option></select></label><label><span>Naming the song</span><select id="naming"><option value="lenient">Typed, lenient</option><option value="strict">Typed, strict</option><option value="aloud">Said aloud</option></select></label><label><span>On others' turns</span><select id="everyone"><option value="">Only stealing</option><option value="1">Pätemismode: name the song for half a token</option></select></label></div><details id="rules" style="margin-top:16px"><summary id="rulesNow"></summary>
@@ -5352,7 +5429,29 @@ function trimNames() {
   all.forEach((n, i) => { if (n.value.trim()) last = i + 1 });
   all.forEach((n, i) => n.hidden = i > Math.max(1, last));
 }
-$("names").oninput = () => { trimNames(); soloHint() };
+$("names").oninput = () => { trimNames(); soloHint(); joinedChips() };
+/* the lobby: names chosen on phones come into "Who's playing?", and go when the phone leaves */
+const fromPhones = new Map();  // name (folded) -> the name box it was put in
+function lobbyNames() {
+  const joined = ((S.lobby || {}).joined || []), boxes = [...$("names").children], fold = n => n.trim().toLowerCase();
+  const now = new Set(joined.map(fold));
+  for (const [key, box] of [...fromPhones]) if (!now.has(key)) { if (fold(box.value) === key) box.value = ""; fromPhones.delete(key) }
+  for (const name of joined) {
+    if (fromPhones.has(fold(name)) || boxes.some(b => fold(b.value) === fold(name))) { fromPhones.set(fold(name), boxes.find(b => fold(b.value) === fold(name)) || fromPhones.get(fold(name))); continue }
+    const free = boxes.find(b => !b.value.trim());
+    if (free) { free.value = name; fromPhones.set(fold(name), free) }
+  }
+  trimNames(); soloHint(); joinedChips();
+}
+function joinedChips() {
+  const joined = new Set(((S && S.lobby || {}).joined || []).map(n => n.toLowerCase()));
+  const names = [...$("names").children].map(b => b.value.trim()).filter(Boolean);
+  $("joinedChips").replaceChildren(...names.map(n => {
+    const phone = joined.has(n.toLowerCase()), chip = el("span", "chip" + (phone ? " on" : ""), phone ? n + " ✓" : n + " · plays here");
+    if (phone) chip.append(btn("✕", () => act("lobby_remove", {name: n}), "quiet"));
+    return chip;
+  }));
+}
 function soloHint() {  // one name typed: point to the games for one player
   const one = [...$("names").children].filter(n => n.value.trim()).length === 1;
   $("soloHint").hidden = !one || /^(solo|trial),/.test($("goal").value);
@@ -5807,7 +5906,7 @@ function draw() {
   $("build2").textContent = "Songster " + S.version;
   if (G) { if (open_() || !stealer) stealer = isPoints() || G.phase !== "steal" || !G.thieves.includes(stealer) ? null : stealer; $("missed").hidden = true }
   nameForm((!phones || hostPlays()) && (!G || !isPoints() || (G.settings.solo && G.phase === "guess"))); pausedBox();
-  if (!G) { trimNames(); soloHint(); soundInfo(); showStatistics(); boardMini(); menuDot(); summary(); return }
+  if (!G) { lobbyNames(); soundInfo(); showStatistics(); boardMini(); menuDot(); summary(); return }
   if (isPoints()) drawPoints(); else drawTurn();
   tick();
 }
@@ -6302,6 +6401,7 @@ function take(d) {
   const round = G && G.round, phase = G && G.phase;
   G = d.game; N = d.sound; rev = d.rev; started = true; gotTime();
   dev = !!d.dev; me_ = d.me || null; mayChange = d.may_change !== false;
+  if (d.lobby) lobbyData = d.lobby;
   if (G && ownPhones()) {  /* the game says who this phone is; a name chosen earlier joins once */
     const want = who;
     who = me_ ? {team: me_} : null;
@@ -6354,11 +6454,35 @@ const between = (cards, i) => !cards.length ? "First tile" : i === 0 ? "Before "
   : i === cards.length ? "After " + cards[i - 1].year : "Between " + cards[i - 1].year + " and " + cards[i].year;
 const bottom = (...buttons) => { $("bar").append(...buttons); $("bar").hidden = false };
 
+/* before the game: choose your name here, and it appears on the main screen */
+let lobbyData = null, lobbyTyped = "";
+async function lobbyDo(action, body) {
+  if (busy) return;
+  busy = true;
+  try { take(await call("/api/" + action, body || {})); $("oops").hidden = true; draw() }
+  catch (e) { oops(e.said ? e.message : NO_CONTACT) }
+  finally { busy = false }
+}
+function lobby(main) {
+  const L = lobbyData || {recent: [], taken: []};
+  if (L.me) return main.replaceChildren(el("h1", "", "You're in as " + L.me),
+    el("p", "sub", "Waiting for the game to start on the main screen."), btn("Not you? Change", () => lobbyDo("lobby_leave")));
+  const s = el("div", "stack");
+  L.recent.forEach(n => s.append(btn(n, () => lobbyDo("lobby_join", {name: n}))));
+  const f = el("form", "stack"), input = el("input");
+  const typing = document.activeElement && document.activeElement.id === "newName";
+  input.placeholder = "Someone new: your name"; input.maxLength = 18; input.id = "newName"; input.setAttribute("aria-label", "Your name");
+  input.value = lobbyTyped; input.oninput = () => lobbyTyped = input.value;  /* kept while others join */
+  f.append(input, btn("Join", () => {}, "key"));
+  f.onsubmit = e => { e.preventDefault(); if (input.value.trim()) lobbyDo("lobby_join", {name: input.value}) };
+  main.replaceChildren(el("h1", "", "Who are you?"), el("p", "sub", "Choose your name, and it appears on the main screen."), s, f);
+  if (typing) { input.focus(); input.setSelectionRange(input.value.length, input.value.length) }
+}
 function render() {
   const head = $("head"), main = $("main");
   $("bar").hidden = true; $("bar").replaceChildren(); head.replaceChildren(); $("after").replaceChildren();
   if (!started) return main.replaceChildren(el("h1", "", "Connecting..."));
-  if (!G) return main.replaceChildren(el("h1", "", "Welcome to Songster"), el("p", "sub", "You're in. Waiting for the game to start on the TV."));
+  if (!G) return lobby(main);
   const me = holder();
   if (!me) {
     const s = el("div", "stack");
@@ -6545,7 +6669,7 @@ draw(); poll(); setInterval(poll, 1000);
 
 ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app", "make_report",
                "show_report", "email_report", "check_updates", "update_now",
-               "sound_test", "close", "go_back", "free_phone"}
+               "sound_test", "close", "go_back", "free_phone", "lobby_remove"}
 
 
 def changed():
@@ -6597,6 +6721,8 @@ class Handler(BaseHTTPRequestHandler):
         out = {"rev": REV, "version": VERSION, "game": GAME.view() if GAME else None,
                "sound": {"state": PLAYER.state, "message": PLAYER.message},
                "phones": time.time() - PHONE_SEEN < 15, "dev": DEV["on"]}
+        if not GAME and self.from_phone():
+            out["lobby"] = lobby_for_phone(self.phone())
         if GAME and self.from_phone():
             me = phone_player(GAME, self.phone())
             out["me"] = GAME.d["teams"][me]["name"] if me is not None else None
@@ -6669,12 +6795,20 @@ class Handler(BaseHTTPRequestHandler):
             old = GAME
             start_game(r if action == "new" else None)
             keep_ties(old, GAME)
+            lobby_to_game(GAME)
+        elif action == "lobby_join":
+            lobby_join(self.phone(), r.get("name"))
+        elif action == "lobby_leave":
+            lobby_leave(self.phone())
+        elif action == "lobby_remove":
+            lobby_remove(r.get("name"))
         elif action == "join" and GAME:
             join(GAME, self.phone(), r)
         elif action == "free_phone" and GAME:
             free_player(GAME, str(r.get("team") or ""))
         elif action == "quit":
             store_result()
+            game_to_lobby(GAME)  # the phones stay in as their players, for the next game
             GAME, PLAYER.wanted = None, None
             PLAYER.order("pause")
         elif action == "list":

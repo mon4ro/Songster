@@ -27,7 +27,7 @@ class PhoneLooks(PageCase):
 class PhoneWorks(PageCase):
     def test_before_the_game(self):
         page = self.phone_page()
-        self.assertIn("Waiting for the game", page.inner_text("#main"))
+        self.assertIn("Who are you?", page.inner_text("#main"))               # the lobby (3.8.0)
 
     def test_a_wrong_key(self):
         page = self.open("/p?k=wrong1", 390, 780)
@@ -135,7 +135,7 @@ class PhoneWorks(PageCase):
         page.click("text=End game")
         self.assertIsNotNone(self.g.GAME)
         page.click("text=Press again to end")
-        page.wait_for_selector("text=Waiting for the game")
+        page.wait_for_selector("text=Who are you?")
         self.assertIsNone(self.g.GAME)
 
     def test_a_report_with_another_song(self):
@@ -148,3 +148,55 @@ class PhoneWorks(PageCase):
         page.wait_for_function("G.phase === 'guess'")
         self.assertEqual(self.read("bad_songs.json"), {song: "nobody knows it"})
         self.assertEqual(self.read("reports.json")["reports"][0]["by"], "Mikko")
+
+
+class LobbyOnPhones(PageCase):
+    """Before the game, phones choose their names, and the main screen shows who has joined."""
+
+    def setUp(self):
+        super().setUp()
+        self.g.LOBBY["phones"].clear()
+        self.g.RESULTS[:] = [{"began": 1, "time": 2, "game": "lightning", "goal": 5, "kids": False,
+                              "film": False, "winner": "Aino", "players": [
+                                  {"name": n, "tiles": 5, "turns": 5, "placed": 4, "named": 1,
+                                   "stolen": 0, "knew": 0, "points": 0, "place": None}
+                                  for n in ("Aino", "Mikko")]}]
+
+    def test_from_the_phones_to_the_game(self):
+        tv = self.tv()
+        aino, new = self.phone_page(), self.phone_page()
+        aino.wait_for_selector("text=Who are you?")
+        aino.click('text="Aino"')                                       # a recent player
+        aino.wait_for_selector("text=You're in as Aino")
+        new.fill("#newName", "Liisa")                                   # someone new
+        new.click('text="Join"')
+        new.wait_for_selector("text=You're in as Liisa")
+        tv.wait_for_function("[...document.querySelectorAll('#names input')].map(b => b.value).join() .includes('Liisa')")
+        self.assertEqual([x for x in tv.evaluate("[...document.querySelectorAll('#names input')].map(b => b.value)") if x],
+                         ["Aino", "Liisa"])
+        self.assertIn("Aino ✓", tv.inner_text("#joinedChips"))
+        tv.locator("#names input").nth(2).fill("Pekka")                 # plays on the main screen
+        self.assertIn("Pekka · plays here", tv.inner_text("#joinedChips"))
+        new.click("text=Not you? Change")                              # Liisa leaves again
+        new.wait_for_selector("text=Who are you?")
+        tv.wait_for_function("!document.getElementById('joinedChips').textContent.includes('Liisa')")
+        self.assertNotIn("Liisa", tv.evaluate("[...document.querySelectorAll('#names input')].map(b => b.value).join()"))
+        tv.click("#begin")
+        tv.wait_for_selector("#table", state="visible")
+        aino.wait_for_function("me_ === 'Aino'")                        # tied without choosing again
+        self.assertEqual(aino.locator("text=Who's holding this phone?").count(), 0)
+
+    def test_the_main_screen_removes_a_phone(self):
+        tv, phone = self.tv(), self.phone_page()
+        phone.click('text="Mikko"')
+        tv.wait_for_selector("#joinedChips >> text=Mikko ✓")
+        tv.click("#joinedChips button")
+        phone.wait_for_selector("text=Who are you?")
+        tv.wait_for_function("![...document.querySelectorAll('#names input')].some(b => b.value === 'Mikko')")
+
+    def test_a_half_typed_name_stays_while_others_join(self):
+        a, b = self.phone_page(), self.phone_page()
+        a.fill("#newName", "Lii")
+        b.click('text="Mikko"')
+        a.wait_for_timeout(1500)                                        # a.redraws meanwhile
+        self.assertEqual(a.input_value("#newName"), "Lii")

@@ -73,6 +73,11 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 - The main screen is the phone of every player who has none: on their turn it shows the name
   fields (`hostPlays()` in tv.html, from `with_phone` in the game's view); on a phone player's
   turn it leaves the names to the phone. A screen sends only name fields typed into.
+- The lobby (`src/84_lobby.py`): before a game, a phone chooses its name (a recent player, never
+  one hidden on the leaderboard, or someone new); the name comes into "Who's playing?" with a
+  green chip under the QR code, and at "Start game" the phone is tied to that player. When a
+  game ends, its phones stay in as their players for the next one. The main screen's ✕ on a
+  chip takes a phone's name away.
 - A lost phone (its browser forgot its id): the main screen's "Phones" box frees the name
   (`free_player()`), and a new phone can join as that player.
 - Developer mode: start with `--dev`; phones may do everything, and both screens say so.
