@@ -508,7 +508,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20270101-140641"  # when this version was made
+BUILD = "20270101-142714"  # when this version was made
 RELEASE = "3.5.3"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -4816,6 +4816,27 @@ summary{cursor:pointer;color:var(--soft)}#fixNames select{width:auto;min-width:1
 .sl b{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}.sl:has(input:disabled){color:var(--soft)}.sl input:disabled{opacity:.35}
 input[type=range]{accent-color:var(--key);width:100%}
 a{color:var(--key)}#mixInfo{max-width:none}
+/* the start page: one screen; the rest in the menu and the panels */
+#setup{max-width:1400px}
+#setup .top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}#setup .top h1{margin:0}#setup .top #soundLine{margin:0;flex:1}
+#menuBtn{font-size:26px;padding:4px 14px;position:relative;color:var(--ink)}#menuDot{position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--key)}
+.menu{position:absolute;right:max(24px,calc(50% - 680px));top:78px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:300px;z-index:5;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 14px;border-radius:8px}.menu button:hover{background:#3a3146}
+.menu small{color:var(--key);margin-left:8px}.menu hr{border:0;border-top:1px solid var(--line);margin:6px 0}.menu #build{margin:6px 14px 4px!important;font-size:13px!important}
+.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);gap:44px;margin-top:10px}
+@media (max-width:900px){.cols{grid-template-columns:1fr}}
+.main3{grid-template-columns:repeat(3,1fr)!important;margin-top:18px}
+.summary{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:16px 0}
+.summary p{margin:0;flex:1;font-size:16px;color:var(--soft)}.summary p b{color:var(--ink);font-weight:600}
+#begin{font-size:24px;padding:14px 40px;border-radius:14px}
+.right h2:first-child{margin-top:0}.right .phones{flex-direction:column;text-align:center;gap:10px}.right .phones .qr{width:230px}.right .phones>div:last-child{flex:none}
+#mixShort{font-size:15px;margin-top:14px}
+#boardMini h2{margin:22px 0 8px}#boardMini table{width:100%;border-collapse:collapse;font-size:16px}#boardMini td{padding:5px 0;border-bottom:1px solid var(--line)}#boardMini td+td{text-align:right}
+#boardMini button{margin-top:8px}
+.shade{position:fixed;inset:0;background:rgba(18,13,24,.82);z-index:6;display:grid;place-items:center;padding:20px}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:18px;width:min(1100px,100%);max-height:90vh;overflow:auto;padding:20px 26px}
+.ptop{display:flex;align-items:center;gap:10px;margin-bottom:12px;position:sticky;top:-20px;background:var(--bg);padding:6px 0;z-index:1}.ptop h3{margin:0;font-size:24px;flex:1}
+.tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}.tabs button{border-radius:999px;padding:6px 16px;font-size:16px}.tabs .on{background:var(--key);color:#2a2008;border-color:var(--key);font-weight:700}
 .pair{display:grid;grid-template-columns:140px 1fr 70px;gap:12px;align-items:center;font-size:15px;margin:7px 0}.pair b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}.bars{display:grid;gap:2px}.bars i{display:block;height:8px;border-radius:0 4px 4px 0;min-width:1px}.did{background:var(--key)}.aim{background:#8c7f9a}
 .sound{background:var(--panel);border-radius:14px;padding:18px 20px}
 .sound p{margin:0 0 12px}.sound p:last-child{margin:0}
@@ -4885,56 +4906,29 @@ a{color:var(--key)}#mixInfo{max-width:none}
 </style></head><body>
 <p id="devMode" hidden style="margin:0;padding:6px 12px;background:var(--hot,#c33);color:#fff;font-weight:700">Developer mode: phones may do everything, also for other players.</p>
 <main id="setup" hidden>
-<h1>Songster</h1>
-<p class="lead">Hear a song and place it on a timeline by year.</p>
-<p id="soundLine" role="status"><b id="soundApp"></b><label id="soundPickBox" hidden><b>Sound: </b><select id="soundPick" aria-label="Where the sound comes from"></select></label><span id="soundState"></span></p>
+<header class="top"><h1>Songster</h1><p id="soundLine" role="status"><b id="soundApp"></b><label id="soundPickBox" hidden><b>Sound: </b><select id="soundPick" aria-label="Where the sound comes from"></select></label><span id="soundState"></span></p><button class="quiet" id="menuBtn" aria-label="Menu" aria-expanded="false">☰<span id="menuDot" hidden></span></button></header>
+<nav class="menu" id="menu" hidden><button data-open="boardPanel">Leaderboard and games</button><button data-open="addPanel">Add an artist</button><button data-open="libPanel">Songs and library</button><hr><button data-open="helpPanel" id="menuHelp">Help and updates<small id="menuNew" hidden></small></button><button data-open="soundTestPanel">Test the sound</button><button data-open="reportPanel">Report a problem</button><hr><div id="closeBox"><button id="closeSongster">Close Songster</button><span id="closeInfo" role="status"></span></div><p id="build" style="color:var(--soft);font-size:14px;margin-top:12px"></p></nav>
+<div class="cols"><section class="left">
 <h2>Who's playing?</h2><div id="names"></div>
 <div class="row" id="soloHint" hidden style="margin-top:10px"><span>Playing alone?</span><button type="button" id="soloRun">Score run: 10 songs</button><button type="button" id="soloTrial">Time trial: 7 tiles</button></div>
-<h2>Game</h2>
-<div class="grid">
-<label><span>Game</span><select id="goal"><optgroup label="Lightning"><option value="lightning,3">Lightning: 3 tiles</option><option value="lightning,5" selected>Lightning: 5 tiles</option></optgroup><optgroup label="Classic"><option value="classic,7">Classic: 7 tiles</option><option value="classic,10">Classic: 10 tiles</option><option value="classic,15">Classic: 15 tiles</option></optgroup><optgroup label="Pistemoodi: everyone guesses every song"><option value="points,10">Points: 10 songs</option><option value="points,15">Points: 15 songs</option><option value="points,20">Points: 20 songs</option></optgroup><optgroup label="Playing alone"><option value="solo,10">Score run: 10 songs</option><option value="solo,15">Score run: 15 songs</option><option value="solo,20">Score run: 20 songs</option><option value="trial,5">Time trial: 5 tiles</option><option value="trial,7">Time trial: 7 tiles</option><option value="trial,10">Time trial: 10 tiles</option></optgroup></select></label>
-<label><span>Music</span><select id="mode"><option value="">Full ensemble</option><option value="party">Party mix</option><option value="all">A bit of everything</option><option value="metal,4">Metalhead</option><option value="progressive,6">Prog head</option><option value="classical,4">Classicist</option><option value="jazz,4">Jazz club</option><option value="rock,2.5">Rocker</option><option value="indie,6">Indie kid</option><option value="punk,6">Punk</option><option value="pop,2.5">Pop fan</option><option value="hip-hop,4">Hip-hop head</option><option value="reggae/reggaeton,6">Reggae and reggaeton</option><option value="anime/J-pop,6">Anime and J-pop</option><option value="own">Own mix (below)</option><optgroup label="Games of their own"><option value="film">Film music: name the film and the composer</option><option value="kids">Lastenlaulut: children's songs</option></optgroup></select></label>
-<label><span>Region</span><select id="region"><option value="30">Finnish (30%)</option><option value="5">General (5% Finnish)</option><option value="60">Very Finnish (60%)</option><option value="0">No Finnish songs</option></select></label>
-<label><span>Songs</span><select id="level"><option value="easy">Big hits</option><option value="normal" selected>Mixed</option><option value="hard">Deep cuts too</option></select></label>
-<label><span>Years</span><select id="rising"><option value="">Any order</option><option value="grow">Harder towards the end</option></select></label>
-<label><span>On others' turns</span><select id="everyone"><option value="">Only stealing</option><option value="1">Pätemismode: name the song for half a token</option></select></label>
-<label><span>Phones</span><select id="phones"><option value="own">Each player has their own</option><option value="passed">One is passed around</option></select></label>
-<label><span>Screens</span><select id="screens"><option value="2">TV and computer</option><option value="1">Only one (hides the music app)</option></select></label>
-</div>
+<div class="grid main3"><label><span>Game</span><select id="goal"><optgroup label="Lightning"><option value="lightning,3">Lightning: 3 tiles</option><option value="lightning,5" selected>Lightning: 5 tiles</option></optgroup><optgroup label="Classic"><option value="classic,7">Classic: 7 tiles</option><option value="classic,10">Classic: 10 tiles</option><option value="classic,15">Classic: 15 tiles</option></optgroup><optgroup label="Pistemoodi: everyone guesses every song"><option value="points,10">Points: 10 songs</option><option value="points,15">Points: 15 songs</option><option value="points,20">Points: 20 songs</option></optgroup><optgroup label="Playing alone"><option value="solo,10">Score run: 10 songs</option><option value="solo,15">Score run: 15 songs</option><option value="solo,20">Score run: 20 songs</option><option value="trial,5">Time trial: 5 tiles</option><option value="trial,7">Time trial: 7 tiles</option><option value="trial,10">Time trial: 10 tiles</option></optgroup></select></label><label><span>Music</span><select id="mode"><option value="">Full ensemble</option><option value="party">Party mix</option><option value="all">A bit of everything</option><option value="metal,4">Metalhead</option><option value="progressive,6">Prog head</option><option value="classical,4">Classicist</option><option value="jazz,4">Jazz club</option><option value="rock,2.5">Rocker</option><option value="indie,6">Indie kid</option><option value="punk,6">Punk</option><option value="pop,2.5">Pop fan</option><option value="hip-hop,4">Hip-hop head</option><option value="reggae/reggaeton,6">Reggae and reggaeton</option><option value="anime/J-pop,6">Anime and J-pop</option><option value="own">Own mix (below)</option><optgroup label="Games of their own"><option value="film">Film music: name the film and the composer</option><option value="kids">Lastenlaulut: children's songs</option></optgroup></select></label><label><span>Region</span><select id="region"><option value="30">Finnish (30%)</option><option value="5">General (5% Finnish)</option><option value="60">Very Finnish (60%)</option><option value="0">No Finnish songs</option></select></label></div>
 <p id="modeInfo" class="lead" style="margin-top:16px" hidden></p>
-<details id="rules" style="margin-top:16px"><summary id="rulesNow"></summary>
+<div class="summary"><p id="summary"></p><button id="changeSettings">Change</button></div>
+<p class="lead" id="appInfo" role="status" hidden></p>
+<button class="key" id="begin">Start game</button>
+<p class="lead" id="mixShort"></p>
+</section><aside class="right">
+<h2>Join with a phone</h2><div class="sound phones"><div class="qr" id="qr1"></div><p id="offline1" class="warn" hidden><b>This computer isn't on a network, so phones can't join.</b> Connect it to the same Wi-Fi as the phones: the QR code changes by itself.</p><div><p>Scan with the phone's camera. The phone must be on <b>the same Wi-Fi</b> as this computer. Or play on this screen only.</p><p id="link" style="color:var(--soft);overflow-wrap:anywhere;font-size:15px"></p></div></div>
+<div id="boardMini"></div>
+</aside></div>
+<div class="shade" id="settingsPanel" hidden><div class="panel" role="dialog" aria-label="Settings"><div class="ptop"><h3>Settings</h3><button class="key" data-close>Done</button></div><div class="tabs" role="tablist"><button data-tab="0" class="on">Rules</button><button data-tab="1">Music mix</button><button data-tab="2">Phones and screens</button></div><div class="tab"><div class="grid"><label><span>First player</span><select id="order"><option value="start">Drawn, then as listed</option><option value="random">Whole order drawn</option><option value="listed">As listed</option></select></label><label><span>End of the game</span><select id="equal"><option value="1">Everyone gets equal turns</option><option value="">The first to the goal wins at once (classic rules)</option></select></label><label><span>Time per turn</span><select id="turnTime"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">1 minute</option><option value="90">1.5 minutes</option><option value="120" selected>2 minutes</option><option value="180">3 minutes</option><option value="0">The whole song</option></select></label><label><span>Time to steal</span><select id="stealTime"><option value="10">10 seconds</option><option value="15" selected>15 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="0">No limit</option></select></label><label><span>Cards at the start</span><select id="cards"><option value="1">1 (classic rules)</option><option value="0">None</option></select></label><label><span>Tokens at the start</span><select id="tokens"><option value="2">2 (classic rules)</option><option value="1">1</option><option value="0">None</option></select></label><label><span>A token is earned for</span><select id="earn"><option value="names">Artist and song (classic rules)</option><option value="all">Place, artist and song</option></select></label><label><span>Only the artist or the song right</span><select id="partial"><option value="">Nothing (classic rules)</option><option value="half">Half a token</option></select></label><label><span>Naming the song</span><select id="naming"><option value="lenient">Typed, lenient</option><option value="strict">Typed, strict</option><option value="aloud">Said aloud</option></select></label><label><span>On others' turns</span><select id="everyone"><option value="">Only stealing</option><option value="1">Pätemismode: name the song for half a token</option></select></label></div><details id="rules" style="margin-top:16px"><summary id="rulesNow"></summary>
 <p class="lead" style="margin-top:10px"><b>The classic rules:</b> everyone starts with 1 card and 2 tokens. Place each song on your timeline by its year: in the right place, you keep the card. Name the artist and the song, and you get a token, even if the place was wrong. A token skips a song, or steals a card that somebody else put in the wrong place. 3 tokens buy a card. The first to have 10 cards wins.</p>
-<button id="useClassic">Use the classic rules</button></details>
-<div id="fine"><h2>Genres and eras</h2>
+<button id="useClassic">Use the classic rules</button></details></div><div class="tab" hidden><div class="grid"><label><span>Songs</span><select id="level"><option value="easy">Big hits</option><option value="normal" selected>Mixed</option><option value="hard">Deep cuts too</option></select></label><label><span>Years</span><select id="rising"><option value="">Any order</option><option value="grow">Harder towards the end</option></select></label></div><div id="fine">
 <p class="lead" id="mixInfo" role="status"></p>
 <div class="sliders"><div><h3>Genres</h3><div id="gs"></div><label style="margin-top:14px"><span>Punk, hip-hop, electronic and reggae</span><select id="known"><option value="1">Well-known artists</option><option value="">All artists</option></select></label></div>
 <div><h3>Eras</h3><select id="era" aria-label="Eras"><option value="all">Everything</option><option value="oldies">Oldies: before the 1970s</option><option value="60s70s">60s and 70s</option><option value="80s">80s lover (80-luvun fani)</option><option value="90s">90s kid (90-luvun lapsi)</option><option value="2000s">2000s</option><option value="new">New music</option><option value="own">Own mix</option></select><div id="es"></div></div></div></div>
-<details id="more"><summary>More settings: times, tokens, order of play</summary>
-<div class="grid" style="margin-top:14px">
-<label><span>First player</span><select id="order"><option value="start">Drawn, then as listed</option><option value="random">Whole order drawn</option><option value="listed">As listed</option></select></label>
-<label><span>End of the game</span><select id="equal"><option value="1">Everyone gets equal turns</option><option value="">The first to the goal wins at once (classic rules)</option></select></label>
-<label><span>Time per turn</span><select id="turnTime"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">1 minute</option><option value="90">1.5 minutes</option><option value="120" selected>2 minutes</option><option value="180">3 minutes</option><option value="0">The whole song</option></select></label>
-<label><span>Time to steal</span><select id="stealTime"><option value="10">10 seconds</option><option value="15" selected>15 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="0">No limit</option></select></label>
-<label><span>Cards at the start</span><select id="cards"><option value="1">1 (classic rules)</option><option value="0">None</option></select></label>
-<label><span>Tokens at the start</span><select id="tokens"><option value="2">2 (classic rules)</option><option value="1">1</option><option value="0">None</option></select></label>
-<label><span>A token is earned for</span><select id="earn"><option value="names">Artist and song (classic rules)</option><option value="all">Place, artist and song</option></select></label>
-<label><span>Only the artist or the song right</span><select id="partial"><option value="">Nothing (classic rules)</option><option value="half">Half a token</option></select></label>
-<label><span>Naming the song</span><select id="naming"><option value="lenient">Typed, lenient</option><option value="strict">Typed, strict</option><option value="aloud">Said aloud</option></select></label>
-<label><span>Songs played before</span><select id="history"><option value="never">Avoid all of them</option><option value="players">Avoid if a player has heard it</option><option value="all">Include all (new group)</option></select></label>
-<label><span>Play with</span><select id="sound"><option value="1">Sound</option><option value="">Titles shown, no sound</option></select></label>
-<label><span>Start songs from</span><select id="start"><option value="beginning">The beginning</option><option value="middle">The middle</option></select></label>
-</div></details>
-<p class="lead" id="appInfo" role="status" hidden></p>
-<button class="key" id="begin">Start game</button>
-<h2>Phones</h2>
-<div class="sound phones"><div class="qr" id="qr1"></div><p id="offline1" class="warn" hidden><b>This computer isn't on a network, so phones can't join.</b> Connect it to the same Wi-Fi as the phones: the QR code changes by itself.</p><div><p>Scan to use a phone as the controller. One phone can be passed around, or each team can use its own.</p><p>The phone must be on the same Wi-Fi as this computer. You can also play with just this page.</p><p id="link" style="color:var(--soft);overflow-wrap:anywhere"></p></div></div>
-<h2>Sound</h2>
-<div class="sound"><p id="soundInfo" role="status"></p>
-<div class="row" id="libRow"><button id="rescan">Check my library again</button><button id="copy">Copy 200 songs to add</button></div>
-<p id="copyInfo" hidden style="margin-top:12px"></p><textarea id="listBox" rows="5" hidden aria-label="Songs to add"></textarea></div>
-<h2>Add an artist</h2>
-<form class="sound" id="addForm" autocomplete="off"><p>Adds the artist's best-known songs to your list, or just one if you name it.</p><div class="grid"><input type="text" id="addArtist" maxlength="80" placeholder="Artist" aria-label="Artist to add"><input type="text" id="addTitle" maxlength="80" placeholder="Song (optional)" aria-label="Song to add"><select id="addGenre" aria-label="Genre"></select><button id="addGo">Add</button></div><p id="addInfo" role="status" style="margin-top:12px" hidden></p></form>
-<section id="boardBox" hidden><h2>Leaderboard</h2><div class="board" id="board"></div>
+</div><div class="tab" hidden><div class="grid"><label><span>Phones</span><select id="phones"><option value="own">Each player has their own</option><option value="passed">One is passed around</option></select></label><label><span>Screens</span><select id="screens"><option value="2">TV and computer</option><option value="1">Only one (hides the music app)</option></select></label><label><span>Play with</span><select id="sound"><option value="1">Sound</option><option value="">Titles shown, no sound</option></select></label><label><span>Start songs from</span><select id="start"><option value="beginning">The beginning</option><option value="middle">The middle</option></select></label><label><span>Songs played before</span><select id="history"><option value="never">Avoid all of them</option><option value="players">Avoid if a player has heard it</option><option value="all">Include all (new group)</option></select></label></div></div></div></div>
+<div class="shade" id="boardPanel" hidden><div class="panel" role="dialog" aria-label="Leaderboard and games"><div class="ptop"><h3>Leaderboard and games</h3><button class="key" data-close>Done</button></div><section id="boardBox" hidden><div class="board" id="board"></div>
 <div id="soloBox" hidden><h2>Solo bests</h2><p class="lead">Each player's best score run (points) and time trial (time), and how many they have played.</p><div class="board" id="soloBoard"></div></div>
 <details id="fixNames"><summary>Fix names: merge a typo or an alias, hide test players</summary>
 <p class="lead">The games stay saved as they were played, so every change can be undone.</p>
@@ -4945,24 +4939,30 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <h2>Games</h2><div class="board" id="games"></div><button class="quiet" id="allGames" hidden>Show all games</button>
 <div id="mixBox" hidden><h2>Chosen and played</h2><p class="lead" id="playedInfo"></p><div class="sliders" id="played"></div></div>
 <p class="lead" style="margin-top:20px">For Excel: <a href="/games.csv" download>games.csv</a> and <a href="/songs_played.csv" download>songs_played.csv</a>. The same files are in the game's folder.<span id="waitInfo"></span></p></section>
-<section id="helpBox"><h2>Help and updates</h2>
-<div class="row" id="updateResult" hidden><b id="updateResultText"></b><button id="updateReport">Make a report</button><button id="updateResultOk">OK</button></div>
+</div></div>
+<div class="shade" id="addPanel" hidden><div class="panel" role="dialog" aria-label="Add an artist"><div class="ptop"><h3>Add an artist</h3><button class="key" data-close>Done</button></div><form class="sound" id="addForm" autocomplete="off"><p>Adds the artist's best-known songs to your list, or just one if you name it.</p><div class="grid"><input type="text" id="addArtist" maxlength="80" placeholder="Artist" aria-label="Artist to add"><input type="text" id="addTitle" maxlength="80" placeholder="Song (optional)" aria-label="Song to add"><select id="addGenre" aria-label="Genre"></select><button id="addGo">Add</button></div><p id="addInfo" role="status" style="margin-top:12px" hidden></p></form>
+</div></div>
+<div class="shade" id="libPanel" hidden><div class="panel" role="dialog" aria-label="Songs and library"><div class="ptop"><h3>Songs and library</h3><button class="key" data-close>Done</button></div><div class="sound"><p id="soundInfo" role="status"></p>
+<div class="row" id="libRow"><button id="rescan">Check my library again</button><button id="copy">Copy 200 songs to add</button></div>
+<p id="copyInfo" hidden style="margin-top:12px"></p><textarea id="listBox" rows="5" hidden aria-label="Songs to add"></textarea></div>
+</div></div>
+<div class="shade" id="helpPanel" hidden><div class="panel" role="dialog" aria-label="Help and updates"><div class="ptop"><h3>Help and updates</h3><button class="key" data-close>Done</button></div><section id="helpBox"><div class="row" id="updateResult" hidden><b id="updateResultText"></b><button id="updateReport">Make a report</button><button id="updateResultOk">OK</button></div>
 <p class="row"><span id="updateInfo" role="status"></span><button id="checkUpdates">Check for updates</button><button id="seeNews" class="key" hidden>See what's new</button></p>
 <div id="newsBox" hidden><h3 id="newsTitle"></h3><ul id="newsList"></ul>
 <div class="row"><button id="updateNow" class="key">Update now</button><button id="notNow">Not now</button></div><p id="updateSays" role="status"></p></div>
 <p class="row" id="backBox" hidden><span>Trouble with this version?</span><select id="backTo" aria-label="Earlier version"></select><button id="goBack">Go back to it</button><span id="backSays" role="status"></span></p>
-<h3>Test the sound</h3>
+</section></div></div>
+<div class="shade" id="soundTestPanel" hidden><div class="panel" role="dialog" aria-label="Test the sound"><div class="ptop"><h3>Test the sound</h3><button class="key" data-close>Done</button></div>
 <p class="lead">Plays 4 songs in the music app, a few seconds each: about a minute. Don't touch the mouse or keyboard meanwhile.</p>
 <div class="row"><button id="soundTest">Test the sound</button><span id="soundTestInfo" role="status"></span></div>
 <ul id="soundList"></ul>
-<h3>Something wrong?</h3>
+</div></div>
+<div class="shade" id="reportPanel" hidden><div class="panel" role="dialog" aria-label="Report a problem"><div class="ptop"><h3>Report a problem</h3><button class="key" data-close>Done</button></div>
 <p class="lead">Write what you did and what happened, then make a report: a file to send to whoever helps you with Songster. Players' names are left out of it. Songster stays open, and sends nothing by itself.</p>
 <textarea id="said" rows="3" maxlength="4000" placeholder="What went wrong?" aria-label="What went wrong?"></textarea>
 <div class="row" style="margin-top:10px"><button id="makeReport">Make a report</button><span id="reportInfo" role="status"></span></div>
 <div class="row" id="reportDone" hidden style="margin-top:10px"><button id="emailReport" class="key">Write an email</button><button id="showReport">Show the file</button></div>
-</section>
-<div class="row" id="closeBox" style="margin-top:40px"><button id="closeSongster">Close Songster</button><span id="closeInfo" role="status"></span></div>
-<p id="build" style="color:var(--soft);font-size:14px;margin-top:12px"></p>
+</div></div>
 </main>
 <main id="table" hidden>
 <div id="teams"></div>
@@ -5324,6 +5324,7 @@ async function showMix() {
     : "Of 20 songs, about " + says(most("genre", 4)) + "; by era about " + says(most("era", 4).map(([k, n]) => [/^\d{4}s$/.test(k) ? "from the " + k : "from " + k.replace("B", "b"), n]))
       + (mix.region.FI ? ". " + (Math.round(20 * mix.region.FI) || "Hardly any") + " Finnish." : ".")
       + (none.length ? " No songs in these eras or in your list: " + listed(none) + "." : "");
+  $("mixShort").textContent = $("mixInfo").textContent;
 }
 
 /* ---- modes that decide some settings by themselves ---- */
@@ -5646,6 +5647,46 @@ function cardEl(c, isNew) {
 /* the main screen is the phone of whoever has none: on their turn it asks for the names */
 const hostPlays = () => !!G && !isPoints() && (G.settings.phones || "own") === "own" && G.turn != null
   && !(G.with_phone || []).includes(G.turn);
+/* ---- the start page's menu and panels ---- */
+function openPanel(id) { closeMenu(); $(id).hidden = false; if (id === "boardPanel") showStatistics() }
+function closeMenu() { $("menu").hidden = true; $("menuBtn").setAttribute("aria-expanded", "false") }
+$("menuBtn").onclick = e => { e.stopPropagation(); const open = $("menu").hidden; $("menu").hidden = !open; $("menuBtn").setAttribute("aria-expanded", String(open)) };
+document.addEventListener("click", e => { if (!$("menu").hidden && !$("menu").contains(e.target)) closeMenu() });
+document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => openPanel(b.dataset.open));
+document.querySelectorAll(".shade").forEach(s => {
+  s.addEventListener("click", e => { if (e.target === s || e.target.hasAttribute("data-close")) { s.hidden = true; if (s.id === "settingsPanel") summary() } });
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeMenu(); document.querySelectorAll(".shade").forEach(s => { if (!s.hidden) { s.hidden = true; summary() } }) } });
+$("changeSettings").onclick = () => openPanel("settingsPanel");
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#settingsPanel .tab").forEach((t, i) => t.hidden = i !== +b.dataset.tab);
+  document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === b));
+});
+/* the rules and songs in one line: what "Change" opens */
+function summary() {
+  const text = id => { const o = $(id).selectedOptions[0]; return o ? o.textContent.replace(/ \(classic rules\)/, "") : "" };
+  const rules = [$("rulesNow").textContent.replace(/^Rules: /, ""), text("tokens") + " tokens", text("turnTime") + " per turn",
+    $("stealTime").value === "0" ? "steals without a time limit" : "steals " + text("stealTime")];
+  const songs = [text("level").toLowerCase(), text("rising").toLowerCase(), text("phones").toLowerCase() === "each player has their own" ? "each player has their own phone" : "one phone passed around",
+    $("sound").value ? "" : "titles shown, no sound"].filter(Boolean);
+  $("summary").replaceChildren(el("b", "", "Rules: "), rules.join(" · "), el("br"), el("b", "", "Songs: "), songs.join(" · "));
+  $("mixShort").textContent = $("mixInfo").textContent;
+}
+function boardMini() {  /* the leaderboard, short: the full tables open from it */
+  const rows = (S.board && S.board.rows || []).slice(0, 5), box = $("boardMini");
+  if (!rows.length) return box.replaceChildren();
+  const t = el("table");
+  for (const p of rows) { const r = el("tr"); r.append(el("td", "", p.name), el("td", "", p.wins + (p.wins === 1 ? " win" : " wins") + " · " + p.games + " games")); t.append(r) }
+  box.replaceChildren(el("h2", "", "Leaderboard"), t, btn("All games, tokens and hits", () => openPanel("boardPanel"), "quiet"));
+}
+let resultShown = false;
+function menuDot() {
+  const res = ((S.help || {}).update || {}).result;
+  if (res && !resultShown) { resultShown = true; openPanel("helpPanel") }  // how the last update went: shown once
+  const u = (S.help || {}).update || {};
+  $("menuDot").hidden = $("menuNew").hidden = !u.newest;
+  $("menuNew").textContent = u.newest ? "● " + u.newest + " is out" : "";
+}
 let shownJoin = null;
 function joinInfo() {  /* the QR code follows the computer's address, e.g. after joining a Wi-Fi */
   if (!S || !S.join || S.join.url === shownJoin) return;
@@ -5660,7 +5701,7 @@ function draw() {
   $("build2").textContent = "Songster " + S.version;
   if (G) { if (open_() || !stealer) stealer = isPoints() || G.phase !== "steal" || !G.thieves.includes(stealer) ? null : stealer; $("missed").hidden = true }
   nameForm((!phones || hostPlays()) && (!G || !isPoints() || (G.settings.solo && G.phase === "guess"))); pausedBox();
-  if (!G) { trimNames(); soloHint(); soundInfo(); showStatistics(); return }
+  if (!G) { trimNames(); soloHint(); soundInfo(); showStatistics(); boardMini(); menuDot(); summary(); return }
   if (isPoints()) drawPoints(); else drawTurn();
   tick();
 }

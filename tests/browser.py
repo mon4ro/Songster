@@ -91,8 +91,31 @@ class PageCase(ServerCase):
     def tv(self, width=1440, height=780):
         page = self.open("/", width, height)
         page.wait_for_function("S !== undefined")
-        page.evaluate("document.getElementById('more').open = true")
         return page
+
+    def reach(self, page, selector):
+        """Open what holds this: the menu, a panel from the menu, or Settings and its tab."""
+        where = page.evaluate("""s => { const e = document.querySelector(s), sh = e && e.closest('.shade');
+            return {shade: sh ? sh.id : null, open: sh ? !sh.hidden : true, menu: !!(e && e.closest('#menu')),
+                    tab: sh ? [...sh.querySelectorAll('.tab')].indexOf(e.closest('.tab')) : -1} }""", selector)
+        if where["menu"] and page.is_hidden("#menu"):
+            page.click("#menuBtn")
+        elif where["shade"] and not where["open"]:
+            if where["shade"] == "settingsPanel":
+                page.click("#changeSettings")
+            else:
+                page.click("#menuBtn")
+                page.click("[data-open='%s']" % where["shade"])
+        if where["tab"] >= 0:
+            page.click("[data-tab='%d']" % where["tab"])
+
+    def choose(self, page, id_, value):
+        """Choose a setting, in the Settings panel if it is there (3.6.0 on), and close it."""
+        shade = page.evaluate("(e => e && e.id)(document.getElementById(%r).closest('.shade'))" % id_)
+        self.reach(page, "#" + id_)
+        page.select_option("#" + id_, value)
+        if shade == "settingsPanel":
+            page.keyboard.press("Escape")
 
     def phone_page(self, team=None, width=390, height=780):
         page = self.open("/p?k=abc234", width, height)

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Songster: the new start page (mockup)</title>
+<style>
+:root{--bg:#221c2b;--panel:#2f2739;--line:#50445e;--ink:#f6f0e6;--soft:#bfb2c6;--key:#ffcf5c;--good:#8fdcae;--bad:#ff9d8a;
+--year:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;--text:"Avenir Next",Avenir,Roboto,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:18px/1.45 var(--text)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 18px}
+button:hover{border-color:var(--ink)}
+button.key{background:var(--key);border-color:var(--key);color:#2a2008;font-weight:700}
+button.quiet{background:none;border-color:transparent;color:var(--soft);padding:8px 10px}
+select,input{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+.note{position:fixed;left:0;right:0;bottom:0;background:#3a2f47;color:var(--soft);font-size:14px;padding:6px 16px;text-align:center;z-index:9}
+/* the page */
+header{display:flex;align-items:center;gap:16px;padding:18px 40px 0}
+header h1{font:700 44px/1 var(--year);margin:0}
+header .sound{color:var(--soft);font-size:15px}header .sound b{color:var(--ink);font-weight:600}
+header .menuBtn{margin-left:auto;position:relative}
+.dot{position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--key)}
+.menu{position:absolute;right:40px;top:70px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:290px;z-index:5;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 14px;border-radius:8px}
+.menu button:hover{background:#3a3146}.menu small{color:var(--key);margin-left:6px}
+.menu hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:48px;padding:22px 40px 50px;max-width:1400px;margin:0 auto}
+h2{font-size:17px;color:var(--soft);font-weight:600;margin:0 0 10px;text-transform:uppercase;letter-spacing:.06em}
+.names{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:26px}
+.names input{font-size:19px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.choices label span{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}
+.summary{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:22px}
+.summary p{margin:0;flex:1;font-size:16px;color:var(--soft)}.summary p b{color:var(--ink);font-weight:600}
+.start{display:flex;gap:12px;align-items:center}
+.start button.key{font-size:24px;padding:16px 40px;border-radius:14px}
+.mix{font-size:15px;color:var(--soft);margin:16px 0 0}
+.join{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center}
+.qr{width:260px;height:260px;margin:6px auto 14px;background:#fff;border-radius:10px;display:grid;place-items:center;color:#222;font:700 15px var(--text)}
+.join p{margin:6px 0;color:var(--soft);font-size:16px}.join b{color:var(--ink)}
+.joined{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.joined span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:15px}.joined .on{border-color:var(--good);color:var(--good)}
+.board{margin-top:22px;font-size:15px;color:var(--soft)}
+.board table{width:100%;border-collapse:collapse}.board td{padding:4px 0;border-bottom:1px solid var(--line)}.board td:last-child{text-align:right;color:var(--ink)}
+/* the settings panel */
+.shade{position:fixed;inset:0;background:rgba(18,13,24,.8);z-index:6;display:grid;place-items:center;padding:20px}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:18px;width:min(980px,100%);max-height:88vh;overflow:auto;padding:22px 26px}
+.panel .top{display:flex;align-items:center;gap:10px;margin-bottom:14px}.panel h3{margin:0;font-size:24px;flex:1}
+.tabs{display:flex;gap:6px;margin-bottom:18px}.tabs button{border-radius:999px;padding:6px 16px;font-size:16px}.tabs .on{background:var(--key);color:#2a2008;border-color:var(--key);font-weight:700}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid3 label span{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:6px 40px;font-size:15px}
+.bars div{display:grid;grid-template-columns:130px 1fr 44px;gap:10px;align-items:center}
+.bars i{display:block;height:6px;border-radius:3px;background:var(--line);position:relative}.bars i b{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--key)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Songster</h1>
+  <span class="sound">Sound: <b>Apple Music</b> · ready</span>
+  <button class="menuBtn quiet" onclick="m.hidden=!m.hidden" aria-label="Menu" style="font-size:26px;padding:4px 14px">☰<span class="dot"></span></button>
+</header>
+<div class="menu" id="m" hidden>
+  <button>Statistics</button>
+  <button>Leaderboard and games</button>
+  <button>Add an artist</button>
+  <button>Songs and library</button>
+  <hr>
+  <button>Help and updates<small>● 3.6.1 is out</small></button>
+  <button>Test the sound</button>
+  <button>Report a problem</button>
+  <hr>
+  <button>Close Songster</button>
+</div>
+
+<main>
+  <section>
+    <h2>Who's playing?</h2>
+    <div class="names"><input value="Aino"><input value="Mikko"><input value="Liisa"><input placeholder="Player 4"></div>
+
+    <div class="choices">
+      <label><span>Game</span><select><option>Lightning: 5 tiles</option><option>Classic: 10 tiles</option><option>Points: 10 songs</option><option>Playing alone: score run</option></select></label>
+      <label><span>Music</span><select><option>Full ensemble</option><option>Party mix</option><option>Metalhead</option><option>Film music</option></select></label>
+    </div>
+
+    <div class="summary">
+      <p><b>Rules:</b> classic, with equal turns · 2 tokens · 2 min per turn · steals 15 s<br><b>Songs:</b> mixed, 30% Finnish, any order · each player has their own phone</p>
+      <button onclick="s.hidden=false">Change</button>
+    </div>
+
+    <div class="start">
+      <button class="key">Start game</button>
+      <button class="quiet">Play again: same players and settings</button>
+    </div>
+    <p class="mix">Of 20 songs, about 5 pop, 4 rock, 2 metal and 2 hip-hop; most from the 1980s–2000s. 6 Finnish.</p>
+  </section>
+
+  <aside>
+    <div class="join">
+      <h2>Join with a phone</h2>
+      <div class="qr">QR code</div>
+      <p>Scan with the phone's camera. <b>Same Wi-Fi</b> as this computer.</p>
+      <div class="joined"><span class="on">Aino ✓</span><span class="on">Mikko ✓</span><span>Liisa: plays here</span></div>
+    </div>
+    <div class="board">
+      <h2 style="margin-top:22px">Leaderboard</h2>
+      <table><tr><td>Aino</td><td>7 wins</td></tr><tr><td>Mikko</td><td>5 wins</td></tr><tr><td>Liisa</td><td>3 wins</td></tr></table>
+    </div>
+  </aside>
+</main>
+
+<div class="shade" id="s" hidden onclick="if(event.target===this)this.hidden=true">
+  <div class="panel">
+    <div class="top"><h3>Settings</h3><button class="key" onclick="s.hidden=true">Done</button></div>
+    <div class="tabs">
+      <button class="on" onclick="tab(0,this)">Rules</button><button onclick="tab(1,this)">Music mix</button><button onclick="tab(2,this)">Phones and screens</button>
+    </div>
+    <div class="t">
+      <div class="grid3">
+        <label><span>End of the game</span><select><option>Everyone gets equal turns</option></select></label>
+        <label><span>Time per turn</span><select><option>2 minutes</option></select></label>
+        <label><span>Time to steal</span><select><option>15 seconds</option></select></label>
+        <label><span>Tokens at the start</span><select><option>2 (classic rules)</option></select></label>
+        <label><span>A token is earned for</span><select><option>Artist and song (classic rules)</option></select></label>
+        <label><span>Only the artist or the song right</span><select><option>Nothing (classic rules)</option></select></label>
+        <label><span>Naming the song</span><select><option>Typed, lenient</option></select></label>
+        <label><span>On others' turns</span><select><option>Only stealing</option></select></label>
+        <label><span>First player</span><select><option>Drawn, then as listed</option></select></label>
+        <label><span>Cards at the start</span><select><option>1 (classic rules)</option></select></label>
+      </div>
+    </div>
+    <div class="t" hidden>
+      <div class="grid3" style="margin-bottom:16px">
+        <label><span>Region</span><select><option>Finnish (30%)</option></select></label>
+        <label><span>Songs</span><select><option>Mixed</option></select></label>
+        <label><span>Years</span><select><option>Any order</option></select></label>
+      </div>
+      <div class="bars">
+        <div>pop<i><b style="width:48%"></b></i>24%</div><div>1960s<i><b style="width:22%"></b></i>11%</div>
+        <div>rock<i><b style="width:38%"></b></i>19%</div><div>1970s<i><b style="width:30%"></b></i>15%</div>
+        <div>metal<i><b style="width:18%"></b></i>9%</div><div>1980s<i><b style="width:36%"></b></i>18%</div>
+        <div>hip-hop<i><b style="width:18%"></b></i>9%</div><div>1990s<i><b style="width:44%"></b></i>22%</div>
+        <div>… and the rest</div><div>…</div>
+      </div>
+    </div>
+    <div class="t" hidden>
+      <div class="grid3">
+        <label><span>Phones</span><select><option>Each player has their own</option></select></label>
+        <label><span>Screens</span><select><option>TV and computer</option></select></label>
+        <label><span>Play with</span><select><option>Sound</option></select></label>
+        <label><span>Start songs from</span><select><option>The beginning</option></select></label>
+        <label><span>Songs played before</span><select><option>Avoid all of them</option></select></label>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="note">Mockup of Songster's new start page: nothing here works yet. Try ☰ in the corner and "Change".</p>
+<script>
+function tab(n, b) { document.querySelectorAll(".t").forEach((t, i) => t.hidden = i !== n);
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b)) }
+</script>
+</body>
+</html>

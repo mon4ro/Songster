@@ -17,7 +17,7 @@ class ScoreRunPage(PageCase):
 
     def test_it_is_in_the_game_menu(self):
         tv = self.tv()
-        tv.select_option("#goal", "solo,10")
+        self.choose(tv, "goal", "solo,10")
         self.assertIn("for all three right within 15 seconds 2 more", tv.inner_text("#modeInfo"))
         self.assertTrue(tv.is_hidden("#stealTime"))
 
@@ -93,7 +93,7 @@ class TimeTrialPage(PageCase):
 
     def test_it_is_in_the_game_menu(self):
         tv = self.tv()
-        tv.select_option("#goal", "trial,7")
+        self.choose(tv, "goal", "trial,7")
         info = tv.inner_text("#modeInfo")
         self.assertIn("build a timeline of 7 tiles", info)
         self.assertIn("a wrong one costs 20 seconds", info)
@@ -153,7 +153,7 @@ class PlayingAlone(PageCase):
         self.assertEqual(tv.input_value("#goal"), "trial,7")
         self.assertIn("build a timeline of 7 tiles", tv.inner_text("#modeInfo"))
         self.assertTrue(tv.is_hidden("#soloHint"))       # chosen: no need to point any more
-        tv.select_option("#goal", "lightning,5")
+        self.choose(tv, "goal", "lightning,5")
         tv.wait_for_selector("#soloHint", state="visible")
         tv.click("#soloRun")
         self.assertEqual(tv.input_value("#goal"), "solo,10")

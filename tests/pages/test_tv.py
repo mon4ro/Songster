@@ -57,7 +57,7 @@ class TvWorks(PageCase):
                             ("earn", "names"), ("partial", "half"), ("naming", "strict"), ("order", "random"), ("equal", ""),
                             ("everyone", "1"), ("rising", "grow"), ("phones", "passed"),
                             ("screens", "1"), ("start", "middle")):
-            tv.select_option("#" + name, value)
+            self.choose(tv, name, value)
         tv.click("#begin")
         tv.wait_for_selector("#table")
         s = dict(self.g.GAME.d["settings"])
@@ -74,9 +74,9 @@ class TvWorks(PageCase):
     def test_the_childrens_game(self):
         tv = self.tv()
         tv.locator("#names input").nth(0).fill("Aino")
-        tv.select_option("#goal", "classic,15")
-        tv.select_option("#naming", "strict")
-        tv.select_option("#mode", "kids")
+        self.choose(tv, "goal", "classic,15")
+        self.choose(tv, "naming", "strict")
+        self.choose(tv, "mode", "kids")
         tv.wait_for_selector("text=50 Finnish children's songs")
         self.assertEqual(tv.input_value("#goal"), "lightning,5")
         self.assertEqual(tv.eval_on_selector_all("#goal option:not(:disabled)",
@@ -85,12 +85,12 @@ class TvWorks(PageCase):
         for hidden in ("#region", "#era", "#level", "#fine"):
             self.assertFalse(tv.is_visible(hidden), hidden)
         self.assertEqual(tv.evaluate(LAYOUT), [])
-        tv.select_option("#mode", "metal,4")                  # and back
+        self.choose(tv, "mode", "metal,4")                  # and back
         self.assertEqual((tv.input_value("#goal"), tv.input_value("#naming")),
                          ("classic,15", "strict"))
-        self.assertTrue(tv.is_visible("#region") and tv.is_visible("#fine"))
-        tv.select_option("#mode", "kids")
-        tv.select_option("#goal", "lightning,3")
+        self.assertTrue(tv.is_visible("#region") and not tv.evaluate("$('fine').hidden"))
+        self.choose(tv, "mode", "kids")
+        self.choose(tv, "goal", "lightning,3")
         tv.click("#begin")
         tv.wait_for_selector("#table")
         d = self.g.GAME.d
@@ -110,7 +110,7 @@ class TvWorks(PageCase):
                                 ("level", "level", str), ("region", "finnish", int),
                                 ("order", "order", str)):
             for value in tv.eval_on_selector_all("#%s option" % name, "o => o.map(x => x.value)"):
-                tv.select_option("#" + name, value)
+                self.choose(tv, name, value)
                 self.assertEqual(self.g.clean_settings(tv.evaluate("settings()"))[key], read(value))
 
     def test_the_page_starts_with_the_classic_rules(self):
@@ -131,9 +131,10 @@ class TvWorks(PageCase):
                                   ("earn", "all", "a token needs the right place too"),
                                   ("partial", "half", "half a token for one right name"),
                                   ("everyone", "1", "others can name the song too")):
-            tv.select_option("#" + name, value)
+            self.choose(tv, name, value)
             self.assertIn(said, rules())
         self.assertEqual(tv.evaluate(LAYOUT), [])
+        self.reach(tv, "#rulesNow")
         tv.click("#rulesNow")
         tv.click("#useClassic")
         self.assertEqual(rules(), "Rules: classic")
@@ -142,7 +143,7 @@ class TvWorks(PageCase):
         self.assertEqual([s[k] for k in ("game", "goal", "equal", "everyone", "cards", "tokens", "earn", "partial")],
                          ["classic", 10, False, False, 1, 2, "names", ""])
         for other in ("points,10", "trial,7"):
-            tv.select_option("#goal", other)
+            self.choose(tv, "goal", other)
             self.assertFalse(tv.is_visible("#rules"))
 
     def test_an_error_is_shown(self):
@@ -299,8 +300,9 @@ class TvWorks(PageCase):
         self.g.add_artist = lambda *a: (asked.append(a), self.g.ADDED.update(
             message="Added 2 songs", busy=False), self.g.changed())
         tv = self.tv()
+        self.reach(tv, "#addArtist")
         tv.fill("#addArtist", "Dirty Loops")
-        tv.select_option("#addGenre", "jazz")
+        self.choose(tv, "addGenre", "jazz")
         tv.click("#addGo")
         tv.wait_for_selector("text=Added 2 songs")
         self.assertEqual(asked, [("Dirty Loops", "jazz", "")])
@@ -311,6 +313,7 @@ class StartPage(PageCase):
         tv = self.tv()
         eras = "vals($('es'))"
         was = tv.evaluate(eras)
+        self.reach(tv, "#es")
         tv.locator("#es [data-k='1980s']").fill(str(was["1980s"] + 20))
         now = tv.evaluate(eras)
         self.assertEqual({k: now[k] - was[k] for k in was if now[k] != was[k]},
@@ -319,6 +322,7 @@ class StartPage(PageCase):
 
     def test_an_era_that_is_off_stays_off(self):
         tv = self.tv()
+        self.reach(tv, "#es")
         tv.locator("#es .sl", has_text="1970s").locator("[type=checkbox]").uncheck()
         tv.locator("#es [data-k='1980s']").fill("50")
         s = tv.evaluate("settings()")
@@ -329,10 +333,11 @@ class StartPage(PageCase):
 
     def test_the_text_tells_what_comes(self):
         tv = self.tv()
-        tv.select_option("#region", "0")
-        tv.select_option("#era", "80s")
+        self.choose(tv, "region", "0")
+        self.choose(tv, "era", "80s")
         mix = self.g.Picker(self.g.clean_settings(dict(tv.evaluate("settings()"), teams=["x"]))).mix()
         # The first mix may mention the 1980s too: wait for this one's own share.
+        self.reach(tv, "#es")
         tv.locator("#es .sl", has_text="1980s").filter(
             has_text="%d%%" % (100 * mix["era"]["1980s"] + 0.5)).wait_for()
         self.assertIn("from the 1980s", tv.inner_text("#mixInfo"))
@@ -341,12 +346,12 @@ class StartPage(PageCase):
 
     def test_points_and_film_hide_what_they_do_not_use(self):
         tv = self.tv()
-        tv.select_option("#naming", "aloud")
-        tv.select_option("#goal", "points,15")
+        self.choose(tv, "naming", "aloud")
+        self.choose(tv, "goal", "points,15")
         for hidden in ("#tokens", "#cards", "#earn", "#partial", "#stealTime", "#order", "#equal", "#everyone"):
             self.assertFalse(tv.is_visible(hidden), hidden)
         self.assertEqual(tv.input_value("#naming"), "lenient")
-        tv.select_option("#mode", "film")
+        self.choose(tv, "mode", "film")
         self.assertFalse(tv.is_visible("#fine") or tv.is_visible("#region"))
         self.assertIn("film's premiere", tv.inner_text("#modeInfo"))
         self.assertEqual(tv.evaluate(LAYOUT), [])
@@ -362,16 +367,16 @@ class StartPage(PageCase):
             return s["known"], {k for k, v in s["genres"].items() if v}
         everything = set(self.g.GENRES) - {"lastenlaulut"}
         self.assertEqual(chosen(), (True, everything - {"anime/J-pop"}))                     # the default
-        tv.select_option("#mode", "party")
+        self.choose(tv, "mode", "party")
         self.assertEqual(chosen(), (True, everything - {
             "punk", "jazz", "classical", "progressive", "anime/J-pop"}))
-        tv.select_option("#mode", "all")
+        self.choose(tv, "mode", "all")
         self.assertEqual(chosen(), (False, everything))
-        tv.select_option("#mode", "punk,6")                                # all of its artists
+        self.choose(tv, "mode", "punk,6")                                # all of its artists
         self.assertFalse(chosen()[0])
-        tv.select_option("#mode", "metal,4")
+        self.choose(tv, "mode", "metal,4")
         self.assertTrue(chosen()[0])
-        tv.select_option("#mode", "anime/J-pop,6")
+        self.choose(tv, "mode", "anime/J-pop,6")
         self.assertEqual(tv.evaluate("settings()")["genres"]["anime/J-pop"], 30)
         self.assertEqual(tv.evaluate(LAYOUT), [])
 
@@ -385,7 +390,7 @@ class StartPage(PageCase):
     def test_the_last_games_music_comes_back(self):
         for mode in ("", "party", "all", "metal,4", "indie,6", "anime/J-pop,6"):
             tv = self.tv()
-            tv.select_option("#mode", mode)
+            self.choose(tv, "mode", mode)
             s = tv.evaluate("settings()")
             self.assertEqual(self.last(genres=s["genres"], known=s["known"]),
                              (mode, s["known"], s["genres"]))
@@ -402,8 +407,10 @@ class StartPage(PageCase):
         tv.locator("#names input").nth(1).fill("Mikko")
         for name, value in (("goal", "classic,10"), ("region", "60"), ("turnTime", "45"),
                             ("equal", ""), ("everyone", "1"), ("era", "90s"), ("mode", "metal,4")):
-            tv.select_option("#" + name, value)
+            self.choose(tv, name, value)
+        self.reach(tv, "#gs")
         tv.locator("#gs [data-k='jazz']").fill("33")
+        tv.keyboard.press("Escape")                                   # close Settings
         sent = tv.evaluate("settings()")
         tv.click("#begin")
         tv.wait_for_selector("#table")
@@ -423,6 +430,7 @@ class StartPage(PageCase):
         self.g.PLAYED.append({"game": 1_798_000_000, "round": 1, "genre": "pop", "era": "1980s",
                               "region": "INT", "wait": 4.5})
         tv = self.tv()
+        self.reach(tv, "#games")
         tv.wait_for_selector("#games td")
         self.assertEqual(tv.locator("#games tr").count(), 9)
         self.assertIn("40 min", tv.inner_text("#games"))
@@ -453,9 +461,9 @@ class PlayerAppStatus(PageCase):
         self.assertEqual(tv.inner_text("#appInfo"), "Spotify isn't open. Open Spotify")
         self.assertEqual(tv.get_attribute("#appInfo a", "href"), "spotify:")
         self.assertEqual(tv.evaluate(LAYOUT), [])
-        tv.select_option("#sound", "")
+        self.choose(tv, "sound", "")
         self.assertFalse(tv.is_visible("#appInfo"))
-        tv.select_option("#sound", "1")
+        self.choose(tv, "sound", "1")
         self.assertTrue(tv.is_visible("#appInfo"))
         self.g.TROUBLE["now"] = None                       # it was opened: the line goes away
         self.g.changed()
@@ -483,12 +491,13 @@ class FixNames(PageCase):
 
     def test_merge_hide_and_undo(self):
         tv = self.tv()
+        self.reach(tv, "#fixNames")
         tv.click("#fixNames summary")
-        tv.select_option("#fixFrom", "Ainoo")
-        tv.select_option("#fixInto", "Aino")
+        self.choose(tv, "fixFrom", "Ainoo")
+        self.choose(tv, "fixInto", "Aino")
         tv.click("#fixMerge")
         tv.wait_for_selector("#fixList >> text=Ainoo is shown as Aino.")
-        tv.select_option("#fixHide", "test1")
+        self.choose(tv, "fixHide", "test1")
         tv.click("#fixHideBtn")
         tv.wait_for_selector("#fixList >> text=test1 is hidden.")
         self.assertEqual(self.names(tv), ["Aino", "Mikko"])
@@ -499,8 +508,9 @@ class FixNames(PageCase):
 
     def test_rename(self):
         tv = self.tv()
+        self.reach(tv, "#fixNames")
         tv.click("#fixNames summary")
-        tv.select_option("#fixRename", "Mikko")
+        self.choose(tv, "fixRename", "Mikko")
         tv.fill("#fixTo", "Mikko K")
         tv.click("#fixRenameBtn")
         tv.wait_for_selector("#fixList >> text=Mikko is shown as Mikko K.")
@@ -509,9 +519,10 @@ class FixNames(PageCase):
 
     def test_everyone_hidden_can_still_be_undone(self):
         tv = self.tv()
+        self.reach(tv, "#fixNames")
         tv.click("#fixNames summary")
         for name in ("test1", "Aino", "Mikko", "Ainoo"):
-            tv.select_option("#fixHide", name)
+            self.choose(tv, "fixHide", name)
             tv.click("#fixHideBtn")
             tv.wait_for_selector("#fixList >> text=%s is hidden." % name)
         self.assertFalse(tv.is_hidden("#boardBox"))
@@ -569,10 +580,10 @@ class SoundChoice(PageCase):
         self.assertTrue(tv.is_visible("#soundPick"))
         self.assertEqual(tv.eval_on_selector_all("#soundPick option", "o => o.map(x => x.textContent)"),
                          ["Apple Music (the Music app)", "Spotify (the Spotify app)"])
-        tv.select_option("#soundPick", "Spotify")
+        self.choose(tv, "soundPick", "Spotify")
         tv.wait_for_function("S.app === 'Spotify'")
         self.assertEqual(self.g.PLAYER.app.name, "Spotify")
-        tv.select_option("#soundPick", "Music")
+        self.choose(tv, "soundPick", "Music")
         tv.wait_for_function("S.app === 'Music'")
 
     def test_only_music_is_plain_text(self):
@@ -593,7 +604,7 @@ class HelpAndUpdates(PageCase):
         opened = []
         self.g.OPEN["it"] = lambda target, reveal=False: opened.append((target, reveal))
         tv = self.tv()
-        self.assertTrue(tv.is_visible("#helpBox"))
+        self.reach(tv, "#said")
         self.assertTrue(tv.is_hidden("#reportDone"))
         tv.fill("#said", "The third song never started")
         tv.click("#makeReport")
@@ -618,6 +629,7 @@ class HelpAndUpdates(PageCase):
                                      news=["## 2.13.0", "- Snow on the start page", "## 2.12.1", "- A fix"])
         self.g.RELEASE = "2.12.0"
         tv = self.tv()
+        self.reach(tv, "#checkUpdates")
         tv.wait_for_selector("text=Songster 2.13.0 is available (you have 2.12.0).")
         self.assertTrue(tv.is_hidden("#newsBox"))
         tv.click("#seeNews")
@@ -636,6 +648,7 @@ class HelpAndUpdates(PageCase):
         self.g.EXIT["it"] = stopped.append
         self.g.HELP["update"].update(newest="2.13.0", checked=True, news=["## 2.13.0", "- Snow"])
         tv = self.tv()
+        self.reach(tv, "#seeNews")
         tv.click("#seeNews")
         with mock.patch.dict(os.environ, {"SONGSTER_STARTER": "1"}):
             tv.click("#updateNow")
@@ -656,6 +669,7 @@ class HelpAndUpdates(PageCase):
                                     results=[{"song": "a-ha - Take On Me", "ok": True, "said": "plays: Take on Me"},
                                              {"song": "Antonio Vivaldi - Spring", "ok": False, "said": "it didn't start"}])
         tv = self.tv()
+        self.reach(tv, "#soundTest")
         tv.wait_for_selector("text=3 of 4 songs played")
         self.assertEqual(tv.locator("#soundList li").all_inner_texts(),
                          ["✓ a-ha - Take On Me: plays: Take on Me", "✗ Antonio Vivaldi - Spring: it didn't start"])
@@ -675,6 +689,7 @@ class EveryIdOnce(PageCase):
         stopped = []
         self.g.EXIT["it"] = stopped.append
         tv = self.tv()
+        self.reach(tv, "#closeSongster")
         tv.click("#closeSongster")
         tv.wait_for_selector("text=Songster is closed. You can close this page.")
         self.assertTrue(tv.is_disabled("#closeSongster"))
@@ -690,7 +705,7 @@ class HarderTowardsTheEnd(PageCase):
     def test_the_setting_is_sent_and_remembered(self):
         tv = self.tv()
         self.assertEqual(tv.input_value("#rising"), "")
-        tv.select_option("#rising", "grow")
+        self.choose(tv, "rising", "grow")
         self.assertEqual(tv.evaluate("settings().rising"), "grow")
         self.g.LAST.update(self.settings("Aino", "Mikko", rising="grow"))  # as a game saves them
         tv.reload()
@@ -702,6 +717,7 @@ class GoingBack(PageCase):
     def test_earlier_versions_to_go_back_to(self):
         self.g.HELP["update"].update(checked=True, older=["3.3.0", "3.2.0"])
         tv = self.tv()
+        self.reach(tv, "#backBox")
         tv.wait_for_selector("#backBox", state="visible")
         self.assertEqual(tv.locator("#backTo option").all_inner_texts(), ["Songster 3.3.0", "Songster 3.2.0"])
         tv.on("dialog", lambda d: d.dismiss())                      # "Go back to ...?" No
@@ -726,3 +742,65 @@ class JoiningAfterWifi(PageCase):
         tv.wait_for_function("document.getElementById('link').textContent.includes('192.168.1.23')")
         self.assertTrue(tv.is_hidden("#offline1"))
         self.assertEqual(tv.evaluate(LAYOUT), [])
+
+
+class OneScreenStartPage(PageCase):
+    """3.6.0: the start page fits one screen; the rest is in the menu and the panels."""
+
+    def test_no_scrolling_on_a_laptop_screen(self):
+        tv = self.tv(1440, 900)
+        for i, n in enumerate(("Aino", "Mikko", "Liisa")):
+            tv.locator("#names input").nth(i).fill(n)
+        tv.wait_for_timeout(300)
+        self.assertLessEqual(tv.evaluate("document.documentElement.scrollHeight"), 900)
+        self.assertTrue(tv.is_visible("#begin") and tv.is_visible(".right .phones") and tv.is_visible("#goal"))
+        self.assertEqual(tv.evaluate(LAYOUT), [])
+
+    def test_the_menu_opens_and_closes(self):
+        tv = self.tv()
+        tv.click("#menuBtn")
+        self.assertTrue(tv.is_visible("#menu"))
+        tv.mouse.click(200, 500)                                    # somewhere else
+        self.assertTrue(tv.is_hidden("#menu"))
+        tv.click("#menuBtn")
+        tv.keyboard.press("Escape")
+        self.assertTrue(tv.is_hidden("#menu"))
+        tv.click("#menuBtn")
+        tv.click("[data-open='addPanel']")
+        self.assertTrue(tv.is_visible("#addArtist") and tv.is_hidden("#menu"))
+        tv.click("#addPanel [data-close]")
+        self.assertTrue(tv.is_hidden("#addPanel"))
+
+    def test_an_update_puts_a_dot_on_the_menu(self):
+        self.g.HELP["update"].update(checked=True, newest="9.9.9")
+        tv = self.tv()
+        tv.wait_for_selector("#menuDot", state="visible")
+        tv.click("#menuBtn")
+        self.assertIn("9.9.9 is out", tv.inner_text("#menu"))
+
+    def test_the_summary_follows_the_settings(self):
+        tv = self.tv()
+        self.assertIn("2 tokens", tv.inner_text("#summary"))
+        self.choose(tv, "tokens", "1")
+        self.choose(tv, "phones", "passed")
+        text = tv.inner_text("#summary")
+        self.assertIn("1 tokens", text)
+        self.assertIn("one phone passed around", text)
+
+    def test_the_short_leaderboard_opens_the_whole(self):
+        self.g.RESULTS[:] = [{"began": 1, "time": 2, "game": "lightning", "goal": 5, "kids": False,
+                              "film": False, "winner": "Aino", "players": [
+                                  {"name": n, "tiles": 5 if n == "Aino" else 3, "turns": 5, "placed": 4,
+                                   "named": 1, "stolen": 0, "knew": 0, "points": 0,
+                                   "place": 1 if n == "Aino" else None} for n in ("Aino", "Mikko")]}]
+        tv = self.tv()
+        tv.wait_for_selector("#boardMini >> text=Aino")
+        self.assertIn("1 win", tv.inner_text("#boardMini"))
+        tv.click("text=All games, tokens and hits")
+        tv.wait_for_selector("#boardBox >> text=Right place")
+
+    def test_how_the_last_update_went_opens_by_itself(self):
+        self.g.HELP["update"]["result"] = {"ok": True, "version": "3.6.0", "crashed": False}
+        tv = self.tv()
+        tv.wait_for_selector("#helpPanel", state="visible")
+        self.assertIn("Songster is now 3.6.0", tv.inner_text("#helpPanel"))

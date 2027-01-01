@@ -25,12 +25,16 @@ before starting, and keep to your own area.
    - Tests for buying a tile, the winning turn's token in the results, the timing guards
      (bonus, no_steal, points mode's answer and next), points mode's song count and places;
      the random-action games and the phones-only games become project tests.
-2. **3.6.0, the host screen**: the start page fits one screen (it is 3,625 px at 1440 wide, 35
+2. **3.6.0, the host screen** (the start page built on 2027-01-01; the in-game screens next): the start page fits one screen (it is 3,625 px at 1440 wide, 35
    buttons and menus). Left: names, three main choices, a one-line summary of the rules with
    "Change", a big Start. Right: the QR code, large, and the Sound line. A Settings panel with
    tabs (Rules, Music mix, Phones and screens). A menu in the top corner: Statistics, Add an
    artist, Help and updates (a dot when there is one), Test the sound, Report a problem, Close
    Songster. "Play again" with the same players. The in-game screens get the same check.
+   **Then 3.6.1: end a game early** (asked on 2027-01-01): "End the game" offers "End and
+   count it" (as now, unfinished on the leaderboard), "Save it for later" (kept aside, not
+   counted; the start page lists saved games with Continue and Delete, the newest 10 stay;
+   phones join again on Continue) and "Keep playing".
 3. **3.7.0, Finnish**: every text players see in one table, English and Finnish; chosen in the
    menu; phones follow. Layout tests in both languages.
 4. **3.8.0, the card turning** at the reveal: the card turns to show the year and moves into

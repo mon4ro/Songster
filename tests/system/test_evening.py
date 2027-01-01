@@ -85,7 +85,10 @@ class Evening:
         self.tv.wait_for_selector("#names input")
         for i, name in enumerate(("Aino", "Mikko")):
             self.tv.locator("#names input").nth(i).fill(name)
+        self.tv.click("#changeSettings")                 # Settings > Phones and screens (3.6.0)
+        self.tv.click("[data-tab='2']")
         self.tv.select_option("#screens", "1")
+        self.tv.keyboard.press("Escape")
         self.tv.select_option("#goal", goal)
         self.tv.click("#begin")
         key = self.read("phone_key.txt")
@@ -149,6 +152,9 @@ class WholeGame(Evening, unittest.TestCase):
         self.assertIn("curtain play hide front", others)          # and then only clicked
         self.assertEqual(sum("search" in x for x in others), sum("play" in x for x in others))
         self.tv.click("text=New game")
+        self.tv.wait_for_selector("#boardMini >> text=Leaderboard")       # short on the page
+        self.tv.click("#menuBtn")                                          # all of it in the menu
+        self.tv.click("[data-open='boardPanel']")
         self.tv.wait_for_selector("#boardBox >> text=100%" if not wrong else "#boardBox")
         self.assertEqual(len(self.read("results.json")), 1)
         reveals = self.read("game_log.txt").count("reveal |")

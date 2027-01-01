@@ -79,6 +79,17 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 - Tests: the helpers' settings use `phones` = "passed", as the old tests were written; fair
   play has its own tests (`test_fair_play.py`, `OwnPhones` in the page tests).
 
+## The start page (3.6.0)
+
+- One screen: names, Game, Music, Region, a one-line summary with "Change", Start; on the
+  right the QR code and a short leaderboard. Everything else is in panels (`.shade`): the
+  Settings panel (tabs Rules, Music mix, Phones and screens) and, from the ☰ menu,
+  Leaderboard and games, Add an artist, Songs and library, Help and updates, Test the sound,
+  Report a problem; Close Songster is in the menu. The menu and the panels close with a click
+  beside them or Escape. Controls keep their ids; page tests reach them with
+  `self.reach(page, selector)` and `self.choose(page, id, value)` (tests/browser.py).
+- How the last update went opens the Help panel by itself, once.
+
 ## Tests
 
 - `python tests/run.py`: unit + component, a few seconds. `python tests/run.py all`: also
