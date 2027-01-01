@@ -70,4 +70,5 @@ def continue_saved(name):
 def delete_saved(name):
     path = saved_path(name)
     if os.path.exists(path):
+        forget_songs((read_json(path, None) or {}).get("game") or {})
         os.remove(path)

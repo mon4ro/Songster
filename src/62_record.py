@@ -71,8 +71,8 @@ def record_action(action, r, game, phone):
         record_begins(game, action)
     elif action == "continue_game":  # saved for later: it goes on in its own file
         record_begins(game, "open")
-    elif action in ("quit", "save_game"):
-        record("quit" if action == "quit" else "saved")
+    elif action in ("quit", "save_game", "discard_game"):
+        record({"save_game": "saved", "discard_game": "thrown away"}.get(action, action))
         RECORD["file"] = None
     elif game and action in game.ACTIONS | {"join", "free_phone"}:
         player = None if phone is None else phone_player(game, phone)

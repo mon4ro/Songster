@@ -143,6 +143,7 @@ class Handler(BaseHTTPRequestHandler):
             if not GAME:
                 raise Oops("There is no game to throw away.")
             log("thrown away", ", ".join(t["name"] for t in GAME.d["teams"]))
+            forget_songs(GAME.d)
             game_to_lobby(GAME)  # not counted, not saved; the phones stay in
             GAME, PLAYER.wanted = None, None
             PLAYER.order("pause")

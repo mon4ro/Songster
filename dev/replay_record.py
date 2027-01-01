@@ -48,7 +48,7 @@ def replay(g, lines):
         if "game" in line:  # new, rematch, or opened again after a restart
             game = g.open_game(copy.deepcopy(line["game"]))
             continue
-        if do in ("quit", "saved", "join", "free_phone") or game is None:
+        if do in ("quit", "saved", "thrown away", "join", "free_phone") or game is None:
             continue
         trial = g.open_game(copy.deepcopy(game.d))
         d = trial.d

@@ -508,7 +508,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20270101-155121"  # when this version was made
+BUILD = "20270101-155122"  # when this version was made
 RELEASE = "3.10.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -3687,8 +3687,8 @@ def record_action(action, r, game, phone):
         record_begins(game, action)
     elif action == "continue_game":  # saved for later: it goes on in its own file
         record_begins(game, "open")
-    elif action in ("quit", "save_game"):
-        record("quit" if action == "quit" else "saved")
+    elif action in ("quit", "save_game", "discard_game"):
+        record({"save_game": "saved", "discard_game": "thrown away"}.get(action, action))
         RECORD["file"] = None
     elif game and action in game.ACTIONS | {"join", "free_phone"}:
         player = None if phone is None else phone_player(game, phone)
@@ -4017,6 +4017,16 @@ def leave(entry):
     if entry and (entry["game"], entry["round"]) not in {
             (p["game"], p["round"]) for p in PLAYED[-3:]}:
         PLAYED.append(entry)
+        write_json(PLAYED_FILE, PLAYED)
+
+
+def forget_songs(d):
+    """A game that was thrown away isn't counted: its songs go from the statistics too. (They
+    still count as heard, which is kept elsewhere.)"""
+    began = d.get("began")
+    left = [p for p in PLAYED if not began or p.get("game") != began]
+    if len(left) < len(PLAYED):
+        PLAYED[:] = left
         write_json(PLAYED_FILE, PLAYED)
 
 
@@ -5144,6 +5154,7 @@ def continue_saved(name):
 def delete_saved(name):
     path = saved_path(name)
     if os.path.exists(path):
+        forget_songs((read_json(path, None) or {}).get("game") or {})
         os.remove(path)
 # ---------- the pages and the server ----------
 
@@ -7117,6 +7128,7 @@ class Handler(BaseHTTPRequestHandler):
             if not GAME:
                 raise Oops("There is no game to throw away.")
             log("thrown away", ", ".join(t["name"] for t in GAME.d["teams"]))
+            forget_songs(GAME.d)
             game_to_lobby(GAME)  # not counted, not saved; the phones stay in
             GAME, PLAYER.wanted = None, None
             PLAYER.order("pause")

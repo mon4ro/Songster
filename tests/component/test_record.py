@@ -160,6 +160,12 @@ class PlayedAgain(Recorded, ServerCase):
         self.assertEqual([x["do"] for x in self.lines(between)], ["new", "quit"])
         self.same_game(self.lines("game-1000.jsonl"))
 
+    def test_a_game_thrown_away_ends_its_record(self):
+        self.ask("/api/new", self.settings(cards=1))
+        self.ask("/api/discard_game", {})
+        self.assertEqual([x["do"] for x in self.lines()], ["new", "thrown away"])
+        self.assertIsNone(self.g.RECORD["file"])
+
     def test_what_was_refused_is_not_there(self):
         self.ask("/api/new", self.settings(cards=1))
         self.assertEqual(self.ask("/api/reveal", {})[0], 400)

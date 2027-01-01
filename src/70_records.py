@@ -321,6 +321,16 @@ def leave(entry):
         write_json(PLAYED_FILE, PLAYED)
 
 
+def forget_songs(d):
+    """A game that was thrown away isn't counted: its songs go from the statistics too. (They
+    still count as heard, which is kept elsewhere.)"""
+    began = d.get("began")
+    left = [p for p in PLAYED if not began or p.get("game") != began]
+    if len(left) < len(PLAYED):
+        PLAYED[:] = left
+        write_json(PLAYED_FILE, PLAYED)
+
+
 def read_old_log():
     """Games from before there was a list of songs: the log has most of it."""
     games, played, drawn = [], [], {}

@@ -70,6 +70,27 @@ class Players(Case):
 
 
 class FromAGame(ServerCase):
+    def three_songs(self):
+        """A game that has gone on for three songs: two are in played.json, one on the screen."""
+        self.ask("/api/new", self.settings("Aino", "Mikko", cards=1, goal=20))
+        for n in range(3):
+            self.ask("/api/place", {"gap": 0})
+            self.ask("/api/lock", {})
+            if n < 2:
+                self.ask("/api/next", {})
+
+    def test_a_game_thrown_away_or_deleted_isnt_counted(self):
+        self.g.PLAYED[:] = [song("Liisa", True)]                       # another game's song stays
+        self.three_songs()
+        self.assertEqual(len(self.g.PLAYED), 3)
+        self.assertEqual(self.ask("/api/discard_game", {})[0], 200)
+        self.assertEqual([p["player"] for p in self.g.PLAYED], ["Liisa"])
+        self.assertEqual(self.read("played.json"), self.g.PLAYED)
+        self.three_songs()
+        self.ask("/api/save_game", {})
+        self.assertEqual(self.ask("/api/delete_saved", {"id": self.g.saved_games()[0]["id"]})[0], 200)
+        self.assertEqual([p["name"] for p in self.g.player_statistics()], ["Liisa"])
+
     def test_points_mode_tells_who_placed_it_right(self):
         self.ask("/api/new", self.settings("Aino", "Mikko", game="points", goal=10))
         d = self.g.GAME.d
