@@ -706,6 +706,7 @@ def replace_missing(song_id, reason, remember=True):
         trial.d["round"] = GAME.d["round"]  # same turn: nobody heard the other song
         trial.d["paused"] = GAME.d.get("paused")
         GAME = trial
+        record("missing", GAME)
         write_json(SAVE_FILE, GAME.d)
         PLAYER.start(GAME.d["song"], GAME.d["settings"])
 

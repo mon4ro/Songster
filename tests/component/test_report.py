@@ -185,6 +185,24 @@ class Folders(unittest.TestCase):
         self.assertIn("pressed Play", texts[[n for n in names if n.endswith("report.txt")][0]])
         self.assertEqual(sorted(os.listdir(where)), inside)
 
+    def test_the_newest_games_records_go_in_without_names(self):
+        where = os.path.join(self.folder, "data", "game_records")
+        os.makedirs(where)
+        for n in range(1, 6):
+            with open(os.path.join(where, "game-%d.jsonl" % n), "w", encoding="utf-8") as f:
+                f.write(json.dumps({"do": "new", "game": {"teams": [{"name": 'Veera "V" K'}]}}) + "\n")
+                f.write(json.dumps({"do": "join", "with": {"team": 'Veera "V" K'}, "by": 0}) + "\n{half a li")
+            os.utime(f.name, (n * 1000, n * 1000))
+        folder, _ = self.r.make_report(self.folder, tests=False)
+        self.assertEqual(sorted(n for n in os.listdir(folder) if n.startswith("game-")),
+                         ["game-3.jsonl", "game-4.jsonl", "game-5.jsonl"])
+        with open(os.path.join(folder, "game-5.jsonl"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertNotIn("Veera", text)
+        new, join = map(json.loads, text.splitlines())
+        self.assertRegex(join["with"]["team"], r"^Player \d$")
+        self.assertEqual(new["game"]["teams"][0]["name"], join["with"]["team"])
+
     def test_a_damaged_log_doesnt_stop_it(self):
         with open(os.path.join(self.folder, "game_log.txt"), "wb") as f:
             f.write(b"\xff\xfe\x00broken \x80\x81 log")

@@ -79,6 +79,17 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 - Tests: the helpers' settings use `phones` = "passed", as the old tests were written; fair
   play has its own tests (`test_fair_play.py`, `OwnPhones` in the page tests).
 
+## The record of a game (src/62_record.py)
+
+- Every action that changes a game is a line in `data/game_records/game-<began>.jsonl` (the
+  newest 10 games stay): its fields, whose phone, the song drawn and how the game stood after
+  it. The report's zip takes in the newest 3, with names replaced. Never in it: phone ids, keys.
+- `python dev/replay_record.py <file>` plays it again with the real rules and says where it goes
+  differently. Use the Songster version that the record names.
+- **A new way to change a game outside `do()`** (as `check_time()`, `song_started()` and
+  `replace_missing()` do) needs its own `record(...)` line, and its part in `replay()`. A new
+  field that an action reads goes in `RECORD_FIELDS`. `test_record.py` plays random games again.
+
 ## The start page (3.6.0)
 
 - One screen: names, Game, Music, Region, a one-line summary with "Change", Start; on the
@@ -212,7 +223,7 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 ## Open
 
 - **Next work: `dev/docs/plan_next.md`**: who does what on each computer (the Mac: 3.5.3 and
-  the screens; the Windows PC: W1 now, W2 later). Cooperative, Pro and Expert are on hold.
+  the screens; the Windows PC: W2 is built, of W1 the email and a whole game are left). Cooperative, Pro and Expert are on hold.
 - `dev/docs/plan_modes_and_fair_play.md`: fair play is built; Cooperative, Pro and Expert
   there are on hold until the user asks.
 - Windows, tried on 2026-12-31 with 3.3.0: `Songster.bat` with `start_songster.py`, "Update

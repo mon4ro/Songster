@@ -47,7 +47,7 @@ before starting, and keep to your own area.
 
 ## Windows PC
 
-**W1, start now**
+**W1** (the tests are done, 2027-01-01; the email and a whole game are left)
 - `python tests/run.py all` with 3.5.2 (3.4.0 to 3.5.2 haven't run on Windows). Fix what
   fails only on Windows, in tests or in Windows code; don't change the pages' behaviour (that
   is the Mac's area now).
@@ -57,7 +57,7 @@ before starting, and keep to your own area.
   `game_log.txt`: each reveal line now says what was named, the steals and the tokens.
 - Write what was found into the "Windows" part of CLAUDE.md's Open section.
 
-**W2, after 3.5.3 is released: a record of every action**
+**W2: a record of every action** (built on the Windows PC on 2027-01-01, not released yet)
 - Every action that changes a game (`do()` in `src/90_server.py`: the action, its fields, the
   phone's player, the time) goes to a file beside the game in `data/`, and the report takes it
   in. With it, a game that went wrong can be played again exactly: a test that replays a

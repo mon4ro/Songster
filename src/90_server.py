@@ -176,6 +176,7 @@ class Handler(BaseHTTPRequestHandler):
             raise Oops("Not found")
         if action in ("next", "go_on"):
             leave(story)
+        record_action(action, r, GAME, self.phone())
         if action in Game.NEW_SONG:
             if GAME.d["settings"]["sound"]:
                 PLAYER.start(GAME.d["song"], GAME.d["settings"])
@@ -328,6 +329,7 @@ def main():
         GAME.d["deadline"] = None  # the clock starts again with the song
         if GAME.d["phase"] == "steal" and GAME.d["settings"]["steal"]:
             GAME.d["deadline"] = time.time() + GAME.d["settings"]["steal"] * SPEED
+        record_begins(GAME, "open")
     try:
         server = GameServer(("0.0.0.0", PORT), Handler)
     except OSError:

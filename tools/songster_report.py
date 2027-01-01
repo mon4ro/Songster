@@ -21,6 +21,7 @@ import time
 import zipfile
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # Songster: this is in tools/
+RECORDS, RECORDS_SENT = "game_records", 3  # every action of a game, and how many games are sent
 REPORTS, KEEP = "reports", 10  # the folder for reports made from the page, and how many stay
 FILES = ["sound_test.txt", "mac_check.txt", "spotify_check.txt", "setup_tests.txt", "update_tests.txt",
          "spotify_probe.txt",
@@ -78,6 +79,36 @@ def part(thing, key, kind):
     return value if isinstance(value, kind) else kind()
 
 
+def records(folder):
+    """[(name, lines)] of the newest games' records, the newest first. Damaged lines are left out."""
+    where = os.path.join(folder, "data", RECORDS)
+    try:
+        names = sorted((n for n in os.listdir(where) if re.fullmatch(r"game-\d+\.jsonl", n)),
+                       key=lambda n: os.path.getmtime(os.path.join(where, n)), reverse=True)
+    except OSError:
+        return []
+    found = []
+    for name in names[:RECORDS_SENT]:
+        lines = []
+        for line in (read(folder, os.path.join(RECORDS, name)) or "").split("\n"):
+            try:
+                lines.append(json.loads(line))
+            except ValueError:
+                pass
+        found.append((name, lines))
+    return found
+
+
+def cleaned(value, clean):
+    """The same lists and dicts with every text in them cleaned: in JSON's own spelling a name
+    with a quote mark in it wouldn't be recognised."""
+    if isinstance(value, dict):
+        return {clean(k): cleaned(v, clean) for k, v in value.items()}
+    if isinstance(value, list):
+        return [cleaned(v, clean) for v in value]
+    return clean(value) if isinstance(value, str) else value
+
+
 def player_names(folder):
     """Every name that this computer's games have seen. Damaged files are passed over."""
     names = []
@@ -93,6 +124,9 @@ def player_names(folder):
         names += heard if isinstance(heard, (list, dict)) else []
     names += [part(t, "name", str) for t in part(load(folder, "game_save.json", dict), "teams", list)]
     names += part(load(folder, "last_settings.json", dict), "teams", list)
+    for _, lines in records(folder):
+        for line in lines:
+            names += [part(t, "name", str) for t in part(part(line, "game", dict), "teams", list)]
     for line in (read(folder, "game_log.txt") or "").splitlines():
         if "NEW GAME | " in line:
             names += line.split(" | ")[1].split(",")
@@ -212,6 +246,9 @@ def make_report(folder=HERE, said="", tests=True):
         text = read(folder, name)
         if text:
             files[name] = clean(text)
+    for name, lines in records(folder):
+        files[name] = "".join(json.dumps(cleaned(line, clean), ensure_ascii=False) + "\n"
+                              for line in lines)
     for name, text in files.items():
         with open(os.path.join(where, name), "w", encoding="utf-8") as f:
             f.write(text)

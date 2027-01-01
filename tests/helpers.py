@@ -43,7 +43,7 @@ DATA_NAMES = ("game_save.json", "game_history.json", "game_heard.json", "bad_son
               "reports.json", "corrections.json", "played.json", "last_settings.json",
               "sound_app.json", "phone_key.txt", "game_log.txt", "games.csv", "songs_played.csv",
               "sound_test.txt", "update_result.json", "mac_check.txt", "spotify_check.txt",
-              "setup_tests.txt", "update_tests.txt", "reports")
+              "setup_tests.txt", "update_tests.txt", "reports", "game_records")
 
 
 class Clock:
@@ -462,6 +462,8 @@ class Case(unittest.TestCase):
 
 class ServerCase(Case):
     """The real web server on a free port, with the real clock."""
+    one_link = None  # a test with thousands of requests sets this to []: they share a connection,
+    #                  because Windows keeps the port of each closed one for a minute or two
 
     def setUp(self):
         super().setUp()
@@ -476,7 +478,11 @@ class ServerCase(Case):
 
     def ask(self, path, body=None, key=None, host="localhost", headers=None, raw=None):
         """(status, answer). A phone has the key and calls this Mac by its address."""
-        link = HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        link = self.one_link[0] if self.one_link else \
+            HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        if self.one_link == []:
+            self.one_link.append(link)
+            self.addCleanup(link.close)
         head = {"Host": host + ":8766"}
         if key:
             head.update({"X-Key": key, "Host": "192.168.1.5:8766"})
@@ -488,7 +494,8 @@ class ServerCase(Case):
         link.request("GET" if data is None else "POST", path, data, dict(head, **(headers or {})))
         answer = link.getresponse()
         text = answer.read().decode()
-        link.close()
+        if not self.one_link:
+            link.close()
         try:
             return answer.status, json.loads(text)
         except ValueError:

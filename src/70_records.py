@@ -23,6 +23,7 @@ def song_started(song_id, seconds, name="", credit=""):
             PLAYER.order("pause")
         elif GAME.d["phase"] == "guess" and GAME.d["deadline"] is None:
             GAME.start_clock(max(20, seconds))
+        record("heard", GAME, seconds=GAME.d["seconds"], wait=song["wait"], also=song["also_artists"])
         write_json(SAVE_FILE, GAME.d)
         changed()
 
@@ -47,6 +48,7 @@ def check_time():
         elif d["phase"] == "steal":
             trial.reveal({})
         GAME = trial
+        record("time up", GAME)
         queue_next()
         write_json(SAVE_FILE, GAME.d)
         changed()
