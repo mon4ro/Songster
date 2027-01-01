@@ -23,7 +23,10 @@ def build():
                            ("<!--@@SHARED_NAME@@-->", "shared_name.html"),
                            ("<!--@@SHARED_BOXES@@-->", "shared_boxes.html")):
             assert page.count(mark) == 1, (name, mark)
-            page = page.replace(mark, read("src", part).strip())
+            text = read("src", part).strip()
+            if part == "shared.js":  # the Finnish texts come with the shared code
+                text += "\n" + read("src", "shared_fi.js").strip()
+            page = page.replace(mark, text)
         pages[name] = page
     assert '"""' not in "".join(pages.values())
     try:

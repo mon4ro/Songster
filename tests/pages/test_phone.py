@@ -174,9 +174,9 @@ class LobbyOnPhones(PageCase):
         tv.wait_for_function("[...document.querySelectorAll('#names input')].map(b => b.value).join() .includes('Liisa')")
         self.assertEqual([x for x in tv.evaluate("[...document.querySelectorAll('#names input')].map(b => b.value)") if x],
                          ["Aino", "Liisa"])
-        self.assertIn("Aino ✓", tv.inner_text("#joinedChips"))
+        self.assertIn("Aino ✓", tv.text_content("#joinedChips"))
         tv.locator("#names input").nth(2).fill("Pekka")                 # plays on the main screen
-        self.assertIn("Pekka · plays here", tv.inner_text("#joinedChips"))
+        self.assertIn("Pekka · plays here", tv.text_content("#joinedChips"))
         new.click("text=Not you? Change")                              # Liisa leaves again
         new.wait_for_selector("text=Who are you?")
         tv.wait_for_function("!document.getElementById('joinedChips').textContent.includes('Liisa')")

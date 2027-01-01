@@ -104,6 +104,7 @@ function take(d) {
   G = d.game; N = d.sound; rev = d.rev; started = true; gotTime();
   dev = !!d.dev; me_ = d.me || null; mayChange = d.may_change !== false;
   if (d.lobby) lobbyData = d.lobby;
+  setLang(d.lang);
   if (G && ownPhones()) {  /* the game says who this phone is; a name chosen earlier joins once */
     const want = who;
     who = me_ ? {team: me_} : null;
@@ -170,7 +171,7 @@ function lobby(main) {
   if (L.me) return main.replaceChildren(el("h1", "", "You're in as " + L.me),
     el("p", "sub", "Waiting for the game to start on the main screen."), btn("Not you? Change", () => lobbyDo("lobby_leave")));
   const s = el("div", "stack");
-  L.recent.forEach(n => s.append(btn(n, () => lobbyDo("lobby_join", {name: n}))));
+  L.recent.forEach(n => s.append(noTranslate(btn(n, () => lobbyDo("lobby_join", {name: n})))));
   const f = el("form", "stack"), input = el("input");
   const typing = document.activeElement && document.activeElement.id === "newName";
   input.placeholder = "Someone new: your name"; input.maxLength = 18; input.id = "newName"; input.setAttribute("aria-label", "Your name");
@@ -188,13 +189,13 @@ function render() {
   const me = holder();
   if (!me) {
     const s = el("div", "stack");
-    G.teams.forEach(t => s.append(btn(t.name, () => setWho({team: t.name}))));
+    G.teams.forEach(t => s.append(noTranslate(btn(t.name, () => setWho({team: t.name})))));
     if (G.teams.length > 1 && !ownPhones()) s.append(btn("One phone for everyone", () => setWho({all: 1}), "key"));
     return main.replaceChildren(el("h1", "", "Who's holding this phone?"),
       el("p", "sub", ownPhones() ? "Each player plays with their own phone. You can change this only until the first song is over." : "You can change this at any time."), s);
   }
-  if (!ownPhones() || mayChange) head.append(btn((me.all ? "Everyone" : G.teams[me.i].name) + " ▾", () => setWho(null)));
-  else head.append(el("b", "", G.teams[me.i].name));
+  if (!ownPhones() || mayChange) head.append(me.all ? btn("Everyone ▾", () => setWho(null)) : noTranslate(btn(G.teams[me.i].name + " ▾", () => setWho(null))));
+  else head.append(noTranslate(el("b", "", G.teams[me.i].name)));
   if (dev) head.append(el("span", "sub", "Developer mode"));
   if (open_()) head.append(el("span", "clock"));
   if (isPoints()) head.append(el("b", "", me.all ? G.number + " / " + G.settings.goal : "Points: " + G.teams[me.i].points));

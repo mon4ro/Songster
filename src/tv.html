@@ -128,7 +128,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <p id="devMode" hidden style="margin:0;padding:6px 12px;background:var(--hot,#c33);color:#fff;font-weight:700">Developer mode: phones may do everything, also for other players.</p>
 <main id="setup" hidden>
 <header class="top"><h1>Songster</h1><p id="soundLine" role="status"><b id="soundApp"></b><label id="soundPickBox" hidden><b>Sound: </b><select id="soundPick" aria-label="Where the sound comes from"></select></label><span id="soundState"></span></p><button class="quiet" id="menuBtn" aria-label="Menu" aria-expanded="false">☰<span id="menuDot" hidden></span></button></header>
-<nav class="menu" id="menu" hidden><button data-open="boardPanel">Leaderboard and games</button><button data-open="statsPanel">Statistics</button><button data-open="addPanel">Add an artist</button><button data-open="libPanel">Songs and library</button><hr><button data-open="helpPanel" id="menuHelp">Help and updates<small id="menuNew" hidden></small></button><button data-open="soundTestPanel">Test the sound</button><button data-open="reportPanel">Report a problem</button><hr><div id="closeBox"><button id="closeSongster">Close Songster</button><span id="closeInfo" role="status"></span></div><p id="build" style="color:var(--soft);font-size:14px;margin-top:12px"></p></nav>
+<nav class="menu" id="menu" hidden><button data-open="boardPanel">Leaderboard and games</button><button data-open="statsPanel">Statistics</button><button data-open="addPanel">Add an artist</button><button data-open="libPanel">Songs and library</button><hr><button data-open="helpPanel" id="menuHelp">Help and updates<small id="menuNew" hidden></small></button><button data-open="soundTestPanel">Test the sound</button><button data-open="reportPanel">Report a problem</button><hr><button id="langBtn" translate="no">Suomeksi</button><div id="closeBox"><button id="closeSongster">Close Songster</button><span id="closeInfo" role="status"></span></div><p id="build" style="color:var(--soft);font-size:14px;margin-top:12px"></p></nav>
 <div class="cols"><section class="left">
 <h2>Who's playing?</h2><div id="names"></div>
 <div class="row" id="soloHint" hidden style="margin-top:10px"><span>Playing alone?</span><button type="button" id="soloRun">Score run: 10 songs</button><button type="button" id="soloTrial">Time trial: 7 tiles</button></div>
@@ -150,14 +150,14 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <div class="sliders"><div><h3>Genres</h3><div id="gs"></div><label style="margin-top:14px"><span>Punk, hip-hop, electronic and reggae</span><select id="known"><option value="1">Well-known artists</option><option value="">All artists</option></select></label></div>
 <div><h3>Eras</h3><select id="era" aria-label="Eras"><option value="all">Everything</option><option value="oldies">Oldies: before the 1970s</option><option value="60s70s">60s and 70s</option><option value="80s">80s lover (80-luvun fani)</option><option value="90s">90s kid (90-luvun lapsi)</option><option value="2000s">2000s</option><option value="new">New music</option><option value="own">Own mix</option></select><div id="es"></div></div></div></div>
 </div><div class="tab" hidden><div class="grid"><label><span>Phones</span><select id="phones"><option value="own">Each player has their own</option><option value="passed">One is passed around</option></select></label><label><span>Screens</span><select id="screens"><option value="1" selected>Only this computer's screen (hides the music app)</option><option value="2">A TV and the computer</option></select></label><label><span>Play with</span><select id="sound"><option value="1">Sound</option><option value="">Titles shown, no sound</option></select></label><label><span>Start songs from</span><select id="start"><option value="beginning">The beginning</option><option value="middle">The middle</option></select></label><label><span>Songs played before</span><select id="history"><option value="never">Avoid all of them</option><option value="players">Avoid if a player has heard it</option><option value="all">Include all (new group)</option></select></label></div></div></div></div>
-<div class="shade" id="statsPanel" hidden><div class="panel" role="dialog" aria-label="Statistics"><div class="ptop"><h3>Statistics</h3><button class="key" data-close>Done</button></div><p class="lead" id="statNone" hidden>Nothing yet: play a game, and each player's decades, genres and streaks come here.</p><select id="statWho" aria-label="Player"></select><div id="statBox"></div></div></div>
+<div class="shade" id="statsPanel" hidden><div class="panel" role="dialog" aria-label="Statistics"><div class="ptop"><h3>Statistics</h3><button class="key" data-close>Done</button></div><p class="lead" id="statNone" hidden>Nothing yet: play a game, and each player's decades, genres and streaks come here.</p><select id="statWho" translate="no" aria-label="Player"></select><div id="statBox"></div></div></div>
 <div class="shade" id="boardPanel" hidden><div class="panel" role="dialog" aria-label="Leaderboard and games"><div class="ptop"><h3>Leaderboard and games</h3><button class="key" data-close>Done</button></div><section id="boardBox" hidden><p class="lead">Press a heading to sort by it.</p><div class="board" id="board"></div>
 <div id="soloBox" hidden><h2>Solo bests</h2><p class="lead">Each player's best score run (points) and time trial (time), and how many they have played.</p><div class="board" id="soloBoard"></div></div>
 <details id="fixNames"><summary>Fix names: merge a typo or an alias, hide test players</summary>
 <p class="lead">The games stay saved as they were played, so every change can be undone.</p>
-<div class="row"><select id="fixFrom" aria-label="Name to merge"></select><span>is the same player as</span><select id="fixInto" aria-label="Name to keep"></select><button id="fixMerge">Merge</button></div>
-<div class="row" style="margin-top:10px"><select id="fixRename" aria-label="Name to change"></select><span>is now called</span><input type="text" id="fixTo" maxlength="40" placeholder="New name" aria-label="New name" style="width:190px"><button id="fixRenameBtn">Rename</button></div>
-<div class="row" style="margin-top:10px"><select id="fixHide" aria-label="Name to hide"></select><button id="fixHideBtn">Hide from the leaderboard</button></div>
+<div class="row"><select id="fixFrom" translate="no" aria-label="Name to merge"></select><span>is the same player as</span><select id="fixInto" translate="no" aria-label="Name to keep"></select><button id="fixMerge">Merge</button></div>
+<div class="row" style="margin-top:10px"><select id="fixRename" translate="no" aria-label="Name to change"></select><span>is now called</span><input type="text" id="fixTo" maxlength="40" placeholder="New name" aria-label="New name" style="width:190px"><button id="fixRenameBtn">Rename</button></div>
+<div class="row" style="margin-top:10px"><select id="fixHide" translate="no" aria-label="Name to hide"></select><button id="fixHideBtn">Hide from the leaderboard</button></div>
 <ul id="fixList"></ul></details>
 <h2>Games</h2><div class="board" id="games"></div><button class="quiet" id="allGames" hidden>Show all games</button>
 <div id="mixBox" hidden><h2>Chosen and played</h2><p class="lead" id="playedInfo"></p><div class="sliders" id="played"></div></div>
@@ -230,6 +230,7 @@ function take(d) {
   if (d.version !== "@VERSION@") { location.reload(); return }
   S = d.setup; G = d.game; N = d.sound; rev = d.rev; phones = d.phones; gotTime();
   $("devMode").hidden = !d.dev;
+  setLang(d.lang); $("langBtn").textContent = d.lang === "fi" ? "In English" : "Suomeksi";
 }
 async function refresh() {
   if (busy) return;
@@ -278,7 +279,8 @@ function joinedChips() {
   const joined = new Set(((S && S.lobby || {}).joined || []).map(n => n.toLowerCase()));
   const names = [...$("names").children].map(b => b.value.trim()).filter(Boolean);
   $("joinedChips").replaceChildren(...names.map(n => {
-    const phone = joined.has(n.toLowerCase()), chip = el("span", "chip" + (phone ? " on" : ""), phone ? n + " ✓" : n + " · plays here");
+    const phone = joined.has(n.toLowerCase()), chip = el("span", "chip" + (phone ? " on" : ""));
+    chip.append(noTranslate(el("span", "", n)), el("span", "", phone ? " ✓" : " · plays here"));
     if (phone) chip.append(btn("✕", () => act("lobby_remove", {name: n}), "quiet"));
     return chip;
   }));
@@ -399,10 +401,13 @@ const DIFFERS = {goal: v => v.split(",")[1] + " tiles", equal: () => "everyone g
   everyone: () => "others can name the song too", cards: () => "no card at the start",
   tokens: v => v === "1" ? "1 token at the start" : "no tokens at the start",
   earn: () => "a token needs the right place too", partial: () => "half a token for one right name"};
+document.querySelectorAll("option").forEach(o => o.dataset.en = o.textContent);  // in English, before any translation
+let rulesSaid = "Rules: classic";  // in English: summary() builds on it, and the page translates both
 function rulesInfo() {
   $("rules").hidden = pointsMode() || trialMode() || special() === "kids";
   const other = Object.keys(CLASSIC).filter(k => $(k).value !== CLASSIC[k]).map(k => DIFFERS[k]($(k).value));
-  $("rulesNow").textContent = other.length ? "Rules: classic, except " + listed(other) : "Rules: classic";
+  rulesSaid = other.length ? "Rules: classic, except " + listed(other) : "Rules: classic";
+  $("rulesNow").textContent = rulesSaid;
   $("useClassic").disabled = !other.length;
 }
 /* every setting back to how Songster comes, the classic rules with them: the names stay */
@@ -608,7 +613,10 @@ $("begin").onclick = () => act("new", settings());
 /* ---- leaderboard, games and what was played ---- */
 function rows(head, lines) {
   const t = el("table");
-  for (const [cells, tag] of [[head, "th"], ...lines.map(l => [l, "td"])]) { const r = el("tr"); cells.forEach(c => r.append(el(tag, "", c))); t.append(r) }
+  for (const [cells, tag] of [[head, "th"], ...lines.map(l => [l, "td"])]) {
+    const r = el("tr");
+    cells.forEach((c, i) => { const e = el(tag, "", c); r.append(tag === "td" && i === 0 ? noTranslate(e) : e) });  // the first column: names
+    t.append(r) }
   return t;
 }
 const percent = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
@@ -783,14 +791,15 @@ document.querySelectorAll(".shade").forEach(s => {
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape") { closeMenu(); document.querySelectorAll(".shade").forEach(s => { if (!s.hidden) { s.hidden = true; summary() } }) } });
 $("changeSettings").onclick = () => openPanel("settingsPanel");
+$("langBtn").onclick = () => { closeMenu(); act("language", {lang: LANG === "fi" ? "en" : "fi"}) };
 document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
   document.querySelectorAll("#settingsPanel .tab").forEach((t, i) => t.hidden = i !== +b.dataset.tab);
   document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === b));
 });
 /* the rules and songs in one line: what "Change" opens */
 function summary() {
-  const text = id => { const o = $(id).selectedOptions[0]; return o ? o.textContent.replace(/ \(classic rules\)/, "") : "" };
-  const rules = [$("rulesNow").textContent.replace(/^Rules: /, ""), text("tokens") + " tokens", text("turnTime") + " per turn",
+  const text = id => { const o = $(id).selectedOptions[0]; return o ? (o.dataset.en || o.textContent).replace(/ \(classic rules\)/, "") : "" };
+  const rules = [rulesSaid.replace(/^Rules: /, ""), text("tokens") + " tokens", text("turnTime") + " per turn",
     $("stealTime").value === "0" ? "steals without a time limit" : "steals " + text("stealTime")];
   const songs = [text("level").toLowerCase(), text("rising").toLowerCase(), text("phones").toLowerCase() === "each player has their own" ? "each player has their own phone" : "one phone passed around",
     $("sound").value ? "" : "titles shown, no sound"].filter(Boolean);
@@ -812,7 +821,7 @@ function boardMini() {  /* the leaderboard, short: the full tables open from it 
   const rows = (S.board && S.board.rows || []).slice(0, 5), box = $("boardMini");
   if (!rows.length) return box.replaceChildren();
   const t = el("table");
-  for (const p of rows) { const r = el("tr"); r.append(el("td", "", p.name), el("td", "", p.wins + (p.wins === 1 ? " win" : " wins") + " · " + p.games + " games")); t.append(r) }
+  for (const p of rows) { const r = el("tr"); r.append(noTranslate(el("td", "", p.name)), el("td", "", p.wins + (p.wins === 1 ? " win" : " wins") + " · " + p.games + " games")); t.append(r) }
   box.replaceChildren(el("h2", "", "Leaderboard"), t, btn("All games, tokens and hits", () => openPanel("boardPanel"), "quiet"));
 }
 let resultShown = false;
@@ -863,7 +872,7 @@ function drawTurn() {
   const T = G.teams[G.turn], guess = G.phase === "guess", steal = G.phase === "steal", s = G.song, box = el("div");
   $("teams").replaceChildren(...G.teams.map((t, i) => {
     const e = el("div", "team" + (i === G.turn ? " on" : "")), n = el("div", "n"), b = el("b", "", t.cards.length), at = G.places.indexOf(i);
-    b.append(el("small", "", "/" + G.settings.goal)); n.append(el("span", "", t.name), b);
+    b.append(el("small", "", "/" + G.settings.goal)); n.append(noTranslate(el("span", "", t.name)), b);
     e.append(n, G.settings.trial ? el("div", "tok", trialTime()) : at >= 0 ? el("div", "tok", ord(at + 1) + " place") : tokens(t));
     if (G.teams.length > 1) e.append(el("div", "yrs", t.cards.map(c => c.year).join("  ")));
     return e }));
@@ -943,7 +952,7 @@ function drawPoints() {
   const open = G.phase === "guess", s = G.song, box = el("div");
   $("teams").replaceChildren(...G.teams.map((t, i) => {
     const e = el("div", "team" + (open && G.locked[i] ? " on" : "")), n = el("div", "n");
-    n.append(el("span", "", t.name), el("b", "", t.points));
+    n.append(noTranslate(el("span", "", t.name)), el("b", "", t.points));
     e.append(n, el("div", "tok", open ? G.locked[i] ? "✓ Ready" : "Thinking..." : "+" + G.scores[i].points));
     return e }));
   if (open) {

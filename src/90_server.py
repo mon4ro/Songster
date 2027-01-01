@@ -7,7 +7,7 @@ PHONE = r"""@@PHONE@@"""
 ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app", "make_report",
                "show_report", "email_report", "check_updates", "update_now",
                "sound_test", "close", "go_back", "free_phone", "lobby_remove",
-               "save_game", "continue_game", "delete_saved", "discard_game"}
+               "save_game", "continue_game", "delete_saved", "discard_game", "language"}
 
 
 def changed():
@@ -58,7 +58,7 @@ class Handler(BaseHTTPRequestHandler):
     def state(self):
         out = {"rev": REV, "version": VERSION, "game": GAME.view() if GAME else None,
                "sound": {"state": PLAYER.state, "message": PLAYER.message},
-               "phones": time.time() - PHONE_SEEN < 15, "dev": DEV["on"]}
+               "phones": time.time() - PHONE_SEEN < 15, "dev": DEV["on"], "lang": LANG["now"]}
         if not GAME and self.from_phone():
             out["lobby"] = lobby_for_phone(self.phone())
         if GAME and self.from_phone():
@@ -139,6 +139,9 @@ class Handler(BaseHTTPRequestHandler):
             game_to_lobby(GAME)  # the phones stay in, for whatever comes next
             GAME, PLAYER.wanted = None, None
             PLAYER.order("pause")
+        elif action == "language":
+            LANG["now"] = "fi" if r.get("lang") == "fi" else "en"
+            write_json(LANG_FILE, {"lang": LANG["now"]})
         elif action == "discard_game":
             if not GAME:
                 raise Oops("There is no game to throw away.")

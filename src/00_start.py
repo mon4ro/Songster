@@ -50,7 +50,7 @@ DATA_NAMES = ("game_save.json", "game_history.json", "game_heard.json", "bad_son
               "reports.json", "corrections.json", "played.json", "last_settings.json",
               "sound_app.json", "phone_key.txt", "game_log.txt", "games.csv", "songs_played.csv",
               "sound_test.txt", "update_result.json", "mac_check.txt", "spotify_check.txt",
-              "setup_tests.txt", "update_tests.txt", "reports", "game_records")
+              "setup_tests.txt", "update_tests.txt", "reports", "game_records", "language.json")
 
 
 def move_to_data(here=HERE, data=DATA):
@@ -144,7 +144,8 @@ REPORTS_FILE = os.path.join(DATA, "reports.json")       # problems reported duri
 CORRECTIONS_FILE = os.path.join(DATA, "corrections.json")  # fixes made from the reports
 PLAYED_FILE = os.path.join(DATA, "played.json")         # every song that was played to its answer
 SETTINGS_FILE = os.path.join(DATA, "last_settings.json")  # to fill the start page
-SOUND_FILE = os.path.join(DATA, "sound_app.json")        # Music or Spotify, on a Mac with both
+SOUND_FILE = os.path.join(DATA, "sound_app.json")
+LANG_FILE = os.path.join(DATA, "language.json")      # the pages' language: en or fi        # Music or Spotify, on a Mac with both
 FACTS_FILE = os.path.join(HERE, "songs", "facts.json")  # from dev/build_facts.py
 LOG_FILE = os.path.join(DATA, "game_log.txt")           # what was drawn and when
 SPEED = float(os.environ.get("SONGSTER_SPEED", "1"))    # for testing: makes time limits shorter

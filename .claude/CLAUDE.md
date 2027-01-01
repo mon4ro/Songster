@@ -126,6 +126,19 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 - `sortable()` in tv.html makes a table that is sorted by its headings (the leaderboard, head to
   head). A hit rate from fewer than 10 turns shows the turns and goes last, either way round.
 
+## Finnish (src/shared_fi.js)
+
+- The pages are written in English; in Finnish (chosen in the ☰ menu, `data/language.json`;
+  phones follow the main screen) each text is looked up in `FI`, then `FI_PATTERNS`; a text
+  with " · " is translated part by part. A MutationObserver translates what the page draws.
+- **A new text players see needs a line in `FI`** (or a pattern): `tests/pages/test_finnish.py`
+  fails on English left on the main screens and phones.
+- Names are never translated: player names get `noTranslate()` (shared.js), songs and artists
+  are in `SKIP_FI` elements. Texts with a player's name are worded so that the name stands
+  alone ("Vuorossa: Aino"): Finnish inflects names irregularly.
+- Code that reads a shown text must use the English: options keep it in `data-en`, and the
+  rules line in `rulesSaid`.
+
 ## Tests
 
 - `python tests/run.py`: unit + component, a few seconds. `python tests/run.py all`: also

@@ -4,6 +4,7 @@
 # players, or someone new. The name appears in "Who's playing?" on the main screen, and when
 # the game starts the phone is already tied to that player (see src/85_fair_play.py).
 
+LANG = {"now": (read_json(LANG_FILE, {}) or {}).get("lang", "en")}  # the pages' language
 LOBBY = {"phones": {}}  # phone id -> name, in the order they joined; only before a game
 RECENT = 8              # how many recent players a phone is offered
 

@@ -50,7 +50,7 @@ fixes only; minor: anything new). The order of the work is below.
    count it" (as now, unfinished on the leaderboard), "Save it for later" (kept aside, not
    counted; the start page lists saved games with Continue and Delete, the newest 10 stay;
    phones join again on Continue) and "Keep playing".
-3. **Next: Finnish**: every text players see in one table, English and Finnish; chosen in the
+3. **Finnish** (built on 2027-01-01; see CLAUDE.md): every text players see in one table, English and Finnish; chosen in the
    menu; phones follow. Layout tests in both languages.
 4. **Then: the card turning** at the reveal: the card turns to show the year and moves into
    its place; tokens visibly change. Short, and off for "reduce motion".

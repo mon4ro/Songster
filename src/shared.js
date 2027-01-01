@@ -8,6 +8,7 @@ function el(tag, cls, text) {
 }
 const withId = (e, id) => Object.assign(e, {id});
 function btn(text, press, cls) { const b = el("button", cls, text); b.onclick = press; return b }
+const noTranslate = e => { e.setAttribute("translate", "no"); return e };  // a name: never translated
 const ord = n => n + (["st", "nd", "rd"][n - 1] || "th");
 const own = n => n + (n.endsWith("s") ? "'" : "'s");
 const listed = names => names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
