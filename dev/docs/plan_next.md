@@ -48,6 +48,8 @@ work to `main`.
    its place; tokens visibly change. Short, and off for "reduce motion".
 5. **3.12.0, statistics** for players: strongest and weakest decades and genres, head to head,
    streaks. A page in the menu, from `played.json`.
+   **The Windows PC builds this** (the user, 2027-01-01), with a leaderboard that can be sorted
+   by column: `src/72_player_stats.py`, and in `src/tv.html` a panel of its own and `board()`.
 
 **On hold** (the user, 2027-01-01): Cooperative, Pro and Expert
 (`plan_modes_and_fair_play.md`). Don't build them until the user asks.
