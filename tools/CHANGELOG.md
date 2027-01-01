@@ -2,6 +2,12 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 3.5.3 (2027-01-01 14:06)
+
+- An earned token shows at once as (+1) next to the count, also on the turn that wins the game
+- A lost phone: the main screen's Phones box frees the player's name, so that another phone can join as them
+- Clearer messages when something can't be done, instead of technical ones
+
 ## 3.5.2 (2027-01-01 00:28)
 
 - The QR code follows the computer's Wi-Fi: started without a network, it used to stay unreachable until Songster was restarted. The start page also says when the computer isn't on a network
