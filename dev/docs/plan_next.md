@@ -1,0 +1,63 @@
+# Plan: what comes next (from 2027-01-01)
+
+Agreed with the user on 2027-01-01. Both computers work from this file; `git pull --rebase`
+before starting, and keep to your own area.
+
+## Who does what
+
+| | Mac | Windows PC |
+|---|---|---|
+| Area | the screens: `src/tv.html`, `src/phone.html`, `src/shared.*`, the Finnish texts | Windows checks, and the game's record of actions (a new `src/` file, small hooks in `src/90_server.py`) |
+| Now | 3.5.3 (fixes), then 3.6.0 (the host screen) | **W1** |
+| Later | 3.7.0 Finnish, 3.8.0 the card turning, 3.9.0 statistics | **W2**, after 3.5.3 is released |
+
+`songster.py` clashes whenever both change `src/`: rebuild it with `python dev/assemble.py`
+(see CLAUDE.md). Release from one computer at a time, when the user asks.
+
+## Mac
+
+1. **3.5.3, fixes** from the deep testing of 2027-01-01:
+   - An earned token shows at once ("3 (+1)"), also on a winning turn, where it never showed.
+   - The main screen can free the name of a player whose phone is lost (its browser forgot
+     its id): the player can't rejoin and can't name the song anywhere now.
+   - Actions with missing fields are refused in plain words, not "Something went wrong:
+     KeyError".
+   - Tests for buying a tile, the winning turn's token in the results, the timing guards
+     (bonus, no_steal, points mode's answer and next), points mode's song count and places;
+     the random-action games and the phones-only games become project tests.
+2. **3.6.0, the host screen**: the start page fits one screen (it is 3,625 px at 1440 wide, 35
+   buttons and menus). Left: names, three main choices, a one-line summary of the rules with
+   "Change", a big Start. Right: the QR code, large, and the Sound line. A Settings panel with
+   tabs (Rules, Music mix, Phones and screens). A menu in the top corner: Statistics, Add an
+   artist, Help and updates (a dot when there is one), Test the sound, Report a problem, Close
+   Songster. "Play again" with the same players. The in-game screens get the same check.
+3. **3.7.0, Finnish**: every text players see in one table, English and Finnish; chosen in the
+   menu; phones follow. Layout tests in both languages.
+4. **3.8.0, the card turning** at the reveal: the card turns to show the year and moves into
+   its place; tokens visibly change. Short, and off for "reduce motion".
+5. **3.9.0, statistics** for players: strongest and weakest decades and genres, head to head,
+   streaks. A page in the menu, from `played.json`.
+
+**On hold** (the user, 2027-01-01): Cooperative, Pro and Expert
+(`plan_modes_and_fair_play.md`). Don't build them until the user asks.
+
+## Windows PC
+
+**W1, start now**
+- `python tests/run.py all` with 3.5.2 (3.4.0 to 3.5.2 haven't run on Windows). Fix what
+  fails only on Windows, in tests or in Windows code; don't change the pages' behaviour (that
+  is the Mac's area now).
+- "Write an email" with a real Outlook or Thunderbird (Simple MAPI, `mail_on_windows()` in
+  `src/75_help.py`): does the report come attached?
+- A whole game with phones and Spotify, if the user has time for it. Afterwards read its
+  `game_log.txt`: each reveal line now says what was named, the steals and the tokens.
+- Write what was found into the "Windows" part of CLAUDE.md's Open section.
+
+**W2, after 3.5.3 is released: a record of every action**
+- Every action that changes a game (`do()` in `src/90_server.py`: the action, its fields, the
+  phone's player, the time) goes to a file beside the game in `data/`, and the report takes it
+  in. With it, a game that went wrong can be played again exactly: a test that replays a
+  record and gets the same game.
+- No names in it beyond the players' (the report already replaces those), no phone ids.
+- In a new file of its own (like `src/62_record.py`), with only small hooks in the server, so
+  that the Mac's work on the screens doesn't clash with it.

@@ -198,9 +198,10 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 
 ## Open
 
-- **Next work: `dev/docs/plan_modes_and_fair_play.md`** (phones locked to their player and a
-  developer mode, Cooperative, Pro and Expert). It says what the user has decided, what is only
-  proposed, and what to ask.
+- **Next work: `dev/docs/plan_next.md`**: who does what on each computer (the Mac: 3.5.3 and
+  the screens; the Windows PC: W1 now, W2 later). Cooperative, Pro and Expert are on hold.
+- `dev/docs/plan_modes_and_fair_play.md`: fair play is built; Cooperative, Pro and Expert
+  there are on hold until the user asks.
 - Windows, tried on 2026-12-31 with 3.3.0: `Songster.bat` with `start_songster.py`, "Update
   now", the move into `data/` and the report work. Not tried: "Write an email" by Simple MAPI.
   3.3.0's tests also pass on the Mac (all 719, 2026-12-31).
