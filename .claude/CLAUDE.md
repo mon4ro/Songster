@@ -128,7 +128,8 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 
 ## Finnish (src/shared_fi.js)
 
-- The pages are written in English; in Finnish (chosen in the ☰ menu, `data/language.json`;
+- The pages are written in English; in Finnish (the flags on the start page and in the game's
+  bottom bar, also in the middle of a game; `data/language.json`;
   phones follow the main screen) each text is looked up in `FI`, then `FI_PATTERNS`; a text
   with " · " is translated part by part. A MutationObserver translates what the page draws.
 - **A new text players see needs a line in `FI`** (or a pattern): `tests/pages/test_finnish.py`

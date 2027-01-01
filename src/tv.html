@@ -33,6 +33,9 @@ a{color:var(--key)}#mixInfo{max-width:none}
 /* the start page: one screen; the rest in the menu and the panels */
 #setup{max-width:1400px}
 #setup .top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}#setup .top h1{margin:0}#setup .top #soundLine{margin:0;flex:1}
+.flags{display:inline-flex;gap:6px;align-items:center}.flag{padding:3px;border-radius:6px;border:2px solid transparent;background:none;line-height:0;opacity:.55}
+.flag svg{width:34px;height:20px;display:block;border-radius:2px}.flag.on{border-color:var(--key);opacity:1}.flag:hover{opacity:1}
+#setup .top .flags{margin-left:auto}
 #menuBtn{font-size:26px;padding:4px 14px;position:relative;color:var(--ink)}#menuDot{position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--key)}
 .menu{position:absolute;right:max(24px,calc(50% - 680px));top:78px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:300px;z-index:5;box-shadow:0 10px 40px rgba(0,0,0,.45)}
 .menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 14px;border-radius:8px}.menu button:hover{background:#3a3146}
@@ -127,8 +130,8 @@ a{color:var(--key)}#mixInfo{max-width:none}
 </style></head><body>
 <p id="devMode" hidden style="margin:0;padding:6px 12px;background:var(--hot,#c33);color:#fff;font-weight:700">Developer mode: phones may do everything, also for other players.</p>
 <main id="setup" hidden>
-<header class="top"><h1>Songster</h1><p id="soundLine" role="status"><b id="soundApp"></b><label id="soundPickBox" hidden><b>Sound: </b><select id="soundPick" aria-label="Where the sound comes from"></select></label><span id="soundState"></span></p><button class="quiet" id="menuBtn" aria-label="Menu" aria-expanded="false">☰<span id="menuDot" hidden></span></button></header>
-<nav class="menu" id="menu" hidden><button data-open="boardPanel">Leaderboard and games</button><button data-open="statsPanel">Statistics</button><button data-open="addPanel">Add an artist</button><button data-open="libPanel">Songs and library</button><hr><button data-open="helpPanel" id="menuHelp">Help and updates<small id="menuNew" hidden></small></button><button data-open="soundTestPanel">Test the sound</button><button data-open="reportPanel">Report a problem</button><hr><button id="langBtn" translate="no">Suomeksi</button><div id="closeBox"><button id="closeSongster">Close Songster</button><span id="closeInfo" role="status"></span></div><p id="build" style="color:var(--soft);font-size:14px;margin-top:12px"></p></nav>
+<header class="top"><h1>Songster</h1><p id="soundLine" role="status"><b id="soundApp"></b><label id="soundPickBox" hidden><b>Sound: </b><select id="soundPick" aria-label="Where the sound comes from"></select></label><span id="soundState"></span></p><span class="flags" translate="no"><button class="flag" data-lang="en" aria-label="English" title="English"><svg viewBox="0 0 60 30" aria-hidden="true"><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="2"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg></button><button class="flag" data-lang="fi" aria-label="Suomi" title="Suomi"><svg viewBox="0 0 18 11" aria-hidden="true"><path d="M0 0h18v11H0z" fill="#fff"/><path d="M5 0h3v11H5zM0 4h18v3H0z" fill="#003580"/></svg></button></span><button class="quiet" id="menuBtn" aria-label="Menu" aria-expanded="false">☰<span id="menuDot" hidden></span></button></header>
+<nav class="menu" id="menu" hidden><button data-open="boardPanel">Leaderboard and games</button><button data-open="statsPanel">Statistics</button><button data-open="addPanel">Add an artist</button><button data-open="libPanel">Songs and library</button><hr><button data-open="helpPanel" id="menuHelp">Help and updates<small id="menuNew" hidden></small></button><button data-open="soundTestPanel">Test the sound</button><button data-open="reportPanel">Report a problem</button><hr><div id="closeBox"><button id="closeSongster">Close Songster</button><span id="closeInfo" role="status"></span></div><p id="build" style="color:var(--soft);font-size:14px;margin-top:12px"></p></nav>
 <div class="cols"><section class="left">
 <h2>Who's playing?</h2><div id="names"></div>
 <div class="row" id="soloHint" hidden style="margin-top:10px"><span>Playing alone?</span><button type="button" id="soloRun">Score run: 10 songs</button><button type="button" id="soloTrial">Time trial: 7 tiles</button></div>
@@ -200,7 +203,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <button id="endSave">Save it for later<small>Put aside, not counted yet: continue it from the start page</small></button>
 <button id="endDiscard">Throw it away<small>Not counted and not saved: for a test, or a game that never got going</small></button>
 <button class="quiet" data-close>Keep playing</button></div></div></div>
-<div id="foot"><div class="row" id="fl"></div><div class="row"><span id="build2" style="color:var(--soft);font-size:13px"></span><button class="quiet" id="quit">End game</button></div></div>
+<div id="foot"><div class="row" id="fl"></div><div class="row"><span class="flags" translate="no"><button class="flag" data-lang="en" aria-label="English" title="English"><svg viewBox="0 0 60 30" aria-hidden="true"><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="2"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg></button><button class="flag" data-lang="fi" aria-label="Suomi" title="Suomi"><svg viewBox="0 0 18 11" aria-hidden="true"><path d="M0 0h18v11H0z" fill="#fff"/><path d="M5 0h3v11H5zM0 4h18v3H0z" fill="#003580"/></svg></button></span><span id="build2" style="color:var(--soft);font-size:13px"></span><button class="quiet" id="quit">End game</button></div></div>
 </main>
 <!--@@SHARED_BOXES@@-->
 <div id="join" hidden><div><div class="qr" id="qr2"></div><p>Scan to join with a phone</p><div id="phoneList"></div><p id="offline2" class="warn" hidden>This computer isn't on a network: connect it to the phones' Wi-Fi, and the code changes by itself.</p><small id="link2"></small><br><button id="closeJoin">Close</button></div></div>
@@ -230,7 +233,8 @@ function take(d) {
   if (d.version !== "@VERSION@") { location.reload(); return }
   S = d.setup; G = d.game; N = d.sound; rev = d.rev; phones = d.phones; gotTime();
   $("devMode").hidden = !d.dev;
-  setLang(d.lang); $("langBtn").textContent = d.lang === "fi" ? "In English" : "Suomeksi";
+  setLang(d.lang);
+  document.querySelectorAll(".flag").forEach(f => f.classList.toggle("on", f.dataset.lang === (d.lang || "en")));
 }
 async function refresh() {
   if (busy) return;
@@ -791,7 +795,8 @@ document.querySelectorAll(".shade").forEach(s => {
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape") { closeMenu(); document.querySelectorAll(".shade").forEach(s => { if (!s.hidden) { s.hidden = true; summary() } }) } });
 $("changeSettings").onclick = () => openPanel("settingsPanel");
-$("langBtn").onclick = () => { closeMenu(); act("language", {lang: LANG === "fi" ? "en" : "fi"}) };
+/* the language: the flags on the start page and in the game; the phones follow */
+document.querySelectorAll(".flag").forEach(f => f.onclick = () => { if (f.dataset.lang !== LANG) act("language", {lang: f.dataset.lang}) });
 document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
   document.querySelectorAll("#settingsPanel .tab").forEach((t, i) => t.hidden = i !== +b.dataset.tab);
   document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === b));

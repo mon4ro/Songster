@@ -66,14 +66,12 @@ class Finnish(PageCase):
         self.g.LANG["now"] = "en"
         tv, phone = self.tv(), self.phone_page()
         phone.wait_for_selector("text=Who are you?")
-        tv.click("#menuBtn")
-        tv.click("#langBtn")
+        tv.click("#setup .flag[data-lang=fi]")
         tv.wait_for_selector("text=Aloita peli")
         phone.wait_for_selector("text=Kuka olet?")
         self.assertEqual(self.g.LANG["now"], "fi")
         self.assertEqual(self.read("language.json"), {"lang": "fi"})
-        tv.click("#menuBtn")
-        tv.click("#langBtn")
+        tv.click("#setup .flag[data-lang=en]")
         tv.wait_for_selector("text=Start game")
         phone.wait_for_selector("text=Who are you?")
 
@@ -92,4 +90,21 @@ class Finnish(PageCase):
         tv.evaluate("openPanel('statsPanel')")
         tv.wait_for_timeout(300)
         self.assertEqual(self.english(tv, ("Aino", "Mikko")), [])
+        self.assertEqual(tv.evaluate(LAYOUT), [])
+
+
+    def test_switched_in_the_middle_of_a_game(self):
+        self.g.LANG["now"] = "en"
+        game = self.a_game("Aino", "Mikko", cards=2)
+        self.show(game)
+        tv, phone = self.tv(), self.phone_page("Aino")
+        round_ = self.g.GAME.d["round"]
+        tv.wait_for_selector("#foot .flag.on[data-lang=en]")
+        tv.click("#foot .flag[data-lang=fi]")
+        tv.wait_for_selector("text=Lopeta peli")
+        phone.wait_for_selector("text=Lukitse")
+        self.assertEqual((self.g.GAME.d["round"], self.g.GAME.d["phase"]), (round_, "guess"))   # the game goes on
+        tv.click("#foot .flag[data-lang=en]")
+        tv.wait_for_selector("text=End game")
+        self.assertTrue(tv.is_visible("#table"))
         self.assertEqual(tv.evaluate(LAYOUT), [])
