@@ -508,7 +508,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20270101-152937"  # when this version was made
+BUILD = "20270101-153222"  # when this version was made
 RELEASE = "3.8.1"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -2893,7 +2893,7 @@ def clean_settings(raw):
          "equal": raw.get("equal") is not False,      # every round is played to its end
          "everyone": raw.get("everyone") is True,     # others may name the song too
          "naming": choice("naming", ("strict", "aloud"), "lenient"),
-         "turn": choice("turn", (0, 15, 30, 45, 60, 90, 120, 180), 120),   # seconds, 0 = full song
+         "turn": choice("turn", (0, 15, 30, 45, 60, 90, 120, 180), 90),   # seconds, 0 = full song
          "steal": choice("steal", (0, 10, 15, 20, 30), 15),          # seconds, 0 = no limit
          "tokens": choice("tokens", (0, 1), 2), "cards": choice("cards", (0,), 1),  # at the start
          "earn": choice("earn", ("all",), "names"),  # names: also when the place was wrong
@@ -2903,7 +2903,7 @@ def clean_settings(raw):
          "rising": choice("rising", ("grow",), ""),  # grow: the songs get harder to place
          "phones": choice("phones", ("passed",), "own"),  # own: each phone plays for one player
          "start": "middle" if raw.get("start") == "middle" else "beginning",
-         "screens": 1 if raw.get("screens") == 1 else 2,
+         "screens": 2 if raw.get("screens") == 2 else 1,  # 1: this computer's screen only
          "genres": {g: number(raw["genres"].get(g, 0), 0, 100) for g in GENRES},
          "eras": {e[0]: number(raw["eras"].get(e[0], 0), 0, 100) for e in ERAS}}
     if solo:
@@ -4179,7 +4179,7 @@ def setup_info():
             "clicking": PLAYER.clicker is not None, "app": PLAYER.app.name, "apps": player_apps(), "message": PLAYER.setup_message,
             "scanning": PLAYER.scanning, "join": JOIN, "board": leaderboard(), "added": ADDED,
             "last": LAST,
-            "build": BUILD, "version": version_text(), "help": help_info(), "lobby": lobby_for_screen(), "trouble": TROUBLE["now"],
+            "build": BUILD, "version": version_text(), "help": help_info(), "lobby": lobby_for_screen(), "saved": saved_games(), "trouble": TROUBLE["now"],
             "compat": "" if COMPAT["ok"] or stopped else COMPAT["text"],
             "kids": sum(s["kids"] for s in SONGS.values()),
             "films": sum(s["genre"] == FILM for s in SONGS.values()), "facts": len(FACTS),
@@ -4971,6 +4971,79 @@ def keep_ties(old, new):
     if old and new:
         names = {t["name"] for t in new.d["teams"]}
         tied(new).update({p: n for p, n in tied(old).items() if n in names})
+
+# ---------- games saved for later ----------
+# "End game" on the main screen offers "Save it for later": the game is put aside in
+# data/saved_games/ and isn't counted on the leaderboard. The start page lists the saved games
+# with Continue and Delete; the newest KEEP_SAVED stay. On Continue the phones choose their
+# names again (a day later they may be other phones).
+
+SAVED_DIR = os.path.join(DATA, "saved_games")
+KEEP_SAVED = 10
+
+
+def saved_path(name):
+    name = os.path.basename(str(name or ""))
+    if not re.fullmatch(r"[0-9-]+\.json", name):
+        raise Oops("No such saved game.")
+    return os.path.join(SAVED_DIR, name)
+
+
+def save_for_later():
+    """The game in progress goes aside; nothing is counted yet."""
+    if not GAME or GAME.d["phase"] == "won":
+        raise Oops("There is no game in progress to save.")
+    os.makedirs(SAVED_DIR, exist_ok=True)
+    name = time.strftime("%Y%m%d-%H%M%S") + ".json"
+    d = copy.deepcopy(GAME.d)
+    d["deadline"], d["paused"] = None, None
+    write_json(os.path.join(SAVED_DIR, name), {"saved": int(time.time()), "game": d})
+    log("saved for later", ", ".join(t["name"] for t in d["teams"]))
+    for old in sorted(f for f in os.listdir(SAVED_DIR) if f.endswith(".json"))[:-KEEP_SAVED]:
+        os.remove(os.path.join(SAVED_DIR, old))
+
+
+def saved_games():
+    """For the start page: the saved games, newest first."""
+    found = []
+    if os.path.isdir(SAVED_DIR):
+        for name in sorted(os.listdir(SAVED_DIR), reverse=True):
+            entry = read_json(os.path.join(SAVED_DIR, name), None) if name.endswith(".json") else None
+            if not entry or "game" not in entry:
+                continue
+            d, s = entry["game"], entry["game"]["settings"]
+            if s.get("game") == "points":
+                how_far = "song %d of %d" % (d.get("number", 1), s["goal"])
+            else:
+                how_far = "%d of %d tiles" % (max((len(t["cards"]) for t in d["teams"]), default=0),
+                                              s["goal"])
+            found.append({"id": name, "players": [t["name"] for t in d["teams"]],
+                          "how_far": how_far, "saved": entry.get("saved", 0)})
+    return found
+
+
+def continue_saved(name):
+    """A saved game is the game again, where it was left."""
+    global GAME
+    if GAME and GAME.d["phase"] != "won":
+        raise Oops("Finish or end the game first.")
+    path = saved_path(name)
+    entry = read_json(path, None)
+    if not entry or "game" not in entry:
+        raise Oops("No such saved game.")
+    store_result()  # a finished game on the screen goes on the leaderboard first
+    game = open_game(entry["game"])
+    game.d["phones_tied"] = {}  # the phones choose their names again
+    lobby_to_game(game)
+    GAME = game
+    os.remove(path)
+    log("continued", ", ".join(t["name"] for t in game.d["teams"]))
+
+
+def delete_saved(name):
+    path = saved_path(name)
+    if os.path.exists(path):
+        os.remove(path)
 # ---------- the pages and the server ----------
 
 PAGE = r"""<!DOCTYPE html>
@@ -5032,6 +5105,8 @@ a{color:var(--key)}#mixInfo{max-width:none}
 #begin{font-size:24px;padding:14px 40px;border-radius:14px}
 .right h2:first-child{margin-top:0}.right .phones{flex-direction:column;text-align:center;gap:10px}.right .phones .qr{width:230px}.right .phones>div:last-child{flex:none}
 #mixShort{font-size:15px;margin-top:14px}
+.stackEnd{display:grid;gap:10px}.stackEnd button{text-align:left;padding:14px 18px}.stackEnd small{display:block;font-weight:400;font-size:15px;opacity:.8;margin-top:2px}
+#savedBox h2{margin:18px 0 8px}.saved{display:flex;align-items:center;gap:10px;margin-bottom:8px}.saved span{flex:1;color:var(--soft);font-size:16px}.saved button{padding:6px 14px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}.chip{border:1px solid var(--line);border-radius:999px;padding:3px 6px 3px 12px;font-size:15px;color:var(--soft);display:inline-flex;align-items:center;gap:2px}.chip:not(.on){padding-right:12px}.chip.on{border-color:var(--good);color:var(--good)}.chip button{padding:0 6px;font-size:14px;color:inherit}
 #boardMini h2{margin:22px 0 8px}#boardMini table{width:100%;border-collapse:collapse;font-size:16px}#boardMini td{padding:5px 0;border-bottom:1px solid var(--line)}#boardMini td+td{text-align:right}
 #boardMini button{margin-top:8px}
@@ -5117,7 +5192,8 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <div class="row" id="soloHint" hidden style="margin-top:10px"><span>Playing alone?</span><button type="button" id="soloRun">Score run: 10 songs</button><button type="button" id="soloTrial">Time trial: 7 tiles</button></div>
 <div class="grid main3"><label><span>Game</span><select id="goal"><optgroup label="Lightning"><option value="lightning,3">Lightning: 3 tiles</option><option value="lightning,5" selected>Lightning: 5 tiles</option></optgroup><optgroup label="Classic"><option value="classic,7">Classic: 7 tiles</option><option value="classic,10">Classic: 10 tiles</option><option value="classic,15">Classic: 15 tiles</option></optgroup><optgroup label="Pistemoodi: everyone guesses every song"><option value="points,10">Points: 10 songs</option><option value="points,15">Points: 15 songs</option><option value="points,20">Points: 20 songs</option></optgroup><optgroup label="Playing alone"><option value="solo,10">Score run: 10 songs</option><option value="solo,15">Score run: 15 songs</option><option value="solo,20">Score run: 20 songs</option><option value="trial,5">Time trial: 5 tiles</option><option value="trial,7">Time trial: 7 tiles</option><option value="trial,10">Time trial: 10 tiles</option></optgroup></select></label><label><span>Music</span><select id="mode"><option value="">Full ensemble</option><option value="party">Party mix</option><option value="all">A bit of everything</option><option value="metal,4">Metalhead</option><option value="progressive,6">Prog head</option><option value="classical,4">Classicist</option><option value="jazz,4">Jazz club</option><option value="rock,2.5">Rocker</option><option value="indie,6">Indie kid</option><option value="punk,6">Punk</option><option value="pop,2.5">Pop fan</option><option value="hip-hop,4">Hip-hop head</option><option value="reggae/reggaeton,6">Reggae and reggaeton</option><option value="anime/J-pop,6">Anime and J-pop</option><option value="own">Own mix (below)</option><optgroup label="Games of their own"><option value="film">Film music: name the film and the composer</option><option value="kids">Lastenlaulut: children's songs</option></optgroup></select></label><label><span>Region</span><select id="region"><option value="30">Finnish (30%)</option><option value="5">General (5% Finnish)</option><option value="60">Very Finnish (60%)</option><option value="0">No Finnish songs</option></select></label></div>
 <p id="modeInfo" class="lead" style="margin-top:16px" hidden></p>
-<div class="summary"><p id="summary"></p><button id="changeSettings">Change</button></div>
+<div id="savedBox" hidden><h2>Saved games</h2><div id="savedList"></div></div>
+<div class="summary"><p id="summary"></p><div class="row"><button id="changeSettings">Change</button><button class="quiet" id="defaults" title="The classic rules, the full music mix and every other setting as it was when Songster was new">Defaults</button></div></div>
 <p class="lead" id="appInfo" role="status" hidden></p>
 <button class="key" id="begin">Start game</button>
 <p class="lead" id="mixShort"></p>
@@ -5125,13 +5201,13 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <h2>Join with a phone</h2><div class="sound phones"><div class="qr" id="qr1"></div><p id="offline1" class="warn" hidden><b>This computer isn't on a network, so phones can't join.</b> Connect it to the same Wi-Fi as the phones: the QR code changes by itself.</p><div><p>Scan with the phone's camera. The phone must be on <b>the same Wi-Fi</b> as this computer. Or play on this screen only.</p><p id="link" style="color:var(--soft);overflow-wrap:anywhere;font-size:15px"></p></div></div><div id="joinedChips" class="chips" aria-live="polite"></div>
 <div id="boardMini"></div>
 </aside></div>
-<div class="shade" id="settingsPanel" hidden><div class="panel" role="dialog" aria-label="Settings"><div class="ptop"><h3>Settings</h3><button class="key" data-close>Done</button></div><div class="tabs" role="tablist"><button data-tab="0" class="on">Rules</button><button data-tab="1">Music mix</button><button data-tab="2">Phones and screens</button></div><div class="tab"><div class="grid"><label><span>First player</span><select id="order"><option value="start">Drawn, then as listed</option><option value="random">Whole order drawn</option><option value="listed">As listed</option></select></label><label><span>End of the game</span><select id="equal"><option value="1">Everyone gets equal turns</option><option value="">The first to the goal wins at once (classic rules)</option></select></label><label><span>Time per turn</span><select id="turnTime"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">1 minute</option><option value="90">1.5 minutes</option><option value="120" selected>2 minutes</option><option value="180">3 minutes</option><option value="0">The whole song</option></select></label><label><span>Time to steal</span><select id="stealTime"><option value="10">10 seconds</option><option value="15" selected>15 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="0">No limit</option></select></label><label><span>Cards at the start</span><select id="cards"><option value="1">1 (classic rules)</option><option value="0">None</option></select></label><label><span>Tokens at the start</span><select id="tokens"><option value="2">2 (classic rules)</option><option value="1">1</option><option value="0">None</option></select></label><label><span>A token is earned for</span><select id="earn"><option value="names">Artist and song (classic rules)</option><option value="all">Place, artist and song</option></select></label><label><span>Only the artist or the song right</span><select id="partial"><option value="">Nothing (classic rules)</option><option value="half">Half a token</option></select></label><label><span>Naming the song</span><select id="naming"><option value="lenient">Typed, lenient</option><option value="strict">Typed, strict</option><option value="aloud">Said aloud</option></select></label><label><span>On others' turns</span><select id="everyone"><option value="">Only stealing</option><option value="1">Pätemismode: name the song for half a token</option></select></label></div><details id="rules" style="margin-top:16px"><summary id="rulesNow"></summary>
+<div class="shade" id="settingsPanel" hidden><div class="panel" role="dialog" aria-label="Settings"><div class="ptop"><h3>Settings</h3><button class="key" data-close>Done</button></div><div class="tabs" role="tablist"><button data-tab="0" class="on">Rules</button><button data-tab="1">Music mix</button><button data-tab="2">Phones and screens</button></div><div class="tab"><div class="grid"><label><span>First player</span><select id="order"><option value="start">Drawn, then as listed</option><option value="random">Whole order drawn</option><option value="listed">As listed</option></select></label><label><span>End of the game</span><select id="equal"><option value="1">Everyone gets equal turns</option><option value="">The first to the goal wins at once (classic rules)</option></select></label><label><span>Time per turn</span><select id="turnTime"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">1 minute</option><option value="90" selected>1.5 minutes</option><option value="120">2 minutes</option><option value="180">3 minutes</option><option value="0">The whole song</option></select></label><label><span>Time to steal</span><select id="stealTime"><option value="10">10 seconds</option><option value="15" selected>15 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="0">No limit</option></select></label><label><span>Cards at the start</span><select id="cards"><option value="1">1 (classic rules)</option><option value="0">None</option></select></label><label><span>Tokens at the start</span><select id="tokens"><option value="2">2 (classic rules)</option><option value="1">1</option><option value="0">None</option></select></label><label><span>A token is earned for</span><select id="earn"><option value="names">Artist and song (classic rules)</option><option value="all">Place, artist and song</option></select></label><label><span>Only the artist or the song right</span><select id="partial"><option value="">Nothing (classic rules)</option><option value="half">Half a token</option></select></label><label><span>Naming the song</span><select id="naming"><option value="lenient">Typed, lenient</option><option value="strict">Typed, strict</option><option value="aloud">Said aloud</option></select></label><label><span>On others' turns</span><select id="everyone"><option value="">Only stealing</option><option value="1">Pätemismode: name the song for half a token</option></select></label></div><details id="rules" style="margin-top:16px"><summary id="rulesNow"></summary>
 <p class="lead" style="margin-top:10px"><b>The classic rules:</b> everyone starts with 1 card and 2 tokens. Place each song on your timeline by its year: in the right place, you keep the card. Name the artist and the song, and you get a token, even if the place was wrong. A token skips a song, or steals a card that somebody else put in the wrong place. 3 tokens buy a card. The first to have 10 cards wins.</p>
 <button id="useClassic">Use the classic rules</button></details></div><div class="tab" hidden><div class="grid"><label><span>Songs</span><select id="level"><option value="easy">Big hits</option><option value="normal" selected>Mixed</option><option value="hard">Deep cuts too</option></select></label><label><span>Years</span><select id="rising"><option value="">Any order</option><option value="grow">Harder towards the end</option></select></label></div><div id="fine">
 <p class="lead" id="mixInfo" role="status"></p>
 <div class="sliders"><div><h3>Genres</h3><div id="gs"></div><label style="margin-top:14px"><span>Punk, hip-hop, electronic and reggae</span><select id="known"><option value="1">Well-known artists</option><option value="">All artists</option></select></label></div>
 <div><h3>Eras</h3><select id="era" aria-label="Eras"><option value="all">Everything</option><option value="oldies">Oldies: before the 1970s</option><option value="60s70s">60s and 70s</option><option value="80s">80s lover (80-luvun fani)</option><option value="90s">90s kid (90-luvun lapsi)</option><option value="2000s">2000s</option><option value="new">New music</option><option value="own">Own mix</option></select><div id="es"></div></div></div></div>
-</div><div class="tab" hidden><div class="grid"><label><span>Phones</span><select id="phones"><option value="own">Each player has their own</option><option value="passed">One is passed around</option></select></label><label><span>Screens</span><select id="screens"><option value="2">TV and computer</option><option value="1">Only one (hides the music app)</option></select></label><label><span>Play with</span><select id="sound"><option value="1">Sound</option><option value="">Titles shown, no sound</option></select></label><label><span>Start songs from</span><select id="start"><option value="beginning">The beginning</option><option value="middle">The middle</option></select></label><label><span>Songs played before</span><select id="history"><option value="never">Avoid all of them</option><option value="players">Avoid if a player has heard it</option><option value="all">Include all (new group)</option></select></label></div></div></div></div>
+</div><div class="tab" hidden><div class="grid"><label><span>Phones</span><select id="phones"><option value="own">Each player has their own</option><option value="passed">One is passed around</option></select></label><label><span>Screens</span><select id="screens"><option value="1" selected>Only this computer's screen (hides the music app)</option><option value="2">A TV and the computer</option></select></label><label><span>Play with</span><select id="sound"><option value="1">Sound</option><option value="">Titles shown, no sound</option></select></label><label><span>Start songs from</span><select id="start"><option value="beginning">The beginning</option><option value="middle">The middle</option></select></label><label><span>Songs played before</span><select id="history"><option value="never">Avoid all of them</option><option value="players">Avoid if a player has heard it</option><option value="all">Include all (new group)</option></select></label></div></div></div></div>
 <div class="shade" id="boardPanel" hidden><div class="panel" role="dialog" aria-label="Leaderboard and games"><div class="ptop"><h3>Leaderboard and games</h3><button class="key" data-close>Done</button></div><section id="boardBox" hidden><div class="board" id="board"></div>
 <div id="soloBox" hidden><h2>Solo bests</h2><p class="lead">Each player's best score run (points) and time trial (time), and how many they have played.</p><div class="board" id="soloBoard"></div></div>
 <details id="fixNames"><summary>Fix names: merge a typo or an alias, hide test players</summary>
@@ -5173,6 +5249,12 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <div id="stage"></div><div id="missed" hidden></div>
 <form id="name" autocomplete="off" hidden><p id="nameWhy"></p><div class="row"><input id="nA" type="text" maxlength="80" placeholder="Artist" aria-label="Artist" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="next"><input id="nT" type="text" maxlength="80" placeholder="Song" aria-label="Song" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done"></div><button hidden></button></form>
 <p id="lineName"></p><div id="line"></div><div id="steal" class="row"></div>
+<div class="shade" id="endPanel" hidden><div class="panel" role="dialog" aria-label="End the game" style="width:min(560px,100%)">
+<div class="ptop"><h3>End the game?</h3></div>
+<div class="stackEnd">
+<button class="key" id="endCount">End and count it<small>On the leaderboard as unfinished, with the tiles so far</small></button>
+<button id="endSave">Save it for later<small>Put aside, not counted yet: continue it from the start page</small></button>
+<button class="quiet" data-close>Keep playing</button></div></div></div>
 <div id="foot"><div class="row" id="fl"></div><div class="row"><span id="build2" style="color:var(--soft);font-size:13px"></span><button class="quiet" id="quit">End game</button></div></div>
 </main>
 <div id="paused" hidden><div><h2>Paused</h2><p id="pInfo"></p><div class="row"><button class="key" id="goOn">Continue</button><button id="stop">End game</button></div></div></div>
@@ -5595,6 +5677,15 @@ function rulesInfo() {
   $("rulesNow").textContent = other.length ? "Rules: classic, except " + listed(other) : "Rules: classic";
   $("useClassic").disabled = !other.length;
 }
+/* every setting back to how Songster comes, the classic rules with them: the names stay */
+$("defaults").onclick = () => {
+  for (const s of document.querySelectorAll("#setup select")) {
+    if (["soundPick", "backTo", "fixFrom", "fixInto", "fixRename", "fixHide", "addGenre"].includes(s.id)) continue;
+    const first = [...s.options].find(o => o.defaultSelected) || s.options[0];
+    if (first) s.value = first.value;
+  }
+  setGenres(); setEras(); modeChanged(); soloHint(); preview(); summary();
+};
 $("useClassic").onclick = () => { for (const k in CLASSIC) $(k).value = CLASSIC[k]; modeChanged(); soloHint() };
 $("setup").addEventListener("change", rulesInfo);
 
@@ -5903,6 +5994,17 @@ function summary() {
   $("summary").replaceChildren(el("b", "", "Rules: "), rules.join(" · "), el("br"), el("b", "", "Songs: "), songs.join(" · "));
   $("mixShort").textContent = $("mixInfo").textContent;
 }
+function savedList() {  /* games put aside with "Save it for later" */
+  const saved = S.saved || [];
+  $("savedBox").hidden = !saved.length;
+  $("savedList").replaceChildren(...saved.map(g => {
+    const row = el("div", "saved"), when = new Date(g.saved * 1000);
+    row.append(el("span", "", g.players.join(", ") + " · " + g.how_far + " · " + when.toLocaleDateString() + " " + when.toTimeString().slice(0, 5)),
+      btn("Continue", () => act("continue_game", {id: g.id}), "key"),
+      btn("Delete", () => { if (confirm("Delete this saved game? It won't be counted.")) act("delete_saved", {id: g.id}) }, "quiet"));
+    return row;
+  }));
+}
 function boardMini() {  /* the leaderboard, short: the full tables open from it */
   const rows = (S.board && S.board.rows || []).slice(0, 5), box = $("boardMini");
   if (!rows.length) return box.replaceChildren();
@@ -5932,7 +6034,7 @@ function draw() {
   $("build2").textContent = "Songster " + S.version;
   if (G) { if (open_() || !stealer) stealer = isPoints() || G.phase !== "steal" || !G.thieves.includes(stealer) ? null : stealer; $("missed").hidden = true }
   nameForm((!phones || hostPlays()) && (!G || !isPoints() || (G.settings.solo && G.phase === "guess"))); pausedBox();
-  if (!G) { lobbyNames(); soundInfo(); showStatistics(); boardMini(); menuDot(); summary(); return }
+  if (!G) { lobbyNames(); soundInfo(); showStatistics(); boardMini(); savedList(); menuDot(); summary(); return }
   if (isPoints()) drawPoints(); else drawTurn();
   tick();
 }
@@ -6076,7 +6178,9 @@ function drawPoints() {
   footer(...(open ? [swapButton()] : []));
 }
 
-twice("quit", "End game", () => act("quit"));
+$("quit").onclick = () => { $("endPanel").hidden = false };
+$("endCount").onclick = () => { $("endPanel").hidden = true; act("quit") };
+$("endSave").onclick = () => { $("endPanel").hidden = true; act("save_game") };
 addEventListener("keydown", e => {
   if (!G || G.paused || !$("report").hidden || /^(INPUT|SELECT)$/.test(document.activeElement.tagName) || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
   const guess = G.phase === "guess" && !isPoints(), idle = document.activeElement === document.body || !document.activeElement;
@@ -6695,7 +6799,8 @@ draw(); poll(); setInterval(poll, 1000);
 
 ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app", "make_report",
                "show_report", "email_report", "check_updates", "update_now",
-               "sound_test", "close", "go_back", "free_phone", "lobby_remove"}
+               "sound_test", "close", "go_back", "free_phone", "lobby_remove",
+               "save_game", "continue_game", "delete_saved"}
 
 
 def changed():
@@ -6822,6 +6927,15 @@ class Handler(BaseHTTPRequestHandler):
             start_game(r if action == "new" else None)
             keep_ties(old, GAME)
             lobby_to_game(GAME)
+        elif action == "save_game":
+            save_for_later()
+            game_to_lobby(GAME)  # the phones stay in, for whatever comes next
+            GAME, PLAYER.wanted = None, None
+            PLAYER.order("pause")
+        elif action == "continue_game":
+            continue_saved(r.get("id"))
+        elif action == "delete_saved":
+            delete_saved(r.get("id"))
         elif action == "lobby_join":
             lobby_join(self.phone(), r.get("name"))
         elif action == "lobby_leave":
@@ -6876,7 +6990,7 @@ class Handler(BaseHTTPRequestHandler):
         if action in ("next", "go_on"):
             leave(story)
         record_action(action, r, GAME, self.phone())
-        if action in Game.NEW_SONG:
+        if action in Game.NEW_SONG or action == "continue_game":
             if GAME.d["settings"]["sound"]:
                 PLAYER.start(GAME.d["song"], GAME.d["settings"])
             else:

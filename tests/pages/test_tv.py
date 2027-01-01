@@ -261,11 +261,11 @@ class TvWorks(PageCase):
         self.show(self.a_game("Aino", "Mikko"), tv)
         tv.click('#fl >> text="Pause"')
         tv.wait_for_selector("#paused h2")
-        tv.click("text=Continue")
+        tv.click("#paused >> text=Continue")
         tv.wait_for_selector("#paused", state="hidden")
-        tv.click("#quit")
+        tv.click("#quit")                                           # asks first (3.9.0)
         self.assertIsNotNone(self.g.GAME)
-        tv.click("#quit")
+        tv.click("#endCount")
         tv.wait_for_selector("#begin")
         self.assertIsNone(self.g.GAME)
 
@@ -842,3 +842,51 @@ class InGameScreens(PageCase):
                 self.assertEqual(tv.evaluate(LAYOUT), [])
                 tops = tv.evaluate("[...document.querySelectorAll('#teams .team')].map(e => e.offsetTop)")
                 self.assertEqual(len(set(tops)), 1, "the player boxes are in one row")
+
+
+class EndingEarly(PageCase):
+    """3.9.0: End game asks: end and count it, save it for later, or keep playing."""
+
+    def test_keep_playing_save_and_continue(self):
+        self.show(self.a_game("Aino", "Mikko", cards=2))
+        tv = self.tv()
+        tv.click("#quit")
+        tv.wait_for_selector("#endPanel", state="visible")
+        tv.click("#endPanel >> text=Keep playing")
+        self.assertTrue(tv.is_hidden("#endPanel"))
+        self.assertIsNotNone(self.g.GAME)
+        tv.click("#quit")
+        tv.click("#endSave")
+        tv.wait_for_selector("#savedBox >> text=Aino, Mikko")
+        self.assertIsNone(self.g.GAME)
+        self.assertEqual(self.g.RESULTS, [])                            # not counted
+        tv.click("#savedBox >> text=Continue")
+        tv.wait_for_selector("#table", state="visible")
+        self.assertEqual([t["name"] for t in self.g.GAME.d["teams"]], ["Aino", "Mikko"])
+        self.assertEqual(tv.evaluate(LAYOUT), [])
+
+    def test_end_and_count_it(self):
+        game = self.a_game("Aino", "Mikko", cards=2, phase="revealed")
+        self.show(game)
+        tv = self.tv()
+        tv.click("#quit")
+        tv.click("#endCount")
+        tv.wait_for_selector("#setup", state="visible")
+        self.assertIsNone(self.g.GAME)
+
+
+class DefaultSettings(PageCase):
+    def test_defaults_are_one_screen_and_a_minute_and_a_half(self):
+        tv = self.tv()
+        self.assertEqual((tv.input_value("#screens"), tv.input_value("#turnTime")), ("1", "90"))
+
+    def test_the_defaults_button_puts_everything_back(self):
+        tv = self.tv()
+        for name, value in (("tokens", "0"), ("earn", "all"), ("screens", "2"), ("mode", "metal,4"),
+                            ("era", "80s"), ("level", "hard")):
+            self.choose(tv, name, value)
+        tv.click("#defaults")
+        got = {k: tv.input_value("#" + k) for k in ("tokens", "earn", "screens", "mode", "era", "level", "turnTime")}
+        self.assertEqual(got, {"tokens": "2", "earn": "names", "screens": "1", "mode": "", "era": "all",
+                               "level": "normal", "turnTime": "90"})
+        self.assertIn("Rules: classic", tv.inner_text("#summary"))

@@ -6,7 +6,8 @@ PHONE = r"""@@PHONE@@"""
 
 ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app", "make_report",
                "show_report", "email_report", "check_updates", "update_now",
-               "sound_test", "close", "go_back", "free_phone", "lobby_remove"}
+               "sound_test", "close", "go_back", "free_phone", "lobby_remove",
+               "save_game", "continue_game", "delete_saved"}
 
 
 def changed():
@@ -133,6 +134,15 @@ class Handler(BaseHTTPRequestHandler):
             start_game(r if action == "new" else None)
             keep_ties(old, GAME)
             lobby_to_game(GAME)
+        elif action == "save_game":
+            save_for_later()
+            game_to_lobby(GAME)  # the phones stay in, for whatever comes next
+            GAME, PLAYER.wanted = None, None
+            PLAYER.order("pause")
+        elif action == "continue_game":
+            continue_saved(r.get("id"))
+        elif action == "delete_saved":
+            delete_saved(r.get("id"))
         elif action == "lobby_join":
             lobby_join(self.phone(), r.get("name"))
         elif action == "lobby_leave":
@@ -187,7 +197,7 @@ class Handler(BaseHTTPRequestHandler):
         if action in ("next", "go_on"):
             leave(story)
         record_action(action, r, GAME, self.phone())
-        if action in Game.NEW_SONG:
+        if action in Game.NEW_SONG or action == "continue_game":
             if GAME.d["settings"]["sound"]:
                 PLAYER.start(GAME.d["song"], GAME.d["settings"])
             else:

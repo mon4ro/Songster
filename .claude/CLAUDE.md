@@ -107,6 +107,13 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 - How the last update went opens the Help panel by itself, once, with the notes of every version
   it brought (`news` in update_result.json). When a new version is out, "Help and updates" in the
   menu opens with its notes. Updates always go to the newest; only going back has a choice.
+- "Defaults" beside "Change" puts every setting back as Songster comes (the names stay). The
+  defaults, decided with the user on 2027-01-01: this computer's screen only (`screens` 1),
+  1.5 minutes a turn, the classic token rule.
+- Ending early (`src/86_saved_games.py`): "End game" on the main screen asks End and count it
+  (`quit`) / Save it for later (`save_game`: `data/saved_games/`, newest 10, not counted) /
+  Keep playing. The start page lists saved games with Continue (the phones choose their names
+  again) and Delete. On a phone, "End game" on the pause screen still ends and counts.
 
 ## Tests
 

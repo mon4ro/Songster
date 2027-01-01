@@ -33,7 +33,7 @@ before starting, and keep to your own area.
    Songster. "Play again" with the same players. The in-game screens get the same check.
    **3.8.0: the lobby** (built on 2027-01-01): phones choose their names before the game,
    and the main screen shows who has joined (see CLAUDE.md).
-   **Then 3.9.0: end a game early** (asked on 2027-01-01): "End the game" offers "End and
+   **Then 3.9.0: end a game early** (built on 2027-01-01, with "Defaults" and the new defaults) (asked on 2027-01-01): "End the game" offers "End and
    count it" (as now, unfinished on the leaderboard), "Save it for later" (kept aside, not
    counted; the start page lists saved games with Continue and Delete, the newest 10 stay;
    phones join again on Continue) and "Keep playing".

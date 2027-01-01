@@ -26,7 +26,7 @@ def clean_settings(raw):
          "equal": raw.get("equal") is not False,      # every round is played to its end
          "everyone": raw.get("everyone") is True,     # others may name the song too
          "naming": choice("naming", ("strict", "aloud"), "lenient"),
-         "turn": choice("turn", (0, 15, 30, 45, 60, 90, 120, 180), 120),   # seconds, 0 = full song
+         "turn": choice("turn", (0, 15, 30, 45, 60, 90, 120, 180), 90),   # seconds, 0 = full song
          "steal": choice("steal", (0, 10, 15, 20, 30), 15),          # seconds, 0 = no limit
          "tokens": choice("tokens", (0, 1), 2), "cards": choice("cards", (0,), 1),  # at the start
          "earn": choice("earn", ("all",), "names"),  # names: also when the place was wrong
@@ -36,7 +36,7 @@ def clean_settings(raw):
          "rising": choice("rising", ("grow",), ""),  # grow: the songs get harder to place
          "phones": choice("phones", ("passed",), "own"),  # own: each phone plays for one player
          "start": "middle" if raw.get("start") == "middle" else "beginning",
-         "screens": 1 if raw.get("screens") == 1 else 2,
+         "screens": 2 if raw.get("screens") == 2 else 1,  # 1: this computer's screen only
          "genres": {g: number(raw["genres"].get(g, 0), 0, 100) for g in GENRES},
          "eras": {e[0]: number(raw["eras"].get(e[0], 0), 0, 100) for e in ERAS}}
     if solo:

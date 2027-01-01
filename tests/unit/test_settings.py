@@ -28,7 +28,7 @@ class Settings(Case):
                        history="x", game="x")
         self.assertEqual([s[k] for k in ("naming", "turn", "steal", "level", "start", "screens",
                                          "history", "game")],
-                         ["lenient", 120, 15, "normal", "beginning", 2, "never", "classic"])
+                         ["lenient", 90, 15, "normal", "beginning", 1, "never", "classic"])  # 2027-01-01
         s = self.g.clean_settings({k: v for k, v in self.settings().items()
                                    if k not in ("order", "equal")})
         self.assertEqual([s["order"], s["equal"], s["everyone"]], ["start", True, False])
