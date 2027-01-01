@@ -93,7 +93,8 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   differently. Use the Songster version that the record names.
 - **A new way to change a game outside `do()`** (as `check_time()`, `song_started()` and
   `replace_missing()` do) needs its own `record(...)` line, and its part in `replay()`. A new
-  field that an action reads goes in `RECORD_FIELDS`. `test_record.py` plays random games again.
+  field that an action reads goes in `RECORD_FIELDS`. An action that puts another game on (as
+  `continue_game` does) needs `record_begins(game, "open")` in `record_action()`. `test_record.py` plays random games again.
 
 ## The start page (3.6.0)
 

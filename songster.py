@@ -508,7 +508,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20270101-153602"  # when this version was made
+BUILD = "20270101-153658"  # when this version was made
 RELEASE = "3.9.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -3685,8 +3685,10 @@ def record_action(action, r, game, phone):
     """What do() in the server carried out. phone: its id, or None on the main screen."""
     if action in ("new", "rematch"):
         record_begins(game, action)
-    elif action == "quit":
-        record("quit")
+    elif action == "continue_game":  # saved for later: it goes on in its own file
+        record_begins(game, "open")
+    elif action in ("quit", "save_game"):
+        record("quit" if action == "quit" else "saved")
         RECORD["file"] = None
     elif game and action in game.ACTIONS | {"join", "free_phone"}:
         player = None if phone is None else phone_player(game, phone)

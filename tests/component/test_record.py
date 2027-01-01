@@ -142,6 +142,24 @@ class PlayedAgain(Recorded, ServerCase):
         self.assertNotIn("secret-id-1", text)
         self.assertNotIn("abc234", text)
 
+    def test_a_game_saved_for_later_goes_on_in_its_own_record(self):
+        """Its actions went into the record of the game that was played in between."""
+        self.ask("/api/new", self.settings("Aino", "Mikko", cards=1))
+        self.g.GAME.d["began"] = 1000
+        self.g.record_begins(self.g.GAME)
+        self.ask("/api/place", {"gap": 0})
+        self.ask("/api/save_game", {})
+        self.ask("/api/new", self.settings("Liisa", "Pekka", cards=1))
+        between = os.path.basename(self.g.RECORD["file"])
+        self.ask("/api/quit", {})
+        self.ask("/api/continue_game", {"id": self.g.saved_games()[0]["id"]})
+        self.ask("/api/place", {"gap": 1})
+        self.ask("/api/lock", {})
+        self.assertEqual([x["do"] for x in self.lines("game-1000.jsonl")],
+                         ["new", "place", "saved", "open", "place", "lock"])
+        self.assertEqual([x["do"] for x in self.lines(between)], ["new", "quit"])
+        self.same_game(self.lines("game-1000.jsonl"))
+
     def test_what_was_refused_is_not_there(self):
         self.ask("/api/new", self.settings(cards=1))
         self.assertEqual(self.ask("/api/reveal", {})[0], 400)
