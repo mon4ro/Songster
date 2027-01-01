@@ -2,6 +2,11 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 3.7.0 (2027-01-01 14:50)
+
+- Songster keeps a record of every action in the newest 10 games, on this computer only. A report includes the newest 3, with players' names replaced, so that a game that went wrong can be played again exactly and fixed
+- Eight players fit on a smaller TV (720p): the timeline was cut off
+
 ## 3.6.0 (2027-01-01 14:36)
 
 - The start page fits one screen: players, game, music and region, a one-line summary of the rules with Change, and Start; on the right a larger QR code and a short leaderboard
