@@ -1,6 +1,7 @@
 """The start page's "Help and updates": a report from a button, made while the game goes on."""
 import os
 import time
+import types
 
 from helpers import ServerCase
 
@@ -300,6 +301,46 @@ class MailWithTheFile(ServerCase):
         self.assertFalse(self.g.mail_on_mac("/x.zip", "s", "b", self.runner(handler="com.google.chrome")))
         self.assertFalse(self.g.mail_on_mac("/x.zip", "s", "b", self.runner(fails=True)))
         self.assertTrue(self.g.mail_on_mac("/x.zip", "s", "b", self.runner(handler=None)))  # Mail by default
+
+    def windows(self, user=None, computer=None, profiles=None):
+        """A stand-in winreg: the default email programs, and how many profiles each place has."""
+        profiles = profiles or {}
+
+        class Key(str):
+            __enter__ = lambda key: key
+            __exit__ = lambda key, *a: None
+
+        def found(value):
+            if value is None:
+                raise FileNotFoundError("no such key")
+            return value
+        return types.SimpleNamespace(
+            HKEY_CURRENT_USER="user", HKEY_LOCAL_MACHINE="computer",
+            QueryValue=lambda root, key: found({"user": user, "computer": computer}[root]),
+            OpenKey=lambda root, key: Key(found(next((k for k in profiles if k in key), None))),
+            QueryInfoKey=lambda key: (profiles[key], 0, 0))
+
+    def test_outlook_that_was_never_set_up_isnt_asked(self):
+        """Seen on 2027-01-01: Office was installed and Outlook never set up. Outlook then told
+        the player to create a profile in the Control Panel, and no message opened."""
+        ready, outlook = self.g.windows_mail_ready, "Microsoft Outlook"
+        self.assertFalse(ready(self.windows(computer=outlook, profiles={"16.0": 0})))  # as seen
+        self.assertFalse(ready(self.windows(computer=outlook)))
+        self.assertFalse(ready(self.windows(user="", computer="")))                    # no program
+        self.assertFalse(ready(self.windows()))
+        self.assertTrue(ready(self.windows(computer=outlook, profiles={"16.0": 1})))
+        self.assertTrue(ready(self.windows(computer=outlook, profiles={"16.0": 0, "Messaging": 1})))
+        self.assertTrue(ready(self.windows(user="Mozilla Thunderbird", computer=outlook)))
+
+    def test_windows_then_uses_the_link_and_the_folder(self):
+        asked = []
+        self.g.sys = types.SimpleNamespace(platform="win32")
+        self.g.mail_on_windows = lambda *a: asked.append(a) or True
+        self.g.windows_mail_ready = lambda: False
+        self.assertFalse(self.g.mail_with_file("x.zip", "s", "b"))
+        self.assertEqual(asked, [])
+        self.g.windows_mail_ready = lambda: True
+        self.assertTrue(self.g.mail_with_file("x.zip", "s", "b"))
 
     def test_write_an_email_uses_mail_when_it_can(self):
         os.makedirs(os.path.dirname(self.path("songster_report.py")), exist_ok=True)

@@ -508,7 +508,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20270101-145041"  # when this version was made
+BUILD = "20270101-150540"  # when this version was made
 RELEASE = "3.7.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -4349,6 +4349,26 @@ end tell""" % (as_text(subject), as_text(body), to, as_text(path))
     return done.returncode == 0
 
 
+def windows_mail_ready(reg=None):
+    """Is there an email program that can take the file? Outlook that was never set up (it
+    comes with Office) and no program at all would only show a confusing message."""
+    if reg is None:
+        import winreg as reg
+    client = ""
+    for root in (reg.HKEY_CURRENT_USER, reg.HKEY_LOCAL_MACHINE):  # the user's choice first
+        with contextlib.suppress(OSError):
+            client = client or str(reg.QueryValue(root, r"Software\Clients\Mail") or "")
+    if client != "Microsoft Outlook":
+        return bool(client)
+    for place in [r"Software\Microsoft\Office\%s\Outlook\Profiles" % v for v in ("16.0", "15.0")] + [
+            r"Software\Microsoft\Windows NT\CurrentVersion\Windows Messaging Subsystem\Profiles"]:
+        with contextlib.suppress(OSError):
+            with reg.OpenKey(reg.HKEY_CURRENT_USER, place) as key:
+                if reg.QueryInfoKey(key)[0]:  # the key can be there with no profile in it
+                    return True
+    return False
+
+
 def mail_on_windows(path, subject, body):
     """Simple MAPI: classic Outlook or Thunderbird opens a new message with the file in it.
     False where no such email program is set up (new Outlook, email in a browser)."""
@@ -4395,7 +4415,7 @@ def mail_with_file(path, subject, body):
         if sys.platform == "darwin":
             return mail_on_mac(path, subject, body)
         if sys.platform == "win32":
-            return mail_on_windows(path, subject, body)
+            return windows_mail_ready() and mail_on_windows(path, subject, body)
     except (OSError, subprocess.SubprocessError, ValueError):
         pass
     return False
