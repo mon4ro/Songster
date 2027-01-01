@@ -20,6 +20,7 @@ class NamingOnThePhone(PageCase):
         aino.locator("#line .gap").nth(gap).click()
         aino.wait_for_function("G.gap === %d" % gap)
         aino.click('text="Lock in"')
+        aino.wait_for_function("G.phase !== 'guess'")                # the lock has reached the game
         return aino
 
     def test_the_right_names_and_place_earn_a_token(self):

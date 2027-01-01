@@ -218,6 +218,12 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 - Windows, tried on 2026-12-31 with 3.3.0: `Songster.bat` with `start_songster.py`, "Update
   now", the move into `data/` and the report work. Not tried: "Write an email" by Simple MAPI.
   3.3.0's tests also pass on the Mac (all 719, 2026-12-31).
+- Windows, 2027-01-01 with 3.5.2: `python tests/run.py all` was run with Playwright for the
+  first time. No fault was found in the game: one page test read the game before the phone's
+  "Lock in" had arrived (fixed), and the system tests on the stand-in Mac are now skipped.
+- **To do on the Mac**: `tests/system/fake_mac/lib/` was never committed (`.gitignore`'s `lib/`
+  hid it), so those tests fail in any other copy, also on GitHub's Macs. `.gitignore` now lets
+  it in: look through it for anything personal and commit it.
 - **Tests must pass on both computers before a release**: the updater runs them, and undoes the
   update where they fail. 2.12.0 to 3.2.0 couldn't be installed as updates on Windows because
   of tests that needed `osascript`.

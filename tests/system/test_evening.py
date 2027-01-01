@@ -125,6 +125,7 @@ class Evening:
         return mine, right
 
 
+@unittest.skipUnless(sys.platform == "darwin", "the stand-in Mac")
 class WholeGame(Evening, unittest.TestCase):
     def steps(self):
         with open(self.sim, encoding="utf-8") as f:
@@ -163,6 +164,7 @@ class WholeGame(Evening, unittest.TestCase):
         self.assertEqual(self.errors, [])
 
 
+@unittest.skipUnless(sys.platform == "darwin", "the stand-in Mac")
 class Interrupted(Evening, unittest.TestCase):
     def test_a_crash_an_update_and_a_break(self):
         self.begin("lightning,5")
@@ -193,6 +195,7 @@ class Interrupted(Evening, unittest.TestCase):
         self.assertEqual(self.errors, [])
 
 
+@unittest.skipUnless(sys.platform == "darwin", "the stand-in Mac")
 class MacCheck(unittest.TestCase):
     """mac_check.py itself, on the stand-in Mac."""
 

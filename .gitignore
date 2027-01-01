@@ -1,6 +1,7 @@
 # What each Mac makes for itself
 .python_path
 lib/
+!tests/system/fake_mac/lib/
 .venv/
 __pycache__/
 *.pyc
