@@ -7,6 +7,7 @@ What each Songster release brings. Versions are major.minor.patch: patch for fix
 - End game asks first: end and count it, save it for later, or keep playing. Saved games are on the start page, with Continue and Delete; they aren't counted until they end
 - Defaults, beside Change on the start page, puts every setting back as Songster comes, the classic token rule with them
 - New defaults: this computer's screen only, and 1.5 minutes a turn
+- When a new version is out, Help and updates in the menu opens with what it brings and Update now above it; after an update, it shows what every installed version brought
 
 ## 3.8.1 (2027-01-01 15:15)
 
