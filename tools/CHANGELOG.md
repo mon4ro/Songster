@@ -2,6 +2,12 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 3.8.0 (2027-01-01 15:13)
+
+- The lobby: a phone that scans the QR code before the game asks "Who are you?", with the recent players and "Someone new". The name comes onto the main screen, and a green mark under the QR code shows who has joined with a phone
+- At the start the phones are already their players, and after a game they stay in for the next one
+- Write an email on Windows: an Outlook that was never set up isn't asked
+
 ## 3.7.0 (2027-01-01 14:50)
 
 - Songster keeps a record of every action in the newest 10 games, on this computer only. A report includes the newest 3, with players' names replaced, so that a game that went wrong can be played again exactly and fixed
