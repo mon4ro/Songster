@@ -7,7 +7,7 @@ PHONE = r"""@@PHONE@@"""
 ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app", "make_report",
                "show_report", "email_report", "check_updates", "update_now",
                "sound_test", "close", "go_back", "free_phone", "lobby_remove",
-               "save_game", "continue_game", "delete_saved"}
+               "save_game", "continue_game", "delete_saved", "discard_game"}
 
 
 def changed():
@@ -137,6 +137,13 @@ class Handler(BaseHTTPRequestHandler):
         elif action == "save_game":
             save_for_later()
             game_to_lobby(GAME)  # the phones stay in, for whatever comes next
+            GAME, PLAYER.wanted = None, None
+            PLAYER.order("pause")
+        elif action == "discard_game":
+            if not GAME:
+                raise Oops("There is no game to throw away.")
+            log("thrown away", ", ".join(t["name"] for t in GAME.d["teams"]))
+            game_to_lobby(GAME)  # not counted, not saved; the phones stay in
             GAME, PLAYER.wanted = None, None
             PLAYER.order("pause")
         elif action == "continue_game":

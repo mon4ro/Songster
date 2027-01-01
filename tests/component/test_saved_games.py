@@ -70,3 +70,14 @@ class SavedGames(ServerCase):
     def test_nothing_to_save(self):
         self.ask("/api/quit", {})
         self.assertIn("no game in progress", self.ask("/api/save_game", {})[1]["error"])
+
+    def test_thrown_away_not_counted_nor_saved(self):
+        self.g.GAME.d["songs"] = 3                                      # it had got going
+        results = len(self.g.RESULTS)
+        self.assertEqual(self.phone("/api/discard_game", {})[0], 403)  # the main screen only
+        self.assertEqual(self.ask("/api/discard_game", {})[0], 200)
+        self.assertIsNone(self.g.GAME)
+        self.assertEqual(len(self.g.RESULTS), results)
+        self.assertEqual(self.saved(), [])
+        self.assertIn("thrown away | Aino, Mikko", self.read("game_log.txt"))
+        self.assertIn("no game to throw away", self.ask("/api/discard_game", {})[1]["error"])

@@ -508,7 +508,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20270101-153658"  # when this version was made
+BUILD = "20270101-154538"  # when this version was made
 RELEASE = "3.9.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -5256,6 +5256,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <div class="stackEnd">
 <button class="key" id="endCount">End and count it<small>On the leaderboard as unfinished, with the tiles so far</small></button>
 <button id="endSave">Save it for later<small>Put aside, not counted yet: continue it from the start page</small></button>
+<button id="endDiscard">Throw it away<small>Not counted and not saved: for a test, or a game that never got going</small></button>
 <button class="quiet" data-close>Keep playing</button></div></div></div>
 <div id="foot"><div class="row" id="fl"></div><div class="row"><span id="build2" style="color:var(--soft);font-size:13px"></span><button class="quiet" id="quit">End game</button></div></div>
 </main>
@@ -6183,6 +6184,10 @@ function drawPoints() {
 $("quit").onclick = () => { $("endPanel").hidden = false };
 $("endCount").onclick = () => { $("endPanel").hidden = true; act("quit") };
 $("endSave").onclick = () => { $("endPanel").hidden = true; act("save_game") };
+$("endDiscard").onclick = () => {
+  if (!confirm("Throw this game away? It won't be counted, and it can't be continued.")) return;
+  $("endPanel").hidden = true; act("discard_game");
+};
 addEventListener("keydown", e => {
   if (!G || G.paused || !$("report").hidden || /^(INPUT|SELECT)$/.test(document.activeElement.tagName) || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
   const guess = G.phase === "guess" && !isPoints(), idle = document.activeElement === document.body || !document.activeElement;
@@ -6802,7 +6807,7 @@ draw(); poll(); setInterval(poll, 1000);
 ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app", "make_report",
                "show_report", "email_report", "check_updates", "update_now",
                "sound_test", "close", "go_back", "free_phone", "lobby_remove",
-               "save_game", "continue_game", "delete_saved"}
+               "save_game", "continue_game", "delete_saved", "discard_game"}
 
 
 def changed():
@@ -6932,6 +6937,13 @@ class Handler(BaseHTTPRequestHandler):
         elif action == "save_game":
             save_for_later()
             game_to_lobby(GAME)  # the phones stay in, for whatever comes next
+            GAME, PLAYER.wanted = None, None
+            PLAYER.order("pause")
+        elif action == "discard_game":
+            if not GAME:
+                raise Oops("There is no game to throw away.")
+            log("thrown away", ", ".join(t["name"] for t in GAME.d["teams"]))
+            game_to_lobby(GAME)  # not counted, not saved; the phones stay in
             GAME, PLAYER.wanted = None, None
             PLAYER.order("pause")
         elif action == "continue_game":

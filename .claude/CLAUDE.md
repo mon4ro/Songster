@@ -113,7 +113,8 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   1.5 minutes a turn, the classic token rule.
 - Ending early (`src/86_saved_games.py`): "End game" on the main screen asks End and count it
   (`quit`) / Save it for later (`save_game`: `data/saved_games/`, newest 10, not counted) /
-  Keep playing. The start page lists saved games with Continue (the phones choose their names
+  Throw it away (`discard_game`: not counted, not saved; asks once more) / Keep playing.
+  The start page lists saved games with Continue (the phones choose their names
   again) and Delete. On a phone, "End game" on the pause screen still ends and counts.
 
 ## Tests

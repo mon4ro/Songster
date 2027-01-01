@@ -194,6 +194,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <div class="stackEnd">
 <button class="key" id="endCount">End and count it<small>On the leaderboard as unfinished, with the tiles so far</small></button>
 <button id="endSave">Save it for later<small>Put aside, not counted yet: continue it from the start page</small></button>
+<button id="endDiscard">Throw it away<small>Not counted and not saved: for a test, or a game that never got going</small></button>
 <button class="quiet" data-close>Keep playing</button></div></div></div>
 <div id="foot"><div class="row" id="fl"></div><div class="row"><span id="build2" style="color:var(--soft);font-size:13px"></span><button class="quiet" id="quit">End game</button></div></div>
 </main>
@@ -904,6 +905,10 @@ function drawPoints() {
 $("quit").onclick = () => { $("endPanel").hidden = false };
 $("endCount").onclick = () => { $("endPanel").hidden = true; act("quit") };
 $("endSave").onclick = () => { $("endPanel").hidden = true; act("save_game") };
+$("endDiscard").onclick = () => {
+  if (!confirm("Throw this game away? It won't be counted, and it can't be continued.")) return;
+  $("endPanel").hidden = true; act("discard_game");
+};
 addEventListener("keydown", e => {
   if (!G || G.paused || !$("report").hidden || /^(INPUT|SELECT)$/.test(document.activeElement.tagName) || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
   const guess = G.phase === "guess" && !isPoints(), idle = document.activeElement === document.body || !document.activeElement;

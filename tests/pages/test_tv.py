@@ -890,3 +890,16 @@ class DefaultSettings(PageCase):
         self.assertEqual(got, {"tokens": "2", "earn": "names", "screens": "1", "mode": "", "era": "all",
                                "level": "normal", "turnTime": "90"})
         self.assertIn("Rules: classic", tv.inner_text("#summary"))
+
+    def test_throw_it_away(self):
+        self.show(self.a_game("Aino", "Mikko", cards=2))
+        tv = self.tv()
+        tv.click("#quit")
+        tv.once("dialog", lambda d: d.dismiss())                       # "Throw this game away?" No
+        tv.click("#endDiscard")
+        self.assertIsNotNone(self.g.GAME)
+        tv.once("dialog", lambda d: d.accept())
+        tv.click("#endDiscard")
+        tv.wait_for_selector("#setup", state="visible")
+        self.assertIsNone(self.g.GAME)
+        self.assertEqual(self.g.RESULTS, [])
