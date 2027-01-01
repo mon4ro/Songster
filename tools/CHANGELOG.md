@@ -2,6 +2,12 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 3.9.0 (2027-01-01 15:36)
+
+- End game asks first: end and count it, save it for later, or keep playing. Saved games are on the start page, with Continue and Delete; they aren't counted until they end
+- Defaults, beside Change on the start page, puts every setting back as Songster comes, the classic token rule with them
+- New defaults: this computer's screen only, and 1.5 minutes a turn
+
 ## 3.8.1 (2027-01-01 15:15)
 
 - The game goes on while the report's email is open: phones, the clock and the main screen used to be stuck until it was closed
