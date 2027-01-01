@@ -147,3 +147,32 @@ class OverTheNetwork(ServerCase):
         self.assertEqual(len(answer["game"]["scores"]), 2)
         self.assertEqual(self.phone("/api/next", {})[1]["game"]["number"], 2)
         self.assertEqual(self.read("played.json")[0]["points"].keys(), {"A", "B"})
+
+
+class PointsGaps(Points):
+    """Points mode's rules that bug planting on 2027-01-01 showed untested."""
+
+    def test_answers_only_while_guessing_and_next_only_after(self):
+        game = self.game("A", "B")
+        with self.assertRaises(self.g.Oops):
+            game.next({})
+        for i in (0, 1):
+            game.place({"team": i, "gap": 2})
+            game.lock({"team": i})
+        self.assertEqual(game.d["phase"], "revealed")
+        with self.assertRaises(self.g.Oops):
+            game.place({"team": 0, "gap": 1})
+        songs = game.d.get("songs", 0)
+        game.next({})
+        self.assertEqual(game.d.get("songs", 0), songs)             # counted at the reveal
+
+    def test_places_share_and_count(self):
+        game = self.game("A", "B", "C")
+        for t, p in zip(game.d["teams"], (5, 9, 5)):
+            t["points"] = p
+        game.d["places"] = [0, 1, 2]
+        self.assertEqual(game.standings(), {0: 2, 1: 1, 2: 2})
+
+
+for _name in [n for n in dir(Points) if n.startswith("test_") and n not in PointsGaps.__dict__]:
+    setattr(PointsGaps, _name, None)

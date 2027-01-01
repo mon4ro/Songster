@@ -133,3 +133,20 @@ class PlayingOnTheHost(PageCase):
         aino.wait_for_function("me_ === 'Aino'")
         tv.wait_for_function("G.with_phone.includes(0) && phones")
         self.assertTrue(tv.is_hidden("#name"))
+
+
+class EarnedTokenShows(PageCase):
+    """An earned token is paid with the next song: it shows at once as (+1), also when the
+    song won the game (2027-01-01: it never showed then)."""
+
+    def test_revealed_and_won(self):
+        game = self.a_game("Aino", "Mikko", cards=2, phase="revealed")
+        game.d["bonus"] = True
+        self.show(game)
+        tv, aino = self.tv(), self.phone_page("Aino")
+        turn = game.d["teams"][game.d["turn"]]["name"]
+        for page in (tv, self.phone_page(turn)):
+            page.wait_for_selector("text=Tokens: 2 (+1)")
+        game.d["bonus"] = "half"
+        self.show(game, tv)
+        tv.wait_for_selector("text=Tokens: 2 (+½)")

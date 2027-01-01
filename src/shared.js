@@ -65,8 +65,13 @@ function roundState() {
   if (!full.length || !open_() && !G.lap.length) return "";
   return listed(full.map(t => t.name)) + (full.length > 1 ? " have " : " has ") + G.settings.goal + " tiles. Those who can still reach it finish the round.";
 }
+/* a token earned on this turn is paid when the next song starts: shown at once as (+1) */
+function pending(t) {
+  if (!G || !G.bonus || !["revealed", "won"].includes(G.phase) || G.turn == null || G.teams[G.turn] !== t) return "";
+  return G.bonus === "half" ? " (+½)" : t.tokens < 5 ? " (+1)" : "";
+}
 function tokens(t) {
-  const k = el("span", "tok"), n = t.half ? (t.tokens || "") + "½" : t.tokens;
+  const k = el("span", "tok"), n = (t.half ? (t.tokens || "") + "½" : t.tokens) + pending(t);
   k.append(el("b", "", "Tokens: " + n), el("u", "", "●".repeat(t.tokens)),
     el("i", "", "●".repeat(Math.max(0, 5 - t.tokens))));
   k.setAttribute("aria-label", n + " tokens");

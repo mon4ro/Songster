@@ -91,6 +91,17 @@ def check_phone(game, phone, action, r):
         else "another player"))
 
 
+def free_player(game, name):
+    """The main screen frees a player whose phone is lost (its browser forgot its id, or the
+    battery ran out): another phone can then join as them."""
+    ties = tied(game)
+    if name not in ties.values():
+        raise Oops("%s has no phone to free." % name)
+    for phone in [p for p, n in ties.items() if n == name]:
+        del ties[phone]
+    log("phone freed", name)
+
+
 def keep_ties(old, new):
     """A rematch or a new game with the same names keeps the phones as they were."""
     if old and new:

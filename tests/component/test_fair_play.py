@@ -101,3 +101,31 @@ class Stealing(ServerCase):
         code, answer = send("p-m", "place", {"gap": 1, "team": 2})      # for Liisa
         self.assertEqual((code, answer["error"]), (400, "That is for another player's phone."))
         self.assertEqual(send("p-m", "place", {"gap": 1, "team": 1})[0], 200)
+
+
+class LostPhone(ServerCase):
+    """A phone whose browser forgot its id can't join again: the main screen frees the name."""
+
+    def test_the_main_screen_frees_a_lost_phones_name(self):
+        self.ask("/api/new", self.settings("Aino", "Mikko", phones="own"))
+        send = lambda phone, action, body: self.ask(
+            "/api/" + action, dict(body, round=self.g.GAME.d["round"]), key="abc234",
+            headers={"X-Phone": phone})
+        send("old", "join", {"team": "Aino"})
+        self.g.GAME.d["round"] = 3
+        self.assertIn("Another phone plays as Aino", send("new", "join", {"team": "Aino"})[1]["error"])
+        self.assertEqual(self.phone("/api/free_phone", {"team": "Aino"})[0], 403)  # not from a phone
+        self.assertEqual(self.ask("/api/free_phone", {"team": "Aino"})[0], 200)
+        self.assertEqual(send("new", "join", {"team": "Aino"})[0], 200)
+        self.assertEqual(self.g.phone_player(self.g.GAME, "new"), 0)
+        self.assertIsNone(self.g.phone_player(self.g.GAME, "old"))
+        self.assertIn("has no phone", self.ask("/api/free_phone", {"team": "Mikko"})[1]["error"])
+
+
+class PlainRefusals(ServerCase):
+    def test_a_request_with_a_missing_field_is_refused_in_plain_words(self):
+        self.ask("/api/new", self.settings("Aino", "Mikko"))
+        code, answer = self.ask("/api/place", {"round": self.g.GAME.d["round"]})   # no "gap"
+        self.assertEqual(code, 400)
+        self.assertEqual(answer["error"], "That didn't work. Reload the page and try again.")
+        self.assertIn("refused | place | KeyError('gap')", self.read("game_log.txt"))

@@ -702,3 +702,43 @@ class WhatIsRecorded(Rules):
 
 for _name in [n for n in dir(Rules) if n.startswith("test_") and n not in WhatIsRecorded.__dict__]:
     setattr(WhatIsRecorded, _name, None)  # only its own test, not Rules' again
+
+
+class GapsFromPlantedBugs(Rules):
+    """Rules that bug planting on 2027-01-01 showed untested."""
+
+    def test_buying_places_the_tile_and_costs_three(self):
+        game = self.table(year=1990, cards=(1980, 2000), tokens=3)
+        game.buy({})
+        self.assertEqual([c["year"] for c in game.d["teams"][0]["cards"]], [1980, 1990, 2000])
+        self.assertEqual(game.d["teams"][0]["tokens"], 0)
+        self.assertEqual(game.d["phase"], "revealed")
+        self.assertTrue(game.d["result"]["bought"])
+        self.assertIn(game.d["bonus"], (False, None))               # no token for a bought tile
+        with self.assertRaises(self.g.Oops):
+            self.table(tokens=2).buy({})
+
+    def test_the_winning_turns_token_is_in_the_result(self):
+        game = self.table(year=2011, cards=(1980, 2000), goal=3, equal=False)
+        game.name(dict(RIGHT))
+        game.place({"gap": 2})
+        game.lock({})
+        self.pass_all(game)
+        self.assertEqual(game.d["phase"], "won")
+        self.assertIs(game.d["bonus"], True)
+        a = next(p for p in game.result()["players"] if p["name"] == "A")
+        self.assertEqual(a["named"], 1)                              # counted though never paid
+
+    def test_no_overrule_before_the_answer(self):
+        game = self.table()
+        with self.assertRaises(self.g.Oops):
+            game.bonus({})
+
+    def test_no_pass_outside_the_steal(self):
+        game = self.table()
+        with self.assertRaises(self.g.Oops):
+            game.no_steal({"team": 1})
+
+
+for _name in [n for n in dir(Rules) if n.startswith("test_") and n not in GapsFromPlantedBugs.__dict__]:
+    setattr(GapsFromPlantedBugs, _name, None)

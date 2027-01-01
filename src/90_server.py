@@ -6,7 +6,7 @@ PHONE = r"""@@PHONE@@"""
 
 ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app", "make_report",
                "show_report", "email_report", "check_updates", "update_now",
-               "sound_test", "close", "go_back"}
+               "sound_test", "close", "go_back", "free_phone"}
 
 
 def changed():
@@ -104,7 +104,10 @@ class Handler(BaseHTTPRequestHandler):
         except Oops as e:
             self.reply({"error": str(e)}, code=400)
         except (ValueError, KeyError, TypeError, AttributeError, IndexError) as e:
-            self.reply({"error": "Something went wrong: %r" % e}, code=400)
+            # A request with a missing or odd field (an old page, a bad tap): refused in plain
+            # words; the details go to the log, for a report.
+            log("refused", action, repr(e)[:200])
+            self.reply({"error": "That didn't work. Reload the page and try again."}, code=400)
 
 
     def do(self, action, r):
@@ -129,6 +132,8 @@ class Handler(BaseHTTPRequestHandler):
             keep_ties(old, GAME)
         elif action == "join" and GAME:
             join(GAME, self.phone(), r)
+        elif action == "free_phone" and GAME:
+            free_player(GAME, str(r.get("team") or ""))
         elif action == "quit":
             store_result()
             GAME, PLAYER.wanted = None, None

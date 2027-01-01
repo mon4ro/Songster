@@ -508,7 +508,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20270101-002813"  # when this version was made
+BUILD = "20270101-140250"  # when this version was made
 RELEASE = "3.5.2"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -4754,6 +4754,17 @@ def check_phone(game, phone, action, r):
         else "another player"))
 
 
+def free_player(game, name):
+    """The main screen frees a player whose phone is lost (its browser forgot its id, or the
+    battery ran out): another phone can then join as them."""
+    ties = tied(game)
+    if name not in ties.values():
+        raise Oops("%s has no phone to free." % name)
+    for phone in [p for p, n in ties.items() if n == name]:
+        del ties[phone]
+    log("phone freed", name)
+
+
 def keep_ties(old, new):
     """A rematch or a new game with the same names keeps the phones as they were."""
     if old and new:
@@ -4963,7 +4974,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <div id="paused" hidden><div><h2>Paused</h2><p id="pInfo"></p><div class="row"><button class="key" id="goOn">Continue</button><button id="stop">End game</button></div></div></div>
 <div id="report" hidden><form><h2>Report a song</h2><p id="repSong"></p><div id="kinds" role="radiogroup" aria-label="What's wrong?"></div><input id="repText" type="text" maxlength="300" autocomplete="off" aria-label="Details"><div class="row"><button type="submit" class="key" id="repSend">Save report</button><button type="button" id="repReplay">Save and play another song instead</button><button type="button" class="quiet" id="repClose">Cancel</button></div></form></div>
 <div id="oops" role="alert" hidden></div>
-<div id="join" hidden><div><div class="qr" id="qr2"></div><p>Scan to join with a phone</p><p id="offline2" class="warn" hidden>This computer isn't on a network: connect it to the phones' Wi-Fi, and the code changes by itself.</p><small id="link2"></small><br><button id="closeJoin">Close</button></div></div>
+<div id="join" hidden><div><div class="qr" id="qr2"></div><p>Scan to join with a phone</p><div id="phoneList"></div><p id="offline2" class="warn" hidden>This computer isn't on a network: connect it to the phones' Wi-Fi, and the code changes by itself.</p><small id="link2"></small><br><button id="closeJoin">Close</button></div></div>
 
 <script>
 let S, G, N = {state: "idle"}, rev = -1, lost = false, stealer = null, busy = false, phones = false, oopsTimer;
@@ -5035,8 +5046,13 @@ function roundState() {
   if (!full.length || !open_() && !G.lap.length) return "";
   return listed(full.map(t => t.name)) + (full.length > 1 ? " have " : " has ") + G.settings.goal + " tiles. Those who can still reach it finish the round.";
 }
+/* a token earned on this turn is paid when the next song starts: shown at once as (+1) */
+function pending(t) {
+  if (!G || !G.bonus || !["revealed", "won"].includes(G.phase) || G.turn == null || G.teams[G.turn] !== t) return "";
+  return G.bonus === "half" ? " (+½)" : t.tokens < 5 ? " (+1)" : "";
+}
 function tokens(t) {
-  const k = el("span", "tok"), n = t.half ? (t.tokens || "") + "½" : t.tokens;
+  const k = el("span", "tok"), n = (t.half ? (t.tokens || "") + "½" : t.tokens) + pending(t);
   k.append(el("b", "", "Tokens: " + n), el("u", "", "●".repeat(t.tokens)),
     el("i", "", "●".repeat(Math.max(0, 5 - t.tokens))));
   k.setAttribute("aria-label", n + " tokens");
@@ -5610,6 +5626,16 @@ $("allGames").onclick = () => { everyGame = true; showStatistics() };
 const sound = what => act("sound", {do: what});
 function play() { if (G && G.settings.sound) sound(N.state === "playing" ? "pause" : "play") }
 $("closeJoin").onclick = () => $("join").hidden = true;
+function phoneList() {  /* who plays with a phone; a lost phone's name can be freed here */
+  const list = $("phoneList"), own = G && (G.settings.phones || "own") === "own";
+  list.hidden = !own;
+  if (!own) return;
+  list.replaceChildren(...G.teams.map((t, i) => {
+    const has = (G.with_phone || []).includes(i), row = el("p", "", t.name + ": " + (has ? "plays with a phone " : "no phone, plays here "));
+    if (has) row.append(btn("Phone lost? Free the name", () => act("free_phone", {team: t.name}), "quiet"));
+    return row;
+  }));
+}
 const missedBox = $("missed");
 function cardEl(c, isNew) {
   const e = el("div", "card" + (isNew ? " new" : ""));
@@ -5629,6 +5655,7 @@ function joinInfo() {  /* the QR code follows the computer's address, e.g. after
 }
 function draw() {
   joinInfo();
+  if (G && !$("join").hidden) phoneList();
   $("setup").hidden = !!G; $("table").hidden = !G;
   $("build2").textContent = "Songster " + S.version;
   if (G) { if (open_() || !stealer) stealer = isPoints() || G.phase !== "steal" || !G.thieves.includes(stealer) ? null : stealer; $("missed").hidden = true }
@@ -5649,7 +5676,7 @@ function rowOf(buttons, id) { const r = el("div", "row"); r.append(...buttons); 
 const endButtons = () => [btn("Rematch", () => act("rematch"), "key"), btn("New game", () => act("quit"))];
 function answerHead(box) { const s = G.song; box.append(el("div", "big", s.year), el("div", "name", s.title), el("div", "by", s.artist + " · " + s.genre + (s.anime ? " · " + s.anime : ""))) }
 function footer(...buttons) {
-  $("fl").replaceChildren(btn("Phones", () => $("join").hidden = false, "quiet"),
+  $("fl").replaceChildren(btn("Phones", () => { $("join").hidden = false; phoneList() }, "quiet"),
     ...(G.phase === "won" ? [] : [btn("Pause", () => act("freeze"), "quiet")]), ...buttons,
     ...(open_() ? [] : [btn("Report this song", openReport, "quiet")]));
 }
@@ -5928,8 +5955,13 @@ function roundState() {
   if (!full.length || !open_() && !G.lap.length) return "";
   return listed(full.map(t => t.name)) + (full.length > 1 ? " have " : " has ") + G.settings.goal + " tiles. Those who can still reach it finish the round.";
 }
+/* a token earned on this turn is paid when the next song starts: shown at once as (+1) */
+function pending(t) {
+  if (!G || !G.bonus || !["revealed", "won"].includes(G.phase) || G.turn == null || G.teams[G.turn] !== t) return "";
+  return G.bonus === "half" ? " (+½)" : t.tokens < 5 ? " (+1)" : "";
+}
 function tokens(t) {
-  const k = el("span", "tok"), n = t.half ? (t.tokens || "") + "½" : t.tokens;
+  const k = el("span", "tok"), n = (t.half ? (t.tokens || "") + "½" : t.tokens) + pending(t);
   k.append(el("b", "", "Tokens: " + n), el("u", "", "●".repeat(t.tokens)),
     el("i", "", "●".repeat(Math.max(0, 5 - t.tokens))));
   k.setAttribute("aria-label", n + " tokens");
@@ -6365,7 +6397,7 @@ draw(); poll(); setInterval(poll, 1000);
 
 ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app", "make_report",
                "show_report", "email_report", "check_updates", "update_now",
-               "sound_test", "close", "go_back"}
+               "sound_test", "close", "go_back", "free_phone"}
 
 
 def changed():
@@ -6463,7 +6495,10 @@ class Handler(BaseHTTPRequestHandler):
         except Oops as e:
             self.reply({"error": str(e)}, code=400)
         except (ValueError, KeyError, TypeError, AttributeError, IndexError) as e:
-            self.reply({"error": "Something went wrong: %r" % e}, code=400)
+            # A request with a missing or odd field (an old page, a bad tap): refused in plain
+            # words; the details go to the log, for a report.
+            log("refused", action, repr(e)[:200])
+            self.reply({"error": "That didn't work. Reload the page and try again."}, code=400)
 
 
     def do(self, action, r):
@@ -6488,6 +6523,8 @@ class Handler(BaseHTTPRequestHandler):
             keep_ties(old, GAME)
         elif action == "join" and GAME:
             join(GAME, self.phone(), r)
+        elif action == "free_phone" and GAME:
+            free_player(GAME, str(r.get("team") or ""))
         elif action == "quit":
             store_result()
             GAME, PLAYER.wanted = None, None

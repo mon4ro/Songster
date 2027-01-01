@@ -16,7 +16,7 @@ before starting, and keep to your own area.
 
 ## Mac
 
-1. **3.5.3, fixes** from the deep testing of 2027-01-01:
+1. **3.5.3, fixes** from the deep testing of 2027-01-01 (built on the Mac on 2027-01-01):
    - An earned token shows at once ("3 (+1)"), also on a winning turn, where it never showed.
    - The main screen can free the name of a player whose phone is lost (its browser forgot
      its id): the player can't rejoin and can't name the song anywhere now.

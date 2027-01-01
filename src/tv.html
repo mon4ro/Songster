@@ -186,7 +186,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <div id="foot"><div class="row" id="fl"></div><div class="row"><span id="build2" style="color:var(--soft);font-size:13px"></span><button class="quiet" id="quit">End game</button></div></div>
 </main>
 <!--@@SHARED_BOXES@@-->
-<div id="join" hidden><div><div class="qr" id="qr2"></div><p>Scan to join with a phone</p><p id="offline2" class="warn" hidden>This computer isn't on a network: connect it to the phones' Wi-Fi, and the code changes by itself.</p><small id="link2"></small><br><button id="closeJoin">Close</button></div></div>
+<div id="join" hidden><div><div class="qr" id="qr2"></div><p>Scan to join with a phone</p><div id="phoneList"></div><p id="offline2" class="warn" hidden>This computer isn't on a network: connect it to the phones' Wi-Fi, and the code changes by itself.</p><small id="link2"></small><br><button id="closeJoin">Close</button></div></div>
 
 <script>
 let S, G, N = {state: "idle"}, rev = -1, lost = false, stealer = null, busy = false, phones = false, oopsTimer;
@@ -623,6 +623,16 @@ $("allGames").onclick = () => { everyGame = true; showStatistics() };
 const sound = what => act("sound", {do: what});
 function play() { if (G && G.settings.sound) sound(N.state === "playing" ? "pause" : "play") }
 $("closeJoin").onclick = () => $("join").hidden = true;
+function phoneList() {  /* who plays with a phone; a lost phone's name can be freed here */
+  const list = $("phoneList"), own = G && (G.settings.phones || "own") === "own";
+  list.hidden = !own;
+  if (!own) return;
+  list.replaceChildren(...G.teams.map((t, i) => {
+    const has = (G.with_phone || []).includes(i), row = el("p", "", t.name + ": " + (has ? "plays with a phone " : "no phone, plays here "));
+    if (has) row.append(btn("Phone lost? Free the name", () => act("free_phone", {team: t.name}), "quiet"));
+    return row;
+  }));
+}
 const missedBox = $("missed");
 function cardEl(c, isNew) {
   const e = el("div", "card" + (isNew ? " new" : ""));
@@ -642,6 +652,7 @@ function joinInfo() {  /* the QR code follows the computer's address, e.g. after
 }
 function draw() {
   joinInfo();
+  if (G && !$("join").hidden) phoneList();
   $("setup").hidden = !!G; $("table").hidden = !G;
   $("build2").textContent = "Songster " + S.version;
   if (G) { if (open_() || !stealer) stealer = isPoints() || G.phase !== "steal" || !G.thieves.includes(stealer) ? null : stealer; $("missed").hidden = true }
@@ -662,7 +673,7 @@ function rowOf(buttons, id) { const r = el("div", "row"); r.append(...buttons); 
 const endButtons = () => [btn("Rematch", () => act("rematch"), "key"), btn("New game", () => act("quit"))];
 function answerHead(box) { const s = G.song; box.append(el("div", "big", s.year), el("div", "name", s.title), el("div", "by", s.artist + " · " + s.genre + (s.anime ? " · " + s.anime : ""))) }
 function footer(...buttons) {
-  $("fl").replaceChildren(btn("Phones", () => $("join").hidden = false, "quiet"),
+  $("fl").replaceChildren(btn("Phones", () => { $("join").hidden = false; phoneList() }, "quiet"),
     ...(G.phase === "won" ? [] : [btn("Pause", () => act("freeze"), "quiet")]), ...buttons,
     ...(open_() ? [] : [btn("Report this song", openReport, "quiet")]));
 }

@@ -73,6 +73,8 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 - The main screen is the phone of every player who has none: on their turn it shows the name
   fields (`hostPlays()` in tv.html, from `with_phone` in the game's view); on a phone player's
   turn it leaves the names to the phone. A screen sends only name fields typed into.
+- A lost phone (its browser forgot its id): the main screen's "Phones" box frees the name
+  (`free_player()`), and a new phone can join as that player.
 - Developer mode: start with `--dev`; phones may do everything, and both screens say so.
 - Tests: the helpers' settings use `phones` = "passed", as the old tests were written; fair
   play has its own tests (`test_fair_play.py`, `OwnPhones` in the page tests).
