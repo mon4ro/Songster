@@ -2,6 +2,14 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 3.11.0 (2027-01-01 17:08)
+
+- Finnish: the flags on the start page and in the game switch the main screen and every phone between English and Finnish, also in the middle of a game
+- Statistics in the menu: each player's strongest and weakest decades and genres, hit rate, streaks, head to head, how often the artist and the song are named right, and steals right of those tried
+- The leaderboard is sorted by any column: press its heading. A hit rate from fewer than 10 turns goes last
+- A game thrown away, or deleted after saving, isn't counted in the statistics
+- Help and updates shows the controls and what's new first, and the notes of every installed version at the bottom
+
 ## 3.10.0 (2027-01-01 15:50)
 
 - End game has a fourth choice, Throw it away: not counted and not saved, for a test or a game that never got going
