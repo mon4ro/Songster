@@ -508,7 +508,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20270101-143939"  # when this version was made
+BUILD = "20270101-144612"  # when this version was made
 RELEASE = "3.6.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -4931,14 +4931,16 @@ a{color:var(--key)}#mixInfo{max-width:none}
 #stage .board{margin:0 auto 18px;max-width:640px}
 /* table */
 #table{min-height:100vh;display:flex;flex-direction:column;padding:18px 28px 24px}
-#teams{display:flex;gap:12px;flex-wrap:wrap}
-.team{flex:1 1 170px;border:1px solid var(--line);border-radius:12px;padding:9px 14px;min-width:0}
+#teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.team{flex:1 1 170px;border:1px solid var(--line);border-radius:12px;padding:9px 14px;min-width:0;container-type:inline-size}
+@container (max-width:200px){.team .tok u,.team .tok i{display:none}}
 .team.on{background:var(--panel);border-color:var(--key)}
 .team .n{display:flex;justify-content:space-between;gap:10px;font-weight:600}
 .team .n span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .team .n b{font:700 24px/1.1 var(--year);white-space:nowrap}.team .n small{color:var(--soft);font-size:15px}
 #goOnAsk{font-size:21px;font-weight:600;margin:14px 0 0}#places{font-size:19px;margin:12px 0 0}
-.yrs{color:var(--soft);font:500 16px/1.3 var(--year);font-variant-numeric:tabular-nums}
+.yrs{color:var(--soft);font:500 16px/1.3 var(--year);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-height:780px){.team{padding:6px 10px}#table h2,#table .big{margin-top:0}}
 #stage{flex:1;display:grid;place-items:center;text-align:center;padding:8px 0;min-height:300px}
 #turn{font-size:22px;color:var(--soft);margin:0}
 #ask{font:700 46px/1.1 var(--year);margin:2px 0 10px}
@@ -5846,9 +5848,10 @@ function drawTurn() {
   $("stage").replaceChildren(box, open_() ? "" : factBox(), missedBox);
   drawLine(T);
   drawMissed(T);
-  $("steal").replaceChildren(...(steal ? G.thieves : []).map(i => { const t = G.teams[i];
+  const many = steal && G.thieves.length > 4;  // then the price is said once, and the buttons fit one row
+  $("steal").replaceChildren(...many ? [el("span", "", "Who steals? 1 token each:")] : [], ...(steal ? G.thieves : []).map(i => { const t = G.teams[i];
     return G.steals.some(x => x.team === i) ? btn("Cancel " + own(t.name) + " steal", () => act("unsteal", {team: i}))
-      : btn(stealer === i ? t.name + ": click a place" : G.passed.includes(i) ? t.name + " doesn't steal" : t.name + " steals (1 token)", () => { stealer = stealer === i ? null : i; draw() }, stealer === i ? "on" : "") }));
+      : btn(stealer === i ? t.name + ": click a place" : G.passed.includes(i) ? t.name + " doesn't steal" : many ? t.name : t.name + " steals (1 token)", () => { stealer = stealer === i ? null : i; draw() }, stealer === i ? "on" : "") }));
   const skip = btn("Skip song (1 token)", () => act("skip"), "quiet");
   skip.disabled = T.tokens < 1;
   footer(...(guess ? [...G.settings.trial ? [] : [skip], swapButton(), ...(T.tokens > 2 ? [btn("Buy this tile (3 tokens)", () => act("buy"), "quiet")] : [])] : []));

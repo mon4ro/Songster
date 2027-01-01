@@ -804,3 +804,20 @@ class OneScreenStartPage(PageCase):
         tv = self.tv()
         tv.wait_for_selector("#helpPanel", state="visible")
         self.assertIn("Songster is now 3.6.0", tv.inner_text("#helpPanel"))
+
+
+class InGameScreens(PageCase):
+    """3.6.0: the game fits the screen, also 8 players on a 720p TV with a long timeline."""
+
+    def test_eight_players_on_a_small_tv(self):
+        names = ["Aino-Maria", "Mikko", "Liisa", "Pekka", "Hempukka", "Keisari", "Iso-A", "Tuuli"]
+        for phase in ("guess", "steal", "revealed"):
+            with self.subTest(phase):
+                game = self.a_game(*names, cards=9, phase=phase, tokens=2, steal=15, goal=15)
+                self.show(game)
+                tv = self.tv(1280, 720)
+                tv.wait_for_timeout(300)
+                self.assertLessEqual(tv.evaluate("document.documentElement.scrollHeight"), 720)
+                self.assertEqual(tv.evaluate(LAYOUT), [])
+                tops = tv.evaluate("[...document.querySelectorAll('#teams .team')].map(e => e.offsetTop)")
+                self.assertEqual(len(set(tops)), 1, "the player boxes are in one row")
