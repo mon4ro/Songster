@@ -508,7 +508,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20270101-151343"  # when this version was made
+BUILD = "20270101-151502"  # when this version was made
 RELEASE = "3.8.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -4424,11 +4424,30 @@ def mail_with_file(path, subject, body):
 MAIL = {"it": mail_with_file}
 
 
+MAILING = {"open": False}
+
+
 def email_report():
     """A new message with the report in it, where the email program lets Songster add it;
     otherwise with a subject and text, and the file shown beside it to drag in (an email
-    link can't hold a file). Songster sends nothing: the player presses Send."""
+    link can't hold a file). Songster sends nothing: the player presses Send. In a thread:
+    Outlook answers only when its window is closed, and the game goes on meanwhile."""
     path = report_file()
+    if MAILING["open"]:
+        raise Oops("The email is open already: look for its window behind the others.")
+    MAILING["open"] = True
+
+    def work():
+        try:
+            open_email(path)
+        except Exception as e:  # the game goes on, and the button can be pressed again
+            log("report email failed", repr(e))
+        finally:
+            MAILING["open"] = False
+    threading.Thread(target=work, daemon=True).start()
+
+
+def open_email(path):
     name = os.path.basename(path)
     subject = name[:-4]
     if MAIL["it"](path, subject, "Hello,\n\nHere is a report from Songster.\n\n"):

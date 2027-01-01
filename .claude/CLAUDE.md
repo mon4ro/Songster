@@ -234,7 +234,8 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 - Windows, tried on 2026-12-31 with 3.3.0: `Songster.bat` with `start_songster.py`, "Update
   now", the move into `data/` and the report work. "Write an email" by Simple MAPI,
   tried on 2027-01-01: Outlook without a profile showed its own confusing dialog, so now
-  `windows_mail_ready()` looks for one first. Not tried: Outlook with an account.
+  `windows_mail_ready()` looks for one first. The email opens in a thread: MAPI answers only
+  when its window is closed. Not tried: Outlook with an account.
   3.3.0's tests also pass on the Mac (all 719, 2026-12-31).
 - Windows, 2027-01-01 with 3.5.2: `python tests/run.py all` was run with Playwright for the
   first time. No fault was found in the game: one page test read the game before the phone's

@@ -1,5 +1,6 @@
 """The start page's "Help and updates": a report from a button, made while the game goes on."""
 import os
+import threading
 import time
 import types
 
@@ -66,6 +67,7 @@ class Report(ServerCase):
         self.assertEqual(len(self.opened), 1)
         self.assertTrue(self.opened[0][1] and self.opened[0][0].endswith(".zip"))
         self.ask("/api/email_report", {})
+        self.until(lambda: len(self.opened) == 3)                           # in a thread of its own
         mail, shown = self.opened[1:]
         self.assertTrue(mail[0].startswith("mailto:?subject=Songster%20report%202026-12-31"))
         self.assertIn("drag%20it%20into%20this%20message", mail[0])
@@ -302,6 +304,40 @@ class MailWithTheFile(ServerCase):
         self.assertFalse(self.g.mail_on_mac("/x.zip", "s", "b", self.runner(fails=True)))
         self.assertTrue(self.g.mail_on_mac("/x.zip", "s", "b", self.runner(handler=None)))  # Mail by default
 
+    def email_done(self):
+        end = time.time() + 5
+        while getattr(self.g, "MAILING", {}).get("open") and time.time() < end:
+            time.sleep(0.01)
+
+    def test_the_game_goes_on_while_the_email_is_open(self):
+        """Outlook answers only when its window is closed: until then everything was stuck."""
+        closed, mailed = threading.Event(), []
+        self.addCleanup(closed.set)
+        self.g.MAIL["it"] = lambda *a: mailed.append(a) or closed.wait(20)
+        self.g.HELP["report"]["zip"] = self.path("songster.py")      # any file will do
+        self.assertEqual(self.ask("/api/new", self.settings(cards=1))[0], 200)
+        self.assertEqual(self.ask("/api/email_report", {})[0], 200)
+        self.assertEqual(self.ask("/api/place", {"gap": 1})[0], 200)
+        self.assertEqual(self.phone("/api/state")[0], 200)
+        code, answer = self.ask("/api/email_report", {})             # pressed again
+        self.assertEqual((code, len(mailed)), (400, 1))
+        self.assertIn("open already", answer["error"])
+        closed.set()
+        self.email_done()
+        self.assertEqual(self.ask("/api/email_report", {})[0], 200)  # closed: it can be opened again
+        self.email_done()
+        self.assertEqual(len(mailed), 2)
+
+    def test_an_email_program_that_fails_can_be_tried_again(self):
+        def broken(*a):
+            raise OSError("no program for email links")
+        self.g.OPEN["it"] = broken
+        self.g.HELP["report"]["zip"] = self.path("songster.py")
+        for _ in range(2):
+            self.assertEqual(self.ask("/api/email_report", {})[0], 200)
+            self.email_done()
+        self.assertIn("report email failed", self.read("game_log.txt"))
+
     def windows(self, user=None, computer=None, profiles=None):
         """A stand-in winreg: the default email programs, and how many profiles each place has."""
         profiles = profiles or {}
@@ -355,9 +391,11 @@ class MailWithTheFile(ServerCase):
         while not self.ask("/api/state")[1]["setup"]["help"]["report"]["zip"] and time.time() < end:
             time.sleep(0.02)
         self.ask("/api/email_report", {})
+        self.email_done()
         self.assertEqual(len(mailed), 1)
         self.assertTrue(mailed[0][0].endswith("Songster report 2026-12-31 10.00.zip"))
         self.assertEqual(opened, [])                       # no link, no folder
         self.g.MAIL["it"] = lambda *a: False
         self.ask("/api/email_report", {})
+        self.email_done()
         self.assertTrue(opened[0].startswith("mailto:"))
