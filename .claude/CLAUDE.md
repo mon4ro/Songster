@@ -117,6 +117,15 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   The start page lists saved games with Continue (the phones choose their names
   again) and Delete. On a phone, "End game" on the pause screen still ends and counts.
 
+## Statistics and the leaderboard
+
+- `src/72_player_stats.py`: each player's decades, genres, streaks and head to head, for the
+  menu's Statistics panel, worked out from `played.json` and `results.json` when asked. Names are
+  merged and hidden as on the leaderboard. Points mode's songs have `placed` from 2027-01-01 on;
+  older ones aren't counted as guesses.
+- `sortable()` in tv.html makes a table that is sorted by its headings (the leaderboard, head to
+  head). A hit rate from fewer than 10 turns shows the turns and goes last, either way round.
+
 ## Tests
 
 - `python tests/run.py`: unit + component, a few seconds. `python tests/run.py all`: also

@@ -298,6 +298,7 @@ def played_song(game):
     entry.update({k: song[k] for k in ("id", "artist", "title", "year", "genre")})
     if d["turn"] is None:
         entry["points"] = {n: x["points"] for n, x in zip(names, d["scores"])}
+        entry["placed"] = {n: x["place"] == game.PLACE for n, x in zip(names, d["scores"])}
     else:
         entry.update(player=names[d["turn"]], right=result["right"], bought=result["bought"],
                      winner="" if result["winner"] is None else names[result["winner"]],
@@ -424,6 +425,7 @@ def played_mix():
 def statistics():
     waits = [p["wait"] for p in PLAYED[-100:] if p.get("wait") is not None]
     return {"board": leaderboard(), "games": games_list(), "mix": played_mix(),
+            "players": player_statistics(),
             "wait": round(sum(waits) / len(waits), 1) if waits else None}
 
 

@@ -508,7 +508,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20270101-155056"  # when this version was made
+BUILD = "20270101-155121"  # when this version was made
 RELEASE = "3.10.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -3997,6 +3997,7 @@ def played_song(game):
     entry.update({k: song[k] for k in ("id", "artist", "title", "year", "genre")})
     if d["turn"] is None:
         entry["points"] = {n: x["points"] for n, x in zip(names, d["scores"])}
+        entry["placed"] = {n: x["place"] == game.PLACE for n, x in zip(names, d["scores"])}
     else:
         entry.update(player=names[d["turn"]], right=result["right"], bought=result["bought"],
                      winner="" if result["winner"] is None else names[result["winner"]],
@@ -4123,6 +4124,7 @@ def played_mix():
 def statistics():
     waits = [p["wait"] for p in PLAYED[-100:] if p.get("wait") is not None]
     return {"board": leaderboard(), "games": games_list(), "mix": played_mix(),
+            "players": player_statistics(),
             "wait": round(sum(waits) / len(waits), 1) if waits else None}
 
 
@@ -4200,6 +4202,103 @@ def shopping_list(raw):
             break
         lines.append(song["artist"] + " - " + song["title"])
     return "\n".join(lines)
+
+
+# ---------- statistics for each player: decades, genres, streaks and head to head ----------
+# From PLAYED (every song that was played to its answer) and RESULTS (the games). Names are
+# counted as on the leaderboard: merged names together, hidden ones left out. Nothing new is
+# saved, except that points mode's songs tell since 2027-01-01 who placed them right ("placed").
+
+ENOUGH = 5  # guesses of a decade or a genre before it can be somebody's strongest or weakest
+
+
+def guesses(song):
+    """[(player's name, was the place right)] for a played song. A bought tile isn't a guess."""
+    if isinstance(song.get("placed"), dict):  # points mode: everybody places every song
+        return list(song["placed"].items())
+    if song.get("player") and song.get("right") is not None and not song.get("bought"):
+        return [(song["player"], song["right"])]
+    return []
+
+
+def longest_run(hits):
+    """(the longest run of right ones, the run that is still on)"""
+    best = run = 0
+    for hit in hits:
+        run = run + 1 if hit else 0
+        best = max(best, run)
+    return best, run
+
+
+def extremes(rows):
+    """The strongest and the weakest of [name, right, guesses], if there is a difference."""
+    known = [r for r in rows if r[2] >= ENOUGH]
+    if not known:
+        return None, None
+    strong = max(known, key=lambda r: (r[1] / r[2], r[2]))
+    weak = min(known, key=lambda r: (r[1] / r[2], -r[2]))
+    return (strong, weak) if strong[1] / strong[2] > weak[1] / weak[2] else (None, None)
+
+
+def ranks(g):
+    """{name as on the leaderboard: how they did} in a finished game; smaller is better."""
+    score, found = "points" if g["game"] == "points" else "tiles", {}
+    for p in g["players"]:
+        if not hidden(p["name"]):
+            name = board_name(p["name"])
+            rank = (p.get("place") or (1 if is_winner(p, g) else 99), -p.get(score, 0))
+            found[name] = min(rank, found.get(name, rank))  # two names of one player
+    return found
+
+
+def player_statistics():
+    """[{name, turns, placed, best_run, run, best_wins, wins_run, eras, genres, strong, weak,
+    against}] of everybody who has guessed or finished a game, the most guesses first."""
+    people = {}
+
+    def person(name):
+        return people.setdefault(name.casefold(), {"name": name, "hits": [], "won": [], "era": {},
+                                                   "genre": {}, "against": {}})
+    for song in PLAYED:
+        for name, right in guesses(song):
+            if hidden(name):
+                continue
+            who = person(board_name(name))
+            who["hits"].append(bool(right))
+            for what in ("era", "genre"):
+                count = who[what].setdefault(song.get(what) or "?", [0, 0])
+                count[0] += bool(right)
+                count[1] += 1
+    for g in RESULTS:
+        if g.get("stopped") or g.get("solo") or g.get("trial"):
+            continue
+        found = ranks(g)
+        if len(found) < 2:
+            continue
+        for name, rank in found.items():
+            who = person(name)
+            who["won"].append(rank[0] == 1)
+            for other, theirs in found.items():
+                if other != name:
+                    row = who["against"].setdefault(other.casefold(), [other, 0, 0, 0, 0])
+                    row[1] += 1
+                    row[2 if rank < theirs else 3 if rank > theirs else 4] += 1
+    order = {"era": [e[0] for e in ERAS], "genre": list(dict.fromkeys(list(GENRES) + list(FINNISH)))}
+    out = []
+    for who in people.values():
+        rows = {what: [[n, *who[what][n]] for n in names + sorted(set(who[what]) - set(names))
+                       if n in who[what]] for what, names in order.items()}
+        rows["genre"].sort(key=lambda r: -r[2])
+        best, run = longest_run(who["hits"])
+        wins, wins_run = longest_run(who["won"])
+        strong, weak = zip(*(extremes(rows[what]) for what in ("era", "genre")))
+        out.append({"name": who["name"], "turns": len(who["hits"]), "placed": sum(who["hits"]),
+                    "best_run": best, "run": run, "games": len(who["won"]), "wins": sum(who["won"]),
+                    "best_wins": wins, "wins_run": wins_run, "eras": rows["era"],
+                    "genres": rows["genre"], "strong": [s for s in strong if s],
+                    "weak": [w for w in weak if w],
+                    "against": sorted(who["against"].values(), key=lambda a: (-a[1], a[0].casefold()))})
+    return sorted(out, key=lambda p: (-p["turns"], p["name"].casefold()))
 
 
 
@@ -5123,6 +5222,8 @@ a{color:var(--key)}#mixInfo{max-width:none}
 #begin{font-size:22px;padding:14px 34px;margin-top:30px}
 #time{font-size:58px;height:58px;margin:0 0 8px}
 .board{overflow-x:auto}.board table{border-collapse:collapse;width:100%}.board th,.board td{padding:7px 14px 7px 0;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.board th{color:var(--soft);font-weight:500;font-size:15px}.board th:first-child,.board td:first-child{text-align:left}
+.board th button{all:unset;cursor:pointer;color:inherit}.board th button:hover,.board th[aria-sort] button{color:var(--ink)}.board th button:focus-visible{outline:2px solid var(--key);outline-offset:3px;border-radius:3px}
+#statWho{width:auto;min-width:220px}.facts{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}.facts div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;color:var(--soft);font-size:15px}.facts b{display:block;color:var(--ink);font-size:24px}#statBox .pair{grid-template-columns:140px 1fr 110px}#statBox h2{margin:20px 0 8px}
 #stage .board{margin:0 auto 18px;max-width:640px}
 /* table */
 #table{min-height:100vh;display:flex;flex-direction:column;padding:18px 28px 24px}
@@ -5188,7 +5289,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <p id="devMode" hidden style="margin:0;padding:6px 12px;background:var(--hot,#c33);color:#fff;font-weight:700">Developer mode: phones may do everything, also for other players.</p>
 <main id="setup" hidden>
 <header class="top"><h1>Songster</h1><p id="soundLine" role="status"><b id="soundApp"></b><label id="soundPickBox" hidden><b>Sound: </b><select id="soundPick" aria-label="Where the sound comes from"></select></label><span id="soundState"></span></p><button class="quiet" id="menuBtn" aria-label="Menu" aria-expanded="false">☰<span id="menuDot" hidden></span></button></header>
-<nav class="menu" id="menu" hidden><button data-open="boardPanel">Leaderboard and games</button><button data-open="addPanel">Add an artist</button><button data-open="libPanel">Songs and library</button><hr><button data-open="helpPanel" id="menuHelp">Help and updates<small id="menuNew" hidden></small></button><button data-open="soundTestPanel">Test the sound</button><button data-open="reportPanel">Report a problem</button><hr><div id="closeBox"><button id="closeSongster">Close Songster</button><span id="closeInfo" role="status"></span></div><p id="build" style="color:var(--soft);font-size:14px;margin-top:12px"></p></nav>
+<nav class="menu" id="menu" hidden><button data-open="boardPanel">Leaderboard and games</button><button data-open="statsPanel">Statistics</button><button data-open="addPanel">Add an artist</button><button data-open="libPanel">Songs and library</button><hr><button data-open="helpPanel" id="menuHelp">Help and updates<small id="menuNew" hidden></small></button><button data-open="soundTestPanel">Test the sound</button><button data-open="reportPanel">Report a problem</button><hr><div id="closeBox"><button id="closeSongster">Close Songster</button><span id="closeInfo" role="status"></span></div><p id="build" style="color:var(--soft);font-size:14px;margin-top:12px"></p></nav>
 <div class="cols"><section class="left">
 <h2>Who's playing?</h2><div id="names"></div>
 <div class="row" id="soloHint" hidden style="margin-top:10px"><span>Playing alone?</span><button type="button" id="soloRun">Score run: 10 songs</button><button type="button" id="soloTrial">Time trial: 7 tiles</button></div>
@@ -5210,7 +5311,8 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <div class="sliders"><div><h3>Genres</h3><div id="gs"></div><label style="margin-top:14px"><span>Punk, hip-hop, electronic and reggae</span><select id="known"><option value="1">Well-known artists</option><option value="">All artists</option></select></label></div>
 <div><h3>Eras</h3><select id="era" aria-label="Eras"><option value="all">Everything</option><option value="oldies">Oldies: before the 1970s</option><option value="60s70s">60s and 70s</option><option value="80s">80s lover (80-luvun fani)</option><option value="90s">90s kid (90-luvun lapsi)</option><option value="2000s">2000s</option><option value="new">New music</option><option value="own">Own mix</option></select><div id="es"></div></div></div></div>
 </div><div class="tab" hidden><div class="grid"><label><span>Phones</span><select id="phones"><option value="own">Each player has their own</option><option value="passed">One is passed around</option></select></label><label><span>Screens</span><select id="screens"><option value="1" selected>Only this computer's screen (hides the music app)</option><option value="2">A TV and the computer</option></select></label><label><span>Play with</span><select id="sound"><option value="1">Sound</option><option value="">Titles shown, no sound</option></select></label><label><span>Start songs from</span><select id="start"><option value="beginning">The beginning</option><option value="middle">The middle</option></select></label><label><span>Songs played before</span><select id="history"><option value="never">Avoid all of them</option><option value="players">Avoid if a player has heard it</option><option value="all">Include all (new group)</option></select></label></div></div></div></div>
-<div class="shade" id="boardPanel" hidden><div class="panel" role="dialog" aria-label="Leaderboard and games"><div class="ptop"><h3>Leaderboard and games</h3><button class="key" data-close>Done</button></div><section id="boardBox" hidden><div class="board" id="board"></div>
+<div class="shade" id="statsPanel" hidden><div class="panel" role="dialog" aria-label="Statistics"><div class="ptop"><h3>Statistics</h3><button class="key" data-close>Done</button></div><p class="lead" id="statNone" hidden>Nothing yet: play a game, and each player's decades, genres and streaks come here.</p><select id="statWho" aria-label="Player"></select><div id="statBox"></div></div></div>
+<div class="shade" id="boardPanel" hidden><div class="panel" role="dialog" aria-label="Leaderboard and games"><div class="ptop"><h3>Leaderboard and games</h3><button class="key" data-close>Done</button></div><section id="boardBox" hidden><p class="lead">Press a heading to sort by it.</p><div class="board" id="board"></div>
 <div id="soloBox" hidden><h2>Solo bests</h2><p class="lead">Each player's best score run (points) and time trial (time), and how many they have played.</p><div class="board" id="soloBoard"></div></div>
 <details id="fixNames"><summary>Fix names: merge a typo or an alias, hide test players</summary>
 <p class="lead">The games stay saved as they were played, so every change can be undone.</p>
@@ -5887,8 +5989,38 @@ function rows(head, lines) {
   return t;
 }
 const percent = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
-const board = () => rows(["Name", "Wins", "Games", ...S.board.stopped ? ["Unfinished"] : [], "Right place", "Songs named", "Steals", "Knew on others' turns"],
-  S.board.rows.map(p => [p.name, p.wins, p.games, ...S.board.stopped ? [p.stopped || ""] : [], percent(p.placed, p.turns), p.named, p.stolen, p.knew]));
+/* A table that is sorted by the heading pressed: the best first, and the other way round when
+   pressed again. cols: [heading, value, text?]; a value of null goes last either way. */
+const sorts = {};  // table -> {by: heading, down}
+function sortable(name, cols, lines, redraw) {
+  const s = sorts[name], col = s && cols.find(c => c[0] === s.by);
+  if (col) lines = [...lines].sort((x, y) => {
+    const a = col[1](x), b = col[1](y);
+    if (a == null || b == null) return (a == null) - (b == null);
+    return (typeof a === "string" ? a.localeCompare(b) : a - b) * (s.down ? -1 : 1);
+  });
+  const t = rows(cols.map(() => ""), lines.map(l => cols.map(c => (c[2] || c[1])(l))));
+  t.querySelectorAll("th").forEach((th, i) => {
+    const [head, value] = cols[i], on = col === cols[i];
+    if (on) th.setAttribute("aria-sort", s.down ? "descending" : "ascending");
+    th.append(btn(head + (on ? s.down ? " ▼" : " ▲" : ""), () => {
+      sorts[name] = {by: head, down: on ? !s.down : !lines.some(l => typeof value(l) === "string")};
+      const box = t.parentNode;
+      redraw();
+      const again = box && box.querySelectorAll("th button")[i];
+      if (again) again.focus();
+    }));
+  });
+  return t;
+}
+const FEW = 10;  // turns: with fewer, a hit rate says little, and goes after the others
+const rate = p => p.turns >= FEW ? p.placed / p.turns : null;
+const rateText = p => percent(p.placed, p.turns) + (p.turns && p.turns < FEW ? " (" + p.turns + (p.turns === 1 ? " turn)" : " turns)") : "");
+const boardColumns = () => [["Name", p => p.name], ["Wins", p => p.wins], ["Games", p => p.games],
+  ...S.board.stopped ? [["Unfinished", p => p.stopped, p => p.stopped || ""]] : [], ["Right place", rate, rateText],
+  ["Songs named", p => p.named], ["Steals", p => p.stolen], ["Knew on others' turns", p => p.knew]];
+const board = () => rows(boardColumns().map(c => c[0]), S.board.rows.map(p => boardColumns().map(c => (c[2] || c[1])(p))));
+const sortedBoard = () => $("board").replaceChildren(sortable("board", boardColumns(), S.board.rows, sortedBoard));
 let shownFor = null, everyGame = false, namesFor = null, soloGap = {round: null, gap: null};
 function showNames() {
   const b = S.board, names = b.rows.map(p => p.name).sort((x, y) => x.localeCompare(y));
@@ -5918,7 +6050,7 @@ async function showStatistics() {
     ...tiles.map(n => r.trial && r.trial[n] ? minutes(r.trial[n].seconds) + runs(r.trial[n].runs) : "")])));
   $("board").hidden = !S.board.games;
   if (!S.board.games) return;
-  $("board").replaceChildren(board());
+  sortedBoard();
   const now = S.board.games + "/" + everyGame;
   if (shownFor === now) return;
   shownFor = now;
@@ -5947,6 +6079,48 @@ function bars(list, songs) {
 }
 $("allGames").onclick = () => { everyGame = true; showStatistics() };
 
+/* ---- each player's statistics ---- */
+let people = [];
+async function showPlayers() {
+  try { people = (await (await fetch("/api/statistics")).json()).players || [] } catch (e) { return }
+  const before = $("statWho").value;
+  $("statWho").replaceChildren(...people.map(p => { const o = el("option", "", p.name); o.value = p.name; return o }));
+  if (people.some(p => p.name === before)) $("statWho").value = before;
+  $("statNone").hidden = !!people.length;
+  $("statWho").hidden = !people.length;
+  drawPlayer();
+}
+function drawPlayer() {
+  const p = people.find(x => x.name === $("statWho").value), box = $("statBox");
+  if (!p) return box.replaceChildren();
+  const fact = (big, text) => { const d = el("div"); d.append(el("b", "", big), text); return d };
+  const facts = el("div", "facts"), part = (title, list) => {
+    const d = el("div");
+    d.append(el("h2", "", title), ...list.map(([name, right, of]) => {
+      const r = el("div", "pair"), b = el("div", "bars"), x = el("i", "did");
+      x.style.width = 100 * right / of + "%"; b.append(x);
+      r.append(el("span", "", name), b, el("b", "", right + " / " + of + " · " + percent(right, of)));
+      return r;
+    }));
+    return d;
+  };
+  if (p.turns) facts.append(fact(percent(p.placed, p.turns), "right places, " + p.placed + " of " + p.turns),
+    fact(p.best_run, "right in a row at best" + (p.run > 1 ? ", " + p.run + " now" : "")));
+  if (p.games) facts.append(fact(p.wins + " of " + p.games, "games won"),
+    fact(p.best_wins, "wins in a row at best" + (p.wins_run > 1 ? ", " + p.wins_run + " now" : "")));
+  const names = list => list.map(r => r[0] + " (" + percent(r[1], r[2]) + ")").join(" and ");
+  box.replaceChildren(facts);
+  if (p.strong.length) box.append(el("p", "", "Strongest: " + names(p.strong) + ". Weakest: " + names(p.weak) + "."));
+  if (p.turns) { const two = el("div", "sliders"); two.append(part("Decades", p.eras), part("Genres", p.genres)); box.append(two) }
+  if (p.against.length) {
+    const t = el("div", "board");
+    const draw = () => t.replaceChildren(sortable("against", [["Against", a => a[0]], ["Games", a => a[1]], ["Ahead", a => a[2]], ["Behind", a => a[3]], ["Level", a => a[4]]], p.against, draw));
+    draw();
+    box.append(el("h2", "", "Head to head"), t);
+  }
+}
+$("statWho").onchange = drawPlayer;
+
 /* ---- the table ---- */
 const sound = what => act("sound", {do: what});
 function play() { if (G && G.settings.sound) sound(N.state === "playing" ? "pause" : "play") }
@@ -5972,7 +6146,7 @@ function cardEl(c, isNew) {
 const hostPlays = () => !!G && !isPoints() && (G.settings.phones || "own") === "own" && G.turn != null
   && !(G.with_phone || []).includes(G.turn);
 /* ---- the start page's menu and panels ---- */
-function openPanel(id) { closeMenu(); $(id).hidden = false; if (id === "boardPanel") showStatistics() }
+function openPanel(id) { closeMenu(); $(id).hidden = false; if (id === "boardPanel") showStatistics(); if (id === "statsPanel") showPlayers() }
 function closeMenu() { $("menu").hidden = true; $("menuBtn").setAttribute("aria-expanded", "false") }
 $("menuBtn").onclick = e => { e.stopPropagation(); const open = $("menu").hidden; $("menu").hidden = !open; $("menuBtn").setAttribute("aria-expanded", String(open)) };
 document.addEventListener("click", e => { if (!$("menu").hidden && !$("menu").contains(e.target)) closeMenu() });

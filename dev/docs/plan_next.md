@@ -17,7 +17,11 @@ work to `main`.
 
 **Waiting for the Mac's next release**: work pushed from the Windows PC that players don't
 have yet. The Mac lists it here in the release notes and empties the list after releasing.
-- (nothing: 3.10.0 carried the last of it)
+- Statistics in the menu: each player's strongest and weakest decades and genres, hit rate,
+  streaks and head to head. Points mode counts from this release on.
+- The leaderboard is sorted by any column: press its heading. A hit rate from fewer than 10
+  turns goes last.
+- A game thrown away, or deleted after saving, isn't counted in the statistics.
 
 **Version numbers aren't planned ahead**: a release gets its number when it is made (patch:
 fixes only; minor: anything new). The order of the work is below.
@@ -51,7 +55,7 @@ fixes only; minor: anything new). The order of the work is below.
    its place; tokens visibly change. Short, and off for "reduce motion".
 5. **Statistics** for players: strongest and weakest decades and genres, head to head,
    streaks. A page in the menu, from `played.json`.
-   **The Windows PC builds this** (the user, 2027-01-01), with a leaderboard that can be sorted
+   **Built on the Windows PC** on 2027-01-01, waiting for a release, with a leaderboard that can be sorted
    by column: `src/72_player_stats.py`, and in `src/tv.html` a panel of its own and `board()`.
 
 **On hold** (the user, 2027-01-01): Cooperative, Pro and Expert

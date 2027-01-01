@@ -442,6 +442,58 @@ class StartPage(PageCase):
         tv.wait_for_function("document.querySelectorAll('#games tr').length === 11")
 
 
+class SortedAndCounted(PageCase):
+    def results(self):
+        people = (("Aino", 40, 20, 9, 1), ("Mikko", 40, 30, 2, 5), ("Liisa", 2, 2, 0, 0))
+        self.g.RESULTS[:] = [{"began": 1, "time": 2, "game": "classic", "goal": 7, "winner": "Aino",
+                              "players": [dict(name=n, turns=t, placed=p, named=k, stolen=s, knew=0, tiles=5,
+                                               points=0, place=i) for i, (n, t, p, k, s) in enumerate(people, 1)]}]
+
+    def names(self, tv):
+        return tv.locator("#board td:first-child").all_inner_texts()
+
+    def test_the_leaderboard_is_sorted_by_the_heading_pressed(self):
+        self.results()
+        tv = self.tv()
+        self.reach(tv, "#board")
+        self.assertEqual(self.names(tv), ["Aino", "Liisa", "Mikko"])         # by wins, as before
+        tv.click("#board th button:has-text('Right place')")
+        self.assertEqual(self.names(tv), ["Mikko", "Aino", "Liisa"])         # 2 of 2 isn't the best
+        self.assertIn("100% (2 turns)", tv.inner_text("#board"))
+        self.assertEqual(tv.get_attribute("#board th:has-text('Right place')", "aria-sort"), "descending")
+        tv.click("#board th button:has-text('Right place')")
+        self.assertEqual(self.names(tv), ["Aino", "Mikko", "Liisa"])
+        tv.click("#board th button:has-text('Steals')")
+        self.g.changed()                                                     # news: the order stays
+        tv.wait_for_timeout(1200)
+        self.assertEqual(self.names(tv), ["Mikko", "Aino", "Liisa"])
+        tv.click("#board th button:has-text('Name')")
+        self.assertEqual(self.names(tv), ["Aino", "Liisa", "Mikko"])         # names from A
+        self.assertEqual(tv.evaluate(LAYOUT), [])
+
+    def test_a_players_statistics(self):
+        self.results()
+        one = {"game": 1, "round": 1, "time": 1, "bought": False}
+        self.g.PLAYED[:] = [dict(one, player="Aino", right=i % 4 > 0, era="1980s", genre="pop") for i in range(8)] + [
+            dict(one, player="Aino", right=False, era="1960s", genre="soul/funk/disco")] * 5 + [
+            dict(one, player="Mikko", right=True, era="1990s", genre="rock")]
+        tv = self.tv()
+        self.reach(tv, "#statWho")
+        tv.wait_for_selector("#statBox >> text=Strongest: 1980s (75%) and pop (75%). Weakest: 1960s (0%)")
+        self.assertIn("6 / 8", tv.inner_text("#statBox"))
+        self.assertEqual(tv.locator("#statBox .board td:first-child").all_inner_texts(), ["Liisa", "Mikko"])
+        self.assertEqual(tv.evaluate(LAYOUT), [])
+        tv.select_option("#statWho", "Mikko")
+        self.assertIn("1 / 1", tv.inner_text("#statBox"))
+        self.assertNotIn("Strongest", tv.inner_text("#statBox"))
+
+    def test_no_statistics_yet(self):
+        tv = self.tv()
+        self.reach(tv, "#statWho")
+        tv.wait_for_selector("text=Nothing yet: play a game")
+        self.assertTrue(tv.is_hidden("#statWho"))
+
+
 class Compatibility(PageCase):
     def test_an_untested_mac_is_told_first(self):
         self.g.COMPAT.update(ok=None, text="macOS 27.0 with Music 1.7 hasn't been tested yet.")
