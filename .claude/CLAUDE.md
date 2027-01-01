@@ -212,7 +212,9 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 - **Only the Mac makes releases** (decided with the user on 2027-01-01, after both computers
   had released at the same time twice), and only when the user asks for a release. The Windows
   PC pushes finished, tested work to `main` and never runs `dev/release.py`; what it pushed goes
-  out with the Mac's next release. **First
+  out with the Mac's next release; it also adds a line to "Waiting for the Mac's next
+  release" in `dev/docs/plan_next.md`, which the Mac puts in the notes and then empties.
+  Version numbers aren't planned ahead: each release gets its number when it is made. **First
   `git pull --rebase` and read `git log vLAST..HEAD`**: a release also carries what the
   other computer pushed. The notes must cover every commit, in words a player understands,
   and the version follows the biggest change in it (a new genre is minor, not patch).

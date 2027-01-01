@@ -9,15 +9,18 @@ before starting, and keep to your own area.
 |---|---|---|
 | Area | the screens: `src/tv.html`, `src/phone.html`, `src/shared.*`, the Finnish texts | Windows checks, and the game's record of actions (a new `src/` file, small hooks in `src/90_server.py`) |
 | Now | 3.5.3 (fixes), then 3.6.0 (the host screen) | **W1** |
-| Later | 3.8.0 Finnish, 3.9.0 the card turning, 3.10.0 statistics | **W2**, after 3.5.3 is released |
+| Later | Finnish, then the card turning | statistics (see below) |
 
 `songster.py` clashes whenever both change `src/`: rebuild it with `python dev/assemble.py`
 (see CLAUDE.md). **Only the Mac releases**, when the user asks; the Windows PC pushes finished
 work to `main`.
 
-**Waiting for the Mac's next release** (pushed from the Windows PC; 3.9.1 if it goes out alone):
-- A game saved for later and continued is recorded in its own file again (`c75f1ff`). Players
-  don't notice it, but a report about such a game couldn't be played again.
+**Waiting for the Mac's next release**: work pushed from the Windows PC that players don't
+have yet. The Mac lists it here in the release notes and empties the list after releasing.
+- (nothing: 3.10.0 carried the last of it)
+
+**Version numbers aren't planned ahead**: a release gets its number when it is made (patch:
+fixes only; minor: anything new). The order of the work is below.
 
 ## Mac
 
@@ -42,11 +45,11 @@ work to `main`.
    count it" (as now, unfinished on the leaderboard), "Save it for later" (kept aside, not
    counted; the start page lists saved games with Continue and Delete, the newest 10 stay;
    phones join again on Continue) and "Keep playing".
-3. **3.10.0, Finnish**: every text players see in one table, English and Finnish; chosen in the
+3. **Next: Finnish**: every text players see in one table, English and Finnish; chosen in the
    menu; phones follow. Layout tests in both languages.
-4. **3.11.0, the card turning** at the reveal: the card turns to show the year and moves into
+4. **Then: the card turning** at the reveal: the card turns to show the year and moves into
    its place; tokens visibly change. Short, and off for "reduce motion".
-5. **3.12.0, statistics** for players: strongest and weakest decades and genres, head to head,
+5. **Statistics** for players: strongest and weakest decades and genres, head to head,
    streaks. A page in the menu, from `played.json`.
    **The Windows PC builds this** (the user, 2027-01-01), with a leaderboard that can be sorted
    by column: `src/72_player_stats.py`, and in `src/tv.html` a panel of its own and `board()`.
