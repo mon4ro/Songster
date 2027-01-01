@@ -39,7 +39,9 @@ def last_update():
         return None
     if result.get("ok") and result.get("before") == result.get("after"):
         return None
+    news = result.get("news") if result.get("ok") else None  # of every version it brought
     return {"ok": bool(result.get("ok")), "version": RELEASE,
+            "news": [str(line) for line in news] if isinstance(news, list) else [],
             "crashed": bool(result.get("crashed"))}
 
 

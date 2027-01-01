@@ -629,18 +629,39 @@ class HelpAndUpdates(PageCase):
                                      news=["## 2.13.0", "- Snow on the start page", "## 2.12.1", "- A fix"])
         self.g.RELEASE = "2.12.0"
         tv = self.tv()
-        self.reach(tv, "#checkUpdates")
+        tv.click("#menuBtn")
+        tv.click("text=2.13.0 is out")                               # the notes are open right away
         tv.wait_for_selector("text=Songster 2.13.0 is available (you have 2.12.0).")
-        self.assertTrue(tv.is_hidden("#newsBox"))
-        tv.click("#seeNews")
+        self.assertTrue(tv.is_hidden("#seeNews"))
         self.assertTrue(tv.is_visible("text=Snow on the start page"))
         self.assertEqual(tv.locator("#newsList li.head").all_inner_texts(), ["2.13.0", "2.12.1"])
         tv.click("#updateNow")
         tv.wait_for_selector("#updateSays:has-text('double-click update_songster')")
         tv.click("#notNow")
         self.assertTrue(tv.is_hidden("#newsBox"))
-        self.assertTrue(tv.is_visible("#seeNews"))
+        tv.click("#seeNews")
+        self.assertTrue(tv.is_visible("text=Snow on the start page"))
         self.assertEqual(tv.evaluate(LAYOUT), [])
+
+    def test_many_versions_and_update_now_stays_in_sight(self):
+        news = [x for n in range(12) for x in ("## 3.%d.0" % (20 - n), "- Something new " * 12, "- A fix")]
+        self.g.HELP["update"].update(newest="3.20.0", checked=True, news=news)
+        tv = self.tv()
+        self.reach(tv, "#checkUpdates")
+        self.assertEqual(tv.locator("#newsList li.head").count(), 12)
+        self.assertLess(tv.locator("#updateNow").bounding_box()["y"], tv.viewport_size["height"] - 60)
+        self.assertEqual(tv.evaluate(LAYOUT), [])
+
+    def test_after_an_update_the_new_versions_notes_are_shown(self):
+        self.g.HELP["update"]["result"] = {"ok": True, "version": "3.9.0", "crashed": False, "news": [
+            "## 3.9.0", "- End a game early", "## 3.8.1", "- <b>A fix</b>"]}
+        tv = self.tv()
+        tv.wait_for_selector("text=Songster is now 3.9.0.")
+        self.assertEqual(tv.locator("#resultNewsList li.head").all_inner_texts(), ["3.9.0", "3.8.1"])
+        self.assertTrue(tv.is_visible("text=<b>A fix</b>"))          # text, never as HTML
+        self.assertEqual(tv.evaluate(LAYOUT), [])
+        tv.click("#updateResultOk")
+        self.assertTrue(tv.is_hidden("#resultNews"))
 
     def test_update_now_under_the_starter(self):
         from unittest import mock
@@ -648,8 +669,7 @@ class HelpAndUpdates(PageCase):
         self.g.EXIT["it"] = stopped.append
         self.g.HELP["update"].update(newest="2.13.0", checked=True, news=["## 2.13.0", "- Snow"])
         tv = self.tv()
-        self.reach(tv, "#seeNews")
-        tv.click("#seeNews")
+        self.reach(tv, "#updateNow")
         with mock.patch.dict(os.environ, {"SONGSTER_STARTER": "1"}):
             tv.click("#updateNow")
             tv.wait_for_selector("text=Updating. This takes about a minute")
@@ -661,6 +681,7 @@ class HelpAndUpdates(PageCase):
         tv = self.tv()
         tv.wait_for_selector("text=The update didn't work, so you still have 2.12.0. Nothing was lost.")
         self.assertTrue(tv.is_visible("#updateReport"))
+        self.assertTrue(tv.is_hidden("#resultNews"))
         tv.click("#updateResultOk")
         self.assertTrue(tv.is_hidden("#updateResult"))
 

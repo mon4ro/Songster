@@ -200,10 +200,14 @@ class Updates(ServerCase):
         import json
         self.g.RELEASE = "2.13.0"
         for result, shown in (({"ok": True, "before": "2.12.0", "after": "2.13.0"},
-                               {"ok": True, "version": "2.13.0", "crashed": False}),
+                               {"ok": True, "version": "2.13.0", "crashed": False, "news": []}),
+                              ({"ok": True, "before": "2.12.0", "after": "2.13.0", "news": ["## 2.13.0", "- Snow"]},
+                               {"ok": True, "version": "2.13.0", "crashed": False, "news": ["## 2.13.0", "- Snow"]}),
+                              ({"ok": True, "before": "2.12.0", "after": "2.13.0", "news": "damaged"},
+                               {"ok": True, "version": "2.13.0", "crashed": False, "news": []}),
                               ({"ok": False, "before": "2.13.0", "why": "tests"},
-                               {"ok": False, "version": "2.13.0", "crashed": False}),
-                              ({"ok": False, "crashed": True}, {"ok": False, "version": "2.13.0", "crashed": True}),
+                               {"ok": False, "version": "2.13.0", "crashed": False, "news": []}),
+                              ({"ok": False, "crashed": True}, {"ok": False, "version": "2.13.0", "crashed": True, "news": []}),
                               ({"ok": True, "before": "2.13.0", "after": "2.13.0"}, None)):
             with open(self.path("update_result.json"), "w") as f:
                 json.dump(result, f)

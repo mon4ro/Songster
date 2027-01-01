@@ -104,7 +104,9 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   Report a problem; Close Songster is in the menu. The menu and the panels close with a click
   beside them or Escape. Controls keep their ids; page tests reach them with
   `self.reach(page, selector)` and `self.choose(page, id, value)` (tests/browser.py).
-- How the last update went opens the Help panel by itself, once.
+- How the last update went opens the Help panel by itself, once, with the notes of every version
+  it brought (`news` in update_result.json). When a new version is out, "Help and updates" in the
+  menu opens with its notes. Updates always go to the newest; only going back has a choice.
 
 ## Tests
 

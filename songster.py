@@ -508,7 +508,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20270101-151503"  # when this version was made
+BUILD = "20270101-152937"  # when this version was made
 RELEASE = "3.8.1"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -4241,7 +4241,9 @@ def last_update():
         return None
     if result.get("ok") and result.get("before") == result.get("after"):
         return None
+    news = result.get("news") if result.get("ok") else None  # of every version it brought
     return {"ok": bool(result.get("ok")), "version": RELEASE,
+            "news": [str(line) for line in news] if isinstance(news, list) else [],
             "crashed": bool(result.get("crashed"))}
 
 
@@ -5002,7 +5004,7 @@ button.quiet{background:none;border-color:transparent;color:var(--soft);padding:
 #setup{max-width:860px;margin:0 auto;padding:44px 24px 70px}
 h1{font:700 52px/1 var(--year);margin:0 0 10px}
 h2{font-size:20px;margin:34px 0 10px}
-.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}#soundLine{margin:2px 0 6px}.warn{color:var(--hot,#ff7a59)}#helpBox textarea{width:min(640px,100%);font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}#reportInfo,#updateInfo,#soundTestInfo{color:var(--soft)}#newsList li.head{list-style:none;margin:8px 0 2px -18px;font-weight:700}#soundPick{width:auto;min-height:36px;padding:4px 8px;font-size:15px}#soundState{color:var(--soft)}#soundLine.warn #soundState{color:var(--key)}
+.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}#soundLine{margin:2px 0 6px}.warn{color:var(--hot,#ff7a59)}#helpBox textarea{width:min(640px,100%);font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}#reportInfo,#updateInfo,#soundTestInfo{color:var(--soft)}.verNotes li.head{list-style:none;margin:8px 0 2px -18px;font-weight:700}#soundPick{width:auto;min-height:36px;padding:4px 8px;font-size:15px}#soundState{color:var(--soft)}#soundLine.warn #soundState{color:var(--key)}
 #names{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
 input[type=text],select,textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
@@ -5148,10 +5150,10 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <div class="row" id="libRow"><button id="rescan">Check my library again</button><button id="copy">Copy 200 songs to add</button></div>
 <p id="copyInfo" hidden style="margin-top:12px"></p><textarea id="listBox" rows="5" hidden aria-label="Songs to add"></textarea></div>
 </div></div>
-<div class="shade" id="helpPanel" hidden><div class="panel" role="dialog" aria-label="Help and updates"><div class="ptop"><h3>Help and updates</h3><button class="key" data-close>Done</button></div><section id="helpBox"><div class="row" id="updateResult" hidden><b id="updateResultText"></b><button id="updateReport">Make a report</button><button id="updateResultOk">OK</button></div>
+<div class="shade" id="helpPanel" hidden><div class="panel" role="dialog" aria-label="Help and updates"><div class="ptop"><h3>Help and updates</h3><button class="key" data-close>Done</button></div><section id="helpBox"><div class="row" id="updateResult" hidden><b id="updateResultText"></b><button id="updateReport">Make a report</button><button id="updateResultOk">OK</button></div><div id="resultNews" hidden><h3>What's new</h3><ul class="verNotes" id="resultNewsList"></ul></div>
 <p class="row"><span id="updateInfo" role="status"></span><button id="checkUpdates">Check for updates</button><button id="seeNews" class="key" hidden>See what's new</button></p>
-<div id="newsBox" hidden><h3 id="newsTitle"></h3><ul id="newsList"></ul>
-<div class="row"><button id="updateNow" class="key">Update now</button><button id="notNow">Not now</button></div><p id="updateSays" role="status"></p></div>
+<div id="newsBox" hidden><h3 id="newsTitle"></h3>
+<div class="row"><button id="updateNow" class="key">Update now</button><button id="notNow">Not now</button></div><p id="updateSays" role="status"></p><ul class="verNotes" id="newsList"></ul></div>
 <p class="row" id="backBox" hidden><span>Trouble with this version?</span><select id="backTo" aria-label="Earlier version"></select><button id="goBack">Go back to it</button><span id="backSays" role="status"></span></p>
 </section></div></div>
 <div class="shade" id="soundTestPanel" hidden><div class="panel" role="dialog" aria-label="Test the sound"><div class="ptop"><h3>Test the sound</h3><button class="key" data-close>Done</button></div>
@@ -5683,11 +5685,13 @@ function updateInfo() {
     $("backTo").replaceChildren(...older.map(v => { const o = document.createElement("option"); o.value = v; o.textContent = "Songster " + v; return o }));
   const res = u.result;
   $("updateResult").hidden = !res || resultSeen;
+  $("resultNews").hidden = !res || resultSeen || !(res.news || []).length;
   if (res) {
     $("updateResultText").textContent = res.ok ? "Songster is now " + res.version + "."
       : "The update didn't work, so you still have " + res.version + ". Nothing was lost."
         + (res.crashed ? " (The new version stopped right away.)" : "");
     $("updateReport").hidden = !!res.ok;
+    newsLines($("resultNewsList"), res.news);
   }
   $("updateInfo").textContent = u.checking ? "Checking for updates..." : u.error ? u.error
     : u.newest ? "Songster " + u.newest + " is available (you have " + u.have + ")."
@@ -5696,14 +5700,16 @@ function updateInfo() {
   $("newsBox").hidden = !u.newest || !newsOpen;
   if (u.newest) {
     $("newsTitle").textContent = "What's new in Songster " + u.newest;
-    const list = $("newsList");
-    list.replaceChildren(...(u.news || []).map(line => {
-      const li = document.createElement("li");
-      if (line.startsWith("## ")) { li.className = "head"; li.textContent = line.slice(3) }
-      else li.textContent = line.replace(/^- /, "");
-      return li;
-    }));
+    newsLines($("newsList"), u.news);
   }
+}
+function newsLines(list, lines) {  // a changelog's lines: a heading for each version, and its changes
+  list.replaceChildren(...(lines || []).map(line => {
+    const li = document.createElement("li");
+    if (line.startsWith("## ")) { li.className = "head"; li.textContent = line.slice(3) }
+    else li.textContent = line.replace(/^- /, "");
+    return li;
+  }));
 }
 $("checkUpdates").onclick = () => act("check_updates");
 $("updateResultOk").onclick = () => { resultSeen = true; updateInfo() };
@@ -5877,6 +5883,7 @@ function closeMenu() { $("menu").hidden = true; $("menuBtn").setAttribute("aria-
 $("menuBtn").onclick = e => { e.stopPropagation(); const open = $("menu").hidden; $("menu").hidden = !open; $("menuBtn").setAttribute("aria-expanded", String(open)) };
 document.addEventListener("click", e => { if (!$("menu").hidden && !$("menu").contains(e.target)) closeMenu() });
 document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => openPanel(b.dataset.open));
+$("menuHelp").addEventListener("click", () => { newsOpen = true; $("updateSays").textContent = ""; updateInfo() });  // a new version's notes are open right away
 document.querySelectorAll(".shade").forEach(s => {
   s.addEventListener("click", e => { if (e.target === s || e.target.hasAttribute("data-close")) { s.hidden = true; if (s.id === "settingsPanel") summary() } });
 });
