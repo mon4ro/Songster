@@ -2,6 +2,11 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 3.11.1 (2027-01-02 12:12)
+
+- Leaderboard: the hit rate sorts by its percentage, and the turns have a column of their own
+- Leaderboard: a checkbox hides players with fewer than 10 turns; it is remembered
+
 ## 3.11.0 (2027-01-01 17:08)
 
 - Finnish: the flags on the start page and in the game switch the main screen and every phone between English and Finnish, also in the middle of a game
