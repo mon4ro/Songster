@@ -18,10 +18,18 @@ button.quiet{background:none;border-color:transparent;color:var(--soft);padding:
 h1{font:700 52px/1 var(--year);margin:0 0 10px}
 h2{font-size:20px;margin:34px 0 10px}
 .lead{color:var(--soft);margin:0 0 6px;max-width:60ch}.fewTurns{display:inline-flex;gap:8px;align-items:center;margin:0 0 8px;cursor:pointer}.fewTurns input{width:auto}#soundLine{margin:2px 0 6px}.setting{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:6px 8px 6px 14px;background:var(--panel)}
-.setting b{font-weight:600}.setting button{padding:6px 14px}.setting button.quiet{padding:6px 8px}
+.setting b{font-weight:600}.setting button.quiet{padding:6px 8px}
+.switch{position:relative;flex:none;width:80px;height:30px;padding:0;border-radius:999px;border:1px solid var(--line);background:#4a4055;transition:background .2s,border-color .2s}
+.switch .knob{position:absolute;top:2px;left:27px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:left .2s}
+.switch[aria-checked=true]{background:#d9573f;border-color:#d9573f}.switch[aria-checked=true] .knob{left:51px}
+.switch[aria-checked=false]{background:#3c9a66;border-color:#3c9a66}.switch[aria-checked=false] .knob{left:3px}
+.switch .swText{position:absolute;top:50%;transform:translateY(-50%);font-size:12px;font-weight:700;color:#fff}
+.switch[aria-checked=true] .swText{left:10px}.switch[aria-checked=false] .swText{right:10px}
+.switch:disabled{cursor:default;opacity:.55}.switch.busy{opacity:1}.switch.busy .knob{animation:knob 0.9s ease-in-out infinite alternate}
+@keyframes knob{to{transform:scale(.7)}}
+.switch:focus-visible{outline:2px solid var(--key);outline-offset:2px}
 .setting #historyText{color:var(--soft);font-size:14px;white-space:nowrap}.setting #historyText:empty{display:none}
-.tag{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:14px;color:var(--soft)}
-.tag.good{border-color:var(--good);color:var(--good)}.tag.warn{border-color:var(--hot,#ff7a59);color:var(--hot,#ff7a59)}.warn{color:var(--hot,#ff7a59)}#helpBox textarea{width:min(640px,100%);font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}#reportInfo,#updateInfo,#soundTestInfo{color:var(--soft)}.verNotes li.head{list-style:none;margin:8px 0 2px -18px;font-weight:700}#soundPick{width:auto;min-height:36px;padding:4px 8px;font-size:15px}#soundState{color:var(--soft)}#soundLine.warn #soundState{color:var(--key)}
+#historyText.warn{color:var(--hot,#ff7a59)}.warn{color:var(--hot,#ff7a59)}#helpBox textarea{width:min(640px,100%);font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}#reportInfo,#updateInfo,#soundTestInfo{color:var(--soft)}.verNotes li.head{list-style:none;margin:8px 0 2px -18px;font-weight:700}#soundPick{width:auto;min-height:36px;padding:4px 8px;font-size:15px}#soundState{color:var(--soft)}#soundLine.warn #soundState{color:var(--key)}
 #names{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
 input[type=text],select,textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
@@ -36,7 +44,11 @@ input[type=range]{accent-color:var(--key);width:100%}
 a{color:var(--key)}#mixInfo{max-width:none}
 /* the start page: one screen; the rest in the menu and the panels */
 #setup{max-width:1400px}
-#setup .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}#setup .top h1{margin:0}#setup .top #soundLine{margin:0;flex:0 1 auto}
+#setup .top{display:flex;align-items:center;gap:14px 20px;flex-wrap:wrap;margin-bottom:22px}#setup .top h1{margin:0 6px 0 0;line-height:1}
+#setup .top #soundLine{margin:0;flex:0 1 auto;display:flex;flex-direction:column;gap:5px}
+#soundLine>label,#soundApp{display:flex;align-items:center;gap:8px}#soundLine select{margin:0}
+#soundState{font-size:14px;color:var(--soft);padding-left:1px}#soundState::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:7px;vertical-align:1px}
+#soundLine.warn #soundState{color:var(--hot,#ff7a59)}#soundLine.warn #soundState::before{background:var(--hot,#ff7a59)}
 .flags{display:inline-flex;gap:6px;align-items:center}.flag{padding:3px;border-radius:6px;border:2px solid transparent;background:none;line-height:0;opacity:.55}
 .flag svg{width:34px;height:20px;display:block;border-radius:2px}.flag.on{border-color:var(--key);opacity:1}.flag:hover{opacity:1}
 #setup .top .flags{margin-left:auto}
@@ -134,7 +146,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 </style></head><body>
 <p id="devMode" hidden style="margin:0;padding:6px 12px;background:var(--hot,#c33);color:#fff;font-weight:700">Developer mode: phones may do everything, also for other players.</p>
 <main id="setup" hidden>
-<header class="top"><h1>Songster</h1><p id="soundLine" role="status"><b id="soundApp"></b><label id="soundPickBox" hidden><b>Sound: </b><select id="soundPick" aria-label="Where the sound comes from"></select></label><span id="soundState"></span></p><div id="historyLine" class="setting" hidden><b>Listening history</b><span class="tag" id="historyTag"></span><button id="historyDo"></button><button class="quiet" id="historyCheck">Check</button><span id="historyText"></span></div><span class="flags" translate="no"><button class="flag" data-lang="en" aria-label="English" title="English"><svg viewBox="0 0 60 30" aria-hidden="true"><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="2"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg></button><button class="flag" data-lang="fi" aria-label="Suomi" title="Suomi"><svg viewBox="0 0 18 11" aria-hidden="true"><path d="M0 0h18v11H0z" fill="#fff"/><path d="M5 0h3v11H5zM0 4h18v3H0z" fill="#003580"/></svg></button></span><button class="quiet" id="menuBtn" aria-label="Menu" aria-expanded="false">☰<span id="menuDot" hidden></span></button></header>
+<header class="top"><h1>Songster</h1><p id="soundLine" role="status"><b id="soundApp"></b><label id="soundPickBox" hidden><b>Sound: </b><select id="soundPick" aria-label="Where the sound comes from"></select></label><span id="soundState"></span></p><div id="historyLine" class="setting" hidden><b id="historyLabel">Listening history</b><button class="switch" id="historySwitch" role="switch" aria-checked="mixed" aria-labelledby="historyLabel"><span class="knob"></span><span class="swText"></span></button><span id="historyText"></span><button class="quiet" id="historyCheck">Check</button></div><span class="flags" translate="no"><button class="flag" data-lang="en" aria-label="English" title="English"><svg viewBox="0 0 60 30" aria-hidden="true"><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="2"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg></button><button class="flag" data-lang="fi" aria-label="Suomi" title="Suomi"><svg viewBox="0 0 18 11" aria-hidden="true"><path d="M0 0h18v11H0z" fill="#fff"/><path d="M5 0h3v11H5zM0 4h18v3H0z" fill="#003580"/></svg></button></span><button class="quiet" id="menuBtn" aria-label="Menu" aria-expanded="false">☰<span id="menuDot" hidden></span></button></header>
 <nav class="menu" id="menu" hidden><button data-open="boardPanel">Leaderboard and games</button><button data-open="statsPanel">Statistics</button><button data-open="addPanel">Add an artist</button><button data-open="libPanel">Songs and library</button><hr><button data-open="helpPanel" id="menuHelp">Help and updates<small id="menuNew" hidden></small></button><button data-open="soundTestPanel">Test the sound</button><button data-open="reportPanel">Report a problem</button><hr><div id="closeBox"><button id="closeSongster">Close Songster</button><span id="closeInfo" role="status"></span></div><p id="build" style="color:var(--soft);font-size:14px;margin-top:12px"></p></nav>
 <div class="cols"><section class="left">
 <h2>Who's playing?</h2><div id="names"></div>
@@ -496,26 +508,27 @@ function soundLine() {  // which music service this computer uses, and whether i
   }
   const state = S.message ? S.message : S.trouble ? S.trouble.text
     : S.compat ? "not tested on this computer yet: see below" : !S.clicking ? "only songs in your Music library" : "ready";
-  $("soundState").textContent = " · " + state;
+  $("soundState").textContent = state;
   $("soundLine").classList.toggle("warn", state !== "ready");
 }
-function historyLine() {  // Apple Music's listening history: shown, and changed only when asked
-  const h = S.history, line = $("historyLine"), tag = $("historyTag");
+function historyLine() {  // Apple Music's listening history: a switch, changed only when pressed
+  const h = S.history, line = $("historyLine"), sw = $("historySwitch");
   line.hidden = !h;
   if (!h) return;
   const spotify = h.app === "Spotify", known = h.state === "on" || h.state === "off";
-  tag.textContent = spotify ? "in Spotify" : h.busy ? "changing…" : h.state === "off" ? "Off" : h.state === "on" ? "On"
-    : h.error ? "couldn't read" : "not checked";
-  tag.className = "tag" + (spotify || h.busy ? "" : h.state === "off" ? " good" : h.state === "on" || h.error ? " warn" : "");
-  $("historyText").textContent = spotify ? "use a Private session" : h.busy ? "hands off the keyboard…"
-    : h.error || !h.clicking ? "Music > Settings" : "";
+  sw.hidden = spotify || (!known && !h.busy);   // a switch only when Music's setting is known
+  sw.setAttribute("aria-checked", known ? String(h.state === "on") : "mixed");
+  sw.querySelector(".swText").textContent = known ? (h.state === "on" ? "On" : "Off") : "";
+  sw.disabled = !!h.busy || !h.clicking || !known;
+  sw.classList.toggle("busy", !!h.busy);
+  $("historyText").textContent = spotify ? "in Spotify: use a Private session" : h.busy ? "hands off the keyboard…"
+    : h.error ? "couldn't read · Music > Settings" : !h.clicking ? "Music > Settings" : !known ? "not checked" : "";
+  $("historyText").classList.toggle("warn", !!h.error);
   line.title = spotify ? "Songster can't change Spotify's listening history. A Private session keeps what you play out of it: your profile picture in Spotify > Private session."
     : (h.error ? h.error + " " : "") + "When it's off, the songs Songster plays stay out of Recently Played and your recommendations in Apple Music. Changing it opens Music's settings for a few seconds.";
-  $("historyDo").hidden = spotify || !!h.busy || !h.clicking || !known;
-  $("historyDo").textContent = h.state === "off" ? "Turn back on" : "Turn off";
   $("historyCheck").hidden = spotify || !!h.busy || !h.clicking;
 }
-$("historyDo").onclick = () => act("history", {do: S.history.state === "off" ? "on" : "off"});
+$("historySwitch").onclick = () => act("history", {do: S.history.state === "on" ? "off" : "on"});
 $("historyCheck").onclick = () => act("history", {do: "check"});
 $("soundPick").onchange = async () => { if (!await act("sound_app", {app: $("soundPick").value})) $("soundPick").value = S.app };
 function helpInfo() {  // the start page's "Help and updates"

@@ -618,14 +618,14 @@ class SoundLine(PageCase):
 
     def test_music_on_a_mac(self):
         text, cls = self.line(app="Music", message="", trouble=None, compat="", clicking=True)
-        self.assertEqual(text, "Sound: Apple Music (the Music app) · ready")
+        self.assertEqual(text, "Sound: Apple Music (the Music app)\nready")
         self.assertEqual(cls, "")
 
     def test_spotify_and_its_trouble(self):
         text, _ = self.line(app="Spotify", message="", trouble=None, compat="", clicking=True)
-        self.assertEqual(text, "Sound: Spotify (the Spotify app) · ready")
+        self.assertEqual(text, "Sound: Spotify (the Spotify app)\nready")
         text, cls = self.line(app="Spotify", trouble={"text": "Spotify isn't open."})
-        self.assertEqual(text, "Sound: Spotify (the Spotify app) · Spotify isn't open.")
+        self.assertEqual(text, "Sound: Spotify (the Spotify app)\nSpotify isn't open.")
         self.assertEqual(cls, "warn")
 
     def test_untested_or_library_only(self):
@@ -634,7 +634,7 @@ class SoundLine(PageCase):
         text, _ = self.line(app="Music", message="", trouble=None, compat="", clicking=False)
         self.assertIn("only songs in your Music library", text)
         text, _ = self.line(app="Music", message="Sound needs a Mac with the Music app.")
-        self.assertIn("· Sound needs a Mac with the Music app.", text)
+        self.assertIn("Sound needs a Mac with the Music app.", text)
 
 
 class SoundChoice(PageCase):

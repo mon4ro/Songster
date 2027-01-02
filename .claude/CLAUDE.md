@@ -131,7 +131,8 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   AXPress, saved with OK, and **read back before the page says off**. Never log the window's
   texts: it shows the account's e-mail address. Found with `dev/music_history_probe.py`;
   check a Mac with `tools/mac_check.py --history`. Tests: `FakeSettingsMac`.
-- On the start page it is a setting box beside Sound (label, On/Off tag, a button), shown only
+- On the start page it is a setting box beside Sound: a switch (red, knob right: on; green, knob
+  left: off; shown only when the state is known) and Check. Shown only
   with Music; with Spotify (Mac or Windows) it says to use Spotify's Private session, which
   Songster can't change. Tried by hand on 2027-01-02 with two albums: the setting works as
   Apple says. Keep the box's texts short: at 1280 pixels a longer one pushed the menu off its

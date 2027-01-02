@@ -13,28 +13,40 @@ class HistoryLine(PageCase):
     def line(self, tv, state, busy="", error=""):
         self.g.LISTENING.update(state=state, busy=busy, error=error)
         self.g.changed()
-        tag = "changing" if busy else {"on": "On", "off": "Off", "": "not checked"}.get(state, "couldn't read")
-        tv.wait_for_function("t => document.getElementById('historyTag').textContent.includes(t)", arg=tag)
+        want = "mixed" if state not in ("on", "off") else str(state == "on").lower()
+        tv.wait_for_function("([w, b]) => { const s = document.getElementById('historySwitch');"
+                             " return s.getAttribute('aria-checked') === w && s.classList.contains('busy') === b }",
+                             arg=[want, bool(busy)])
         return tv.inner_text("#historyLine")
 
-    def test_each_state_and_its_buttons(self):
+    def switch(self, tv):
+        s = tv.locator("#historySwitch")
+        return s.get_attribute("aria-checked"), s.is_disabled(), s.inner_text()
+
+    def test_each_state_and_the_switch(self):
         tv = self.tv()
         tv.wait_for_selector("#historyLine:not([hidden])")
         self.assertIn("not checked", self.line(tv, ""))
+        self.assertFalse(tv.is_visible("#historySwitch"))          # nothing to turn before it is known
         self.assertTrue(tv.is_visible("#historyCheck"))
-        self.assertFalse(tv.is_visible("#historyDo"))         # nothing to turn before it is known
-        self.assertIn("Turn off", self.line(tv, "on"))
-        self.assertIn("warn", tv.get_attribute("#historyTag", "class"))
-        tv.click("#historyDo")
-        self.assertIn("Turn back on", self.line(tv, "off"))
-        self.assertIn("good", tv.get_attribute("#historyTag", "class"))
-        tv.click("#historyDo")
+        self.line(tv, "on")
+        self.assertEqual(self.switch(tv), ("true", False, "On"))
+        tv.wait_for_timeout(300)
+        on = tv.locator("#historySwitch .knob").bounding_box()["x"]
+        tv.click("#historySwitch")
+        self.line(tv, "off")
+        self.assertEqual(self.switch(tv), ("false", False, "Off"))
+        tv.wait_for_timeout(300)                                   # the knob has moved to the left
+        self.assertLess(tv.locator("#historySwitch .knob").bounding_box()["x"], on - 20)
+        tv.click("#historySwitch")
         tv.click("#historyCheck")
         tv.wait_for_timeout(300)
         self.assertEqual(self.asked, ["off", "on", "check"])
-        self.line(tv, "off", busy="off")
-        self.assertFalse(tv.is_visible("#historyDo") or tv.is_visible("#historyCheck"))
+        self.assertIn("hands off", self.line(tv, "on", busy="off"))
+        self.assertTrue(tv.locator("#historySwitch").is_disabled())
+        self.assertFalse(tv.is_visible("#historyCheck"))
         self.assertIn("Music > Settings", self.line(tv, "unknown", error="Change it by hand in Music > Settings > General."))
+        self.assertFalse(tv.is_visible("#historySwitch"))
         self.assertIn("by hand", tv.get_attribute("#historyLine", "title"))
         self.assertEqual(tv.evaluate(LAYOUT), [])
 
@@ -48,7 +60,7 @@ class HistoryLine(PageCase):
         self.g.changed()
         tv.wait_for_selector("#historyLine:not([hidden])")
         self.assertIn("Private session", tv.inner_text("#historyLine"))
-        self.assertFalse(tv.is_visible("#historyDo") or tv.is_visible("#historyCheck"))
+        self.assertFalse(tv.is_visible("#historySwitch") or tv.is_visible("#historyCheck"))
 
     def test_the_menu_stays_in_its_row_in_every_state(self):
         for lang in ("en", "fi"):
@@ -62,10 +74,6 @@ class HistoryLine(PageCase):
                     self.g.LISTENING.update(busy="", error="")
                     self.g.LISTENING.update(**st)
                     self.g.changed()
-                    tag = ("in Spotify" if app == "Spotify" else "changing" if st.get("busy") else
-                           {"on": "On", "off": "Off", "": "not checked"}.get(st["state"], "couldn't read"))
-                    if lang == "en":
-                        tv.wait_for_function("t => document.getElementById('historyTag').textContent.includes(t)", arg=tag)
                     tv.wait_for_timeout(900)
                     box, menu = tv.locator("#historyLine").bounding_box(), tv.locator("#menuBtn").bounding_box()
                     self.assertLess(abs((box["y"] + box["height"] / 2) - (menu["y"] + menu["height"] / 2)), 12)
@@ -76,10 +84,9 @@ class HistoryLine(PageCase):
     def test_closing_while_it_is_off_reminds(self):
         closed = []
         self.g.EXIT["it"] = closed.append
-        self.line(self.tv(), "off") if False else None
         self.g.LISTENING["state"] = "off"
         tv = self.tv()
-        tv.wait_for_selector("text=Turn back on")
+        tv.wait_for_selector("#historySwitch[aria-checked=false]")
         said = []
         tv.on("dialog", lambda d: (said.append(d.message), d.dismiss()))
         self.reach(tv, "#closeSongster")
