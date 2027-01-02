@@ -106,7 +106,8 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 
 - One screen: names, Game, Music, Region, a one-line summary with "Change", Start; on the
   right the QR code and a short leaderboard. Everything else is in panels (`.shade`): the
-  Settings panel (tabs Rules, Music mix, Phones and screens) and, from the ☰ menu,
+  Game settings panel (tabs Rules, Music mix, Phones and screens; "Change" opens it) and,
+  from the ☰ menu,
   Leaderboard and games, Add an artist, Songs and library, Help and updates, Test the sound,
   Report a problem; Close Songster is in the menu. The menu and the panels close with a click
   beside them or Escape. Controls keep their ids; page tests reach them with

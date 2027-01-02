@@ -153,3 +153,30 @@ class Finnish(PageCase):
         tv.wait_for_selector("#awarded")
         tv.wait_for_timeout(500)
         self.assertEqual(self.english(tv, ("Aino", "Mikko")), [])
+
+
+FITS = """() => { const c = document.createElement('canvas').getContext('2d'), out = [];
+  const tabs = [...document.querySelectorAll('#settingsPanel .tab')], was = tabs.map(t => t.hidden);
+  tabs.forEach(t => t.hidden = false);
+  for (const s of document.querySelectorAll('#settingsPanel select')) {
+    if (!s.offsetWidth) continue;
+    const st = getComputedStyle(s), room = s.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight) - 18;
+    c.font = st.fontWeight + ' ' + st.fontSize + ' ' + st.fontFamily;
+    for (const o of s.options) if (c.measureText(o.textContent).width > room) out.push(s.id + ': ' + o.textContent);
+  }
+  tabs.forEach((t, i) => t.hidden = was[i]);
+  return out }"""
+
+
+class ChoicesFit(PageCase):
+    """Every choice in the game settings fits its box, in both languages (some were cut off)."""
+
+    def test_in_english_and_finnish(self):
+        for lang in ("en", "fi"):
+            with self.subTest(lang):
+                self.g.LANG["now"] = lang
+                tv = self.tv(1440, 900)
+                tv.evaluate("openPanel('settingsPanel')")
+                tv.wait_for_timeout(700)
+                self.assertEqual(tv.evaluate(FITS), [])
+                tv.close()
