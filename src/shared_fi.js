@@ -92,7 +92,7 @@ const FI = {
   "Artist": "Artisti", "Song": "Kappale", "Song (optional)": "Kappale (vapaaehtoinen)", "Add": "Lisää", "Artist to add": "Lisättävä artisti",
   "Song to add": "Lisättävä kappale", "Genre": "Lajityyppi", "Check my library again": "Tarkista kirjastoni uudelleen",
   "Copy 200 songs to add": "Kopioi 200 lisättävää kappaletta", "Songs to add": "Lisättävät kappaleet",
-  "Name": "Nimi", "Wins": "Voitot", "Games": "Pelit", "Unfinished": "Kesken jääneet", "Right place": "Oikea paikka", "Songs named": "Nimetyt kappaleet",
+  "Name": "Nimi", "Wins": "Voitot", "Games": "Pelit", "Unfinished": "Kesken jääneet", "Right place": "Oikea paikka", "Turns": "Vuorot", "Songs named": "Nimetyt kappaleet",
   "Steals": "Varkaudet", "Knew on others' turns": "Tiesi muiden vuorolla", "Solo bests": "Yksinpelin ennätykset",
   "Each player's best score run (points) and time trial (time), and how many they have played.": "Jokaisen pelaajan paras pistejahti (pisteet) ja aika-ajo (aika), ja kuinka monta he ovat pelanneet.",
   "Fix names: merge a typo or an alias, hide test players": "Korjaa nimiä: yhdistä kirjoitusvirhe tai lempinimi, piilota testipelaajat",

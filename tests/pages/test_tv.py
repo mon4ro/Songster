@@ -458,17 +458,19 @@ class SortedAndCounted(PageCase):
         self.reach(tv, "#board")
         self.assertEqual(self.names(tv), ["Aino", "Liisa", "Mikko"])         # by wins, as before
         tv.click("#board th button:has-text('Right place')")
-        self.assertEqual(self.names(tv), ["Mikko", "Aino", "Liisa"])         # 2 of 2 isn't the best
-        self.assertIn("100% (2 turns)", tv.inner_text("#board"))
+        self.assertEqual(self.names(tv), ["Liisa", "Mikko", "Aino"])         # by the percentage: 100%, 75%, 50%
         self.assertEqual(tv.get_attribute("#board th:has-text('Right place')", "aria-sort"), "descending")
         tv.click("#board th button:has-text('Right place')")
         self.assertEqual(self.names(tv), ["Aino", "Mikko", "Liisa"])
+        tv.click("#board th button:has-text('Turns')")                      # the turns have a column of their own
+        self.assertEqual(self.names(tv)[2], "Liisa")
         tv.click("#board th button:has-text('Steals')")
         self.g.changed()                                                     # news: the order stays
         tv.wait_for_timeout(1200)
         self.assertEqual(self.names(tv), ["Mikko", "Aino", "Liisa"])
         tv.click("#board th button:has-text('Name')")
         self.assertEqual(self.names(tv), ["Aino", "Liisa", "Mikko"])         # names from A
+        self.assertNotIn("turns)", tv.inner_text("#board"))
         self.assertEqual(tv.evaluate(LAYOUT), [])
 
     def test_a_players_statistics(self):

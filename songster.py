@@ -509,7 +509,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20270101-170822"  # when this version was made
+BUILD = "20270102-120210"  # when this version was made
 RELEASE = "3.11.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -5721,7 +5721,7 @@ const FI = {
   "Artist": "Artisti", "Song": "Kappale", "Song (optional)": "Kappale (vapaaehtoinen)", "Add": "Lisää", "Artist to add": "Lisättävä artisti",
   "Song to add": "Lisättävä kappale", "Genre": "Lajityyppi", "Check my library again": "Tarkista kirjastoni uudelleen",
   "Copy 200 songs to add": "Kopioi 200 lisättävää kappaletta", "Songs to add": "Lisättävät kappaleet",
-  "Name": "Nimi", "Wins": "Voitot", "Games": "Pelit", "Unfinished": "Kesken jääneet", "Right place": "Oikea paikka", "Songs named": "Nimetyt kappaleet",
+  "Name": "Nimi", "Wins": "Voitot", "Games": "Pelit", "Unfinished": "Kesken jääneet", "Right place": "Oikea paikka", "Turns": "Vuorot", "Songs named": "Nimetyt kappaleet",
   "Steals": "Varkaudet", "Knew on others' turns": "Tiesi muiden vuorolla", "Solo bests": "Yksinpelin ennätykset",
   "Each player's best score run (points) and time trial (time), and how many they have played.": "Jokaisen pelaajan paras pistejahti (pisteet) ja aika-ajo (aika), ja kuinka monta he ovat pelanneet.",
   "Fix names: merge a typo or an alias, hide test players": "Korjaa nimiä: yhdistä kirjoitusvirhe tai lempinimi, piilota testipelaajat",
@@ -6386,11 +6386,11 @@ function sortable(name, cols, lines, redraw) {
   });
   return t;
 }
-const FEW = 10;  // turns: with fewer, a hit rate says little, and goes after the others
-const rate = p => p.turns >= FEW ? p.placed / p.turns : null;
-const rateText = p => percent(p.placed, p.turns) + (p.turns && p.turns < FEW ? " (" + p.turns + (p.turns === 1 ? " turn)" : " turns)") : "");
+// the hit rate sorts by its percentage; an equal one puts more turns first. The turns have their own column
+const rate = p => p.turns ? p.placed / p.turns + p.turns * 1e-9 : null;
+const rateText = p => percent(p.placed, p.turns);
 const boardColumns = () => [["Name", p => p.name], ["Wins", p => p.wins], ["Games", p => p.games],
-  ...S.board.stopped ? [["Unfinished", p => p.stopped, p => p.stopped || ""]] : [], ["Right place", rate, rateText],
+  ...S.board.stopped ? [["Unfinished", p => p.stopped, p => p.stopped || ""]] : [], ["Turns", p => p.turns], ["Right place", rate, rateText],
   ["Songs named", p => p.named], ["Steals", p => p.stolen], ["Knew on others' turns", p => p.knew]];
 const board = () => rows(boardColumns().map(c => c[0]), S.board.rows.map(p => boardColumns().map(c => (c[2] || c[1])(p))));
 const sortedBoard = () => $("board").replaceChildren(sortable("board", boardColumns(), S.board.rows, sortedBoard));
@@ -7134,7 +7134,7 @@ const FI = {
   "Artist": "Artisti", "Song": "Kappale", "Song (optional)": "Kappale (vapaaehtoinen)", "Add": "Lisää", "Artist to add": "Lisättävä artisti",
   "Song to add": "Lisättävä kappale", "Genre": "Lajityyppi", "Check my library again": "Tarkista kirjastoni uudelleen",
   "Copy 200 songs to add": "Kopioi 200 lisättävää kappaletta", "Songs to add": "Lisättävät kappaleet",
-  "Name": "Nimi", "Wins": "Voitot", "Games": "Pelit", "Unfinished": "Kesken jääneet", "Right place": "Oikea paikka", "Songs named": "Nimetyt kappaleet",
+  "Name": "Nimi", "Wins": "Voitot", "Games": "Pelit", "Unfinished": "Kesken jääneet", "Right place": "Oikea paikka", "Turns": "Vuorot", "Songs named": "Nimetyt kappaleet",
   "Steals": "Varkaudet", "Knew on others' turns": "Tiesi muiden vuorolla", "Solo bests": "Yksinpelin ennätykset",
   "Each player's best score run (points) and time trial (time), and how many they have played.": "Jokaisen pelaajan paras pistejahti (pisteet) ja aika-ajo (aika), ja kuinka monta he ovat pelanneet.",
   "Fix names: merge a typo or an alias, hide test players": "Korjaa nimiä: yhdistä kirjoitusvirhe tai lempinimi, piilota testipelaajat",
