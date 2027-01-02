@@ -2,6 +2,12 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 3.16.0 (2027-01-02 15:23)
+
+- More Finnish metal: Stratovarius, Sonata Arctica, Amorphis, Sentenced, Apocalyptica and Lordi have 12 songs each, with later hits like Survive, Flag in the Ground, Storytime, Élan and The Bee; new bands Kalmah, Norther, Thunderstone, Omnium Gatherum, Amoral, Eternal Tears of Sorrow, Poisonblack, Ghost Brigade and Diablo
+- Finnish rock: Reckless Love, Santa Cruz and Temple Balls. Gojira, Opeth and Dream Theater got some later songs. 5,688 songs in all
+- Add an artist says so when the music service doesn't give the artist's best-known songs, and tells you to name a song instead
+
 ## 3.15.0 (2027-01-02 15:03)
 
 - Songs and library is a search: type an artist, a title or a year; choose eras, a genre, the region and where songs come from; sort by any heading; click an artist to see only their songs. Each song says when it was last heard
