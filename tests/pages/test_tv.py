@@ -1157,3 +1157,19 @@ class SongsAndLibrary(PageCase):
         tv.click("#libRows >> text=Remove")
         tv.wait_for_function("() => !document.querySelectorAll('#libRows tr').length")
         self.assertEqual(removed, ["Aino Band - Kesä"])
+
+
+class AskForSongsPage(PageCase):
+    def test_the_button_sends_what_is_typed_and_says_what_to_do(self):
+        asked = []
+        self.g.ask_for_songs = lambda artist, title, genre: asked.append((artist, title, genre))
+        tv = self.tv()
+        tv.evaluate("openPanel('addPanel')")
+        self.assertIn("only on this computer", tv.inner_text("#addPanel"))
+        tv.fill("#addArtist", "Aino Band")
+        tv.fill("#addTitle", "Kesä")
+        tv.click("#askSongs")
+        tv.wait_for_selector("text=An email opened with the songs in it")
+        self.assertEqual(asked[0][:2], ("Aino Band", "Kesä"))
+        self.assertEqual(self.g.ADDED.get("busy"), False)                 # asking adds nothing
+        self.assertEqual(tv.evaluate(LAYOUT), [])

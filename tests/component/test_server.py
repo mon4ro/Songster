@@ -465,3 +465,40 @@ class AddArtistWithoutListenBrainz(AddArtist):
         self.assertIn("ListenBrainz didn't answer", said)
         self.assertNotIn("Dirty Loops - Hit Me", self.g.SONGS)
         self.assertIn("Added 1 song by Dirty Loops", self.add("Dirty Loops", title="Hit Me"))
+
+
+class AskForSongs(AddArtist):
+    """Add an artist's "Ask for these songs": an email with the songs in it; nothing is sent."""
+
+    def setUp(self):
+        super().setUp()
+        self.opened = []
+        self.g.OPEN["it"] = lambda target, reveal=False: self.opened.append(target)
+
+    def body(self):
+        import urllib.parse
+        link = self.opened[-1]
+        self.assertTrue(link.startswith("mailto:?subject=Songster%3A%20songs%20to%20add&body="), link)
+        return urllib.parse.unquote(link.split("&body=", 1)[1])
+
+    def test_the_typed_artist_and_the_added_songs(self):
+        self.add("Dirty Loops")
+        code, _ = self.ask("/api/ask_songs", {"artist": "Aino  Band", "title": "Kesä", "genre": "rock"})
+        self.assertEqual(code, 200)
+        body = self.body()
+        self.assertIn("- Aino Band - Kesä (rock)", body)
+        self.assertIn("Added with Add an artist on this computer:\n- Dirty Loops - Hit Me (2014, jazz)", body)
+        self.assertIn("From Songster ", body)
+
+    def test_an_artist_without_a_song(self):
+        self.ask("/api/ask_songs", {"artist": "Aino Band", "title": "", "genre": "metal"})
+        self.assertIn("- Aino Band, the best-known songs (metal)", self.body())
+        self.assertNotIn("Added with", self.body())
+
+    def test_nothing_to_ask_for(self):
+        code, answer = self.ask("/api/ask_songs", {"artist": " ", "title": "", "genre": "pop"})
+        self.assertEqual((code, answer["error"]), (400, "Type an artist, and a song if you like, then ask."))
+        self.assertEqual(self.opened, [])
+
+    def test_only_from_the_computer(self):
+        self.assertEqual(self.phone("/api/ask_songs", {"artist": "x"})[0], 403)

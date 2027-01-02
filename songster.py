@@ -510,7 +510,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20270102-152300"  # when this version was made
+BUILD = "20270102-152633"  # when this version was made
 RELEASE = "3.16.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -5137,6 +5137,27 @@ def remove_added(song_id):
     BAD.pop(song_id, None)
     write_json(BAD_FILE, BAD)
     log("library", "removed", song_id)
+
+
+def ask_for_songs(artist, title, genre):
+    """Add an artist's "Ask for these songs": an email to the developers, with the songs typed
+    in the panel and those added on this computer, so that they can come into everyone's
+    Songster with a new version. Songster sends nothing: the player presses Send."""
+    artist, title = " ".join(artist.split())[:80], " ".join(title.split())[:80]
+    added = [s for s in SONGS.values() if s.get("from") == "added"]
+    if not artist and not added:
+        raise Oops("Type an artist, and a song if you like, then ask.")
+    lines = ["Hello,", "", "Please add these to Songster:", ""]
+    if artist:
+        lines.append("- %s%s (%s)" % (artist, " - " + title if title else ", the best-known songs", genre))
+    if added:
+        lines += ["", "Added with Add an artist on this computer:"]
+        lines += ["- %s - %s (%d, %s)" % (s["artist"], s["title"], s["year"], s["genre"])
+                  for s in sorted(added, key=lambda s: (s["artist"], s["year"]))[:60]]
+    lines += ["", "From Songster %s" % version_text()]
+    OPEN["it"]("mailto:%s?subject=%s&body=%s" % (REPORT_TO, urllib.parse.quote("Songster: songs to add"),
+                                                 urllib.parse.quote("\n".join(lines) + "\n")))
+    log("library", "asked for songs", artist or "-", len(added))
 # ---------- phones ----------
 
 def qr_svg(text):
@@ -5558,7 +5579,7 @@ button.quiet{background:none;border-color:transparent;color:var(--soft);padding:
 #setup{max-width:860px;margin:0 auto;padding:44px 24px 70px}
 h1{font:700 52px/1 var(--year);margin:0 0 10px}
 h2{font-size:20px;margin:34px 0 10px}
-.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}
+.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}.askBox{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}.askBox #askInfo{margin-left:12px;color:var(--soft)}
 #libPanel .panel{width:min(1240px,100%)}#libQ{width:100%;font-size:19px;padding:12px 16px;margin:6px 0 4px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;-webkit-appearance:none;appearance:none}#libQ:focus{outline:2px solid var(--key);outline-offset:1px}
 .libFilters{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:10px 0 0}.libFilters label{display:flex;gap:8px;align-items:center;color:var(--soft);font-size:14px}
 .libFilters select{width:auto}.libLabel{color:var(--soft);font-size:14px}.libChips{display:flex;flex-wrap:wrap;gap:6px}
@@ -5746,7 +5767,9 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <div id="mixBox" hidden><h2>Chosen and played</h2><p class="lead" id="playedInfo"></p><div class="sliders" id="played"></div></div>
 <p class="lead" style="margin-top:20px">For Excel: <a href="/games.csv" download>games.csv</a> and <a href="/songs_played.csv" download>songs_played.csv</a>. The same files are in the game's folder.<span id="waitInfo"></span></p></section>
 </div></div>
-<div class="shade" id="addPanel" hidden><div class="panel" role="dialog" aria-label="Add an artist"><div class="ptop"><h3>Add an artist</h3><button class="key" data-close>Done</button></div><form class="sound" id="addForm" autocomplete="off"><p>Looks the artist up in MusicBrainz, a free music database, and adds up to 12 of their best-known songs with their years to the songs on this computer. Name a song to add only that one.</p><p class="lead">The songs then come up in games like the others, and play from the music app. Only the artist's name is sent, to MusicBrainz; the songs stay on this computer, also through updates.</p><div class="grid"><input type="text" id="addArtist" maxlength="80" placeholder="Artist" aria-label="Artist to add"><input type="text" id="addTitle" maxlength="80" placeholder="Song (optional)" aria-label="Song to add"><select id="addGenre" aria-label="Genre"></select><button id="addGo">Add</button></div><p id="addInfo" role="status" style="margin-top:12px" hidden></p></form>
+<div class="shade" id="addPanel" hidden><div class="panel" role="dialog" aria-label="Add an artist"><div class="ptop"><h3>Add an artist</h3><button class="key" data-close>Done</button></div><form class="sound" id="addForm" autocomplete="off"><p>Looks the artist up in MusicBrainz, a free music database, and adds up to 12 of their best-known songs with their years to the songs on this computer. Name a song to add only that one.</p><p class="lead">The songs then come up in games like the others, and play from the music app. Only the artist's name is sent, to MusicBrainz; the songs stay on this computer, also through updates.</p><div class="grid"><input type="text" id="addArtist" maxlength="80" placeholder="Artist" aria-label="Artist to add"><input type="text" id="addTitle" maxlength="80" placeholder="Song (optional)" aria-label="Song to add"><select id="addGenre" aria-label="Genre"></select><button id="addGo">Add</button></div><p id="addInfo" role="status" style="margin-top:12px" hidden></p>
+<div class="askBox"><p class="lead">Songs added here are only on this computer, and their years aren't checked. To get songs into everyone's Songster, ask for them: they come with a new version.</p>
+<button type="button" id="askSongs">Ask for these songs</button><span id="askInfo" role="status"></span></div></form>
 </div></div>
 <div class="shade" id="libPanel" hidden><div class="panel" role="dialog" aria-label="Songs and library"><div class="ptop"><h3>Songs and library</h3><button class="key" data-close>Done</button></div>
 <p class="lead" id="libCounts"></p>
@@ -6029,7 +6052,10 @@ const SKIP_FI = "[translate=no], .card, .name, .by, .fact, #missed li, .yrs, scr
 const FI = {
   // the start page
   "Songster": "Songster", "Who's playing?": "Ketkä pelaavat?", "Add another": "Lisää pelaaja", "Player or team 1": "Pelaaja tai joukkue 1",
-  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Era": "Aikakausi", "From": "Lähde", "Clear": "Tyhjennä", "All genres": "Kaikki tyylit",
+  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Ask for these songs": "Pyydä näitä kappaleita",
+  "Songs added here are only on this computer, and their years aren't checked. To get songs into everyone's Songster, ask for them: they come with a new version.": "Tässä lisätyt kappaleet ovat vain tällä tietokoneella, eikä niiden vuosia tarkisteta. Jos haluat kappaleet kaikkien Songsteriin, pyydä niitä: ne tulevat uudessa versiossa.",
+  "An email opened with the songs in it: add the address if it's empty, and press Send.": "Sähköposti avautui kappaleineen: lisää osoite, jos se puuttuu, ja paina Lähetä.",
+  "Type an artist, and a song if you like, then ask.": "Kirjoita artisti ja halutessasi kappale, ja pyydä sitten.", "Era": "Aikakausi", "From": "Lähde", "Clear": "Tyhjennä", "All genres": "Kaikki tyylit",
   "Finnish and international": "Suomalaiset ja kansainväliset", "Finnish only": "Vain suomalaiset", "International only": "Vain kansainväliset",
   "Everywhere": "Kaikki lähteet", "The big list": "Iso lista", "Built in": "Sisäänrakennetut", "Added by you": "Itse lisätyt", "Left out": "Jätetty pois",
   "Year": "Vuosi", "Last heard": "Viimeksi kuultu", "Show 50 more": "Näytä 50 lisää", "Older": "Vanhemmat", "never": "ei koskaan",
@@ -6703,6 +6729,11 @@ $("listenClose").onchange = async () => {
   if (!await act("history_close", {on: $("listenClose").checked})) $("listenClose").checked = !!(S.history && S.history.on_close);
 };
 $("historySwitch").onclick = () => act("history", {do: S.history.state === "on" ? "off" : "on"});
+$("askSongs").onclick = async () => {
+  $("askInfo").textContent = "";
+  if (await act("ask_songs", {artist: $("addArtist").value, title: $("addTitle").value, genre: $("addGenre").value}))
+    $("askInfo").textContent = "An email opened with the songs in it: add the address if it's empty, and press Send.";
+};
 $("historyCheck").onclick = () => act("history", {do: "check"});
 $("soundPick").onchange = async () => { if (!await act("sound_app", {app: $("soundPick").value})) $("soundPick").value = S.app };
 function helpInfo() {  // the start page's "Help and updates"
@@ -7610,7 +7641,10 @@ const SKIP_FI = "[translate=no], .card, .name, .by, .fact, #missed li, .yrs, scr
 const FI = {
   // the start page
   "Songster": "Songster", "Who's playing?": "Ketkä pelaavat?", "Add another": "Lisää pelaaja", "Player or team 1": "Pelaaja tai joukkue 1",
-  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Era": "Aikakausi", "From": "Lähde", "Clear": "Tyhjennä", "All genres": "Kaikki tyylit",
+  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Ask for these songs": "Pyydä näitä kappaleita",
+  "Songs added here are only on this computer, and their years aren't checked. To get songs into everyone's Songster, ask for them: they come with a new version.": "Tässä lisätyt kappaleet ovat vain tällä tietokoneella, eikä niiden vuosia tarkisteta. Jos haluat kappaleet kaikkien Songsteriin, pyydä niitä: ne tulevat uudessa versiossa.",
+  "An email opened with the songs in it: add the address if it's empty, and press Send.": "Sähköposti avautui kappaleineen: lisää osoite, jos se puuttuu, ja paina Lähetä.",
+  "Type an artist, and a song if you like, then ask.": "Kirjoita artisti ja halutessasi kappale, ja pyydä sitten.", "Era": "Aikakausi", "From": "Lähde", "Clear": "Tyhjennä", "All genres": "Kaikki tyylit",
   "Finnish and international": "Suomalaiset ja kansainväliset", "Finnish only": "Vain suomalaiset", "International only": "Vain kansainväliset",
   "Everywhere": "Kaikki lähteet", "The big list": "Iso lista", "Built in": "Sisäänrakennetut", "Added by you": "Itse lisätyt", "Left out": "Jätetty pois",
   "Year": "Vuosi", "Last heard": "Viimeksi kuultu", "Show 50 more": "Näytä 50 lisää", "Older": "Vanhemmat", "never": "ei koskaan",
@@ -8299,7 +8333,7 @@ ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app", "make_
                "show_report", "email_report", "check_updates", "update_now",
                "sound_test", "close", "go_back", "free_phone", "lobby_remove",
                "save_game", "continue_game", "delete_saved", "discard_game", "language",
-               "history", "history_close", "leave_out", "remove_song"}
+               "history", "history_close", "leave_out", "remove_song", "ask_songs"}
 
 
 def changed():
@@ -8494,6 +8528,8 @@ class Handler(BaseHTTPRequestHandler):
             leave_out(str(r["id"]), r.get("out") is True)
         elif action == "remove_song":
             remove_added(str(r["id"]))
+        elif action == "ask_songs":
+            ask_for_songs(str(r.get("artist") or ""), str(r.get("title") or ""), str(r.get("genre") or ""))
         elif action == "history_close":
             history_on_close(r.get("on") is True)
         elif action == "close":

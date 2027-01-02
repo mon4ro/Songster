@@ -174,6 +174,11 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 - **ListenBrainz asks for a login since 2027-01-02** (a "Verifying your browser" page, then
   401): the game has no token, so an artist's best-known songs can't be had and the page says so;
   a named song still works (MusicBrainz only). `songs/build_songs.py` needs `--token` now.
+- The panel says added songs are only on this computer, unchecked; "Ask for these songs"
+  (`ask_for_songs()` in src/78_library.py) opens an email (mailto:, to `REPORT_TO`, still empty)
+  with what is typed and every song added on this computer. Requests come in by email: add
+  them to `songs/build_songs.py` (an artist list, or `SINGLES` for one song), check the years,
+  and they reach everyone with the next release. Decided with the user on 2027-01-02.
 
 ## The reveal's motion (tv.html)
 

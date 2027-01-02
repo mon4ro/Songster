@@ -8,7 +8,7 @@ ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app", "make_
                "show_report", "email_report", "check_updates", "update_now",
                "sound_test", "close", "go_back", "free_phone", "lobby_remove",
                "save_game", "continue_game", "delete_saved", "discard_game", "language",
-               "history", "history_close", "leave_out", "remove_song"}
+               "history", "history_close", "leave_out", "remove_song", "ask_songs"}
 
 
 def changed():
@@ -203,6 +203,8 @@ class Handler(BaseHTTPRequestHandler):
             leave_out(str(r["id"]), r.get("out") is True)
         elif action == "remove_song":
             remove_added(str(r["id"]))
+        elif action == "ask_songs":
+            ask_for_songs(str(r.get("artist") or ""), str(r.get("title") or ""), str(r.get("genre") or ""))
         elif action == "history_close":
             history_on_close(r.get("on") is True)
         elif action == "close":

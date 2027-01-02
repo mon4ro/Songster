@@ -44,3 +44,24 @@ def remove_added(song_id):
     BAD.pop(song_id, None)
     write_json(BAD_FILE, BAD)
     log("library", "removed", song_id)
+
+
+def ask_for_songs(artist, title, genre):
+    """Add an artist's "Ask for these songs": an email to the developers, with the songs typed
+    in the panel and those added on this computer, so that they can come into everyone's
+    Songster with a new version. Songster sends nothing: the player presses Send."""
+    artist, title = " ".join(artist.split())[:80], " ".join(title.split())[:80]
+    added = [s for s in SONGS.values() if s.get("from") == "added"]
+    if not artist and not added:
+        raise Oops("Type an artist, and a song if you like, then ask.")
+    lines = ["Hello,", "", "Please add these to Songster:", ""]
+    if artist:
+        lines.append("- %s%s (%s)" % (artist, " - " + title if title else ", the best-known songs", genre))
+    if added:
+        lines += ["", "Added with Add an artist on this computer:"]
+        lines += ["- %s - %s (%d, %s)" % (s["artist"], s["title"], s["year"], s["genre"])
+                  for s in sorted(added, key=lambda s: (s["artist"], s["year"]))[:60]]
+    lines += ["", "From Songster %s" % version_text()]
+    OPEN["it"]("mailto:%s?subject=%s&body=%s" % (REPORT_TO, urllib.parse.quote("Songster: songs to add"),
+                                                 urllib.parse.quote("\n".join(lines) + "\n")))
+    log("library", "asked for songs", artist or "-", len(added))

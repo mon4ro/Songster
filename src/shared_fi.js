@@ -10,7 +10,10 @@ const SKIP_FI = "[translate=no], .card, .name, .by, .fact, #missed li, .yrs, scr
 const FI = {
   // the start page
   "Songster": "Songster", "Who's playing?": "Ketkä pelaavat?", "Add another": "Lisää pelaaja", "Player or team 1": "Pelaaja tai joukkue 1",
-  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Era": "Aikakausi", "From": "Lähde", "Clear": "Tyhjennä", "All genres": "Kaikki tyylit",
+  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Ask for these songs": "Pyydä näitä kappaleita",
+  "Songs added here are only on this computer, and their years aren't checked. To get songs into everyone's Songster, ask for them: they come with a new version.": "Tässä lisätyt kappaleet ovat vain tällä tietokoneella, eikä niiden vuosia tarkisteta. Jos haluat kappaleet kaikkien Songsteriin, pyydä niitä: ne tulevat uudessa versiossa.",
+  "An email opened with the songs in it: add the address if it's empty, and press Send.": "Sähköposti avautui kappaleineen: lisää osoite, jos se puuttuu, ja paina Lähetä.",
+  "Type an artist, and a song if you like, then ask.": "Kirjoita artisti ja halutessasi kappale, ja pyydä sitten.", "Era": "Aikakausi", "From": "Lähde", "Clear": "Tyhjennä", "All genres": "Kaikki tyylit",
   "Finnish and international": "Suomalaiset ja kansainväliset", "Finnish only": "Vain suomalaiset", "International only": "Vain kansainväliset",
   "Everywhere": "Kaikki lähteet", "The big list": "Iso lista", "Built in": "Sisäänrakennetut", "Added by you": "Itse lisätyt", "Left out": "Jätetty pois",
   "Year": "Vuosi", "Last heard": "Viimeksi kuultu", "Show 50 more": "Näytä 50 lisää", "Older": "Vanhemmat", "never": "ei koskaan",
