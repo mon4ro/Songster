@@ -55,3 +55,4 @@ sound_test.txt
 
 # The players own files, from 3.0.0 on
 data/
+dev/music_history_probe.txt
