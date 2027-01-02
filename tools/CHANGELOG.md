@@ -2,6 +2,10 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 3.17.0 (2027-01-02 15:41)
+
+- Add an artist says plainly that its songs are only on this computer and their years aren't checked, and has Ask for these songs: an email with the songs in it, so that they can come into everyone's Songster with a new version
+
 ## 3.16.0 (2027-01-02 15:23)
 
 - More Finnish metal: Stratovarius, Sonata Arctica, Amorphis, Sentenced, Apocalyptica and Lordi have 12 songs each, with later hits like Survive, Flag in the Ground, Storytime, Élan and The Bee; new bands Kalmah, Norther, Thunderstone, Omnium Gatherum, Amoral, Eternal Tears of Sorrow, Poisonblack, Ghost Brigade and Diablo
