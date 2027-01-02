@@ -54,6 +54,16 @@ fixes only; minor: anything new). The order of the work is below.
    **Built on the Windows PC** on 2027-01-01, waiting for a release, with a leaderboard that can be sorted
    by column: `src/72_player_stats.py`, and in `src/tv.html` a panel of its own and `board()`.
 
+6. **Songs and library as a search** (asked by the user on 2027-01-02): the menu's "Songs and
+   library" becomes an interactive list of every song the game can draw, searched by typing an
+   artist or a title, and narrowed by era, genre and region; it shows each song's year and
+   where it comes from (built in, the big list, or added with "Add an artist"). Added songs
+   could be taken out there (today they can only be added). Not yet designed.
+
+**Words used with the user:** "the menu" is ☰ in the top corner (this computer's things);
+"game settings" is the panel that "Change" opens (the tabs Rules, Music mix, Phones and
+screens). A choice that belongs to the computer, not to a game, goes in the menu.
+
 **On hold** (the user, 2027-01-01): Cooperative, Pro and Expert
 (`plan_modes_and_fair_play.md`). Don't build them until the user asks.
 

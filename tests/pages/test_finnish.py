@@ -123,3 +123,17 @@ class Finnish(PageCase):
         self.assertEqual(tv.evaluate(LAYOUT), [])
         self.reach(tv, "#listenClose")                      # its choice in the Settings panel
         self.assertEqual(self.english(tv), [])
+
+    def test_adding_an_artist_says_it_in_finnish(self):
+        tv = self.tv()
+        tv.evaluate("openPanel('addPanel')")
+        for said in ("Looking up Aino Band. This can take a minute...",
+                     "Added 2 songs by Aino Band: Kesä (2001), Talvi (2003). They can come up from the next game on.",
+                     "No new songs found for Aino Band. The list already has them.",
+                     "MusicBrainz doesn't know Aino Band. Check the spelling."):
+            with self.subTest(said):
+                self.g.ADDED.update(message=said, busy=False)
+                self.g.changed()
+                tv.wait_for_function("() => !document.getElementById('addInfo').hidden")
+                tv.wait_for_timeout(900)
+                self.assertEqual(self.english(tv), [])

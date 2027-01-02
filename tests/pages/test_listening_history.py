@@ -105,18 +105,18 @@ class BackOnChoice(PageCase):
     def open_tab(self, tv):
         self.reach(tv, "#listenClose")
 
-    def test_in_settings_only_with_music_and_kept_by_defaults(self):
+    def test_in_the_menu_only_with_music_and_kept_by_defaults(self):
         tv = self.tv()
         self.open_tab(tv)
         self.assertTrue(tv.is_visible("#listenClose"))
-        self.assertEqual(tv.input_value("#listenClose"), "")
-        tv.select_option("#listenClose", "on")
+        self.assertFalse(tv.is_checked("#listenClose"))
+        tv.check("#listenClose")
         tv.wait_for_function("() => S.history && S.history.on_close === true")
         self.assertIs(self.g.LISTENING["on_close"], True)
+        self.assertTrue(tv.is_visible("#listenClose"))         # the menu stays open for it
         tv.keyboard.press("Escape")
         tv.click("#defaults")                                  # a game's settings, not this one
         self.assertIs(self.g.LISTENING["on_close"], True)
-        self.assertEqual(tv.input_value("#listenClose"), "on")
         self.player.app.name = "Spotify"
         self.g.changed()
         tv.wait_for_function("() => document.getElementById('listenCloseBox').hidden")

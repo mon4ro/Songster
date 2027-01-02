@@ -135,8 +135,8 @@ def find_songs(name, genre, title):
     log("added", name, genre, len(new))
     if not new:
         return "No new songs found for %s." % name + (" The list already has them." if found else "")
-    return "Added %d song%s by %s: %s" % (len(new), "s" * (len(new) > 1), name, ", ".join(
-        "%s (%d)" % (s["title"], s["year"]) for s in new))
+    return "Added %d song%s by %s: %s. They can come up from the next game on." % (
+        len(new), "s" * (len(new) > 1), name, ", ".join("%s (%d)" % (s["title"], s["year"]) for s in new))
 
 
 def is_winner(p, g):

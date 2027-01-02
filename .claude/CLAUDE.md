@@ -137,12 +137,21 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   Songster can't change. Tried by hand on 2027-01-02 with two albums: the setting works as
   Apple says. Keep the box's texts short: at 1280 pixels a longer one pushed the menu off its
   row (`test_the_menu_stays_in_its_row_in_every_state`).
-- One thing it does by itself, when chosen (Settings > Phones and screens > "Listening history at
-  close", decided with the user on 2027-01-02, off by default, in `listening_history.json`):
+- One thing it does by itself, when chosen (the ☰ menu's "Turn listening history back on when
+  closing", above Close Songster: a computer's choice, not a game setting; decided with the
+  user on 2027-01-02, off by default, in `listening_history.json`):
   "Close Songster", "Update now" and going back turn it back on first (`history_back_on()`),
   only when it is known to be off; the music is paused and no song search starts meanwhile.
   Closing the Terminal window, Ctrl + C or a crash can't. "Defaults" leaves this choice alone.
 - Confirm dialogs are translated too (`window.confirm` in shared_fi.js).
+
+## Add an artist (the menu; `add_artist()` in src/70_records.py)
+
+- Looks the artist up in MusicBrainz and their best-known songs in ListenBrainz (no token
+  needed; tried on 2027-01-02), takes up to 12 with their first years, and adds them to
+  `data/extra_songs.json`: this computer only, kept through updates, in games at once. Only the
+  artist's name leaves the computer. There is no way to take them out on the page yet. The panel
+  says all this in words: a player must not think they are adding to everyone's Songster.
 
 ## Statistics and the leaderboard
 

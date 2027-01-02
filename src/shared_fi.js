@@ -10,9 +10,8 @@ const SKIP_FI = "[translate=no], .card, .name, .by, .fact, #missed li, .yrs, scr
 const FI = {
   // the start page
   "Songster": "Songster", "Who's playing?": "Ketkä pelaavat?", "Add another": "Lisää pelaaja", "Player or team 1": "Pelaaja tai joukkue 1",
-  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Listening history at close": "Kuunteluhistoria suljettaessa",
-  "Leave it as it is": "Jätä ennalleen", "Turn it back on": "Laita takaisin päälle",
-  "Apple Music's listening history when Songster closes": "Apple Musicin kuunteluhistoria, kun Songster suljetaan",
+  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Turn listening history back on when closing": "Laita kuunteluhistoria takaisin päälle suljettaessa",
+  "When Songster is closed here, or updates: Apple Music's listening history is turned back on first, if it's off. Closing the Terminal window can't do it.": "Kun Songster suljetaan tästä tai se päivittyy, Apple Musicin kuunteluhistoria laitetaan ensin takaisin päälle, jos se on pois. Pääteikkunan sulkeminen ei tee sitä.",
   "Songster turns Apple Music's listening history back on, then closes: hands off the keyboard for a few seconds. You can then close this page.": "Songster laittaa Apple Musicin kuunteluhistorian takaisin päälle ja sulkeutuu sitten: älä koske näppäimistöön muutamaan sekuntiin. Sen jälkeen voit sulkea tämän sivun.", "Listening history": "Kuunteluhistoria", "in Spotify": "Spotifyssa", "changing…": "muutetaan…", "couldn't read": "ei voitu lukea",
   "not checked": "ei tarkistettu", "On": "Päällä", "Off": "Pois",
   "in Spotify: use a Private session": "Spotifyssa: käytä yksityistä istuntoa", "hands off the keyboard…": "älä koske näppäimistöön…",
@@ -105,7 +104,8 @@ const FI = {
   "Write what you did and what happened, then make a report: a file to send to whoever helps you with Songster. Players' names are left out of it. Songster stays open, and sends nothing by itself.":
     "Kirjoita, mitä teit ja mitä tapahtui, ja tee sitten raportti: tiedosto, jonka voit lähettää Songsterin kanssa auttavalle. Pelaajien nimet jätetään pois. Songster pysyy auki eikä lähetä mitään itse.",
   "What went wrong?": "Mikä meni vikaan?", "Write an email": "Kirjoita sähköposti", "Show the file": "Näytä tiedosto",
-  "Adds the artist's best-known songs to your list, or just one if you name it.": "Lisää artistin tunnetuimmat kappaleet listallesi, tai vain yhden, jos nimeät sen.",
+  "Looks the artist up in MusicBrainz, a free music database, and adds up to 12 of their best-known songs with their years to the songs on this computer. Name a song to add only that one.": "Hakee artistin MusicBrainzista, ilmaisesta musiikkitietokannasta, ja lisää enintään 12 sen tunnetuinta kappaletta vuosineen tämän tietokoneen kappaleisiin. Kirjoita kappaleen nimi, jos haluat lisätä vain sen.",
+  "The songs then come up in games like the others, and play from the music app. Only the artist's name is sent, to MusicBrainz; the songs stay on this computer, also through updates.": "Kappaleet tulevat sitten peleissä vastaan kuten muutkin ja soivat musiikkisovelluksesta. Vain artistin nimi lähetetään MusicBrainziin; kappaleet pysyvät tällä tietokoneella, myös päivityksissä.",
   "Artist": "Artisti", "Song": "Kappale", "Song (optional)": "Kappale (vapaaehtoinen)", "Add": "Lisää", "Artist to add": "Lisättävä artisti",
   "Song to add": "Lisättävä kappale", "Genre": "Lajityyppi", "Check my library again": "Tarkista kirjastoni uudelleen",
   "Copy 200 songs to add": "Kopioi 200 lisättävää kappaletta", "Songs to add": "Lisättävät kappaleet",
@@ -247,6 +247,12 @@ const FI_PATTERNS = [
   [/^This phone plays as (.+) in this game\.$/, (m, n) => "Tämä puhelin pelaa tässä pelissä nimellä " + n + "."],
   [/^That is for (.+)'s? phone\.$/, (m, n) => n === "another player" ? "Se kuuluu toisen pelaajan puhelimelle." : "Se kuuluu pelaajan " + n + " puhelimelle."],
   [/^Player or team (\d+)$/, (m, n) => "Pelaaja tai joukkue " + n],
+  [/^Looking up (.+)\. This can take a minute\.\.\.$/, (m, a) => "Haetaan: " + a + ". Tämä voi kestää minuutin..."],
+  [/^Added (\d+) songs? by (.+?): (.+)\. They can come up from the next game on\.$/s, (m, n, a, t) =>
+    "Lisätty " + n + (n === "1" ? " kappale" : " kappaletta") + ", artisti " + a + ": " + t + ". Ne voivat tulla vastaan seuraavasta pelistä alkaen."],
+  [/^No new songs found for (.+?)\.( The list already has them\.)?$/, (m, a, have) => "Uusia kappaleita ei löytynyt: " + a + "." + (have ? " Ne ovat jo listalla." : "")],
+  [/^MusicBrainz doesn't know (.+)\. Check the spelling\.$/, (m, a) => "MusicBrainz ei tunne nimeä " + a + ". Tarkista kirjoitusasu."],
+  [/^Couldn't look up (.+?): (.+)$/, (m, a, why) => "Haku epäonnistui (" + a + "): " + why],
   [/^((?:Change it by hand|Music didn't keep).+?) (When it's off, .+)$/, (m, a, b) => (fiText(a, true) || a) + " " + (fiText(b, true) || b)],
   [/^Go back to Songster (\S+)\? Your games, names and settings stay, and you can update again later\.$/, (m, v) =>
     "Palataanko Songsterin versioon " + v + "? Pelit, nimet ja asetukset säilyvät, ja voit päivittää myöhemmin uudelleen."],

@@ -313,7 +313,8 @@ class AddArtist(ServerCase):
 
     def test_best_known_songs_with_years(self):
         self.assertEqual(self.add("Dirty Loops"),
-                         "Added 2 songs by Dirty Loops: Hit Me (2014), Work Shit Out (2020)")
+                         "Added 2 songs by Dirty Loops: Hit Me (2014), Work Shit Out (2020). "
+                         "They can come up from the next game on.")
         s = self.g.SONGS["Dirty Loops - Hit Me"]
         self.assertEqual((s["genre"], s["era"], s["region"]), ("jazz", "2010s", "INT"))
         self.assertTrue(self.g.right_artist("dirty loop", "Dirty Loops", True))
