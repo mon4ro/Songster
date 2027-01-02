@@ -8,7 +8,7 @@ ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app", "make_
                "show_report", "email_report", "check_updates", "update_now",
                "sound_test", "close", "go_back", "free_phone", "lobby_remove",
                "save_game", "continue_game", "delete_saved", "discard_game", "language",
-               "history", "history_close"}
+               "history", "history_close", "leave_out", "remove_song"}
 
 
 def changed():
@@ -84,6 +84,9 @@ class Handler(BaseHTTPRequestHandler):
                 if not same:
                     return self.reply(self.state())
                 return self.reply({"rev": REV, "phones": time.time() - PHONE_SEEN < 15})
+        if self.on_mac() and path == "/api/songs":
+            with LOCK:
+                return self.reply(song_list())
         if self.on_mac() and path == "/api/statistics":
             with LOCK:
                 return self.reply(statistics())
@@ -196,6 +199,10 @@ class Handler(BaseHTTPRequestHandler):
             start_sound_test()
         elif action == "history":
             start_history(str(r.get("do")))
+        elif action == "leave_out":
+            leave_out(str(r["id"]), r.get("out") is True)
+        elif action == "remove_song":
+            remove_added(str(r["id"]))
         elif action == "history_close":
             history_on_close(r.get("on") is True)
         elif action == "close":

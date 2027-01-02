@@ -59,8 +59,8 @@ fixes only; minor: anything new). The order of the work is below.
    library" becomes an interactive list of every song the game can draw, searched by typing an
    artist or a title, and narrowed by era, genre and region; it shows each song's year and
    where it comes from (built in, the big list, or added with "Add an artist"). Added songs
-   could be taken out there (today they can only be added). Mockup: `dev/docs/mockups/library.html`
-   (2027-01-02), waiting for the user's view.
+   could be taken out there. Mockup: `dev/docs/mockups/library.html`; **built on 2027-01-02**
+   with Leave out, Remove and artist links; a preview to play a song is left for later.
 
 **Words used with the user:** "the menu" is ☰ in the top corner (this computer's things);
 "game settings" is the panel that "Change" opens (the tabs Rules, Music mix, Phones and

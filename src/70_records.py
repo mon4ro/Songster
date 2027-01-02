@@ -128,7 +128,8 @@ def find_songs(name, genre, title):
         write_json(EXTRA_FILE, read_json(EXTRA_FILE, []) + new)
         for s in new:
             s = dict(s, id=s["artist"] + " - " + s["title"], era=era_of(s["year"]), fame=0.8,
-                     region=region_of(s), kids=genre == KIDS, also_artists=[], also_titles=[])
+                     region=region_of(s), kids=genre == KIDS, also_artists=[], also_titles=[],
+                     **{"from": "added"})
             SONGS[s["id"]] = s
             TITLES.update("".join(answer_words(f)) for f in title_forms(s["title"])[:2])
         ARTISTS["".join(artist_words(name))] = artist_words(name)

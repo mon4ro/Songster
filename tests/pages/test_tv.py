@@ -1089,3 +1089,71 @@ class RevealMoves(PageCase):
         tv.wait_for_selector(".big.flip")
         self.assertEqual(tv.eval_on_selector(".big.flip", "e => getComputedStyle(e).animationName"), "none")
         self.assertEqual(tv.eval_on_selector(".card.arrive", "e => getComputedStyle(e).animationName"), "none")
+
+
+class SongsAndLibrary(PageCase):
+    """The menu's Songs and library: search, filters, headings, Leave out and Remove."""
+
+    def panel(self):
+        tv = self.tv(1440, 900)
+        tv.evaluate("openPanel('libPanel')")
+        tv.wait_for_selector("#libRows tr")
+        return tv
+
+    def shown(self, tv):
+        return tv.evaluate("[...document.querySelectorAll('#libRows tr')].map(r => [+r.children[0].textContent, r.children[1].textContent, r.children[2].textContent])")
+
+    def test_search_filters_and_headings(self):
+        tv = self.panel()
+        every = len(self.g.SONGS)
+        self.assertIn("%d songs, the first 50 shown" % every, tv.inner_text("#libFound"))
+        song = next(s for s in self.g.SONGS.values() if s["year"] >= 1960)
+        tv.fill("#libQ", song["title"])
+        tv.wait_for_timeout(200)
+        self.assertIn([song["year"], song["title"], song["artist"]], self.shown(tv))
+        tv.fill("#libQ", "")
+        tv.click("#libEras button:has-text('1980s')")
+        years = [r[0] for r in self.shown(tv)]
+        self.assertTrue(years and all(1980 <= y < 1990 for y in years))
+        tv.click("#libPanel th[data-k='1']")                              # Year again: newest first
+        years = [r[0] for r in self.shown(tv)]
+        self.assertEqual(years, sorted(years, reverse=True))
+        tv.click("#libClear")
+        tv.select_option("#libRegion", "FI")
+        region = {(s["title"], s["artist"]): s["region"] for s in self.g.SONGS.values()}
+        self.assertTrue(self.shown(tv) and all(region[(r[1], r[2])] == "FI" for r in self.shown(tv)))
+        self.assertEqual(tv.evaluate(LAYOUT), [])
+
+    def test_an_artist_shows_only_their_songs(self):
+        tv = self.panel()
+        artist = tv.locator("#libRows .who").first.inner_text()
+        tv.locator("#libRows .who").first.click()
+        self.assertEqual(tv.input_value("#libQ"), artist)
+        self.assertTrue(all(artist.lower() in (r[1] + " " + r[2]).lower() for r in self.shown(tv)))
+
+    def test_leave_out_and_put_back(self):
+        tv = self.panel()
+        title = self.shown(tv)[0][1]
+        song = next(i for i, s in self.g.SONGS.items() if s["title"] == title)
+        tv.locator("#libRows tr").first.locator("text=Leave out").click()
+        tv.wait_for_function("id => LIB.rows.some(r => r[0] === id && r[8] === 'out')", arg=song)
+        self.assertIn(song, self.g.BAD)
+        tv.select_option("#libFrom", "out")
+        self.assertEqual([r[1] for r in self.shown(tv)], [title])
+        tv.click("text=Put back")
+        tv.wait_for_function("() => !document.querySelectorAll('#libRows tr').length")
+        self.assertNotIn(song, self.g.BAD)
+
+    def test_removing_a_song_added_by_you(self):
+        self.g.SONGS["Aino Band - Kesä"] = dict(next(iter(self.g.SONGS.values())), id="Aino Band - Kesä", artist="Aino Band",
+                                                title="Kesä", year=2001, **{"from": "added"})
+        removed = []
+        self.g.remove_added = lambda song_id: (removed.append(song_id), self.g.SONGS.pop(song_id))
+        tv = self.panel()
+        tv.select_option("#libFrom", "added")
+        self.assertEqual([r[1] for r in self.shown(tv)], ["Kesä"])
+        self.assertEqual(tv.locator("#libRows >> text=Leave out").count(), 0)     # added songs are removed instead
+        tv.once("dialog", lambda d: d.accept())
+        tv.click("#libRows >> text=Remove")
+        tv.wait_for_function("() => !document.querySelectorAll('#libRows tr').length")
+        self.assertEqual(removed, ["Aino Band - Kesä"])

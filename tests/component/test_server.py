@@ -401,3 +401,57 @@ class Network(ServerCase):
         self.assertEqual(join["url"], "http://192.168.1.23:%d/p?k=abc234" % g.PORT)
         self.assertIn("<svg", join["qr"])
         self.assertFalse(g.refresh_join("192.168.1.23"))              # nothing new: nothing done
+
+
+class Library(AddArtist):
+    """The menu's Songs and library: the list, Leave out, and removing added songs."""
+
+    def songs(self):
+        code, d = self.ask("/api/songs")
+        self.assertEqual(code, 200)
+        return {r[0]: r for r in d["rows"]}, d
+
+    def test_only_the_main_screen_reads_it(self):
+        self.assertEqual(self.ask("/api/songs", key="abc234")[0], 404)    # a phone would see every year
+        for action in ("leave_out", "remove_song"):
+            self.assertEqual(self.phone("/api/" + action, {"id": "x"})[0], 403, action)
+
+    def test_every_song_with_where_it_comes_from(self):
+        self.add("Dirty Loops")
+        rows, d = self.songs()
+        self.assertEqual(len(rows), len(self.g.SONGS))
+        self.assertEqual(rows["Dirty Loops - Hit Me"][1:7], [2014, "Hit Me", "Dirty Loops", "jazz", "INT", "added"])
+        self.assertEqual(d["added"], 2)
+        built = next(r for r in rows.values() if r[6] != "added")
+        self.assertEqual(built[6], "built")                              # the tests' list is the built-in one
+
+    def test_leave_out_and_put_back(self):
+        song = next(iter(self.g.SONGS))
+        before = self.songs()[1]["songs"]
+        self.assertEqual(self.ask("/api/leave_out", {"id": song, "out": True})[0], 200)
+        rows, d = self.songs()
+        self.assertEqual((rows[song][8], rows[song][9], d["songs"]), ("out", "left out", before - 1))
+        self.assertIn(song, self.read("bad_songs.json"))
+        self.assertEqual(self.ask("/api/leave_out", {"id": song, "out": False})[0], 200)
+        self.assertEqual(self.songs()[0][song][8], "")
+        self.assertNotIn(song, self.read("bad_songs.json"))
+
+    def test_a_song_left_out_never_comes_up(self):
+        out = sorted(self.g.SONGS)[::2]                                  # half of them
+        for song in out:
+            self.ask("/api/leave_out", {"id": song, "out": True})
+        drawn = set()
+        for _ in range(30):
+            self.assertEqual(self.ask("/api/new", self.settings("Aino", "Mikko"))[0], 200)
+            drawn.add(self.g.GAME.d["song"]["id"])
+        self.assertEqual(drawn & set(out), set())
+
+    def test_removing_an_added_song(self):
+        self.add("Dirty Loops")
+        self.assertEqual(self.ask("/api/remove_song", {"id": "Dirty Loops - Hit Me"})[0], 200)
+        self.assertNotIn("Dirty Loops - Hit Me", self.g.SONGS)
+        self.assertEqual([s["title"] for s in self.read("extra_songs.json")], ["Work Shit Out"])
+        built = next(s for s in self.g.SONGS.values() if s.get("from") != "added")
+        code, answer = self.ask("/api/remove_song", {"id": built["id"]})
+        self.assertEqual((code, answer["error"]), (400, "Only songs added with Add an artist can be removed."))
+        self.assertIn(built["id"], self.g.SONGS)

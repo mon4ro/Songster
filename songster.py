@@ -510,7 +510,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20270102-144742"  # when this version was made
+BUILD = "20270102-145408"  # when this version was made
 RELEASE = "3.14.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -861,14 +861,15 @@ def load_songs():
             group.sort(key=lambda s: -s["listeners"])
             for i, s in enumerate(group):
                 s["fame"] = 0.7 if s["genre"] == "classical" else 1 - i / len(group)
+                s["from"] = "list"  # where it comes from, for the menu's Songs and library
                 songs.append(s)
     else:
         for line in BUILT_IN.strip().splitlines():
             region, genre, year, tier, artist, title = line.split("|")
             songs.append({"artist": artist, "title": title, "year": int(year), "genre": genre,
-                          "region": region, "fame": {"1": 1.0, "2": 0.6, "3": 0.25}[tier]})
+                          "region": region, "fame": {"1": 1.0, "2": 0.6, "3": 0.25}[tier], "from": "built"})
     for s in read_json(EXTRA_FILE, []):
-        songs.append(dict(s, region=region_of(s), fame=0.8, known=True))  # the players' choice
+        songs.append(dict(s, region=region_of(s), fame=0.8, known=True, **{"from": "added"}))  # the players' choice
     for line in KIDS_SONGS.strip().splitlines():
         artist, title, year = line.split("|")
         songs.append({"artist": artist, "title": title, "year": int(year), "genre": KIDS,
@@ -888,6 +889,7 @@ def load_songs():
     fixes = read_json(CORRECTIONS_FILE, {})
     known = {genre: {plain(n) for n in names} for genre, names in WELL_KNOWN.items()}
     for s in songs:
+        s.setdefault("from", "built")  # the curated lists: kids', anime, film music
         s["id"] = s["artist"] + " - " + s["title"] + " (film)" * (s["genre"] == FILM)
         fix = fixes.get(s["id"], {})
         s["year"] = int(fix.get("year", s["year"]))
@@ -3852,7 +3854,8 @@ def find_songs(name, genre, title):
         write_json(EXTRA_FILE, read_json(EXTRA_FILE, []) + new)
         for s in new:
             s = dict(s, id=s["artist"] + " - " + s["title"], era=era_of(s["year"]), fame=0.8,
-                     region=region_of(s), kids=genre == KIDS, also_artists=[], also_titles=[])
+                     region=region_of(s), kids=genre == KIDS, also_artists=[], also_titles=[],
+                     **{"from": "added"})
             SONGS[s["id"]] = s
             TITLES.update("".join(answer_words(f)) for f in title_forms(s["title"])[:2])
         ARTISTS["".join(artist_words(name))] = artist_words(name)
@@ -5085,6 +5088,52 @@ def change_history(what):
         save_listening()
         LISTENING["busy"] = ""
         changed()
+# ---------- the menu's Songs and library: every song the game can draw, searched ----------
+# Only the main screen may read it (a phone would see every year). "Leave out" keeps a song
+# out of games, as "Report this song" does (BAD); songs added with "Add an artist" can be
+# removed again. Decided with the user on 2027-01-02, from dev/docs/mockups/library.html.
+
+LEFT_OUT = "left out"   # BAD's reason for a song left out in Songs and library
+
+
+def song_list():
+    """What the search shows: one short row per song, and the counts."""
+    rows = []
+    for s in SONGS.values():
+        state = "out" if s["id"] in BAD else "missing" if s["id"] in MISSING else ""
+        rows.append([s["id"], s["year"], s["title"], s["artist"], s["genre"], s["region"],
+                     s.get("from", "built"), int(HISTORY.get(s["id"], 0)), state,
+                     BAD.get(s["id"], "") if state == "out" else ""])
+    used = [s for s in SONGS.values() if s["id"] not in BAD]
+    return {"rows": rows, "songs": len(used), "finnish": sum(s["region"] == "FI" for s in used),
+            "added": sum(s.get("from") == "added" for s in SONGS.values()), "now": int(time.time())}
+
+
+def leave_out(song_id, out):
+    """Keeps a song out of games, or puts it back (also one reported during a game)."""
+    if song_id not in SONGS:
+        raise Oops("That song isn't in the list any more. Reload the page.")
+    if out:
+        BAD.setdefault(song_id, LEFT_OUT)
+    else:
+        BAD.pop(song_id, None)
+    write_json(BAD_FILE, BAD)
+    log("library", "left out" if out else "put back", song_id)
+
+
+def remove_added(song_id):
+    """A song added with "Add an artist" goes away again, from this computer's list."""
+    song = SONGS.get(song_id)
+    if not song or song.get("from") != "added":
+        raise Oops("Only songs added with Add an artist can be removed.")
+    if GAME and GAME.d.get("song", {}).get("id") == song_id and GAME.d["phase"] != "won":
+        raise Oops("This song is playing in the game now. Remove it after it.")
+    kept = [s for s in read_json(EXTRA_FILE, []) if s["artist"] + " - " + s["title"] != song_id]
+    write_json(EXTRA_FILE, kept)
+    SONGS.pop(song_id, None)
+    BAD.pop(song_id, None)
+    write_json(BAD_FILE, BAD)
+    log("library", "removed", song_id)
 # ---------- phones ----------
 
 def qr_svg(text):
@@ -5506,7 +5555,18 @@ button.quiet{background:none;border-color:transparent;color:var(--soft);padding:
 #setup{max-width:860px;margin:0 auto;padding:44px 24px 70px}
 h1{font:700 52px/1 var(--year);margin:0 0 10px}
 h2{font-size:20px;margin:34px 0 10px}
-.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}.fewTurns{display:inline-flex;gap:8px;align-items:center;margin:0 0 8px;cursor:pointer}.fewTurns input{width:auto}#soundLine{margin:2px 0 6px}.setting{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:6px 8px 6px 14px;background:var(--panel)}
+.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}
+#libPanel .panel{width:min(1240px,100%)}#libQ{width:100%;font-size:19px;padding:12px 16px;margin:6px 0 4px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;-webkit-appearance:none;appearance:none}#libQ:focus{outline:2px solid var(--key);outline-offset:1px}
+.libFilters{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:10px 0 0}.libFilters label{display:flex;gap:8px;align-items:center;color:var(--soft);font-size:14px}
+.libFilters select{width:auto}.libLabel{color:var(--soft);font-size:14px}.libChips{display:flex;flex-wrap:wrap;gap:6px}
+.libChips button{border-radius:999px;padding:4px 12px;font-size:14px;color:var(--soft)}.libChips button[aria-pressed=true]{border-color:var(--key);color:var(--key)}
+#libFound{margin:14px 0 6px}.board.libTable td,.board.libTable th{text-align:left;padding:7px 12px 7px 0}.libTable th{cursor:pointer;white-space:nowrap}.libTable th:last-child{cursor:default}
+.libTable td.y{font:700 20px/1 var(--year);width:64px}.libTable td.s{font-weight:600}.libTable td.g,.libTable td.w,.libTable td.h{color:var(--soft);font-size:14px;white-space:nowrap}
+.libTable .who{background:none;border:0;padding:0;border-bottom:1px dotted var(--soft);border-radius:0;color:inherit;text-align:left}
+.libTable .src{border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:13px}.libTable .src.added{border-color:var(--good);color:var(--good)}
+.libTable .src.out,.libTable .src.missing{border-color:var(--hot,#ff7a59);color:var(--hot,#ff7a59)}
+.libTable tr.out td.y,.libTable tr.out td.s,.libTable tr.out td.a{opacity:.45}.board.libTable td.act{text-align:right;white-space:nowrap}.libTable td.act button{font-size:13px;padding:4px 10px}
+.libFoot{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}.libTable th.on{color:var(--ink)}.libTable th[aria-sort=ascending]::after{content:" ▲"}.libTable th[aria-sort=descending]::after{content:" ▼"}.fewTurns{display:inline-flex;gap:8px;align-items:center;margin:0 0 8px;cursor:pointer}.fewTurns input{width:auto}#soundLine{margin:2px 0 6px}.setting{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:6px 8px 6px 14px;background:var(--panel)}
 .setting b{font-weight:600}.setting button.quiet{padding:6px 8px}
 .switch{position:relative;flex:none;width:80px;height:30px;padding:0;border-radius:999px;border:1px solid var(--line);background:#4a4055;transition:background .2s,border-color .2s}
 .switch .knob{position:absolute;top:2px;left:27px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:left .2s}
@@ -5685,7 +5745,15 @@ a{color:var(--key)}#mixInfo{max-width:none}
 </div></div>
 <div class="shade" id="addPanel" hidden><div class="panel" role="dialog" aria-label="Add an artist"><div class="ptop"><h3>Add an artist</h3><button class="key" data-close>Done</button></div><form class="sound" id="addForm" autocomplete="off"><p>Looks the artist up in MusicBrainz, a free music database, and adds up to 12 of their best-known songs with their years to the songs on this computer. Name a song to add only that one.</p><p class="lead">The songs then come up in games like the others, and play from the music app. Only the artist's name is sent, to MusicBrainz; the songs stay on this computer, also through updates.</p><div class="grid"><input type="text" id="addArtist" maxlength="80" placeholder="Artist" aria-label="Artist to add"><input type="text" id="addTitle" maxlength="80" placeholder="Song (optional)" aria-label="Song to add"><select id="addGenre" aria-label="Genre"></select><button id="addGo">Add</button></div><p id="addInfo" role="status" style="margin-top:12px" hidden></p></form>
 </div></div>
-<div class="shade" id="libPanel" hidden><div class="panel" role="dialog" aria-label="Songs and library"><div class="ptop"><h3>Songs and library</h3><button class="key" data-close>Done</button></div><div class="sound"><p id="soundInfo" role="status"></p>
+<div class="shade" id="libPanel" hidden><div class="panel" role="dialog" aria-label="Songs and library"><div class="ptop"><h3>Songs and library</h3><button class="key" data-close>Done</button></div>
+<p class="lead" id="libCounts"></p>
+<input type="search" id="libQ" autocomplete="off" placeholder="Search artists and songs: Queen, Bohemian, 1985…" aria-label="Search artists and songs">
+<div class="libFilters"><span class="libLabel">Era</span><span class="libChips" id="libEras"></span></div>
+<div class="libFilters"><label>Genre <select id="libGenre"><option value="">All genres</option></select></label><label>Region <select id="libRegion"><option value="">Finnish and international</option><option value="FI">Finnish only</option><option value="INT">International only</option></select></label><label>From <select id="libFrom"><option value="">Everywhere</option><option value="list">The big list</option><option value="built">Built in</option><option value="added">Added by you</option><option value="out">Left out</option></select></label><button class="quiet" id="libClear">Clear</button></div>
+<p id="libFound" class="lead"></p>
+<div class="board libTable"><table><thead><tr><th data-k="1">Year</th><th data-k="2">Song</th><th data-k="3">Artist</th><th data-k="4">Genre</th><th data-k="6">From</th><th data-k="7">Last heard</th><th></th></tr></thead><tbody id="libRows"></tbody></table></div>
+<div class="row" id="libMoreRow"><button id="libMore">Show 50 more</button></div>
+<div class="sound libFoot"><p id="soundInfo" role="status"></p>
 <div class="row" id="libRow"><button id="rescan">Check my library again</button><button id="copy">Copy 200 songs to add</button></div>
 <p id="copyInfo" hidden style="margin-top:12px"></p><textarea id="listBox" rows="5" hidden aria-label="Songs to add"></textarea></div>
 </div></div>
@@ -5958,7 +6026,17 @@ const SKIP_FI = "[translate=no], .card, .name, .by, .fact, #missed li, .yrs, scr
 const FI = {
   // the start page
   "Songster": "Songster", "Who's playing?": "Ketkä pelaavat?", "Add another": "Lisää pelaaja", "Player or team 1": "Pelaaja tai joukkue 1",
-  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Count the place as right": "Laske paikka oikeaksi", "Undo: the place was wrong": "Peru: paikka oli väärä",
+  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Era": "Aikakausi", "From": "Lähde", "Clear": "Tyhjennä", "All genres": "Kaikki tyylit",
+  "Finnish and international": "Suomalaiset ja kansainväliset", "Finnish only": "Vain suomalaiset", "International only": "Vain kansainväliset",
+  "Everywhere": "Kaikki lähteet", "The big list": "Iso lista", "Built in": "Sisäänrakennetut", "Added by you": "Itse lisätyt", "Left out": "Jätetty pois",
+  "Year": "Vuosi", "Last heard": "Viimeksi kuultu", "Show 50 more": "Näytä 50 lisää", "Older": "Vanhemmat", "never": "ei koskaan",
+  "today": "tänään", "yesterday": "eilen", "Remove": "Poista", "Put back": "Palauta", "Leave out": "Jätä pois", "Finnish": "suomalainen",
+  "built in": "sisäänrakennettu", "the big list": "iso lista", "added by you": "itse lisätty", "left out": "jätetty pois",
+  "not found in Music": "ei löydy Musiikista", "1 song": "1 kappale",
+  "Search artists and songs: Queen, Bohemian, 1985…": "Hae artisteja ja kappaleita: Queen, Bohemian, 1985…", "Search artists and songs": "Hae artisteja ja kappaleita",
+  "That song isn't in the list any more. Reload the page.": "Kappaletta ei ole enää listalla. Lataa sivu uudelleen.",
+  "Only songs added with Add an artist can be removed.": "Vain Lisää artisti -toiminnolla lisätyt kappaleet voi poistaa.",
+  "This song is playing in the game now. Remove it after it.": "Tämä kappale soi nyt pelissä. Poista se sen jälkeen.", "Count the place as right": "Laske paikka oikeaksi", "Undo: the place was wrong": "Peru: paikka oli väärä",
   "The players counted the place as right.": "Pelaajat laskivat paikan oikeaksi.", "This tile was bought.": "Tämä kortti ostettiin.",
   "The place was right already.": "Paikka oli jo oikein.", "Turn listening history back on when closing": "Laita kuunteluhistoria takaisin päälle suljettaessa",
   "When Songster is closed here, or updates: Apple Music's listening history is turned back on first, if it's off. Closing the Terminal window can't do it.": "Kun Songster suljetaan tästä tai se päivittyy, Apple Musicin kuunteluhistoria laitetaan ensin takaisin päälle, jos se on pois. Pääteikkunan sulkeminen ei tee sitä.",
@@ -6197,6 +6275,11 @@ const FI_PATTERNS = [
   [/^This phone plays as (.+) in this game\.$/, (m, n) => "Tämä puhelin pelaa tässä pelissä nimellä " + n + "."],
   [/^That is for (.+)'s? phone\.$/, (m, n) => n === "another player" ? "Se kuuluu toisen pelaajan puhelimelle." : "Se kuuluu pelaajan " + n + " puhelimelle."],
   [/^Player or team (\d+)$/, (m, n) => "Pelaaja tai joukkue " + n],
+  [/^(\d+) songs can come up in games$/, (m, n) => n + " kappaletta voi tulla peleissä"],
+  [/^(\d+) Finnish$/, (m, n) => n + " suomalaista"], [/^(\d+) added by you$/, (m, n) => n + " itse lisättyä"],
+  [/^(\d+) songs, the first (\d+) shown$/, (m, n, k) => n + " kappaletta, ensimmäiset " + k + " näkyvissä"],
+  [/^(\d+) songs$/, (m, n) => n + " kappaletta"], [/^(\d+) days ago$/, (m, n) => n + " päivää sitten"],
+  [/^Remove (.+) by (.+) from this computer's songs\?$/, (m, t, a) => "Poistetaanko " + t + " (" + a + ") tämän tietokoneen kappaleista?"],
   [/^Right! (.+) keeps the card\.$/, (m, n) => "Oikein! Kortti jää: " + n + "."],
   [/^(.+) got it right\.$/, (m, n) => "Oikein: " + n + "."],
   [/^Stolen by (.+)!$/, (m, n) => "Varasti: " + n + "!"],
@@ -6917,7 +7000,65 @@ function cardEl(c, isNew) {
 const hostPlays = () => !!G && !isPoints() && (G.settings.phones || "own") === "own" && G.turn != null
   && !(G.with_phone || []).includes(G.turn);
 /* ---- the start page's menu and panels ---- */
-function openPanel(id) { closeMenu(); $(id).hidden = false; if (id === "boardPanel") showStatistics(); if (id === "statsPanel") showPlayers() }
+function openPanel(id) { closeMenu(); $(id).hidden = false; if (id === "boardPanel") showStatistics(); if (id === "statsPanel") showPlayers(); if (id === "libPanel") loadLibrary() }
+/* ---- Songs and library: every song the game can draw, searched (only the main screen reads it) ---- */
+const LIB = {rows: [], shown: 50, sort: [1, 1], eras: new Set(), now: 0};
+const LIB_FROM = {list: "the big list", built: "built in", added: "added by you"};
+const libEra = y => y < 1950 ? "Older" : Math.floor(y / 10) * 10 + "s";
+const libFold = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+async function loadLibrary() {
+  let d;
+  try { d = await (await fetch("/api/songs")).json() } catch (e) { return }
+  LIB.rows = d.rows; LIB.now = d.now;
+  $("libCounts").textContent = d.songs + " songs can come up in games · " + d.finnish + " Finnish · " + d.added + " added by you";
+  const genres = [...new Set(d.rows.map(r => r[4]))].sort(), pick = $("libGenre"), was = pick.value;
+  pick.replaceChildren(pick.options[0], ...genres.map(g => { const o = el("option", "", g); o.value = g; return o }));
+  pick.value = was;
+  if (!$("libEras").children.length) $("libEras").append(...["Older", "1950s", "1960s", "1970s", "1980s", "1990s", "2000s", "2010s", "2020s"].map(e => {
+    const b = btn(e, () => { LIB.eras.has(e) ? LIB.eras.delete(e) : LIB.eras.add(e); b.setAttribute("aria-pressed", LIB.eras.has(e)); LIB.shown = 50; libDraw() });
+    b.setAttribute("aria-pressed", "false"); return b }));
+  libDraw();
+}
+function libHeard(t) {
+  if (!t) return "never";
+  const days = Math.floor((LIB.now - t) / 86400);
+  return days < 1 ? "today" : days < 2 ? "yesterday" : days < 14 ? days + " days ago" : new Date(t * 1000).toLocaleDateString();
+}
+function libMatches(r) {
+  const words = libFold($("libQ").value.trim()).split(/\s+/).filter(Boolean), from = $("libFrom").value;
+  if (words.length && !words.every(w => libFold(r[1] + " " + r[2] + " " + r[3]).includes(w))) return false;
+  if (LIB.eras.size && !LIB.eras.has(libEra(r[1]))) return false;
+  if ($("libGenre").value && r[4] !== $("libGenre").value) return false;
+  if ($("libRegion").value && r[5] !== $("libRegion").value) return false;
+  if (from === "out") return r[8] === "out";
+  return !from || r[6] === from;
+}
+function libDraw() {
+  const [k, dir] = LIB.sort, list = LIB.rows.filter(libMatches).sort((a, b) =>
+    (typeof a[k] === "number" ? a[k] - b[k] : String(a[k]).localeCompare(String(b[k]))) * dir || a[1] - b[1]);
+  $("libFound").textContent = list.length === 1 ? "1 song" : list.length + " songs" + (list.length > LIB.shown ? ", the first " + LIB.shown + " shown" : "");
+  $("libRows").replaceChildren(...list.slice(0, LIB.shown).map(r => {
+    const tr = el("tr", r[8] === "out" ? "out" : ""), cell = (cls, ...kids) => { const td = el("td", cls); td.append(...kids); return td };
+    const who = noTranslate(btn(r[3], () => { $("libQ").value = r[3]; LIB.shown = 50; libDraw() }, "who"));
+    const tag = el("span", "src " + (r[8] || r[6]), r[8] === "out" ? "left out" : r[8] === "missing" ? "not found in Music" : LIB_FROM[r[6]] || r[6]);
+    if (r[9]) tag.title = r[9];
+    const act_ = r[6] === "added" ? btn("Remove", async () => { if (confirm("Remove " + r[2] + " by " + r[3] + " from this computer's songs?") && await act("remove_song", {id: r[0]})) loadLibrary() }, "quiet")
+      : btn(r[8] === "out" ? "Put back" : "Leave out", async () => { if (await act("leave_out", {id: r[0], out: r[8] !== "out"})) loadLibrary() }, "quiet");
+    tr.append(cell("y", String(r[1])), noTranslate(cell("s", r[2])), noTranslate(cell("a", who)), cell("g", r[4] + (r[5] === "FI" ? " · Finnish" : "")),
+      cell("w", tag), cell("h", libHeard(r[7])), cell("act", act_));
+    return tr;
+  }));
+  $("libMoreRow").hidden = list.length <= LIB.shown;
+  document.querySelectorAll("#libPanel th[data-k]").forEach(th => {
+    th.setAttribute("aria-sort", +th.dataset.k === k ? (dir > 0 ? "ascending" : "descending") : "none");
+    th.classList.toggle("on", +th.dataset.k === k);
+  });
+}
+document.querySelectorAll("#libPanel th[data-k]").forEach(th => th.onclick = () => { const k = +th.dataset.k; LIB.sort = [k, LIB.sort[0] === k ? -LIB.sort[1] : 1]; libDraw() });
+$("libQ").oninput = $("libGenre").onchange = $("libRegion").onchange = $("libFrom").onchange = () => { LIB.shown = 50; libDraw() };
+$("libMore").onclick = () => { LIB.shown += 50; libDraw() };
+$("libClear").onclick = () => { $("libQ").value = ""; $("libGenre").value = $("libRegion").value = $("libFrom").value = ""; LIB.eras.clear();
+  document.querySelectorAll("#libEras button").forEach(b => b.setAttribute("aria-pressed", "false")); LIB.shown = 50; libDraw() };
 function closeMenu() { $("menu").hidden = true; $("menuBtn").setAttribute("aria-expanded", "false") }
 $("menuBtn").onclick = e => { e.stopPropagation(); const open = $("menu").hidden; $("menu").hidden = !open; $("menuBtn").setAttribute("aria-expanded", String(open)) };
 document.addEventListener("click", e => { if (!$("menu").hidden && !$("menu").contains(e.target)) closeMenu() });
@@ -7464,7 +7605,17 @@ const SKIP_FI = "[translate=no], .card, .name, .by, .fact, #missed li, .yrs, scr
 const FI = {
   // the start page
   "Songster": "Songster", "Who's playing?": "Ketkä pelaavat?", "Add another": "Lisää pelaaja", "Player or team 1": "Pelaaja tai joukkue 1",
-  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Count the place as right": "Laske paikka oikeaksi", "Undo: the place was wrong": "Peru: paikka oli väärä",
+  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Era": "Aikakausi", "From": "Lähde", "Clear": "Tyhjennä", "All genres": "Kaikki tyylit",
+  "Finnish and international": "Suomalaiset ja kansainväliset", "Finnish only": "Vain suomalaiset", "International only": "Vain kansainväliset",
+  "Everywhere": "Kaikki lähteet", "The big list": "Iso lista", "Built in": "Sisäänrakennetut", "Added by you": "Itse lisätyt", "Left out": "Jätetty pois",
+  "Year": "Vuosi", "Last heard": "Viimeksi kuultu", "Show 50 more": "Näytä 50 lisää", "Older": "Vanhemmat", "never": "ei koskaan",
+  "today": "tänään", "yesterday": "eilen", "Remove": "Poista", "Put back": "Palauta", "Leave out": "Jätä pois", "Finnish": "suomalainen",
+  "built in": "sisäänrakennettu", "the big list": "iso lista", "added by you": "itse lisätty", "left out": "jätetty pois",
+  "not found in Music": "ei löydy Musiikista", "1 song": "1 kappale",
+  "Search artists and songs: Queen, Bohemian, 1985…": "Hae artisteja ja kappaleita: Queen, Bohemian, 1985…", "Search artists and songs": "Hae artisteja ja kappaleita",
+  "That song isn't in the list any more. Reload the page.": "Kappaletta ei ole enää listalla. Lataa sivu uudelleen.",
+  "Only songs added with Add an artist can be removed.": "Vain Lisää artisti -toiminnolla lisätyt kappaleet voi poistaa.",
+  "This song is playing in the game now. Remove it after it.": "Tämä kappale soi nyt pelissä. Poista se sen jälkeen.", "Count the place as right": "Laske paikka oikeaksi", "Undo: the place was wrong": "Peru: paikka oli väärä",
   "The players counted the place as right.": "Pelaajat laskivat paikan oikeaksi.", "This tile was bought.": "Tämä kortti ostettiin.",
   "The place was right already.": "Paikka oli jo oikein.", "Turn listening history back on when closing": "Laita kuunteluhistoria takaisin päälle suljettaessa",
   "When Songster is closed here, or updates: Apple Music's listening history is turned back on first, if it's off. Closing the Terminal window can't do it.": "Kun Songster suljetaan tästä tai se päivittyy, Apple Musicin kuunteluhistoria laitetaan ensin takaisin päälle, jos se on pois. Pääteikkunan sulkeminen ei tee sitä.",
@@ -7703,6 +7854,11 @@ const FI_PATTERNS = [
   [/^This phone plays as (.+) in this game\.$/, (m, n) => "Tämä puhelin pelaa tässä pelissä nimellä " + n + "."],
   [/^That is for (.+)'s? phone\.$/, (m, n) => n === "another player" ? "Se kuuluu toisen pelaajan puhelimelle." : "Se kuuluu pelaajan " + n + " puhelimelle."],
   [/^Player or team (\d+)$/, (m, n) => "Pelaaja tai joukkue " + n],
+  [/^(\d+) songs can come up in games$/, (m, n) => n + " kappaletta voi tulla peleissä"],
+  [/^(\d+) Finnish$/, (m, n) => n + " suomalaista"], [/^(\d+) added by you$/, (m, n) => n + " itse lisättyä"],
+  [/^(\d+) songs, the first (\d+) shown$/, (m, n, k) => n + " kappaletta, ensimmäiset " + k + " näkyvissä"],
+  [/^(\d+) songs$/, (m, n) => n + " kappaletta"], [/^(\d+) days ago$/, (m, n) => n + " päivää sitten"],
+  [/^Remove (.+) by (.+) from this computer's songs\?$/, (m, t, a) => "Poistetaanko " + t + " (" + a + ") tämän tietokoneen kappaleista?"],
   [/^Right! (.+) keeps the card\.$/, (m, n) => "Oikein! Kortti jää: " + n + "."],
   [/^(.+) got it right\.$/, (m, n) => "Oikein: " + n + "."],
   [/^Stolen by (.+)!$/, (m, n) => "Varasti: " + n + "!"],
@@ -8136,7 +8292,7 @@ ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app", "make_
                "show_report", "email_report", "check_updates", "update_now",
                "sound_test", "close", "go_back", "free_phone", "lobby_remove",
                "save_game", "continue_game", "delete_saved", "discard_game", "language",
-               "history", "history_close"}
+               "history", "history_close", "leave_out", "remove_song"}
 
 
 def changed():
@@ -8212,6 +8368,9 @@ class Handler(BaseHTTPRequestHandler):
                 if not same:
                     return self.reply(self.state())
                 return self.reply({"rev": REV, "phones": time.time() - PHONE_SEEN < 15})
+        if self.on_mac() and path == "/api/songs":
+            with LOCK:
+                return self.reply(song_list())
         if self.on_mac() and path == "/api/statistics":
             with LOCK:
                 return self.reply(statistics())
@@ -8324,6 +8483,10 @@ class Handler(BaseHTTPRequestHandler):
             start_sound_test()
         elif action == "history":
             start_history(str(r.get("do")))
+        elif action == "leave_out":
+            leave_out(str(r["id"]), r.get("out") is True)
+        elif action == "remove_song":
+            remove_added(str(r["id"]))
         elif action == "history_close":
             history_on_close(r.get("on") is True)
         elif action == "close":

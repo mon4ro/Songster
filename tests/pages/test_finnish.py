@@ -180,3 +180,20 @@ class ChoicesFit(PageCase):
                 tv.wait_for_timeout(700)
                 self.assertEqual(tv.evaluate(FITS), [])
                 tv.close()
+
+
+class LibraryInFinnish(Finnish):
+    def test_songs_and_library(self):
+        import time as _t
+        song = next(iter(self.g.SONGS.values()))
+        self.g.HISTORY[song["id"]] = _t.time() - 3 * 86400
+        self.g.BAD[next(iter(list(self.g.SONGS)[1:]))] = "left out"
+        tv = self.tv()
+        tv.evaluate("openPanel('libPanel')")
+        tv.wait_for_selector("#libRows tr")
+        tv.wait_for_timeout(700)
+        names = tuple(t for s in self.g.SONGS.values() for t in (s["title"], s["artist"]))
+        self.assertEqual(self.english(tv, names), [])
+        tv.fill("#libQ", song["artist"])
+        tv.wait_for_timeout(500)
+        self.assertEqual(self.english(tv, names), [])

@@ -153,6 +153,17 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   Closing the Terminal window, Ctrl + C or a crash can't. "Defaults" leaves this choice alone.
 - Confirm dialogs are translated too (`window.confirm` in shared_fi.js).
 
+## Songs and library (the menu; src/78_library.py)
+
+- `/api/songs` (main screen only: a phone would see every year) gives one short row per song:
+  id, year, title, artist, genre, region, where it comes from (`from`: "list" = songs.json,
+  "built" = the curated lists, "added" = Add an artist; set in `load_songs()`), when it was last
+  heard (HISTORY), and "out" (in BAD) or "missing" (not found in Music). The page searches,
+  filters and sorts it itself (`LIB`, `libDraw()` in tv.html).
+- "Leave out" puts a song in BAD ("left out"), as "Report this song" does; "Put back" takes any
+  reason out. "Remove" is only for added songs: out of `extra_songs.json` and SONGS. Both are in
+  `ON_MAC_ONLY`. No preview yet (decided with the user: it would search and click in Music).
+
 ## Add an artist (the menu; `add_artist()` in src/70_records.py)
 
 - Looks the artist up in MusicBrainz and their best-known songs in ListenBrainz (no token

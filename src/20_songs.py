@@ -92,14 +92,15 @@ def load_songs():
             group.sort(key=lambda s: -s["listeners"])
             for i, s in enumerate(group):
                 s["fame"] = 0.7 if s["genre"] == "classical" else 1 - i / len(group)
+                s["from"] = "list"  # where it comes from, for the menu's Songs and library
                 songs.append(s)
     else:
         for line in BUILT_IN.strip().splitlines():
             region, genre, year, tier, artist, title = line.split("|")
             songs.append({"artist": artist, "title": title, "year": int(year), "genre": genre,
-                          "region": region, "fame": {"1": 1.0, "2": 0.6, "3": 0.25}[tier]})
+                          "region": region, "fame": {"1": 1.0, "2": 0.6, "3": 0.25}[tier], "from": "built"})
     for s in read_json(EXTRA_FILE, []):
-        songs.append(dict(s, region=region_of(s), fame=0.8, known=True))  # the players' choice
+        songs.append(dict(s, region=region_of(s), fame=0.8, known=True, **{"from": "added"}))  # the players' choice
     for line in KIDS_SONGS.strip().splitlines():
         artist, title, year = line.split("|")
         songs.append({"artist": artist, "title": title, "year": int(year), "genre": KIDS,
@@ -119,6 +120,7 @@ def load_songs():
     fixes = read_json(CORRECTIONS_FILE, {})
     known = {genre: {plain(n) for n in names} for genre, names in WELL_KNOWN.items()}
     for s in songs:
+        s.setdefault("from", "built")  # the curated lists: kids', anime, film music
         s["id"] = s["artist"] + " - " + s["title"] + " (film)" * (s["genre"] == FILM)
         fix = fixes.get(s["id"], {})
         s["year"] = int(fix.get("year", s["year"]))
