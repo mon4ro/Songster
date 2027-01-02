@@ -164,7 +164,9 @@ class FromThePage(ServerCase):
         self.assertEqual(self.ask("/api/history", {"do": "off"})[0], 400)
         self.g.LISTENING["here"] = True
         self.player.app.name = "Spotify"
-        self.assertIsNone(self.info())
+        self.assertEqual(self.info(), {"app": "Spotify"})   # the page says how it's done in Spotify
+        self.assertEqual(self.ask("/api/history", {"do": "off"})[0], 400)
+        self.assertEqual(self.mac.said, [])
 
     def test_without_clicking_it_says_how(self):
         self.player.clicker = None

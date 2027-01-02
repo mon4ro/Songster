@@ -114,7 +114,7 @@ class Finnish(PageCase):
         self.player.clicker = object()
         tv = self.tv()
         tv.wait_for_selector("#historyLine:not([hidden])")
-        for state, error in (("on", ""), ("off", ""), ("", ""), ("unknown", "Couldn't read Music's settings. See Music > Settings > General > Use Listening History.")):
+        for state, error in (("on", ""), ("off", ""), ("", ""), ("unknown", "Change it by hand in Music > Settings > General.")):
             with self.subTest(state):
                 self.g.LISTENING.update(state=state, error=error)
                 self.g.changed()

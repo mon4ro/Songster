@@ -119,7 +119,7 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 
 ## Apple Music's listening history (src/77_listening_history.py)
 
-- Songster's songs go into the account's Recently Played and recommendations unless Music >
+- Songster's songs go into the account's Recently Played (which shows albums and playlists, not songs) and recommendations unless Music >
   Settings > General > "Use Listening History" is off. Decided with the user on 2027-01-02:
   Songster changes it **only when the start page's button is pressed** (Turn off / Turn back
   on / Check; a few seconds with hands off), never by itself at start or close. Closing
@@ -131,6 +131,11 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   AXPress, saved with OK, and **read back before the page says off**. Never log the window's
   texts: it shows the account's e-mail address. Found with `dev/music_history_probe.py`;
   check a Mac with `tools/mac_check.py --history`. Tests: `FakeSettingsMac`.
+- On the start page it is a setting box beside Sound (label, On/Off tag, a button), shown only
+  with Music; with Spotify (Mac or Windows) it says to use Spotify's Private session, which
+  Songster can't change. Tried by hand on 2027-01-02 with two albums: the setting works as
+  Apple says. Keep the box's texts short: at 1280 pixels a longer one pushed the menu off its
+  row (`test_the_menu_stays_in_its_row_in_every_state`).
 - Confirm dialogs are translated too (`window.confirm` in shared_fi.js).
 
 ## Statistics and the leaderboard

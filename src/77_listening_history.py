@@ -176,9 +176,11 @@ SETTINGS = {"it": None}   # tests put a stand-in here
 
 def history_info():
     """What the start page shows, or None where it doesn't apply (Windows, Spotify)."""
+    if PLAYER.app.name == "Spotify":   # no such setting: the page says how it's done in Spotify
+        return {"app": "Spotify"}
     if not LISTENING["here"] or PLAYER.app.name != "Music":
         return None
-    return {"state": LISTENING["state"], "busy": LISTENING["busy"], "error": LISTENING["error"],
+    return {"app": "Music", "state": LISTENING["state"], "busy": LISTENING["busy"], "error": LISTENING["error"],
             "clicking": PLAYER.clicker is not None}
 
 
@@ -186,7 +188,7 @@ def start_history(what):
     """The start page's Check, Turn off and Turn back on: in a thread, as the sound test."""
     if what not in ("check", "off", "on"):
         raise Oops("That didn't work. Reload the page and try again.")
-    if not history_info():
+    if (history_info() or {}).get("app") != "Music":
         raise Oops("This is only for Apple Music on a Mac.")
     if LISTENING["busy"]:
         raise Oops("Music's settings are being changed already.")
@@ -207,12 +209,10 @@ def start_history(what):
             LISTENING["state"] = "on" if on else "off"
             log("listening history", what, "->", LISTENING["state"])
             if what != "check" and on != (what == "on"):
-                LISTENING["error"] = ("Music didn't keep the change. Set it in Music > Settings > "
-                                    "General > Use Listening History.")
+                LISTENING["error"] = "Music didn't keep the change: do it in Music > Settings > General."
         except Exception as e:  # never stops Songster: the start page says what to do
             LISTENING["state"] = "unknown"
-            LISTENING["error"] = ("Couldn't read Music's settings. See Music > Settings > General > "
-                                "Use Listening History.")
+            LISTENING["error"] = "Change it by hand in Music > Settings > General."
             log("listening history", what, "failed:", type(e).__name__, str(e)[:120])
         finally:
             try:
