@@ -7312,17 +7312,17 @@
 "listeners": 2197
 },
 {
-"artist": "Cheek",
-"title": "Mitä tänne jää",
-"year": 2009,
+"artist": "Fintelligens",
+"title": "Sori",
+"year": 2002,
 "genre": "hip-hop",
 "country": "FI",
 "listeners": 2191
 },
 {
-"artist": "Fintelligens",
-"title": "Sori",
-"year": 2002,
+"artist": "Cheek",
+"title": "Mitä tänne jää",
+"year": 2009,
 "genre": "hip-hop",
 "country": "FI",
 "listeners": 2191
@@ -7952,17 +7952,17 @@
 "listeners": 806
 },
 {
-"artist": "Mariska",
-"title": "Tarkasta tämä",
-"year": 2002,
+"artist": "Tulenkantajat",
+"title": "Get Down",
+"year": 2001,
 "genre": "hip-hop",
 "country": "FI",
 "listeners": 795
 },
 {
-"artist": "Tulenkantajat",
-"title": "Get Down",
-"year": 2001,
+"artist": "Mariska",
+"title": "Tarkasta tämä",
+"year": 2002,
 "genre": "hip-hop",
 "country": "FI",
 "listeners": 795
@@ -8160,17 +8160,17 @@
 "listeners": 108
 },
 {
-"artist": "Ruger Hauer",
-"title": "Täällä",
-"year": 2010,
+"artist": "JVG",
+"title": "Faija",
+"year": 2011,
 "genre": "hip-hop",
 "country": "FI",
 "listeners": 104
 },
 {
-"artist": "JVG",
-"title": "Faija",
-"year": 2011,
+"artist": "Ruger Hauer",
+"title": "Täällä",
+"year": 2010,
 "genre": "hip-hop",
 "country": "FI",
 "listeners": 104
@@ -8256,17 +8256,17 @@
 "listeners": 63
 },
 {
-"artist": "Gasellit",
-"title": "Mitä Mä Malagas?",
-"year": 2018,
+"artist": "Isac Elliot",
+"title": "Uncover Me",
+"year": 2017,
 "genre": "hip-hop",
 "country": "FI",
 "listeners": 57
 },
 {
-"artist": "Isac Elliot",
-"title": "Uncover Me",
-"year": 2017,
+"artist": "Gasellit",
+"title": "Mitä Mä Malagas?",
+"year": 2018,
 "genre": "hip-hop",
 "country": "FI",
 "listeners": 57
@@ -8304,17 +8304,17 @@
 "listeners": 51
 },
 {
-"artist": "Ruger Hauer",
-"title": "Marraskuu",
-"year": 2010,
+"artist": "Sexmane",
+"title": "MANIA",
+"year": 2024,
 "genre": "hip-hop",
 "country": "FI",
 "listeners": 50
 },
 {
-"artist": "Sexmane",
-"title": "MANIA",
-"year": 2024,
+"artist": "Ruger Hauer",
+"title": "Marraskuu",
+"year": 2010,
 "genre": "hip-hop",
 "country": "FI",
 "listeners": 50
@@ -8376,17 +8376,17 @@
 "listeners": 39
 },
 {
-"artist": "Brädi",
-"title": "Lämpöö",
-"year": 2012,
+"artist": "Costee",
+"title": "Sekaisin",
+"year": 2025,
 "genre": "hip-hop",
 "country": "FI",
 "listeners": 36
 },
 {
-"artist": "Costee",
-"title": "Sekaisin",
-"year": 2025,
+"artist": "Brädi",
+"title": "Lämpöö",
+"year": 2012,
 "genre": "hip-hop",
 "country": "FI",
 "listeners": 36
@@ -8464,17 +8464,17 @@
 "listeners": 20
 },
 {
-"artist": "Brädi",
-"title": "Hätähuuto",
-"year": 2014,
+"artist": "Costee",
+"title": "Poikien vessa",
+"year": 2019,
 "genre": "hip-hop",
 "country": "FI",
 "listeners": 19
 },
 {
-"artist": "Costee",
-"title": "Poikien vessa",
-"year": 2019,
+"artist": "Brädi",
+"title": "Hätähuuto",
+"year": 2014,
 "genre": "hip-hop",
 "country": "FI",
 "listeners": 19
@@ -9704,12 +9704,28 @@
 "listeners": 6524
 },
 {
+"artist": "The Crash",
+"title": "Lauren Caught My Eye",
+"year": 2001,
+"genre": "indie",
+"country": "FI",
+"listeners": 6386
+},
+{
 "artist": "22-Pistepirkko",
 "title": "Birdy",
 "year": 1992,
 "genre": "indie",
 "country": "FI",
 "listeners": 5926
+},
+{
+"artist": "The Crash",
+"title": "Star",
+"year": 2001,
+"genre": "indie",
+"country": "FI",
+"listeners": 5712
 },
 {
 "artist": "Zen Café",
@@ -9734,6 +9750,14 @@
 "genre": "indie",
 "country": "FI",
 "listeners": 4904
+},
+{
+"artist": "The Crash",
+"title": "Sugared",
+"year": 1999,
+"genre": "indie",
+"country": "FI",
+"listeners": 4702
 },
 {
 "artist": "Zen Café",
@@ -9800,6 +9824,14 @@
 "listeners": 4262
 },
 {
+"artist": "The Crash",
+"title": "Still Alive",
+"year": 2003,
+"genre": "indie",
+"country": "FI",
+"listeners": 4145
+},
+{
 "artist": "Ultra Bra",
 "title": "Sinä lähdit pois",
 "year": 1997,
@@ -9814,6 +9846,14 @@
 "genre": "indie",
 "country": "FI",
 "listeners": 4010
+},
+{
+"artist": "The Crash",
+"title": "Big Ass Love",
+"year": 2005,
+"genre": "indie",
+"country": "FI",
+"listeners": 3559
 },
 {
 "artist": "Egotrippi",
@@ -9870,6 +9910,14 @@
 "genre": "indie",
 "country": "FI",
 "listeners": 2963
+},
+{
+"artist": "The Crash",
+"title": "New York",
+"year": 2001,
+"genre": "indie",
+"country": "FI",
+"listeners": 2744
 },
 {
 "artist": "22-Pistepirkko",
@@ -9974,54 +10022,6 @@
 "genre": "indie",
 "country": "FI",
 "listeners": 97
-},
-{
-"artist": "The Crash",
-"title": "Lauren Caught My Eye",
-"year": 2001,
-"genre": "indie",
-"country": "FI",
-"listeners": 0
-},
-{
-"artist": "The Crash",
-"title": "Star",
-"year": 2001,
-"genre": "indie",
-"country": "FI",
-"listeners": 0
-},
-{
-"artist": "The Crash",
-"title": "Sugared",
-"year": 1999,
-"genre": "indie",
-"country": "FI",
-"listeners": 0
-},
-{
-"artist": "The Crash",
-"title": "New York",
-"year": 2001,
-"genre": "indie",
-"country": "FI",
-"listeners": 0
-},
-{
-"artist": "The Crash",
-"title": "Still Alive",
-"year": 2003,
-"genre": "indie",
-"country": "FI",
-"listeners": 0
-},
-{
-"artist": "The Crash",
-"title": "Big Ass Love",
-"year": 2005,
-"genre": "indie",
-"country": "FI",
-"listeners": 0
 },
 {
 "artist": "Hector",
@@ -11176,17 +11176,17 @@
 "listeners": 352
 },
 {
-"artist": "Laila Kinnunen",
-"title": "Pikku-pikku bikinissä",
-"year": 1989,
+"artist": "Olavi Virta",
+"title": "Armi",
+"year": 1977,
 "genre": "iskelmä",
 "country": "FI",
 "listeners": 351
 },
 {
-"artist": "Olavi Virta",
-"title": "Armi",
-"year": 1977,
+"artist": "Laila Kinnunen",
+"title": "Pikku-pikku bikinissä",
+"year": 1989,
 "genre": "iskelmä",
 "country": "FI",
 "listeners": 351
@@ -11216,17 +11216,17 @@
 "listeners": 340
 },
 {
-"artist": "Tapani Kansa",
-"title": "Veikko nieminen",
-"year": 1978,
+"artist": "Fredi",
+"title": "Muukalainen",
+"year": 1973,
 "genre": "iskelmä",
 "country": "FI",
 "listeners": 329
 },
 {
-"artist": "Fredi",
-"title": "Muukalainen",
-"year": 1973,
+"artist": "Tapani Kansa",
+"title": "Veikko nieminen",
+"year": 1978,
 "genre": "iskelmä",
 "country": "FI",
 "listeners": 329
@@ -11288,14 +11288,6 @@
 "listeners": 293
 },
 {
-"artist": "Pepe Willberg",
-"title": "Rasvis mä oon",
-"year": 1979,
-"genre": "iskelmä",
-"country": "FI",
-"listeners": 289
-},
-{
 "artist": "Tapani Kansa",
 "title": "Akselin ja Elinan häävalssi",
 "year": 1982,
@@ -11305,16 +11297,24 @@
 },
 {
 "artist": "Pepe Willberg",
-"title": "Hermes",
-"year": 1976,
+"title": "Rasvis mä oon",
+"year": 1979,
 "genre": "iskelmä",
 "country": "FI",
-"listeners": 283
+"listeners": 289
 },
 {
 "artist": "Fredi",
 "title": "Rakkauden sinfonia",
 "year": 1973,
+"genre": "iskelmä",
+"country": "FI",
+"listeners": 283
+},
+{
+"artist": "Pepe Willberg",
+"title": "Hermes",
+"year": 1976,
 "genre": "iskelmä",
 "country": "FI",
 "listeners": 283
@@ -11600,6 +11600,14 @@
 "listeners": 154
 },
 {
+"artist": "Arja Koriseva",
+"title": "Rannalla",
+"year": 1989,
+"genre": "iskelmä",
+"country": "FI",
+"listeners": 153
+},
+{
 "artist": "Brita Koivunen",
 "title": "Sukiyaki",
 "year": 1963,
@@ -11611,14 +11619,6 @@
 "artist": "Brita Koivunen",
 "title": "Tonttujen jouluyö",
 "year": 1977,
-"genre": "iskelmä",
-"country": "FI",
-"listeners": 153
-},
-{
-"artist": "Arja Koriseva",
-"title": "Rannalla",
-"year": 1989,
 "genre": "iskelmä",
 "country": "FI",
 "listeners": 153
@@ -11878,14 +11878,6 @@
 "genre": "iskelmä",
 "country": "FI",
 "listeners": 13
-},
-{
-"artist": "Louis Armstrong",
-"title": "What a Wonderful World",
-"year": 1988,
-"genre": "jazz",
-"country": "US",
-"listeners": 109126
 },
 {
 "artist": "Norah Jones",
@@ -12584,7 +12576,7 @@
 "listeners": 21974
 },
 {
-"artist": "Louis Armstrong",
+"artist": "Ella Fitzgerald",
 "title": "Summertime",
 "year": 1957,
 "genre": "jazz",
@@ -12592,7 +12584,7 @@
 "listeners": 21811
 },
 {
-"artist": "Ella Fitzgerald",
+"artist": "Louis Armstrong",
 "title": "Summertime",
 "year": 1957,
 "genre": "jazz",
@@ -12704,7 +12696,7 @@
 "listeners": 19877
 },
 {
-"artist": "Louis Armstrong",
+"artist": "Ella Fitzgerald",
 "title": "They Can’t Take That Away From Me",
 "year": 1956,
 "genre": "jazz",
@@ -12712,7 +12704,7 @@
 "listeners": 19753
 },
 {
-"artist": "Ella Fitzgerald",
+"artist": "Louis Armstrong",
 "title": "They Can’t Take That Away From Me",
 "year": 1956,
 "genre": "jazz",
@@ -12736,17 +12728,17 @@
 "listeners": 19352
 },
 {
-"artist": "Louis Armstrong",
+"artist": "Ella Fitzgerald",
 "title": "Cheek to Cheek",
-"year": 1956,
+"year": 1966,
 "genre": "jazz",
 "country": "US",
 "listeners": 19336
 },
 {
-"artist": "Ella Fitzgerald",
+"artist": "Louis Armstrong",
 "title": "Cheek to Cheek",
-"year": 1966,
+"year": 1956,
 "genre": "jazz",
 "country": "US",
 "listeners": 19336
@@ -12984,17 +12976,17 @@
 "listeners": 14879
 },
 {
-"artist": "Ornette Coleman",
-"title": "Congeniality",
-"year": 1959,
+"artist": "Sonny Rollins",
+"title": "Strode Rode",
+"year": 1957,
 "genre": "jazz",
 "country": "US",
 "listeners": 14705
 },
 {
-"artist": "Sonny Rollins",
-"title": "Strode Rode",
-"year": 1957,
+"artist": "Ornette Coleman",
+"title": "Congeniality",
+"year": 1959,
 "genre": "jazz",
 "country": "US",
 "listeners": 14705
@@ -16288,6 +16280,14 @@
 "listeners": 48388
 },
 {
+"artist": "Opeth",
+"title": "Ghost of Perdition",
+"year": 2005,
+"genre": "metal",
+"country": "SE",
+"listeners": 48269
+},
+{
 "artist": "Faith No More",
 "title": "Ashes to Ashes",
 "year": 1997,
@@ -16768,6 +16768,14 @@
 "listeners": 36833
 },
 {
+"artist": "Apocalyptica",
+"title": "Somewhere Around Nothing",
+"year": 2002,
+"genre": "metal",
+"country": "FI",
+"listeners": 36673
+},
+{
 "artist": "Lamb of God",
 "title": "Omerta",
 "year": 2004,
@@ -16784,12 +16792,28 @@
 "listeners": 36650
 },
 {
+"artist": "Apocalyptica",
+"title": "Master of Puppets",
+"year": 1996,
+"genre": "metal",
+"country": "FI",
+"listeners": 36637
+},
+{
 "artist": "Bring Me the Horizon",
 "title": "Pray for Plagues",
 "year": 2006,
 "genre": "metal",
 "country": "GB",
 "listeners": 36523
+},
+{
+"artist": "Apocalyptica",
+"title": "Hall of the Mountain King",
+"year": 2000,
+"genre": "metal",
+"country": "FI",
+"listeners": 36443
 },
 {
 "artist": "Trivium",
@@ -16856,12 +16880,28 @@
 "listeners": 35648
 },
 {
+"artist": "Apocalyptica",
+"title": "One",
+"year": 1998,
+"genre": "metal",
+"country": "FI",
+"listeners": 35564
+},
+{
 "artist": "Amon Amarth",
 "title": "Guardians of Asgaard",
 "year": 2008,
 "genre": "metal",
 "country": "SE",
 "listeners": 35555
+},
+{
+"artist": "Apocalyptica",
+"title": "I'm Not Jesus",
+"year": 2007,
+"genre": "metal",
+"country": "FI",
+"listeners": 35481
 },
 {
 "artist": "Blind Guardian",
@@ -16878,6 +16918,14 @@
 "genre": "metal",
 "country": "DE",
 "listeners": 35187
+},
+{
+"artist": "Apocalyptica",
+"title": "Harmageddon",
+"year": 1998,
+"genre": "metal",
+"country": "FI",
+"listeners": 35181
 },
 {
 "artist": "Sonata Arctica",
@@ -17192,6 +17240,14 @@
 "listeners": 29727
 },
 {
+"artist": "Sonata Arctica",
+"title": "My Land",
+"year": 1999,
+"genre": "metal",
+"country": "FI",
+"listeners": 29707
+},
+{
 "artist": "Blind Guardian",
 "title": "Bright Eyes",
 "year": 1995,
@@ -17352,6 +17408,14 @@
 "listeners": 27110
 },
 {
+"artist": "Sonata Arctica",
+"title": "Letter to Dana",
+"year": 1999,
+"genre": "metal",
+"country": "FI",
+"listeners": 27081
+},
+{
 "artist": "Gojira",
 "title": "Ocean Planet",
 "year": 2005,
@@ -17400,6 +17464,14 @@
 "listeners": 26807
 },
 {
+"artist": "Sonata Arctica",
+"title": "Last Drop Falls",
+"year": 2001,
+"genre": "metal",
+"country": "FI",
+"listeners": 26693
+},
+{
 "artist": "Rainbow",
 "title": "Kill the King",
 "year": 1977,
@@ -17430,6 +17502,14 @@
 "genre": "metal",
 "country": "FR",
 "listeners": 26339
+},
+{
+"artist": "Sonata Arctica",
+"title": "Victoria’s Secret",
+"year": 2003,
+"genre": "metal",
+"country": "FI",
+"listeners": 26326
 },
 {
 "artist": "Meshuggah",
@@ -17512,6 +17592,14 @@
 "listeners": 25638
 },
 {
+"artist": "Sonata Arctica",
+"title": "UnOpened",
+"year": 1999,
+"genre": "metal",
+"country": "FI",
+"listeners": 25505
+},
+{
 "artist": "Ensiferum",
 "title": "Hero in a Dream",
 "year": 1999,
@@ -17574,6 +17662,14 @@
 "genre": "metal",
 "country": "DK",
 "listeners": 24848
+},
+{
+"artist": "Sonata Arctica",
+"title": "Blank File",
+"year": 1999,
+"genre": "metal",
+"country": "FI",
+"listeners": 24797
 },
 {
 "artist": "Ensiferum",
@@ -18296,6 +18392,14 @@
 "listeners": 18384
 },
 {
+"artist": "Amorphis",
+"title": "Into Hiding",
+"year": 1994,
+"genre": "metal",
+"country": "FI",
+"listeners": 18309
+},
+{
 "artist": "Satyricon",
 "title": "Now, Diabolical",
 "year": 2006,
@@ -18368,6 +18472,14 @@
 "listeners": 17770
 },
 {
+"artist": "Amorphis",
+"title": "Two Moons",
+"year": 2006,
+"genre": "metal",
+"country": "FI",
+"listeners": 17709
+},
+{
 "artist": "Stratovarius",
 "title": "Speed of Light",
 "year": 1996,
@@ -18376,12 +18488,36 @@
 "listeners": 17694
 },
 {
+"artist": "Amorphis",
+"title": "Drowned Maid",
+"year": 1993,
+"genre": "metal",
+"country": "FI",
+"listeners": 17688
+},
+{
+"artist": "Amorphis",
+"title": "Sampo",
+"year": 2009,
+"genre": "metal",
+"country": "FI",
+"listeners": 17685
+},
+{
 "artist": "Burzum",
 "title": "Det som en gang var",
 "year": 1994,
 "genre": "metal",
 "country": "NO",
 "listeners": 17582
+},
+{
+"artist": "Amorphis",
+"title": "Alone",
+"year": 2001,
+"genre": "metal",
+"country": "FI",
+"listeners": 17466
 },
 {
 "artist": "Accept",
@@ -18398,6 +18534,14 @@
 "genre": "metal",
 "country": "US",
 "listeners": 17392
+},
+{
+"artist": "Amorphis",
+"title": "The Castaway",
+"year": 1994,
+"genre": "metal",
+"country": "FI",
+"listeners": 17368
 },
 {
 "artist": "Ghost",
@@ -18422,6 +18566,14 @@
 "genre": "metal",
 "country": "FI",
 "listeners": 17243
+},
+{
+"artist": "Amorphis",
+"title": "My Kantele",
+"year": 1996,
+"genre": "metal",
+"country": "FI",
+"listeners": 17095
 },
 {
 "artist": "Emperor",
@@ -18688,6 +18840,14 @@
 "listeners": 15121
 },
 {
+"artist": "Stratovarius",
+"title": "4000 Rainy Nights",
+"year": 1998,
+"genre": "metal",
+"country": "FI",
+"listeners": 15092
+},
+{
 "artist": "Darkthrone",
 "title": "Skald av Satans sol",
 "year": 1994,
@@ -18702,6 +18862,14 @@
 "genre": "metal",
 "country": "NO",
 "listeners": 14881
+},
+{
+"artist": "Norther",
+"title": "Frozen Angel",
+"year": 2007,
+"genre": "metal",
+"country": "FI",
+"listeners": 14843
 },
 {
 "artist": "Insomnium",
@@ -18728,6 +18896,14 @@
 "listeners": 14744
 },
 {
+"artist": "Stratovarius",
+"title": "The Kiss of Judas",
+"year": 1997,
+"genre": "metal",
+"country": "FI",
+"listeners": 14595
+},
+{
 "artist": "Venom",
 "title": "Raise the Dead",
 "year": 1980,
@@ -18742,6 +18918,14 @@
 "genre": "metal",
 "country": "GB",
 "listeners": 14507
+},
+{
+"artist": "Kalmah",
+"title": "Heroes to Us",
+"year": 2003,
+"genre": "metal",
+"country": "FI",
+"listeners": 14396
 },
 {
 "artist": "Twisted Sister",
@@ -18768,12 +18952,28 @@
 "listeners": 14382
 },
 {
+"artist": "Stratovarius",
+"title": "Destiny",
+"year": 1998,
+"genre": "metal",
+"country": "FI",
+"listeners": 14325
+},
+{
 "artist": "Venom",
 "title": "Welcome to Hell",
 "year": 1981,
 "genre": "metal",
 "country": "GB",
 "listeners": 14266
+},
+{
+"artist": "Stratovarius",
+"title": "Father Time",
+"year": 1996,
+"genre": "metal",
+"country": "FI",
+"listeners": 14250
 },
 {
 "artist": "Accept",
@@ -18856,6 +19056,14 @@
 "listeners": 13394
 },
 {
+"artist": "Norther",
+"title": "Death Unlimited",
+"year": 2004,
+"genre": "metal",
+"country": "FI",
+"listeners": 13380
+},
+{
 "artist": "Insomnium",
 "title": "Drawn to Black",
 "year": 2006,
@@ -18894,6 +19102,22 @@
 "genre": "metal",
 "country": "FI",
 "listeners": 13144
+},
+{
+"artist": "Stratovarius",
+"title": "Forever Free",
+"year": 1997,
+"genre": "metal",
+"country": "FI",
+"listeners": 13048
+},
+{
+"artist": "Kalmah",
+"title": "For the Revolution",
+"year": 2008,
+"genre": "metal",
+"country": "FI",
+"listeners": 13010
 },
 {
 "artist": "My Dying Bride",
@@ -18952,12 +19176,36 @@
 "listeners": 12641
 },
 {
+"artist": "Stratovarius",
+"title": "Phoenix",
+"year": 2000,
+"genre": "metal",
+"country": "FI",
+"listeners": 12562
+},
+{
+"artist": "Kalmah",
+"title": "Defeat",
+"year": 2006,
+"genre": "metal",
+"country": "FI",
+"listeners": 12520
+},
+{
 "artist": "King Diamond",
 "title": "The Family Ghost",
 "year": 1987,
 "genre": "metal",
 "country": "DK",
 "listeners": 12464
+},
+{
+"artist": "Kalmah",
+"title": "Hades",
+"year": 1999,
+"genre": "metal",
+"country": "FI",
+"listeners": 12456
 },
 {
 "artist": "My Dying Bride",
@@ -19064,6 +19312,14 @@
 "listeners": 11731
 },
 {
+"artist": "Lordi",
+"title": "They Only Come Out at Night",
+"year": 2006,
+"genre": "metal",
+"country": "FI",
+"listeners": 11731
+},
+{
 "artist": "Entombed",
 "title": "Supposed to Rot",
 "year": 1990,
@@ -19088,12 +19344,60 @@
 "listeners": 11625
 },
 {
+"artist": "Kalmah",
+"title": "Holy Symphony of War",
+"year": 2008,
+"genre": "metal",
+"country": "FI",
+"listeners": 11615
+},
+{
+"artist": "Lordi",
+"title": "The Deadite Girls Gone Wild",
+"year": 2006,
+"genre": "metal",
+"country": "FI",
+"listeners": 11604
+},
+{
+"artist": "Eternal Tears of Sorrow",
+"title": "Sweet Lilith of My Dreams",
+"year": 2006,
+"genre": "metal",
+"country": "FI",
+"listeners": 11573
+},
+{
 "artist": "Saxon",
 "title": "And the Bands Played On",
 "year": 1981,
 "genre": "metal",
 "country": "GB",
 "listeners": 11532
+},
+{
+"artist": "Kalmah",
+"title": "The Groan of Wind",
+"year": 2006,
+"genre": "metal",
+"country": "FI",
+"listeners": 11517
+},
+{
+"artist": "Norther",
+"title": "Deep Inside",
+"year": 2004,
+"genre": "metal",
+"country": "FI",
+"listeners": 11501
+},
+{
+"artist": "Sentenced",
+"title": "End of the Road",
+"year": 2005,
+"genre": "metal",
+"country": "FI",
+"listeners": 11458
 },
 {
 "artist": "Swallow the Sun",
@@ -19112,12 +19416,36 @@
 "listeners": 11429
 },
 {
+"artist": "Sentenced",
+"title": "We Are but Falling Leaves",
+"year": 2005,
+"genre": "metal",
+"country": "FI",
+"listeners": 11422
+},
+{
 "artist": "Mercyful Fate",
 "title": "Black Funeral",
 "year": 1983,
 "genre": "metal",
 "country": "DK",
 "listeners": 11387
+},
+{
+"artist": "Sentenced",
+"title": "Neverlasting",
+"year": 2002,
+"genre": "metal",
+"country": "FI",
+"listeners": 11352
+},
+{
+"artist": "Norther",
+"title": "Unleash Hell",
+"year": 2003,
+"genre": "metal",
+"country": "FI",
+"listeners": 11137
 },
 {
 "artist": "Swallow the Sun",
@@ -19136,12 +19464,100 @@
 "listeners": 11068
 },
 {
+"artist": "Norther",
+"title": "Blackhearted",
+"year": 2003,
+"genre": "metal",
+"country": "FI",
+"listeners": 11037
+},
+{
+"artist": "Sentenced",
+"title": "Noose",
+"year": 1996,
+"genre": "metal",
+"country": "FI",
+"listeners": 11009
+},
+{
+"artist": "Norther",
+"title": "Nightfall",
+"year": 2004,
+"genre": "metal",
+"country": "FI",
+"listeners": 10986
+},
+{
+"artist": "Sentenced",
+"title": "Drain Me",
+"year": 2005,
+"genre": "metal",
+"country": "FI",
+"listeners": 10972
+},
+{
+"artist": "Lordi",
+"title": "The Night of the Loving Dead",
+"year": 2006,
+"genre": "metal",
+"country": "FI",
+"listeners": 10950
+},
+{
+"artist": "Lordi",
+"title": "The Kids Who Wanna Play With the Dead",
+"year": 2006,
+"genre": "metal",
+"country": "FI",
+"listeners": 10940
+},
+{
+"artist": "Eternal Tears of Sorrow",
+"title": "Red Dawn Rising",
+"year": 2006,
+"genre": "metal",
+"country": "FI",
+"listeners": 10935
+},
+{
 "artist": "Mercyful Fate",
 "title": "Satan’s Fall",
 "year": 1983,
 "genre": "metal",
 "country": "DK",
 "listeners": 10909
+},
+{
+"artist": "Lordi",
+"title": "Get Heavy",
+"year": 2002,
+"genre": "metal",
+"country": "FI",
+"listeners": 10898
+},
+{
+"artist": "Lordi",
+"title": "My Heaven Is Your Hell",
+"year": 2004,
+"genre": "metal",
+"country": "FI",
+"listeners": 10891
+},
+{
+"artist": "Sentenced",
+"title": "Lower the Flags",
+"year": 2005,
+"genre": "metal",
+"country": "FI",
+"listeners": 10833
+},
+{
+"artist": "Eternal Tears of Sorrow",
+"title": "Sakura No Rei",
+"year": 2006,
+"genre": "metal",
+"country": "FI",
+"listeners": 10508
 },
 {
 "artist": "Moonsorrow",
@@ -19176,12 +19592,68 @@
 "listeners": 10171
 },
 {
+"artist": "Eternal Tears of Sorrow",
+"title": "Another Me",
+"year": 2006,
+"genre": "metal",
+"country": "FI",
+"listeners": 10139
+},
+{
+"artist": "Poisonblack",
+"title": "Rush",
+"year": 2006,
+"genre": "metal",
+"country": "FI",
+"listeners": 9802
+},
+{
+"artist": "Ghost Brigade",
+"title": "Into the Black Light",
+"year": 2009,
+"genre": "metal",
+"country": "FI",
+"listeners": 9654
+},
+{
+"artist": "Eternal Tears of Sorrow",
+"title": "Sinister Rain",
+"year": 2006,
+"genre": "metal",
+"country": "FI",
+"listeners": 9592
+},
+{
+"artist": "Ghost Brigade",
+"title": "Suffocated",
+"year": 2009,
+"genre": "metal",
+"country": "FI",
+"listeners": 9381
+},
+{
+"artist": "Eternal Tears of Sorrow",
+"title": "Upon the Moors",
+"year": 2006,
+"genre": "metal",
+"country": "FI",
+"listeners": 9341
+},
+{
 "artist": "Stam1na",
 "title": "Edessäni",
 "year": 2006,
 "genre": "metal",
 "country": "FI",
 "listeners": 8531
+},
+{
+"artist": "Ghost Brigade",
+"title": "My Heart Is a Tomb",
+"year": 2009,
+"genre": "metal",
+"country": "FI",
+"listeners": 8430
 },
 {
 "artist": "Stam1na",
@@ -19192,12 +19664,44 @@
 "listeners": 8167
 },
 {
+"artist": "Ghost Brigade",
+"title": "In the Woods",
+"year": 2011,
+"genre": "metal",
+"country": "FI",
+"listeners": 7964
+},
+{
+"artist": "Ghost Brigade",
+"title": "22:22 - Nihil",
+"year": 2009,
+"genre": "metal",
+"country": "FI",
+"listeners": 7817
+},
+{
+"artist": "Ghost Brigade",
+"title": "Lost in a Loop",
+"year": 2009,
+"genre": "metal",
+"country": "FI",
+"listeners": 7750
+},
+{
 "artist": "Stam1na",
 "title": "Merestä maalle",
 "year": 2006,
 "genre": "metal",
 "country": "FI",
 "listeners": 7657
+},
+{
+"artist": "Diablo",
+"title": "The Preacher",
+"year": 2004,
+"genre": "metal",
+"country": "FI",
+"listeners": 7186
 },
 {
 "artist": "Kotiteollisuus",
@@ -19216,6 +19720,54 @@
 "listeners": 6902
 },
 {
+"artist": "Poisonblack",
+"title": "Nothing Else Remains",
+"year": 2006,
+"genre": "metal",
+"country": "FI",
+"listeners": 6747
+},
+{
+"artist": "Poisonblack",
+"title": "Love Infernal",
+"year": 2003,
+"genre": "metal",
+"country": "FI",
+"listeners": 6672
+},
+{
+"artist": "Omnium Gatherum",
+"title": "A Shadowkey",
+"year": 2008,
+"genre": "metal",
+"country": "FI",
+"listeners": 6471
+},
+{
+"artist": "Diablo",
+"title": "Icaros",
+"year": 2008,
+"genre": "metal",
+"country": "FI",
+"listeners": 6446
+},
+{
+"artist": "Omnium Gatherum",
+"title": "Nail",
+"year": 2008,
+"genre": "metal",
+"country": "FI",
+"listeners": 6418
+},
+{
+"artist": "Poisonblack",
+"title": "The Darkest Lie",
+"year": 2006,
+"genre": "metal",
+"country": "FI",
+"listeners": 6358
+},
+{
 "artist": "Mokoma",
 "title": "Valapatto",
 "year": 2006,
@@ -19224,12 +19776,28 @@
 "listeners": 6341
 },
 {
+"artist": "Poisonblack",
+"title": "Soul in Flames",
+"year": 2006,
+"genre": "metal",
+"country": "FI",
+"listeners": 6319
+},
+{
 "artist": "Teräsbetoni",
 "title": "Taivas lyö tulta",
 "year": 2005,
 "genre": "metal",
 "country": "FI",
 "listeners": 6312
+},
+{
+"artist": "Poisonblack",
+"title": "Hollow Be My Name",
+"year": 2006,
+"genre": "metal",
+"country": "FI",
+"listeners": 6275
 },
 {
 "artist": "Mokoma",
@@ -19248,6 +19816,14 @@
 "listeners": 6169
 },
 {
+"artist": "Diablo",
+"title": "Read My Scars",
+"year": 2003,
+"genre": "metal",
+"country": "FI",
+"listeners": 6139
+},
+{
 "artist": "Stam1na",
 "title": "Viisi laukausta päähän",
 "year": 2006,
@@ -19264,12 +19840,52 @@
 "listeners": 5969
 },
 {
+"artist": "Diablo",
+"title": "Mimic47",
+"year": 2005,
+"genre": "metal",
+"country": "FI",
+"listeners": 5967
+},
+{
+"artist": "Diablo",
+"title": "Symbol of Eternity",
+"year": 2004,
+"genre": "metal",
+"country": "FI",
+"listeners": 5963
+},
+{
+"artist": "Diablo",
+"title": "Trail of Kings",
+"year": 2008,
+"genre": "metal",
+"country": "FI",
+"listeners": 5869
+},
+{
 "artist": "Yngwie Malmsteen",
 "title": "Brothers",
 "year": 1994,
 "genre": "metal",
 "country": "SE",
 "listeners": 5726
+},
+{
+"artist": "Omnium Gatherum",
+"title": "The Return",
+"year": 2008,
+"genre": "metal",
+"country": "FI",
+"listeners": 5625
+},
+{
+"artist": "Omnium Gatherum",
+"title": "Chameleon Skin",
+"year": 2008,
+"genre": "metal",
+"country": "FI",
+"listeners": 5600
 },
 {
 "artist": "Stam1na",
@@ -19286,6 +19902,22 @@
 "genre": "metal",
 "country": "FI",
 "listeners": 5526
+},
+{
+"artist": "Omnium Gatherum",
+"title": "No Breaking Point",
+"year": 2008,
+"genre": "metal",
+"country": "FI",
+"listeners": 5456
+},
+{
+"artist": "Omnium Gatherum",
+"title": "New World Shadows",
+"year": 2011,
+"genre": "metal",
+"country": "FI",
+"listeners": 5344
 },
 {
 "artist": "Viikate",
@@ -19472,6 +20104,14 @@
 "listeners": 4216
 },
 {
+"artist": "Amoral",
+"title": "Leave Your Dead Behind",
+"year": 2007,
+"genre": "metal",
+"country": "FI",
+"listeners": 4206
+},
+{
 "artist": "Oranssi Pazuzu",
 "title": "Danjon nolla",
 "year": 2009,
@@ -19552,6 +20192,14 @@
 "listeners": 3828
 },
 {
+"artist": "Yngwie Malmsteen",
+"title": "Arpeggios From Hell",
+"year": 2000,
+"genre": "metal",
+"country": "SE",
+"listeners": 3821
+},
+{
 "artist": "Impaled Nazarene",
 "title": "Vitutuksen multihuipennus",
 "year": 1994,
@@ -19560,12 +20208,12 @@
 "listeners": 3821
 },
 {
-"artist": "Yngwie Malmsteen",
-"title": "Arpeggios From Hell",
-"year": 2000,
+"artist": "Thunderstone",
+"title": "Face in the Mirror",
+"year": 2007,
 "genre": "metal",
-"country": "SE",
-"listeners": 3821
+"country": "FI",
+"listeners": 3806
 },
 {
 "artist": "Viikate",
@@ -19688,6 +20336,22 @@
 "listeners": 3363
 },
 {
+"artist": "Thunderstone",
+"title": "Until We Touch the Burning Sun",
+"year": 2004,
+"genre": "metal",
+"country": "FI",
+"listeners": 3356
+},
+{
+"artist": "Amoral",
+"title": "Showdown",
+"year": 2005,
+"genre": "metal",
+"country": "FI",
+"listeners": 3332
+},
+{
 "artist": "Timo Rautiainen & Trio Niskalaukaus",
 "title": "Lintu",
 "year": 2000,
@@ -19704,6 +20368,38 @@
 "listeners": 3169
 },
 {
+"artist": "Amoral",
+"title": "Nervasion",
+"year": 2007,
+"genre": "metal",
+"country": "FI",
+"listeners": 3115
+},
+{
+"artist": "Thunderstone",
+"title": "Forevermore",
+"year": 2007,
+"genre": "metal",
+"country": "FI",
+"listeners": 3064
+},
+{
+"artist": "Amoral",
+"title": "Mute",
+"year": 2007,
+"genre": "metal",
+"country": "FI",
+"listeners": 3057
+},
+{
+"artist": "Amoral",
+"title": "Hang Me High",
+"year": 2007,
+"genre": "metal",
+"country": "FI",
+"listeners": 3025
+},
+{
 "artist": "Timo Rautiainen & Trio Niskalaukaus",
 "title": "Rajaton rakkaus",
 "year": 2000,
@@ -19718,6 +20414,14 @@
 "genre": "metal",
 "country": "GB",
 "listeners": 2998
+},
+{
+"artist": "Amoral",
+"title": "Lacrimal Gland",
+"year": 2005,
+"genre": "metal",
+"country": "FI",
+"listeners": 2947
 },
 {
 "artist": "Sleep Token",
@@ -19750,6 +20454,14 @@
 "genre": "metal",
 "country": "GB",
 "listeners": 2885
+},
+{
+"artist": "Thunderstone",
+"title": "Tool of the Devil",
+"year": 2005,
+"genre": "metal",
+"country": "FI",
+"listeners": 2870
 },
 {
 "artist": "Spiritbox",
@@ -19790,6 +20502,22 @@
 "genre": "metal",
 "country": "FI",
 "listeners": 2442
+},
+{
+"artist": "Thunderstone",
+"title": "Drawn to the Flame",
+"year": 2004,
+"genre": "metal",
+"country": "FI",
+"listeners": 2325
+},
+{
+"artist": "Thunderstone",
+"title": "Virus",
+"year": 2002,
+"genre": "metal",
+"country": "FI",
+"listeners": 2290
 },
 {
 "artist": "Battle Beast",
@@ -20038,6 +20766,150 @@
 "genre": "metal",
 "country": "FI",
 "listeners": 40
+},
+{
+"artist": "Nightwish",
+"title": "Noise",
+"year": 2020,
+"genre": "metal",
+"country": "FI",
+"listeners": 0
+},
+{
+"artist": "Sonata Arctica",
+"title": "Paid in Full",
+"year": 2007,
+"genre": "metal",
+"country": "FI",
+"listeners": 0
+},
+{
+"artist": "Nightwish",
+"title": "Endless Forms Most Beautiful",
+"year": 2015,
+"genre": "metal",
+"country": "FI",
+"listeners": 0
+},
+{
+"artist": "Nightwish",
+"title": "Last Ride of the Day",
+"year": 2011,
+"genre": "metal",
+"country": "FI",
+"listeners": 0
+},
+{
+"artist": "Sonata Arctica",
+"title": "Don't Say a Word",
+"year": 2004,
+"genre": "metal",
+"country": "FI",
+"listeners": 0
+},
+{
+"artist": "Stratovarius",
+"title": "Unbreakable",
+"year": 2013,
+"genre": "metal",
+"country": "FI",
+"listeners": 0
+},
+{
+"artist": "Amorphis",
+"title": "Death of a King",
+"year": 2015,
+"genre": "metal",
+"country": "FI",
+"listeners": 0
+},
+{
+"artist": "Apocalyptica",
+"title": "Not Strong Enough",
+"year": 2010,
+"genre": "metal",
+"country": "FI",
+"listeners": 0
+},
+{
+"artist": "Sonata Arctica",
+"title": "Flag in the Ground",
+"year": 2009,
+"genre": "metal",
+"country": "FI",
+"listeners": 0
+},
+{
+"artist": "Gojira",
+"title": "Silvera",
+"year": 2016,
+"genre": "metal",
+"country": "FR",
+"listeners": 0
+},
+{
+"artist": "Amorphis",
+"title": "The Bee",
+"year": 2018,
+"genre": "metal",
+"country": "FI",
+"listeners": 0
+},
+{
+"artist": "Sonata Arctica",
+"title": "I Have a Right",
+"year": 2012,
+"genre": "metal",
+"country": "FI",
+"listeners": 0
+},
+{
+"artist": "Gojira",
+"title": "Stranded",
+"year": 2016,
+"genre": "metal",
+"country": "FR",
+"listeners": 0
+},
+{
+"artist": "Nightwish",
+"title": "Élan",
+"year": 2015,
+"genre": "metal",
+"country": "FI",
+"listeners": 0
+},
+{
+"artist": "Gojira",
+"title": "Amazonia",
+"year": 2021,
+"genre": "metal",
+"country": "FR",
+"listeners": 0
+},
+{
+"artist": "Nightwish",
+"title": "Storytime",
+"year": 2011,
+"genre": "metal",
+"country": "FI",
+"listeners": 0
+},
+{
+"artist": "Amorphis",
+"title": "Silver Bride",
+"year": 2009,
+"genre": "metal",
+"country": "FI",
+"listeners": 0
+},
+{
+"artist": "Stratovarius",
+"title": "Survive",
+"year": 2022,
+"genre": "metal",
+"country": "FI",
+"listeners": 0
 },
 {
 "artist": "Coldplay",
@@ -20606,6 +21478,14 @@
 "genre": "pop",
 "country": "US",
 "listeners": 109772
+},
+{
+"artist": "Louis Armstrong",
+"title": "What a Wonderful World",
+"year": 1988,
+"genre": "pop",
+"country": "US",
+"listeners": 109126
 },
 {
 "artist": "Ellie Goulding",
@@ -26992,17 +27872,17 @@
 "listeners": 2469
 },
 {
-"artist": "Haloo Helsinki!",
-"title": "Kuule minua",
-"year": 2011,
+"artist": "Tiktak",
+"title": "Sankaritar",
+"year": 2005,
 "genre": "pop",
 "country": "FI",
 "listeners": 2458
 },
 {
-"artist": "Tiktak",
-"title": "Sankaritar",
-"year": 2005,
+"artist": "Haloo Helsinki!",
+"title": "Kuule minua",
+"year": 2011,
 "genre": "pop",
 "country": "FI",
 "listeners": 2458
@@ -28160,17 +29040,17 @@
 "listeners": 61
 },
 {
-"artist": "Ellinoora",
-"title": "Elefantin paino",
-"year": 2016,
+"artist": "BEHM",
+"title": "Tivolit",
+"year": 2020,
 "genre": "pop",
 "country": "FI",
 "listeners": 57
 },
 {
-"artist": "BEHM",
-"title": "Tivolit",
-"year": 2020,
+"artist": "Ellinoora",
+"title": "Elefantin paino",
+"year": 2016,
 "genre": "pop",
 "country": "FI",
 "listeners": 57
@@ -28248,16 +29128,16 @@
 "listeners": 41
 },
 {
-"artist": "Evelina",
-"title": "Tornado",
+"artist": "Ellinoora",
+"title": "Bäng bäng typerä sydän",
 "year": 2019,
 "genre": "pop",
 "country": "FI",
 "listeners": 40
 },
 {
-"artist": "Ellinoora",
-"title": "Bäng bäng typerä sydän",
+"artist": "Evelina",
+"title": "Tornado",
 "year": 2019,
 "genre": "pop",
 "country": "FI",
@@ -28280,17 +29160,17 @@
 "listeners": 38
 },
 {
-"artist": "Evelina",
-"title": "Sydän sulaa",
-"year": 2023,
+"artist": "Ellinoora",
+"title": "All Small Beasts Should Have Bows in Their Tails",
+"year": 2019,
 "genre": "pop",
 "country": "FI",
 "listeners": 35
 },
 {
-"artist": "Ellinoora",
-"title": "All Small Beasts Should Have Bows in Their Tails",
-"year": 2019,
+"artist": "Evelina",
+"title": "Sydän sulaa",
+"year": 2023,
 "genre": "pop",
 "country": "FI",
 "listeners": 35
@@ -28384,14 +29264,6 @@
 "listeners": 2
 },
 {
-"artist": "Right Said Fred",
-"title": "I'm Too Sexy",
-"year": 1991,
-"genre": "pop",
-"country": "GB",
-"listeners": 0
-},
-{
 "artist": "Marlene Dietrich",
 "title": "Lili Marleen",
 "year": 1960,
@@ -28405,6 +29277,14 @@
 "year": 1984,
 "genre": "pop",
 "country": "AT",
+"listeners": 0
+},
+{
+"artist": "Right Said Fred",
+"title": "I'm Too Sexy",
+"year": 1991,
+"genre": "pop",
+"country": "GB",
 "listeners": 0
 },
 {
@@ -30472,17 +31352,17 @@
 "listeners": 956
 },
 {
-"artist": "Tasavallan Presidentti",
-"title": "I Love You Teddy Bear",
-"year": 1969,
+"artist": "Pekka Pohjola",
+"title": "Image of a Passing Smile",
+"year": 1979,
 "genre": "progressive",
 "country": "FI",
 "listeners": 877
 },
 {
-"artist": "Pekka Pohjola",
-"title": "Image of a Passing Smile",
-"year": 1979,
+"artist": "Tasavallan Presidentti",
+"title": "I Love You Teddy Bear",
+"year": 1969,
 "genre": "progressive",
 "country": "FI",
 "listeners": 877
@@ -30718,6 +31598,22 @@
 "genre": "progressive",
 "country": "FI",
 "listeners": 137
+},
+{
+"artist": "Dream Theater",
+"title": "Metropolis—Part I: “The Miracle and the Sleeper”",
+"year": 1992,
+"genre": "progressive",
+"country": "US",
+"listeners": 0
+},
+{
+"artist": "Dream Theater",
+"title": "The Spirit Carries On",
+"year": 2001,
+"genre": "progressive",
+"country": "US",
+"listeners": 0
 },
 {
 "artist": "The Clash",
@@ -32336,17 +33232,17 @@
 "listeners": 707
 },
 {
-"artist": "Kollaa Kestää",
-"title": "Kirjoituksia kellarista",
-"year": 1979,
+"artist": "Maukka Perusjätkä",
+"title": "Vaatteet",
+"year": 1980,
 "genre": "punk",
 "country": "FI",
 "listeners": 697
 },
 {
-"artist": "Maukka Perusjätkä",
-"title": "Vaatteet",
-"year": 1980,
+"artist": "Kollaa Kestää",
+"title": "Kirjoituksia kellarista",
+"year": 1979,
 "genre": "punk",
 "country": "FI",
 "listeners": 697
@@ -40104,19 +41000,19 @@
 "listeners": 4558
 },
 {
-"artist": "Hozier",
-"title": "Like Real People Do",
-"year": 2013,
-"genre": "rock",
-"country": "IE",
-"listeners": 4535
-},
-{
 "artist": "Apulanta",
 "title": "Koneeseen kadonnut",
 "year": 2006,
 "genre": "rock",
 "country": "FI",
+"listeners": 4535
+},
+{
+"artist": "Hozier",
+"title": "Like Real People Do",
+"year": 2013,
+"genre": "rock",
+"country": "IE",
 "listeners": 4535
 },
 {
@@ -40344,6 +41240,14 @@
 "listeners": 3629
 },
 {
+"artist": "Reckless Love",
+"title": "Hot",
+"year": 2011,
+"genre": "rock",
+"country": "FI",
+"listeners": 3623
+},
+{
 "artist": "Juice Leskinen",
 "title": "Syksyn sävel",
 "year": 1975,
@@ -40472,12 +41376,36 @@
 "listeners": 3305
 },
 {
+"artist": "Reckless Love",
+"title": "Back to Paradise",
+"year": 2010,
+"genre": "rock",
+"country": "FI",
+"listeners": 3300
+},
+{
+"artist": "Reckless Love",
+"title": "Beautiful Bomb",
+"year": 2009,
+"genre": "rock",
+"country": "FI",
+"listeners": 3293
+},
+{
 "artist": "Popeda",
 "title": "Kuuma kesä",
 "year": 1985,
 "genre": "rock",
 "country": "FI",
 "listeners": 3283
+},
+{
+"artist": "Reckless Love",
+"title": "One More Time",
+"year": 2009,
+"genre": "rock",
+"country": "FI",
+"listeners": 3237
 },
 {
 "artist": "Negative",
@@ -40502,6 +41430,14 @@
 "genre": "rock",
 "country": "FI",
 "listeners": 3196
+},
+{
+"artist": "Reckless Love",
+"title": "Romance",
+"year": 2010,
+"genre": "rock",
+"country": "FI",
+"listeners": 3195
 },
 {
 "artist": "Lovex",
@@ -40686,6 +41622,14 @@
 "genre": "rock",
 "country": "FI",
 "listeners": 2758
+},
+{
+"artist": "Reckless Love",
+"title": "Badass",
+"year": 2010,
+"genre": "rock",
+"country": "FI",
+"listeners": 2733
 },
 {
 "artist": "Eläkeläiset",
@@ -40896,17 +41840,17 @@
 "listeners": 2029
 },
 {
-"artist": "Don Huonot",
-"title": "Kissaihmiset",
-"year": 1994,
+"artist": "Tuomari Nurmio",
+"title": "Lasten mehuhetki",
+"year": 1981,
 "genre": "rock",
 "country": "FI",
 "listeners": 2022
 },
 {
-"artist": "Tuomari Nurmio",
-"title": "Lasten mehuhetki",
-"year": 1981,
+"artist": "Don Huonot",
+"title": "Kissaihmiset",
+"year": 1994,
 "genre": "rock",
 "country": "FI",
 "listeners": 2022
@@ -41072,17 +42016,17 @@
 "listeners": 1672
 },
 {
-"artist": "Popeda",
-"title": "Elän itselleni",
-"year": 2008,
+"artist": "Sielun Veljet",
+"title": "Säkenöivä voima",
+"year": 1986,
 "genre": "rock",
 "country": "FI",
 "listeners": 1670
 },
 {
-"artist": "Sielun Veljet",
-"title": "Säkenöivä voima",
-"year": 1986,
+"artist": "Popeda",
+"title": "Elän itselleni",
+"year": 2008,
 "genre": "rock",
 "country": "FI",
 "listeners": 1670
@@ -41472,6 +42416,22 @@
 "listeners": 334
 },
 {
+"artist": "Santa Cruz",
+"title": "Drag Me Down",
+"year": 2016,
+"genre": "rock",
+"country": "FI",
+"listeners": 304
+},
+{
+"artist": "Santa Cruz",
+"title": "Wasted & Wounded",
+"year": 2015,
+"genre": "rock",
+"country": "FI",
+"listeners": 286
+},
+{
 "artist": "Teleks",
 "title": "Kaunis maailma",
 "year": 2004,
@@ -41486,6 +42446,86 @@
 "genre": "rock",
 "country": "FI",
 "listeners": 205
+},
+{
+"artist": "Santa Cruz",
+"title": "Aiming High",
+"year": 2013,
+"genre": "rock",
+"country": "FI",
+"listeners": 155
+},
+{
+"artist": "Santa Cruz",
+"title": "My Remedy",
+"year": 2015,
+"genre": "rock",
+"country": "FI",
+"listeners": 135
+},
+{
+"artist": "Santa Cruz",
+"title": "Young Blood Rising",
+"year": 2017,
+"genre": "rock",
+"country": "FI",
+"listeners": 117
+},
+{
+"artist": "Temple Balls",
+"title": "Thunder from the North",
+"year": 2021,
+"genre": "rock",
+"country": "FI",
+"listeners": 113
+},
+{
+"artist": "Temple Balls",
+"title": "Kill the Voice",
+"year": 2018,
+"genre": "rock",
+"country": "FI",
+"listeners": 95
+},
+{
+"artist": "Santa Cruz",
+"title": "We Are the Ones to Fall",
+"year": 2014,
+"genre": "rock",
+"country": "FI",
+"listeners": 93
+},
+{
+"artist": "Temple Balls",
+"title": "Hell and Feelin' Fine",
+"year": 2016,
+"genre": "rock",
+"country": "FI",
+"listeners": 66
+},
+{
+"artist": "Temple Balls",
+"title": "Strike Like A Cobra",
+"year": 2023,
+"genre": "rock",
+"country": "FI",
+"listeners": 52
+},
+{
+"artist": "Temple Balls",
+"title": "T.O.T.C.",
+"year": 2021,
+"genre": "rock",
+"country": "FI",
+"listeners": 46
+},
+{
+"artist": "Temple Balls",
+"title": "Bad Bad Bad",
+"year": 2021,
+"genre": "rock",
+"country": "FI",
+"listeners": 46
 },
 {
 "artist": "Gnarls Barkley",

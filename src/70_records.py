@@ -116,6 +116,9 @@ def find_songs(name, genre, title):
     if not artist:
         return "MusicBrainz doesn't know %s. Check the spelling." % name
     rows = [[title, 0]] if title else index.top_songs(artist)[:12]
+    if not rows:  # ListenBrainz gives the best-known songs; since 2027 it may ask for a login
+        return ("Couldn't get %s's best-known songs: ListenBrainz didn't answer. Name a song in the "
+                "second box to add just that one." % name)
     years = index.first_years(artist, [t for t, _ in rows]) if rows else []
     if genre == "iskelmä" and artist["country"] != "FI":
         genre = "pop"

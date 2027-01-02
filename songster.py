@@ -510,7 +510,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20270102-150307"  # when this version was made
+BUILD = "20270102-151625"  # when this version was made
 RELEASE = "3.15.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -3842,6 +3842,9 @@ def find_songs(name, genre, title):
     if not artist:
         return "MusicBrainz doesn't know %s. Check the spelling." % name
     rows = [[title, 0]] if title else index.top_songs(artist)[:12]
+    if not rows:  # ListenBrainz gives the best-known songs; since 2027 it may ask for a login
+        return ("Couldn't get %s's best-known songs: ListenBrainz didn't answer. Name a song in the "
+                "second box to add just that one." % name)
     years = index.first_years(artist, [t for t, _ in rows]) if rows else []
     if genre == "iskelmä" and artist["country"] != "FI":
         genre = "pop"
@@ -6288,6 +6291,8 @@ const FI_PATTERNS = [
   [/^Added (\d+) songs? by (.+?): (.+)\. They can come up from the next game on\.$/s, (m, n, a, t) =>
     "Lisätty " + n + (n === "1" ? " kappale" : " kappaletta") + ", artisti " + a + ": " + t + ". Ne voivat tulla vastaan seuraavasta pelistä alkaen."],
   [/^No new songs found for (.+?)\.( The list already has them\.)?$/, (m, a, have) => "Uusia kappaleita ei löytynyt: " + a + "." + (have ? " Ne ovat jo listalla." : "")],
+  [/^Couldn't get (.+)'s best-known songs: ListenBrainz didn't answer\. Name a song in the second box to add just that one\.$/, (m, a) =>
+    "Artistin " + a + " tunnetuimpia kappaleita ei saatu: ListenBrainz ei vastannut. Kirjoita kappaleen nimi toiseen kenttään, niin lisätään vain se."],
   [/^MusicBrainz doesn't know (.+)\. Check the spelling\.$/, (m, a) => "MusicBrainz ei tunne nimeä " + a + ". Tarkista kirjoitusasu."],
   [/^Couldn't look up (.+?): (.+)$/, (m, a, why) => "Haku epäonnistui (" + a + "): " + why],
   [/^((?:Change it by hand|Music didn't keep).+?) (When it's off, .+)$/, (m, a, b) => (fiText(a, true) || a) + " " + (fiText(b, true) || b)],
@@ -7867,6 +7872,8 @@ const FI_PATTERNS = [
   [/^Added (\d+) songs? by (.+?): (.+)\. They can come up from the next game on\.$/s, (m, n, a, t) =>
     "Lisätty " + n + (n === "1" ? " kappale" : " kappaletta") + ", artisti " + a + ": " + t + ". Ne voivat tulla vastaan seuraavasta pelistä alkaen."],
   [/^No new songs found for (.+?)\.( The list already has them\.)?$/, (m, a, have) => "Uusia kappaleita ei löytynyt: " + a + "." + (have ? " Ne ovat jo listalla." : "")],
+  [/^Couldn't get (.+)'s best-known songs: ListenBrainz didn't answer\. Name a song in the second box to add just that one\.$/, (m, a) =>
+    "Artistin " + a + " tunnetuimpia kappaleita ei saatu: ListenBrainz ei vastannut. Kirjoita kappaleen nimi toiseen kenttään, niin lisätään vain se."],
   [/^MusicBrainz doesn't know (.+)\. Check the spelling\.$/, (m, a) => "MusicBrainz ei tunne nimeä " + a + ". Tarkista kirjoitusasu."],
   [/^Couldn't look up (.+?): (.+)$/, (m, a, why) => "Haku epäonnistui (" + a + "): " + why],
   [/^((?:Change it by hand|Music didn't keep).+?) (When it's off, .+)$/, (m, a, b) => (fiText(a, true) || a) + " " + (fiText(b, true) || b)],

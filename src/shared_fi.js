@@ -272,6 +272,8 @@ const FI_PATTERNS = [
   [/^Added (\d+) songs? by (.+?): (.+)\. They can come up from the next game on\.$/s, (m, n, a, t) =>
     "Lisätty " + n + (n === "1" ? " kappale" : " kappaletta") + ", artisti " + a + ": " + t + ". Ne voivat tulla vastaan seuraavasta pelistä alkaen."],
   [/^No new songs found for (.+?)\.( The list already has them\.)?$/, (m, a, have) => "Uusia kappaleita ei löytynyt: " + a + "." + (have ? " Ne ovat jo listalla." : "")],
+  [/^Couldn't get (.+)'s best-known songs: ListenBrainz didn't answer\. Name a song in the second box to add just that one\.$/, (m, a) =>
+    "Artistin " + a + " tunnetuimpia kappaleita ei saatu: ListenBrainz ei vastannut. Kirjoita kappaleen nimi toiseen kenttään, niin lisätään vain se."],
   [/^MusicBrainz doesn't know (.+)\. Check the spelling\.$/, (m, a) => "MusicBrainz ei tunne nimeä " + a + ". Tarkista kirjoitusasu."],
   [/^Couldn't look up (.+?): (.+)$/, (m, a, why) => "Haku epäonnistui (" + a + "): " + why],
   [/^((?:Change it by hand|Music didn't keep).+?) (When it's off, .+)$/, (m, a, b) => (fiText(a, true) || a) + " " + (fiText(b, true) || b)],

@@ -166,11 +166,14 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 
 ## Add an artist (the menu; `add_artist()` in src/70_records.py)
 
-- Looks the artist up in MusicBrainz and their best-known songs in ListenBrainz (no token
-  needed; tried on 2027-01-02), takes up to 12 with their first years, and adds them to
+- Looks the artist up in MusicBrainz and their best-known songs in ListenBrainz, takes up to
+  12 with their first years, and adds them to
   `data/extra_songs.json`: this computer only, kept through updates, in games at once. Only the
   artist's name leaves the computer. There is no way to take them out on the page yet. The panel
   says all this in words: a player must not think they are adding to everyone's Songster.
+- **ListenBrainz asks for a login since 2027-01-02** (a "Verifying your browser" page, then
+  401): the game has no token, so an artist's best-known songs can't be had and the page says so;
+  a named song still works (MusicBrainz only). `songs/build_songs.py` needs `--token` now.
 
 ## The reveal's motion (tv.html)
 

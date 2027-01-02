@@ -59,10 +59,10 @@ ARTISTS = {
 "FI": {
 "iskelmä": """*Olavi Virta; *Katri Helena; *Irwin Goodman; Georg Malmstén; Tapio Rautavaara; Annikki Tähti; Brita Koivunen; Laila Kinnunen; Reijo Taipale; Eino Grön; Esko Rahkonen; Eila Hellevaara; Tapani Kansa; Danny; Kirka; Marion; Fredi; Markku Aro; Carola; Vesa‐Matti Loiri; Juha Vainio; Hector; Pepe Willberg; Paula Koivuniemi; Matti ja Teppo; Topi Sorsakoski & Agents; Arja Koriseva; Jari Sillanpää; Kake Randelin; Joel Hallikainen; Kikka; Anneli Saaristo; Suvi Teräsniska; Lauri Tähkä; Juha Tapio; Anna Eriksson""",
 "pop": """*PMMP; *Jenni Vartiainen; Kaija Koo; Aikakone; Movetron; Taikapeili; Nylon Beat; Tiktak; Maija Vilkkumaa; Chisu; Anna Puu; Anna Abreu; Antti Tuisku; Samuli Putro; Irina; Laura Närhi; Haloo Helsinki!; Vesala; Sanni; Evelina; BEHM; Erika Vikman; Käärijä; Ellinoora; Arttu Wiskari; Robin; Alma; Saara Aalto; KUUMAA; Mirella; Abreu; Olavi Uusivirta; Pepe & Paradise; XL5; Gimmel; Tarot; Scandinavian Music Group; Ressu Redford""",
-"rock": """*Eppu Normaali; *J. Karjalainen; *Juice Leskinen; *HIM; *The Rasmus; Hurriganes; Hassisen Kone; Ismo Alanko; Sielun Veljet; Popeda; Dingo; Hanoi Rocks; Leevi and the Leavings; Yö; Neljä Ruusua; Kolmas Nainen; Leningrad Cowboys; CMX; Don Huonot; Apulanta; Miljoonasade; Tehosekoitin; The 69 Eyes; Negative; Lovex; Sunrise Avenue; Poets of the Fall; Disco Ensemble; Lapko; Happoradio; Teleks; Kauko Röyhkä; Tuomari Nurmio; Ne Luumäet; Eläkeläiset; Pate Mustajärvi; Tuure Kilpeläinen ja Kaihon Karavaani""",
+"rock": """*Eppu Normaali; *J. Karjalainen; *Juice Leskinen; *HIM; *The Rasmus; Hurriganes; Hassisen Kone; Ismo Alanko; Sielun Veljet; Popeda; Dingo; Hanoi Rocks; Leevi and the Leavings; Yö; Neljä Ruusua; Kolmas Nainen; Leningrad Cowboys; CMX; Don Huonot; Apulanta; Miljoonasade; Tehosekoitin; The 69 Eyes; Negative; Lovex; Sunrise Avenue; Poets of the Fall; Disco Ensemble; Lapko; Happoradio; Teleks; Kauko Röyhkä; Tuomari Nurmio; Ne Luumäet; Eläkeläiset; Pate Mustajärvi; Tuure Kilpeläinen ja Kaihon Karavaani; Reckless Love; Santa Cruz; Temple Balls""",
 "indie": """Ultra Bra; Egotrippi; Zen Café; Pariisin Kevät; Maustetytöt; 22-Pistepirkko""",
 "punk": """*Pelle Miljoona; Ratsia; Lama; Terveet Kädet; Kollaa Kestää; Klamydia; Maukka Perusjätkä; Riistetyt""",
-"metal": """*Nightwish; *Children of Bodom; Stratovarius; Sonata Arctica; Amorphis; Sentenced; Apocalyptica; Lordi; Stone; Tarot; Impaled Nazarene; Beherit; Finntroll; Ensiferum; Korpiklaani; Turisas; Moonsorrow; Kotiteollisuus; Mokoma; Stam1na; Teräsbetoni; Viikate; Timo Rautiainen & Trio Niskalaukaus; Insomnium; Swallow the Sun; Wintersun; To/Die/For; Battle Beast; Beast in Black; Oranssi Pazuzu; Lost Society; Blind Channel""",
+"metal": """*Nightwish; *Children of Bodom; *Stratovarius; *Sonata Arctica; *Amorphis; *Sentenced; *Apocalyptica; *Lordi; Stone; Tarot; Impaled Nazarene; Beherit; Finntroll; Ensiferum; Korpiklaani; Turisas; Moonsorrow; Kotiteollisuus; Mokoma; Stam1na; Teräsbetoni; Viikate; Timo Rautiainen & Trio Niskalaukaus; Insomnium; Swallow the Sun; Wintersun; To/Die/For; Battle Beast; Beast in Black; Oranssi Pazuzu; Lost Society; Blind Channel; Kalmah; Norther; Thunderstone; Omnium Gatherum; Amoral; Eternal Tears of Sorrow; Poisonblack; Ghost Brigade; Diablo""",
 "hip-hop": """*Cheek; *JVG; Raptori; Fintelligens; Kapasiteettiyksikkö; Paleface; Tulenkantajat; Avain; Asa; Petri Nygård; Steen1; Ruger Hauer; Pyhimys; Elastinen; Uniikki; Mikael Gabriel; Brädi; Gettomasa; Gasellit; Teflon Brothers; Notkea Rotta; Mariska; Adikia; Sexmane; Isac Elliot; william; Costee; VilleGalle""",
 "electronic": """Darude; Bomfunk MC's; JS16; Jori Hulkkonen; Pan Sonic; Jimi Tenor; Vladislav Delay; Slow; K‐System; Yamboo""",
 "progressive": """Wigwam; Tasavallan Presidentti; Pekka Pohjola; Jukka Tolonen; Kingston Wall; Finnforest; Haikara; Von Hertzen Brothers""",
@@ -71,6 +71,32 @@ ARTISTS = {
 
 # Songs by one-hit wonders and other artists where one song is the point.
 SINGLES = """
+FI:metal|Nightwish|Storytime
+FI:metal|Nightwish|Last Ride of the Day
+FI:metal|Nightwish|Élan
+FI:metal|Nightwish|Endless Forms Most Beautiful
+FI:metal|Nightwish|Noise
+FI:metal|Stratovarius|Survive
+FI:metal|Stratovarius|Unbreakable
+FI:metal|Stratovarius|Father Time
+FI:metal|Sonata Arctica|Flag in the Ground
+FI:metal|Sonata Arctica|Don't Say a Word
+FI:metal|Sonata Arctica|Paid in Full
+FI:metal|Sonata Arctica|I Have a Right
+FI:metal|Amorphis|Alone
+FI:metal|Amorphis|My Kantele
+FI:metal|Amorphis|Silver Bride
+FI:metal|Amorphis|The Bee
+FI:metal|Amorphis|Death of a King
+FI:metal|Sentenced|Noose
+FI:metal|Apocalyptica|Not Strong Enough
+FI:metal|Apocalyptica|I'm Not Jesus
+metal|Gojira|Stranded
+metal|Gojira|Silvera
+metal|Gojira|Amazonia
+metal|Opeth|Ghost of Perdition
+progressive|Dream Theater|The Spirit Carries On
+progressive|Dream Theater|Metropolis—Part I: “The Miracle and the Sleeper”
 pop|Judy Garland|Over the Rainbow
 pop|Bing Crosby|White Christmas
 pop|Marlene Dietrich|Lili Marleen
@@ -624,12 +650,16 @@ def main():
 
     songs, taken = [], set()
 
-    def add(artist, title, year, genre, country, listeners):
+    def add(artist, title, year, genre, country, listeners, named=False):
         key = (plain(artist), plain(title))
         if key not in taken:
             taken.add(key)
             songs.append({"artist": artist, "title": title, "year": year, "genre": genre,
                           "country": country, "listeners": listeners})
+        elif named:  # a song listed by name in SINGLES keeps the genre it is listed under
+            for s in songs:
+                if (plain(s["artist"]), plain(s["title"])) == key:
+                    s["genre"] = genre
 
     for line in CLASSICAL.strip().splitlines():
         composer, country, work, year = line.split("|")
@@ -670,7 +700,7 @@ def main():
         for (title, listeners), year in zip(rows, years):
             if year:
                 country = "FI" if region == "FI" else artist["country"]
-                add(name, title, year, genre, country, listeners)
+                add(name, title, year, genre, country, listeners, named=bool(only))
             else:
                 no_year += 1
         if n == len(jobs) or time.time() - written > 60 and len(songs) >= before * 0.95:

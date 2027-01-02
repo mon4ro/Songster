@@ -455,3 +455,13 @@ class Library(AddArtist):
         code, answer = self.ask("/api/remove_song", {"id": built["id"]})
         self.assertEqual((code, answer["error"]), (400, "Only songs added with Add an artist can be removed."))
         self.assertIn(built["id"], self.g.SONGS)
+
+
+class AddArtistWithoutListenBrainz(AddArtist):
+    def test_a_refusal_says_so_and_a_named_song_still_works(self):
+        import sys
+        sys.modules["build_songs"].top_songs = lambda artist: []   # ListenBrainz asks for a login
+        said = self.add("Dirty Loops")
+        self.assertIn("ListenBrainz didn't answer", said)
+        self.assertNotIn("Dirty Loops - Hit Me", self.g.SONGS)
+        self.assertIn("Added 1 song by Dirty Loops", self.add("Dirty Loops", title="Hit Me"))
