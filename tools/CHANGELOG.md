@@ -2,6 +2,11 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 3.13.0 (2027-01-02 14:17)
+
+- Listening history: a tick box in the menu, above Close Songster, turns it back on when Songster closes from there (also when it updates). Off unless you tick it
+- Add an artist says what it does: it looks the artist up in MusicBrainz and adds up to 12 songs to this computer only; only the artist's name is sent. Its messages are in Finnish too
+
 ## 3.12.0 (2027-01-02 13:04)
 
 - Listening history: a switch beside Sound turns Apple Music's Use Listening History off and on, so the songs a game plays stay out of Recently Played and your recommendations. It changes only when you press it (Music's settings open for a few seconds), and closing Songster while it's off asks first. With Spotify, it says to use Spotify's Private session
