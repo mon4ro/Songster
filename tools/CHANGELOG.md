@@ -2,6 +2,11 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 3.15.0 (2027-01-02 15:03)
+
+- Songs and library is a search: type an artist, a title or a year; choose eras, a genre, the region and where songs come from; sort by any heading; click an artist to see only their songs. Each song says when it was last heard
+- Leave out keeps a song out of games, and Put back brings it back (also a song reported during a game). Songs added with Add an artist can be removed there
+
 ## 3.14.0 (2027-01-02 14:47)
 
 - Count the place as right: after the reveal, the main screen can give the tile when the players agree the place was close enough (a steal of it goes back, a winning tile ends the game). Press it again to undo
