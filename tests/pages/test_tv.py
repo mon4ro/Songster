@@ -1035,3 +1035,55 @@ class PlaceCountedAsRight(PageCase):
         tv = self.tv()
         tv.wait_for_selector("text=Right! Aino keeps the card.")
         self.assertEqual(tv.locator("#award").count(), 0)
+
+
+class RevealMoves(PageCase):
+    """The reveal moves once: the year turns over, a right card lands, a wrong place shakes."""
+
+    def game_at_the_lock(self):
+        game = self.a_game("Aino", "Mikko", cards=2)
+        for t in game.d["teams"]:
+            t["tokens"] = 0
+        game.d["song"]["year"] = max(c["year"] for c in game.d["teams"][0]["cards"]) + 5
+        self.show(game)
+        return game
+
+    def test_once_per_reveal(self):
+        game = self.game_at_the_lock()
+        tv = self.tv()
+        tv.wait_for_selector("text=Lock in")
+        game.place({"gap": 2})
+        game.lock({})
+        self.g.changed()
+        tv.wait_for_selector(".big.flip")
+        self.assertEqual(tv.locator(".card.new.arrive").count(), 1)
+        self.assertEqual(tv.locator("#teams .team.on .n b.bump").count(), 1)   # 2 tiles became 3
+        self.g.changed()                                                    # news that changes nothing
+        tv.wait_for_timeout(1200)
+        self.assertEqual(tv.locator(".big.flip, .card.arrive, .bump").count(), 0)
+        self.assertEqual(tv.evaluate(LAYOUT), [])
+
+    def test_a_wrong_place_shakes_and_counting_it_right_moves_again(self):
+        game = self.game_at_the_lock()
+        tv = self.tv()
+        tv.wait_for_selector("text=Lock in")
+        game.place({"gap": 0})
+        game.lock({})
+        self.g.changed()
+        tv.wait_for_selector(".gap.me.miss")
+        self.assertEqual(tv.locator(".card.arrive").count(), 0)
+        tv.wait_for_timeout(300)
+        tv.click("#award")
+        tv.wait_for_selector(".card.new.arrive")
+
+    def test_still_for_reduced_motion(self):
+        game = self.game_at_the_lock()
+        tv = self.tv()
+        tv.emulate_media(reduced_motion="reduce")
+        tv.wait_for_selector("text=Lock in")
+        game.place({"gap": 2})
+        game.lock({})
+        self.g.changed()
+        tv.wait_for_selector(".big.flip")
+        self.assertEqual(tv.eval_on_selector(".big.flip", "e => getComputedStyle(e).animationName"), "none")
+        self.assertEqual(tv.eval_on_selector(".card.arrive", "e => getComputedStyle(e).animationName"), "none")

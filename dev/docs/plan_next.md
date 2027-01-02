@@ -47,8 +47,9 @@ fixes only; minor: anything new). The order of the work is below.
    phones join again on Continue) and "Keep playing".
 3. **Finnish** (built on 2027-01-01; see CLAUDE.md): every text players see in one table, English and Finnish; chosen in the
    menu; phones follow. Layout tests in both languages.
-4. **Then: the card turning** at the reveal: the card turns to show the year and moves into
-   its place; tokens visibly change. Short, and off for "reduce motion".
+4. **The card turning** at the reveal (built on the main screen on 2027-01-02): the year turns
+   over, a right card lands in its place, a wrong place shakes, changed counts bump; once per
+   reveal (`revealMoves()` in tv.html), off for "reduce motion". Not on the phones yet.
 5. **Statistics** for players: strongest and weakest decades and genres, head to head,
    streaks. A page in the menu, from `played.json`.
    **Built on the Windows PC** on 2027-01-01, waiting for a release, with a leaderboard that can be sorted

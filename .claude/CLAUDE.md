@@ -160,6 +160,13 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   artist's name leaves the computer. There is no way to take them out on the page yet. The panel
   says all this in words: a player must not think they are adding to everyone's Songster.
 
+## The reveal's motion (tv.html)
+
+- `revealMoves()` marks the first draw of each reveal (`flipNow`; the key has the round, the
+  song and whether the place was counted as right): the year gets `.flip`, a right card
+  `.arrive`, a wrong place `.miss`, changed counts `.bump`. Later redraws are still. All of it is
+  off under `prefers-reduced-motion`. Tests: `RevealMoves` in the page tests.
+
 ## Statistics and the leaderboard
 
 - `src/72_player_stats.py`: each player's decades, genres, streaks and head to head, for the

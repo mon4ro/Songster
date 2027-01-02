@@ -510,7 +510,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20270102-143103"  # when this version was made
+BUILD = "20270102-143422"  # when this version was made
 RELEASE = "3.13.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -5620,6 +5620,17 @@ a{color:var(--key)}#mixInfo{max-width:none}
 .card span{font-size:14px;line-height:1.25;font-weight:650;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card small{font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card.new{box-shadow:0 0 0 4px var(--ink)}
+@keyframes flipIn{from{transform:perspective(800px) rotateX(-90deg);opacity:.15}to{transform:none;opacity:1}}
+@keyframes riseIn{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+@keyframes arrive{0%{transform:perspective(600px) translateY(-70px) rotateY(90deg) scale(1.12);opacity:0}60%{transform:perspective(600px) translateY(6px) rotateY(0) scale(1.03);opacity:1}100%{transform:none}}
+@keyframes miss{0%,100%{transform:none}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+@keyframes bump{0%,100%{transform:none}45%{transform:scale(1.3)}}
+.big.flip{animation:flipIn .6s cubic-bezier(.2,.7,.3,1) both;transform-origin:50% 60%}
+.rise{animation:riseIn .4s .3s ease-out both}
+.card.arrive{animation:arrive .75s .4s cubic-bezier(.2,.8,.3,1) both}
+.gap.miss{animation:miss .45s .45s both}
+.bump{display:inline-block;animation:bump .5s .95s ease-out both}
+@media (prefers-reduced-motion:reduce){.big.flip,.rise,.card.arrive,.gap.miss,.bump{animation:none!important}}
 .gap{flex:0 0 44px;min-height:136px;padding:0;border:2px dashed var(--line);background:none;color:var(--soft);font-size:24px;display:grid;place-items:center;align-content:center;gap:4px}
 .gap.me{flex-basis:104px;border:2px solid var(--key);background:var(--key);color:#2a2008}
 .gap.st{flex-basis:92px;border:2px solid var(--ink);color:var(--ink)}
@@ -6987,7 +6998,18 @@ function stageSound(box, buttons) {  // the record, its state and the buttons be
 }
 function rowOf(buttons, id) { const r = el("div", "row"); r.append(...buttons); if (id) r.id = id; return r }
 const endButtons = () => [btn("Rematch", () => act("rematch"), "key"), btn("New game", () => act("quit"))];
-function answerHead(box) { const s = G.song; box.append(el("div", "big", s.year), el("div", "name", s.title), el("div", "by", s.artist + " · " + s.genre + (s.anime ? " · " + s.anime : ""))) }
+function answerHead(box) { const s = G.song, m = flipNow ? " rise" : "";
+  box.append(el("div", "big" + (flipNow ? " flip" : ""), s.year), el("div", "name" + m, s.title), el("div", "by" + m, s.artist + " · " + s.genre + (s.anime ? " · " + s.anime : ""))) }
+/* the reveal moves once: the year turns over, a right card lands, a wrong place shakes, counts bump */
+let flipNow = false, flipShown = "", countsWere = {};
+function revealMoves() {
+  const key = G.phase === "revealed" || G.phase === "won" ? [G.began, G.round, G.song && G.song.id, !!(G.result && G.result.awarded)].join(":") : "";
+  flipNow = !!key && key !== flipShown;
+  if (key) flipShown = key;
+  const before = countsWere;
+  countsWere = {key, teams: G.teams.map(t => [t.cards.length, t.tokens, t.half || 0])};
+  return i => flipNow && before.teams && before.teams[i] ? before.teams[i] : null;  // a team's counts before this reveal
+}
 function footer(...buttons) {
   $("fl").replaceChildren(btn("Phones", () => { $("join").hidden = false; phoneList() }, "quiet"),
     ...(G.phase === "won" ? [] : [btn("Pause", () => act("freeze"), "quiet")]), ...buttons,
@@ -6996,11 +7018,14 @@ function footer(...buttons) {
 const swapButton = () => btn("Doesn't play: swap it", () => act("swap"), "quiet");
 
 function drawTurn() {
-  const T = G.teams[G.turn], guess = G.phase === "guess", steal = G.phase === "steal", s = G.song, box = el("div");
+  const T = G.teams[G.turn], guess = G.phase === "guess", steal = G.phase === "steal", s = G.song, box = el("div"), was = revealMoves();
   $("teams").replaceChildren(...G.teams.map((t, i) => {
-    const e = el("div", "team" + (i === G.turn ? " on" : "")), n = el("div", "n"), b = el("b", "", t.cards.length), at = G.places.indexOf(i);
+    const e = el("div", "team" + (i === G.turn ? " on" : "")), n = el("div", "n"), b = el("b", "", t.cards.length), at = G.places.indexOf(i), w = was(i);
     b.append(el("small", "", "/" + G.settings.goal)); n.append(noTranslate(el("span", "", t.name)), b);
-    e.append(n, G.settings.trial ? el("div", "tok", trialTime()) : at >= 0 ? el("div", "tok", ord(at + 1) + " place") : tokens(t));
+    if (w && w[0] !== t.cards.length) b.classList.add("bump");
+    const tok = G.settings.trial ? el("div", "tok", trialTime()) : at >= 0 ? el("div", "tok", ord(at + 1) + " place") : tokens(t);
+    if (w && (w[1] !== t.tokens || w[2] !== (t.half || 0)) && tok.firstChild) tok.firstChild.classList.add("bump");
+    e.append(n, tok);
     if (G.teams.length > 1) e.append(el("div", "yrs", t.cards.map(c => c.year).join("  ")));
     return e }));
   if (guess || steal) {
@@ -7057,9 +7082,9 @@ function drawLine(T) {
       g.disabled = steal && (mine || stealer == null || !!(thief && thief.team !== stealer));
       if (mine || thief) g.style.opacity = 1;
       items.push(g);
-    } else if (mine && G.result.right) items.push(cardEl(s, true));
+    } else if (mine && G.result.right) { const c = cardEl(s, true); if (flipNow) c.classList.add("arrive"); items.push(c) }
     else if (mine || thief) {
-      const g = el("div", "gap " + (mine ? "me" : "st") + (wins ? " right" : ""));
+      const g = el("div", "gap " + (mine ? "me" : "st") + (wins ? " right" : "") + (flipNow && !wins ? " miss" : ""));
       g.style.borderRadius = "10px"; g.append(wins ? "✓" : "✕", el("em", "", mine ? T.name : G.teams[thief.team].name));
       items.push(g);
     }
