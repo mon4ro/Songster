@@ -117,7 +117,8 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   menu opens with its notes. Updates always go to the newest; only going back has a choice.
 - "Defaults" beside "Change" puts every setting back as Songster comes (the names stay). The
   defaults, decided with the user on 2027-01-01: this computer's screen only (`screens` 1),
-  1.5 minutes a turn, the classic token rule.
+  1.5 minutes a turn, the classic token rule; and on 2027-01-02: the classic rules (Classic, 10
+  tiles) except that everyone gets equal turns.
 - Ending early (`src/86_saved_games.py`): "End game" on the main screen asks End and count it
   (`quit`) / Save it for later (`save_game`: `data/saved_games/`, newest 10, not counted) /
   Throw it away (`discard_game`: not counted, not saved; asks once more) / Keep playing.

@@ -126,7 +126,7 @@ class TvWorks(PageCase):
     def test_the_rules_are_said_in_words(self):
         tv = self.tv()
         rules = lambda: tv.inner_text("#rulesNow")
-        self.assertEqual(rules(), "Rules: classic, except 5 tiles and everyone gets equal turns")
+        self.assertEqual(rules(), "Rules: classic, except everyone gets equal turns")
         for name, value, said in (("tokens", "0", "no tokens at the start"), ("cards", "0", "no card at the start"),
                                   ("earn", "all", "a token needs the right place too"),
                                   ("partial", "half", "half a token for one right name"),
@@ -960,13 +960,15 @@ class DefaultSettings(PageCase):
     def test_the_defaults_button_puts_everything_back(self):
         tv = self.tv()
         for name, value in (("tokens", "0"), ("earn", "all"), ("screens", "2"), ("mode", "metal,4"),
-                            ("era", "80s"), ("level", "hard")):
+                            ("era", "80s"), ("level", "hard"), ("goal", "lightning,3"), ("equal", "")):
             self.choose(tv, name, value)
         tv.click("#defaults")
-        got = {k: tv.input_value("#" + k) for k in ("tokens", "earn", "screens", "mode", "era", "level", "turnTime")}
+        got = {k: tv.input_value("#" + k) for k in ("tokens", "earn", "screens", "mode", "era", "level", "turnTime",
+                                                    "goal", "equal")}
         self.assertEqual(got, {"tokens": "2", "earn": "names", "screens": "1", "mode": "", "era": "all",
-                               "level": "normal", "turnTime": "90"})
-        self.assertIn("Rules: classic", tv.inner_text("#summary"))
+                               "level": "normal", "turnTime": "90", "goal": "classic,10", "equal": "1"})
+        # decided with the user on 2027-01-02: the classic rules, but everyone gets equal turns
+        self.assertEqual(tv.inner_text("#rulesNow"), "Rules: classic, except everyone gets equal turns")
 
     def test_throw_it_away(self):
         self.show(self.a_game("Aino", "Mikko", cards=2))
