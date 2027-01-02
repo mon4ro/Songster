@@ -2,6 +2,14 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 3.14.0 (2027-01-02 14:47)
+
+- Count the place as right: after the reveal, the main screen can give the tile when the players agree the place was close enough (a steal of it goes back, a winning tile ends the game). Press it again to undo
+- The reveal moves: the year turns over and a right card lands in its place on the timeline; a wrong place shakes. Off when the computer asks for reduced motion
+- Defaults: the classic rules (10 tiles), except that everyone gets equal turns
+- Game settings: the panel that Change opens has its own name, and every choice fits its box, also in Finnish
+- In Finnish: the answers (Right!, Stolen by, bought, got it right)
+
 ## 3.13.0 (2027-01-02 14:17)
 
 - Listening history: a tick box in the menu, above Close Songster, turns it back on when Songster closes from there (also when it updates). Off unless you tick it
