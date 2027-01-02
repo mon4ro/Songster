@@ -176,3 +176,72 @@ class FromThePage(ServerCase):
     def test_nothing_happens_at_start_or_close(self):
         self.ask("/api/state")
         self.assertEqual(self.mac.said, [])
+
+
+class BackOnWhenClosing(FromThePage):
+    """The Settings panel's choice: turn it back on when Songster closes from its menu."""
+
+    def setUp(self):
+        super().setUp()
+        self.stopped = []
+        self.g.EXIT["it"] = lambda code: self.stopped.append((code, self.mac.kept))
+
+    def choose(self, on):
+        status, answer = self.ask("/api/history_close", {"on": on})
+        self.assertEqual(status, 200, answer)
+
+    def close(self, path="/api/close"):
+        self.assertEqual(self.ask(path, {})[0], 200)
+        end = time.time() + 5
+        while not self.stopped and time.time() < end:
+            time.sleep(0.02)
+        return self.stopped
+
+    def test_chosen_it_is_back_on_before_songster_ends(self):
+        self.press("off")
+        self.choose(True)
+        self.assertIs(self.info()["on_close"], True)
+        with open(self.path("listening_history.json")) as f:
+            saved = json.load(f)
+        self.assertEqual((saved["state"], saved["on_close"]), ("off", True))
+        self.assertEqual(self.close(), [(0, True)])      # on before the exit
+        self.assertEqual(self.g.LISTENING["state"], "on")
+
+    def test_not_chosen_or_not_off_it_is_left_alone(self):
+        self.press("off")
+        self.assertEqual(self.close(), [(0, False)])
+        self.stopped.clear()
+        self.choose(True)
+        self.g.LISTENING["state"] = "unknown"           # not known to be off: no opening Music's settings
+        said = len(self.mac.said)
+        self.assertEqual(self.close(), [(0, False)])
+        self.assertEqual(len(self.mac.said), said)
+
+    def test_the_choice_is_remembered(self):
+        self.choose(True)
+        self.choose(False)
+        self.choose(True)
+        with open(self.path("listening_history.json")) as f:
+            self.assertIs(json.load(f)["on_close"], True)
+
+    def test_update_now_turns_it_back_on_too(self):
+        from unittest import mock
+        self.press("off")
+        self.choose(True)
+        with mock.patch.dict(os.environ, {"SONGSTER_STARTER": "1"}):
+            self.assertEqual(self.close("/api/update_now"), [(self.g.UPDATE_CODE, True)])
+
+    def test_during_a_game_the_music_stops_first(self):
+        self.press("off")
+        self.choose(True)
+        self.ask("/api/new", self.settings("Aino", "Mikko"))
+        paused = []
+        self.player.app.pause = lambda: paused.append(self.mac.kept)
+        self.assertEqual(self.close(), [(0, True)])
+        self.assertEqual(paused[0], False)               # paused before Music's settings opened
+        self.assertTrue(self.player.closing)
+
+    def test_only_with_music_and_only_from_the_computer(self):
+        self.assertEqual(self.phone("/api/history_close", {"on": True})[0], 403)
+        self.player.app.name = "Spotify"
+        self.assertEqual(self.ask("/api/history_close", {"on": True})[0], 400)

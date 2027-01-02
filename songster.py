@@ -510,7 +510,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20270102-130420"  # when this version was made
+BUILD = "20270102-132745"  # when this version was made
 RELEASE = "3.12.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -4669,6 +4669,7 @@ def update_now():
 
     def go():
         time.sleep(0.5)  # the answer reaches the page first
+        history_back_on()
         EXIT["it"](UPDATE_CODE)
     threading.Thread(target=go, daemon=True).start()
 
@@ -4682,6 +4683,7 @@ def close_songster():
 
     def go():
         time.sleep(0.5)  # the answer reaches the page first
+        history_back_on()
         EXIT["it"](0)
     threading.Thread(target=go, daemon=True).start()
 
@@ -4809,7 +4811,8 @@ LISTENING_FILE = os.path.join(DATA, "listening_history.json")   # what was last 
 LISTENING_NAMES = ("Use Listening History",)   # Music's words; other languages aren't known yet
 SETTINGS_TABS = ("General",)
 LISTENING = {"busy": "", "error": "", "state": (read_json(LISTENING_FILE, {}) or {}).get("state", ""),
-           "here": sys.platform == "darwin"}
+             "on_close": bool((read_json(LISTENING_FILE, {}) or {}).get("on_close")),
+             "here": sys.platform == "darwin"}
 
 
 class MusicSettings:
@@ -4978,7 +4981,47 @@ def history_info():
     if not LISTENING["here"] or PLAYER.app.name != "Music":
         return None
     return {"app": "Music", "state": LISTENING["state"], "busy": LISTENING["busy"], "error": LISTENING["error"],
-            "clicking": PLAYER.clicker is not None}
+            "clicking": PLAYER.clicker is not None, "on_close": LISTENING["on_close"]}
+
+
+def save_listening():
+    try:
+        write_json(LISTENING_FILE, {"state": LISTENING["state"], "time": int(time.time()),
+                                    "on_close": LISTENING["on_close"]})
+    except OSError:
+        pass
+
+
+def history_on_close(on):
+    """The Settings panel's choice: turn it back on when Songster closes from its menu."""
+    if (history_info() or {}).get("app") != "Music":
+        raise Oops("This is only for Apple Music on a Mac.")
+    LISTENING["on_close"] = bool(on)
+    save_listening()
+    changed()
+
+
+def history_back_on():
+    """Close Songster (and Update now, going back): listening history back on first, when
+    chosen and known to be off. The music is paused and no song search starts meanwhile.
+    Closing the Terminal window, Ctrl + C or a crash can't do this."""
+    if not (LISTENING["on_close"] and LISTENING["state"] == "off" and not LISTENING["busy"]
+            and (history_info() or {}).get("app") == "Music" and PLAYER.clicker is not None):
+        return
+    PLAYER.closing = True
+    PLAYER.stop_timer()
+    got = PLAYER.busy.acquire(timeout=5)
+    try:
+        try:
+            PLAYER.app.pause()
+        except (RuntimeError, OSError):
+            pass
+        LISTENING.update(busy="on", error="")
+        changed()
+        change_history("on")
+    finally:
+        if got:
+            PLAYER.busy.release()
 
 
 def start_history(what):
@@ -4998,27 +5041,26 @@ def start_history(what):
                    "settings. Start it with Songster.command, or change it in Music > Settings > General.")
     LISTENING.update(busy=what, error="")
     changed()
+    threading.Thread(target=change_history, args=(what,), daemon=True).start()
 
-    def work():
-        settings = SETTINGS["it"] or MusicSettings()
-        try:
-            on = settings.read() if what == "check" else settings.change(what == "on")
-            LISTENING["state"] = "on" if on else "off"
-            log("listening history", what, "->", LISTENING["state"])
-            if what != "check" and on != (what == "on"):
-                LISTENING["error"] = "Music didn't keep the change: do it in Music > Settings > General."
-        except Exception as e:  # never stops Songster: the start page says what to do
-            LISTENING["state"] = "unknown"
-            LISTENING["error"] = "Change it by hand in Music > Settings > General."
-            log("listening history", what, "failed:", type(e).__name__, str(e)[:120])
-        finally:
-            try:
-                write_json(LISTENING_FILE, {"state": LISTENING["state"], "time": int(time.time())})
-            except OSError:
-                pass
-            LISTENING["busy"] = ""
-            changed()
-    threading.Thread(target=work, daemon=True).start()
+
+def change_history(what):
+    """Reads or changes it, and says how it went; never stops Songster."""
+    settings = SETTINGS["it"] or MusicSettings()
+    try:
+        on = settings.read() if what == "check" else settings.change(what == "on")
+        LISTENING["state"] = "on" if on else "off"
+        log("listening history", what, "->", LISTENING["state"])
+        if what != "check" and on != (what == "on"):
+            LISTENING["error"] = "Music didn't keep the change: do it in Music > Settings > General."
+    except Exception as e:  # the start page says what to do
+        LISTENING["state"] = "unknown"
+        LISTENING["error"] = "Change it by hand in Music > Settings > General."
+        log("listening history", what, "failed:", type(e).__name__, str(e)[:120])
+    finally:
+        save_listening()
+        LISTENING["busy"] = ""
+        changed()
 # ---------- phones ----------
 
 def qr_svg(text):
@@ -5591,7 +5633,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <p class="lead" id="mixInfo" role="status"></p>
 <div class="sliders"><div><h3>Genres</h3><div id="gs"></div><label style="margin-top:14px"><span>Punk, hip-hop, electronic and reggae</span><select id="known"><option value="1">Well-known artists</option><option value="">All artists</option></select></label></div>
 <div><h3>Eras</h3><select id="era" aria-label="Eras"><option value="all">Everything</option><option value="oldies">Oldies: before the 1970s</option><option value="60s70s">60s and 70s</option><option value="80s">80s lover (80-luvun fani)</option><option value="90s">90s kid (90-luvun lapsi)</option><option value="2000s">2000s</option><option value="new">New music</option><option value="own">Own mix</option></select><div id="es"></div></div></div></div>
-</div><div class="tab" hidden><div class="grid"><label><span>Phones</span><select id="phones"><option value="own">Each player has their own</option><option value="passed">One is passed around</option></select></label><label><span>Screens</span><select id="screens"><option value="1" selected>Only this computer's screen (hides the music app)</option><option value="2">A TV and the computer</option></select></label><label><span>Play with</span><select id="sound"><option value="1">Sound</option><option value="">Titles shown, no sound</option></select></label><label><span>Start songs from</span><select id="start"><option value="beginning">The beginning</option><option value="middle">The middle</option></select></label><label><span>Songs played before</span><select id="history"><option value="never">Avoid all of them</option><option value="players">Avoid if a player has heard it</option><option value="all">Include all (new group)</option></select></label></div></div></div></div>
+</div><div class="tab" hidden><div class="grid"><label><span>Phones</span><select id="phones"><option value="own">Each player has their own</option><option value="passed">One is passed around</option></select></label><label><span>Screens</span><select id="screens"><option value="1" selected>Only this computer's screen (hides the music app)</option><option value="2">A TV and the computer</option></select></label><label><span>Play with</span><select id="sound"><option value="1">Sound</option><option value="">Titles shown, no sound</option></select></label><label><span>Start songs from</span><select id="start"><option value="beginning">The beginning</option><option value="middle">The middle</option></select></label><label><span>Songs played before</span><select id="history"><option value="never">Avoid all of them</option><option value="players">Avoid if a player has heard it</option><option value="all">Include all (new group)</option></select></label><label id="listenCloseBox" hidden><span>Listening history at close</span><select id="listenClose" aria-label="Apple Music's listening history when Songster closes"><option value="">Leave it as it is</option><option value="on">Turn it back on</option></select></label></div></div></div></div>
 <div class="shade" id="statsPanel" hidden><div class="panel" role="dialog" aria-label="Statistics"><div class="ptop"><h3>Statistics</h3><button class="key" data-close>Done</button></div><p class="lead" id="statNone" hidden>Nothing yet: play a game, and each player's decades, genres and streaks come here.</p><select id="statWho" translate="no" aria-label="Player"></select><div id="statBox"></div></div></div>
 <div class="shade" id="boardPanel" hidden><div class="panel" role="dialog" aria-label="Leaderboard and games"><div class="ptop"><h3>Leaderboard and games</h3><button class="key" data-close>Done</button></div><section id="boardBox" hidden><p class="lead">Press a heading to sort by it.</p><label class="fewTurns"><input type="checkbox" id="fewTurns"> Hide players with fewer than 10 turns</label><p class="lead" id="fewHidden" hidden></p><div class="board" id="board"></div>
 <div id="soloBox" hidden><h2>Solo bests</h2><p class="lead">Each player's best score run (points) and time trial (time), and how many they have played.</p><div class="board" id="soloBoard"></div></div>
@@ -5880,7 +5922,10 @@ const SKIP_FI = "[translate=no], .card, .name, .by, .fact, #missed li, .yrs, scr
 const FI = {
   // the start page
   "Songster": "Songster", "Who's playing?": "Ketkä pelaavat?", "Add another": "Lisää pelaaja", "Player or team 1": "Pelaaja tai joukkue 1",
-  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Listening history": "Kuunteluhistoria", "in Spotify": "Spotifyssa", "changing…": "muutetaan…", "couldn't read": "ei voitu lukea",
+  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Listening history at close": "Kuunteluhistoria suljettaessa",
+  "Leave it as it is": "Jätä ennalleen", "Turn it back on": "Laita takaisin päälle",
+  "Apple Music's listening history when Songster closes": "Apple Musicin kuunteluhistoria, kun Songster suljetaan",
+  "Songster turns Apple Music's listening history back on, then closes: hands off the keyboard for a few seconds. You can then close this page.": "Songster laittaa Apple Musicin kuunteluhistorian takaisin päälle ja sulkeutuu sitten: älä koske näppäimistöön muutamaan sekuntiin. Sen jälkeen voit sulkea tämän sivun.", "Listening history": "Kuunteluhistoria", "in Spotify": "Spotifyssa", "changing…": "muutetaan…", "couldn't read": "ei voitu lukea",
   "not checked": "ei tarkistettu", "On": "Päällä", "Off": "Pois",
   "in Spotify: use a Private session": "Spotifyssa: käytä yksityistä istuntoa", "hands off the keyboard…": "älä koske näppäimistöön…",
   "Music > Settings": "Musiikki > Asetukset", "couldn't read · Music > Settings": "ei voitu lukea · Musiikki > Asetukset",
@@ -6421,7 +6466,7 @@ function rulesInfo() {
 /* every setting back to how Songster comes, the classic rules with them: the names stay */
 $("defaults").onclick = () => {
   for (const s of document.querySelectorAll("#setup select")) {
-    if (["soundPick", "backTo", "fixFrom", "fixInto", "fixRename", "fixHide", "addGenre"].includes(s.id)) continue;
+    if (["soundPick", "backTo", "fixFrom", "fixInto", "fixRename", "fixHide", "addGenre", "listenClose"].includes(s.id)) continue;
     const first = [...s.options].find(o => o.defaultSelected) || s.options[0];
     if (first) s.value = first.value;
   }
@@ -6502,6 +6547,8 @@ function soundLine() {  // which music service this computer uses, and whether i
 function historyLine() {  // Apple Music's listening history: a switch, changed only when pressed
   const h = S.history, line = $("historyLine"), sw = $("historySwitch");
   line.hidden = !h;
+  $("listenCloseBox").hidden = !h || h.app !== "Music";   // this computer's choice, in Settings
+  if (h && h.app === "Music" && document.activeElement !== $("listenClose")) $("listenClose").value = h.on_close ? "on" : "";
   if (!h) return;
   const spotify = h.app === "Spotify", known = h.state === "on" || h.state === "off";
   sw.hidden = spotify || (!known && !h.busy);   // a switch only when Music's setting is known
@@ -6516,6 +6563,9 @@ function historyLine() {  // Apple Music's listening history: a switch, changed 
     : (h.error ? h.error + " " : "") + "When it's off, the songs Songster plays stay out of Recently Played and your recommendations in Apple Music. Changing it opens Music's settings for a few seconds.";
   $("historyCheck").hidden = spotify || !!h.busy || !h.clicking;
 }
+$("listenClose").onchange = async () => {
+  if (!await act("history_close", {on: $("listenClose").value === "on"})) $("listenClose").value = S.history && S.history.on_close ? "on" : "";
+};
 $("historySwitch").onclick = () => act("history", {do: S.history.state === "on" ? "off" : "on"});
 $("historyCheck").onclick = () => act("history", {do: "check"});
 $("soundPick").onchange = async () => { if (!await act("sound_app", {app: $("soundPick").value})) $("soundPick").value = S.app };
@@ -6596,12 +6646,14 @@ function soundTestInfo() {
 $("soundTest").onclick = () => act("sound_test");
 $("closeSongster").onclick = async () => {
   if (G && G.phase !== "won" && !confirm("Close Songster? The game is saved, and it continues when Songster starts again.")) return;
-  if (S.history && S.history.state === "off" && !confirm("Listening history in Apple Music is still off, so your own listening isn't counted either. Close Songster anyway? (Turn back on is on the start page.)")) return;
+  const backOn = S.history && S.history.state === "off" && S.history.on_close && S.history.clicking;
+  if (S.history && S.history.state === "off" && !backOn && !confirm("Listening history in Apple Music is still off, so your own listening isn't counted either. Close Songster anyway? (Turn back on is on the start page.)")) return;
   const r = await post("close", {});
   if (!r.ok) { $("closeInfo").textContent = ((await r.json().catch(() => ({}))).error) || ""; return }
   closed = true;
   $("closeSongster").disabled = true;
-  $("closeInfo").textContent = "Songster is closed. You can close this page.";
+  $("closeInfo").textContent = backOn ? "Songster turns Apple Music's listening history back on, then closes: hands off the keyboard for a few seconds. You can then close this page."
+    : "Songster is closed. You can close this page.";
 };
 $("makeReport").onclick = () => act("make_report", {said: $("said").value});
 $("showReport").onclick = () => act("show_report");
@@ -7347,7 +7399,10 @@ const SKIP_FI = "[translate=no], .card, .name, .by, .fact, #missed li, .yrs, scr
 const FI = {
   // the start page
   "Songster": "Songster", "Who's playing?": "Ketkä pelaavat?", "Add another": "Lisää pelaaja", "Player or team 1": "Pelaaja tai joukkue 1",
-  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Listening history": "Kuunteluhistoria", "in Spotify": "Spotifyssa", "changing…": "muutetaan…", "couldn't read": "ei voitu lukea",
+  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Listening history at close": "Kuunteluhistoria suljettaessa",
+  "Leave it as it is": "Jätä ennalleen", "Turn it back on": "Laita takaisin päälle",
+  "Apple Music's listening history when Songster closes": "Apple Musicin kuunteluhistoria, kun Songster suljetaan",
+  "Songster turns Apple Music's listening history back on, then closes: hands off the keyboard for a few seconds. You can then close this page.": "Songster laittaa Apple Musicin kuunteluhistorian takaisin päälle ja sulkeutuu sitten: älä koske näppäimistöön muutamaan sekuntiin. Sen jälkeen voit sulkea tämän sivun.", "Listening history": "Kuunteluhistoria", "in Spotify": "Spotifyssa", "changing…": "muutetaan…", "couldn't read": "ei voitu lukea",
   "not checked": "ei tarkistettu", "On": "Päällä", "Off": "Pois",
   "in Spotify: use a Private session": "Spotifyssa: käytä yksityistä istuntoa", "hands off the keyboard…": "älä koske näppäimistöön…",
   "Music > Settings": "Musiikki > Asetukset", "couldn't read · Music > Settings": "ei voitu lukea · Musiikki > Asetukset",
@@ -8004,7 +8059,7 @@ ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app", "make_
                "show_report", "email_report", "check_updates", "update_now",
                "sound_test", "close", "go_back", "free_phone", "lobby_remove",
                "save_game", "continue_game", "delete_saved", "discard_game", "language",
-               "history"}
+               "history", "history_close"}
 
 
 def changed():
@@ -8192,6 +8247,8 @@ class Handler(BaseHTTPRequestHandler):
             start_sound_test()
         elif action == "history":
             start_history(str(r.get("do")))
+        elif action == "history_close":
+            history_on_close(r.get("on") is True)
         elif action == "close":
             close_songster()
         elif action == "sound" and GAME:

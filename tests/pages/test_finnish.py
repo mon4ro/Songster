@@ -121,3 +121,5 @@ class Finnish(PageCase):
                 tv.wait_for_timeout(900)
                 self.assertEqual(self.english(tv), [])
         self.assertEqual(tv.evaluate(LAYOUT), [])
+        self.reach(tv, "#listenClose")                      # its choice in the Settings panel
+        self.assertEqual(self.english(tv), [])

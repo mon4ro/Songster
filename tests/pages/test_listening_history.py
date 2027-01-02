@@ -94,3 +94,43 @@ class HistoryLine(PageCase):
         tv.wait_for_timeout(400)
         self.assertTrue(said and "still off" in said[0], said)
         self.assertEqual(closed, [])                          # dismissed: Songster stays open
+
+
+class BackOnChoice(PageCase):
+    def setUp(self):
+        super().setUp()
+        self.g.LISTENING.update(here=True, state="off", busy="", error="", on_close=False)
+        self.player.clicker = object()
+
+    def open_tab(self, tv):
+        self.reach(tv, "#listenClose")
+
+    def test_in_settings_only_with_music_and_kept_by_defaults(self):
+        tv = self.tv()
+        self.open_tab(tv)
+        self.assertTrue(tv.is_visible("#listenClose"))
+        self.assertEqual(tv.input_value("#listenClose"), "")
+        tv.select_option("#listenClose", "on")
+        tv.wait_for_function("() => S.history && S.history.on_close === true")
+        self.assertIs(self.g.LISTENING["on_close"], True)
+        tv.keyboard.press("Escape")
+        tv.click("#defaults")                                  # a game's settings, not this one
+        self.assertIs(self.g.LISTENING["on_close"], True)
+        self.assertEqual(tv.input_value("#listenClose"), "on")
+        self.player.app.name = "Spotify"
+        self.g.changed()
+        tv.wait_for_function("() => document.getElementById('listenCloseBox').hidden")
+        self.assertEqual(tv.evaluate(LAYOUT), [])
+
+    def test_closing_with_the_choice_says_so_and_doesnt_ask(self):
+        self.g.LISTENING["on_close"] = True
+        self.g.EXIT["it"] = lambda code: None
+        self.g.history_back_on = lambda: None
+        tv = self.tv()
+        tv.wait_for_selector("#historySwitch[aria-checked=false]")
+        asked = []
+        tv.on("dialog", lambda d: (asked.append(d.message), d.accept()))
+        self.reach(tv, "#closeSongster")
+        tv.click("#closeSongster")
+        tv.wait_for_function("() => document.getElementById('closeInfo').textContent.includes('back on')")
+        self.assertEqual(asked, [])

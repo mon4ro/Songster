@@ -10,7 +10,10 @@ const SKIP_FI = "[translate=no], .card, .name, .by, .fact, #missed li, .yrs, scr
 const FI = {
   // the start page
   "Songster": "Songster", "Who's playing?": "Ketkä pelaavat?", "Add another": "Lisää pelaaja", "Player or team 1": "Pelaaja tai joukkue 1",
-  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Listening history": "Kuunteluhistoria", "in Spotify": "Spotifyssa", "changing…": "muutetaan…", "couldn't read": "ei voitu lukea",
+  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Listening history at close": "Kuunteluhistoria suljettaessa",
+  "Leave it as it is": "Jätä ennalleen", "Turn it back on": "Laita takaisin päälle",
+  "Apple Music's listening history when Songster closes": "Apple Musicin kuunteluhistoria, kun Songster suljetaan",
+  "Songster turns Apple Music's listening history back on, then closes: hands off the keyboard for a few seconds. You can then close this page.": "Songster laittaa Apple Musicin kuunteluhistorian takaisin päälle ja sulkeutuu sitten: älä koske näppäimistöön muutamaan sekuntiin. Sen jälkeen voit sulkea tämän sivun.", "Listening history": "Kuunteluhistoria", "in Spotify": "Spotifyssa", "changing…": "muutetaan…", "couldn't read": "ei voitu lukea",
   "not checked": "ei tarkistettu", "On": "Päällä", "Off": "Pois",
   "in Spotify: use a Private session": "Spotifyssa: käytä yksityistä istuntoa", "hands off the keyboard…": "älä koske näppäimistöön…",
   "Music > Settings": "Musiikki > Asetukset", "couldn't read · Music > Settings": "ei voitu lukea · Musiikki > Asetukset",

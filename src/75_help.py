@@ -330,6 +330,7 @@ def update_now():
 
     def go():
         time.sleep(0.5)  # the answer reaches the page first
+        history_back_on()
         EXIT["it"](UPDATE_CODE)
     threading.Thread(target=go, daemon=True).start()
 
@@ -343,6 +344,7 @@ def close_songster():
 
     def go():
         time.sleep(0.5)  # the answer reaches the page first
+        history_back_on()
         EXIT["it"](0)
     threading.Thread(target=go, daemon=True).start()
 

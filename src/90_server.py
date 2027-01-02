@@ -8,7 +8,7 @@ ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app", "make_
                "show_report", "email_report", "check_updates", "update_now",
                "sound_test", "close", "go_back", "free_phone", "lobby_remove",
                "save_game", "continue_game", "delete_saved", "discard_game", "language",
-               "history"}
+               "history", "history_close"}
 
 
 def changed():
@@ -196,6 +196,8 @@ class Handler(BaseHTTPRequestHandler):
             start_sound_test()
         elif action == "history":
             start_history(str(r.get("do")))
+        elif action == "history_close":
+            history_on_close(r.get("on") is True)
         elif action == "close":
             close_songster()
         elif action == "sound" and GAME:

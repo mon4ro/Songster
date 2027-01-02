@@ -121,8 +121,8 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
 
 - Songster's songs go into the account's Recently Played (which shows albums and playlists, not songs) and recommendations unless Music >
   Settings > General > "Use Listening History" is off. Decided with the user on 2027-01-02:
-  Songster changes it **only when the start page's button is pressed** (Turn off / Turn back
-  on / Check; a few seconds with hands off), never by itself at start or close. Closing
+  Songster changes it **only when the start page's switch is pressed** (a few seconds with
+  hands off), never by itself at start, and at close only when chosen (below). Closing
   Songster while it is known to be off asks first. Between games, from the main screen only.
 - `MusicSettings` opens Settings with Cmd + , and reads the window with the accessibility
   functions (`SettingsReader`, built on `MacReader`): System Events sees nothing in it. The
@@ -137,6 +137,11 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   Songster can't change. Tried by hand on 2027-01-02 with two albums: the setting works as
   Apple says. Keep the box's texts short: at 1280 pixels a longer one pushed the menu off its
   row (`test_the_menu_stays_in_its_row_in_every_state`).
+- One thing it does by itself, when chosen (Settings > Phones and screens > "Listening history at
+  close", decided with the user on 2027-01-02, off by default, in `listening_history.json`):
+  "Close Songster", "Update now" and going back turn it back on first (`history_back_on()`),
+  only when it is known to be off; the music is paused and no song search starts meanwhile.
+  Closing the Terminal window, Ctrl + C or a crash can't. "Defaults" leaves this choice alone.
 - Confirm dialogs are translated too (`window.confirm` in shared_fi.js).
 
 ## Statistics and the leaderboard

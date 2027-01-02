@@ -12,7 +12,8 @@ LISTENING_FILE = os.path.join(DATA, "listening_history.json")   # what was last 
 LISTENING_NAMES = ("Use Listening History",)   # Music's words; other languages aren't known yet
 SETTINGS_TABS = ("General",)
 LISTENING = {"busy": "", "error": "", "state": (read_json(LISTENING_FILE, {}) or {}).get("state", ""),
-           "here": sys.platform == "darwin"}
+             "on_close": bool((read_json(LISTENING_FILE, {}) or {}).get("on_close")),
+             "here": sys.platform == "darwin"}
 
 
 class MusicSettings:
@@ -181,7 +182,47 @@ def history_info():
     if not LISTENING["here"] or PLAYER.app.name != "Music":
         return None
     return {"app": "Music", "state": LISTENING["state"], "busy": LISTENING["busy"], "error": LISTENING["error"],
-            "clicking": PLAYER.clicker is not None}
+            "clicking": PLAYER.clicker is not None, "on_close": LISTENING["on_close"]}
+
+
+def save_listening():
+    try:
+        write_json(LISTENING_FILE, {"state": LISTENING["state"], "time": int(time.time()),
+                                    "on_close": LISTENING["on_close"]})
+    except OSError:
+        pass
+
+
+def history_on_close(on):
+    """The Settings panel's choice: turn it back on when Songster closes from its menu."""
+    if (history_info() or {}).get("app") != "Music":
+        raise Oops("This is only for Apple Music on a Mac.")
+    LISTENING["on_close"] = bool(on)
+    save_listening()
+    changed()
+
+
+def history_back_on():
+    """Close Songster (and Update now, going back): listening history back on first, when
+    chosen and known to be off. The music is paused and no song search starts meanwhile.
+    Closing the Terminal window, Ctrl + C or a crash can't do this."""
+    if not (LISTENING["on_close"] and LISTENING["state"] == "off" and not LISTENING["busy"]
+            and (history_info() or {}).get("app") == "Music" and PLAYER.clicker is not None):
+        return
+    PLAYER.closing = True
+    PLAYER.stop_timer()
+    got = PLAYER.busy.acquire(timeout=5)
+    try:
+        try:
+            PLAYER.app.pause()
+        except (RuntimeError, OSError):
+            pass
+        LISTENING.update(busy="on", error="")
+        changed()
+        change_history("on")
+    finally:
+        if got:
+            PLAYER.busy.release()
 
 
 def start_history(what):
@@ -201,24 +242,23 @@ def start_history(what):
                    "settings. Start it with Songster.command, or change it in Music > Settings > General.")
     LISTENING.update(busy=what, error="")
     changed()
+    threading.Thread(target=change_history, args=(what,), daemon=True).start()
 
-    def work():
-        settings = SETTINGS["it"] or MusicSettings()
-        try:
-            on = settings.read() if what == "check" else settings.change(what == "on")
-            LISTENING["state"] = "on" if on else "off"
-            log("listening history", what, "->", LISTENING["state"])
-            if what != "check" and on != (what == "on"):
-                LISTENING["error"] = "Music didn't keep the change: do it in Music > Settings > General."
-        except Exception as e:  # never stops Songster: the start page says what to do
-            LISTENING["state"] = "unknown"
-            LISTENING["error"] = "Change it by hand in Music > Settings > General."
-            log("listening history", what, "failed:", type(e).__name__, str(e)[:120])
-        finally:
-            try:
-                write_json(LISTENING_FILE, {"state": LISTENING["state"], "time": int(time.time())})
-            except OSError:
-                pass
-            LISTENING["busy"] = ""
-            changed()
-    threading.Thread(target=work, daemon=True).start()
+
+def change_history(what):
+    """Reads or changes it, and says how it went; never stops Songster."""
+    settings = SETTINGS["it"] or MusicSettings()
+    try:
+        on = settings.read() if what == "check" else settings.change(what == "on")
+        LISTENING["state"] = "on" if on else "off"
+        log("listening history", what, "->", LISTENING["state"])
+        if what != "check" and on != (what == "on"):
+            LISTENING["error"] = "Music didn't keep the change: do it in Music > Settings > General."
+    except Exception as e:  # the start page says what to do
+        LISTENING["state"] = "unknown"
+        LISTENING["error"] = "Change it by hand in Music > Settings > General."
+        log("listening history", what, "failed:", type(e).__name__, str(e)[:120])
+    finally:
+        save_listening()
+        LISTENING["busy"] = ""
+        changed()
