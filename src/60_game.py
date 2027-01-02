@@ -365,11 +365,34 @@ class Game:
     def reveal(self, r):
         self.need("steal")
         self.d["naming"] = self.checked(self.d["naming"])
-        d, song, cards, winner = self.d, self.d["song"], list(self.active["cards"]), None
         self.remember()
+        self.judge_turn()
+
+    def award(self, r):
+        """The players agree that the place was close enough (a release year can be argued
+        about): the turn is judged again from how it stood before the reveal, as if the place
+        were right, so steals, tokens, a finish and the records come out as they would have.
+        Pressed again, it is judged as it really was. Only the main screen may (fair play)."""
+        self.need("revealed", "won")
+        d = self.d
+        if d["result"].get("bought"):
+            raise Oops("This tile was bought.")
+        awarded = not d["result"].get("awarded")
+        if awarded and d["result"]["right"]:
+            raise Oops("The place was right already.")
+        if d["settings"].get("trial") and d["result"]["winner"] is None:
+            d["trial"]["wrong"] -= 1  # settle() counts it again if it stays wrong
+        d["teams"] = copy.deepcopy(d["before"])
+        d.update(copy.deepcopy(d.get("before_rest") or {"places": []}))
+        self.judge_turn(counted_right=awarded)
+        d["result"]["awarded"] = awarded
+        log("award", d["song"]["id"], "place counted as right" if awarded else "back as it was")
+
+    def judge_turn(self, counted_right=False):
+        d, song, cards, winner = self.d, self.d["song"], list(self.active["cards"]), None
         for s in d["steals"]:
             d["teams"][s["team"]]["tokens"] -= 1
-        if d["gap"] is not None and fits(cards, d["gap"], song["year"]):
+        if counted_right or d["gap"] is not None and fits(cards, d["gap"], song["year"]):
             winner = d["turn"]
         else:
             winner = next((s["team"] for s in d["steals"] if fits(cards, s["gap"], song["year"])),
@@ -553,7 +576,7 @@ class Game:
         self.next_song()
 
     ACTIONS = {"freeze", "unfreeze", "place", "name", "lock", "unsteal", "no_steal", "reveal",
-               "bonus", "next", "skip", "swap", "bad", "buy", "go_on"}
+               "bonus", "award", "next", "skip", "swap", "bad", "buy", "go_on"}
     NEW_SONG = {"new", "rematch", "next", "skip", "swap", "bad", "go_on"}  # these start a song
 
     def result(self):

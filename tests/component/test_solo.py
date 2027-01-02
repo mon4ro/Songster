@@ -233,3 +233,21 @@ class TrialBests(ServerCase):
     def test_trials_stay_out_of_the_leaderboard(self):
         board = self.ask("/api/state")[1]["setup"]["board"]
         self.assertEqual((board["rows"], board["games"]), ([], 0))
+
+
+class TrialCountedAsRight(TimeTrial):
+    def test_the_wrong_place_costs_nothing_once_counted_as_right(self):
+        game = self.trial()
+        self.turn(game, 5)
+        self.next(game)
+        cards, year = game.active["cards"], game.d["song"]["year"]
+        bad = [i for i in range(len(cards) + 1) if not self.g.fits(cards, i, year)]
+        if not bad:
+            self.skipTest("every place fits this song")
+        game.place({"gap": bad[0]})
+        game.lock({})
+        self.assertEqual(game.d["trial"]["wrong"], 1)
+        game.award({})
+        self.assertEqual(game.d["trial"]["wrong"], 0)
+        game.award({})
+        self.assertEqual(game.d["trial"]["wrong"], 1)

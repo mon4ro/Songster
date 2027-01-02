@@ -995,3 +995,43 @@ class HelpPanelOrder(PageCase):
         order = tv.evaluate("""['updateResult', 'checkUpdates', 'newsBox', 'backBox', 'resultNews']
             .map(id => document.getElementById(id)).map(e => [...document.querySelectorAll('#helpBox *')].indexOf(e))""")
         self.assertEqual(order, sorted(order))
+
+
+class PlaceCountedAsRight(PageCase):
+    def wrong_reveal(self):
+        game = self.a_game("Aino", "Mikko", cards=2)
+        for t in game.d["teams"]:
+            t["tokens"] = 0                             # nobody can steal: straight to the answer
+        years = [c["year"] for c in game.d["teams"][0]["cards"]]
+        game.d["song"]["year"] = max(years) + 5        # after both cards: the first place is wrong
+        game.place({"gap": 0})
+        game.lock({})
+        self.show(game)
+        return game
+
+    def test_the_main_screen_counts_it_and_can_undo(self):
+        game = self.wrong_reveal()
+        tv, aino = self.tv(), self.phone_page("Aino")
+        tv.wait_for_selector("#award")
+        self.assertIn("Count the place as right", tv.inner_text("#award"))
+        self.assertEqual(aino.locator("text=Count the place as right").count(), 0)   # not on phones
+        tv.click("#award")
+        tv.wait_for_selector("text=Right! Aino keeps the card.")
+        tv.wait_for_selector("#awarded")
+        self.assertEqual(len(self.g.GAME.d["teams"][0]["cards"]), 3)
+        self.assertEqual(tv.evaluate(LAYOUT), [])
+        tv.click("text=Undo: the place was wrong")
+        tv.wait_for_selector("text=Not there. The card is gone.")
+        self.assertEqual(len(self.g.GAME.d["teams"][0]["cards"]), 2)
+
+    def test_not_offered_when_the_place_was_right(self):
+        game = self.a_game("Aino", "Mikko", cards=2)
+        for t in game.d["teams"]:
+            t["tokens"] = 0                             # nobody can steal: straight to the answer
+        game.d["song"]["year"] = max(c["year"] for c in game.d["teams"][0]["cards"]) + 5
+        game.place({"gap": 2})
+        game.lock({})
+        self.show(game)
+        tv = self.tv()
+        tv.wait_for_selector("text=Right! Aino keeps the card.")
+        self.assertEqual(tv.locator("#award").count(), 0)

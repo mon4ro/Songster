@@ -13,7 +13,7 @@ VISIBLE = r"""() => {
 }"""
 SAME = {"pop", "rock", "punk", "jazz", "indie", "hip-hop", "iskelmä", "anime/J-pop", "lastenlaulut",
         "soul/funk/disco", "reggae/reggaeton", "OK", "Songster", "Punk", "In English"}
-ENGLISH = re.compile(r"\b(the|and|you|your|song|songs|player|players|tokens?|turns?|tiles?|game|steal|place|time|with|for|is|to)\b", re.I)
+ENGLISH = re.compile(r"\b(the|and|you|your|song|songs|player|players|tokens?|turns?|tiles?|game|steal|place|time|with|for|is|to|right|card|got|keeps|bought|stolen)\b", re.I)
 
 
 class Finnish(PageCase):
@@ -137,3 +137,19 @@ class Finnish(PageCase):
                 tv.wait_for_function("() => !document.getElementById('addInfo').hidden")
                 tv.wait_for_timeout(900)
                 self.assertEqual(self.english(tv), [])
+
+    def test_counting_the_place_as_right(self):
+        game = self.a_game("Aino", "Mikko", cards=2)
+        for t in game.d["teams"]:
+            t["tokens"] = 0                             # nobody can steal: straight to the answer
+        game.d["song"]["year"] = max(c["year"] for c in game.d["teams"][0]["cards"]) + 5
+        game.place({"gap": 0})
+        game.lock({})
+        self.show(game)
+        tv = self.tv()
+        tv.wait_for_selector("#award")
+        self.assertEqual(self.english(tv, ("Aino", "Mikko")), [])
+        tv.click("#award")
+        tv.wait_for_selector("#awarded")
+        tv.wait_for_timeout(500)
+        self.assertEqual(self.english(tv, ("Aino", "Mikko")), [])

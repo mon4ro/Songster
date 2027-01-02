@@ -510,7 +510,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20270102-141708"  # when this version was made
+BUILD = "20270102-142508"  # when this version was made
 RELEASE = "3.13.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -3234,11 +3234,34 @@ class Game:
     def reveal(self, r):
         self.need("steal")
         self.d["naming"] = self.checked(self.d["naming"])
-        d, song, cards, winner = self.d, self.d["song"], list(self.active["cards"]), None
         self.remember()
+        self.judge_turn()
+
+    def award(self, r):
+        """The players agree that the place was close enough (a release year can be argued
+        about): the turn is judged again from how it stood before the reveal, as if the place
+        were right, so steals, tokens, a finish and the records come out as they would have.
+        Pressed again, it is judged as it really was. Only the main screen may (fair play)."""
+        self.need("revealed", "won")
+        d = self.d
+        if d["result"].get("bought"):
+            raise Oops("This tile was bought.")
+        awarded = not d["result"].get("awarded")
+        if awarded and d["result"]["right"]:
+            raise Oops("The place was right already.")
+        if d["settings"].get("trial") and d["result"]["winner"] is None:
+            d["trial"]["wrong"] -= 1  # settle() counts it again if it stays wrong
+        d["teams"] = copy.deepcopy(d["before"])
+        d.update(copy.deepcopy(d.get("before_rest") or {"places": []}))
+        self.judge_turn(counted_right=awarded)
+        d["result"]["awarded"] = awarded
+        log("award", d["song"]["id"], "place counted as right" if awarded else "back as it was")
+
+    def judge_turn(self, counted_right=False):
+        d, song, cards, winner = self.d, self.d["song"], list(self.active["cards"]), None
         for s in d["steals"]:
             d["teams"][s["team"]]["tokens"] -= 1
-        if d["gap"] is not None and fits(cards, d["gap"], song["year"]):
+        if counted_right or d["gap"] is not None and fits(cards, d["gap"], song["year"]):
             winner = d["turn"]
         else:
             winner = next((s["team"] for s in d["steals"] if fits(cards, s["gap"], song["year"])),
@@ -3422,7 +3445,7 @@ class Game:
         self.next_song()
 
     ACTIONS = {"freeze", "unfreeze", "place", "name", "lock", "unsteal", "no_steal", "reveal",
-               "bonus", "next", "skip", "swap", "bad", "buy", "go_on"}
+               "bonus", "award", "next", "skip", "swap", "bad", "buy", "go_on"}
     NEW_SONG = {"new", "rematch", "next", "skip", "swap", "bad", "go_on"}  # these start a song
 
     def result(self):
@@ -4004,6 +4027,7 @@ def played_song(game):
                           for n, x in zip(names, d["scores"])}  # typed, artist right, song right
     else:
         entry.update(player=names[d["turn"]], right=result["right"], bought=result["bought"],
+                     counted=bool(result.get("awarded")),  # the players counted the place as right
                      winner="" if result["winner"] is None else names[result["winner"]],
                      named=d["bonus"] is True, knew=[names[x["team"]] for x in d.get("others", [])
                                              if x["artist_ok"] and x["title_ok"]])
@@ -5285,7 +5309,7 @@ DEV = {"on": False}
 PHONE_RULES = {
     "classic": {"place": "turn or self", "name": "turn or self", "lock": "turn", "skip": "turn",
                 "buy": "turn", "swap": "turn", "unsteal": "self", "no_steal": "self",
-                "bonus": "screen", "freeze": "any", "unfreeze": "any", "reveal": "any",
+                "bonus": "screen", "award": "screen", "freeze": "any", "unfreeze": "any", "reveal": "any",
                 "next": "any", "go_on": "any", "bad": "any"},
     "points": {"place": "self", "name": "self", "lock": "self", "unlock": "self",
                "swap": "any", "freeze": "any", "unfreeze": "any", "reveal": "any",
@@ -5923,7 +5947,9 @@ const SKIP_FI = "[translate=no], .card, .name, .by, .fact, #missed li, .yrs, scr
 const FI = {
   // the start page
   "Songster": "Songster", "Who's playing?": "Ketkä pelaavat?", "Add another": "Lisää pelaaja", "Player or team 1": "Pelaaja tai joukkue 1",
-  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Turn listening history back on when closing": "Laita kuunteluhistoria takaisin päälle suljettaessa",
+  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Count the place as right": "Laske paikka oikeaksi", "Undo: the place was wrong": "Peru: paikka oli väärä",
+  "The players counted the place as right.": "Pelaajat laskivat paikan oikeaksi.", "This tile was bought.": "Tämä kortti ostettiin.",
+  "The place was right already.": "Paikka oli jo oikein.", "Turn listening history back on when closing": "Laita kuunteluhistoria takaisin päälle suljettaessa",
   "When Songster is closed here, or updates: Apple Music's listening history is turned back on first, if it's off. Closing the Terminal window can't do it.": "Kun Songster suljetaan tästä tai se päivittyy, Apple Musicin kuunteluhistoria laitetaan ensin takaisin päälle, jos se on pois. Pääteikkunan sulkeminen ei tee sitä.",
   "Songster turns Apple Music's listening history back on, then closes: hands off the keyboard for a few seconds. You can then close this page.": "Songster laittaa Apple Musicin kuunteluhistorian takaisin päälle ja sulkeutuu sitten: älä koske näppäimistöön muutamaan sekuntiin. Sen jälkeen voit sulkea tämän sivun.", "Listening history": "Kuunteluhistoria", "in Spotify": "Spotifyssa", "changing…": "muutetaan…", "couldn't read": "ei voitu lukea",
   "not checked": "ei tarkistettu", "On": "Päällä", "Off": "Pois",
@@ -6160,6 +6186,10 @@ const FI_PATTERNS = [
   [/^This phone plays as (.+) in this game\.$/, (m, n) => "Tämä puhelin pelaa tässä pelissä nimellä " + n + "."],
   [/^That is for (.+)'s? phone\.$/, (m, n) => n === "another player" ? "Se kuuluu toisen pelaajan puhelimelle." : "Se kuuluu pelaajan " + n + " puhelimelle."],
   [/^Player or team (\d+)$/, (m, n) => "Pelaaja tai joukkue " + n],
+  [/^Right! (.+) keeps the card\.$/, (m, n) => "Oikein! Kortti jää: " + n + "."],
+  [/^(.+) got it right\.$/, (m, n) => "Oikein: " + n + "."],
+  [/^Stolen by (.+)!$/, (m, n) => "Varasti: " + n + "!"],
+  [/^(.+) bought this tile\.$/, (m, n) => "Kortin osti: " + n + "."],
   [/^Looking up (.+)\. This can take a minute\.\.\.$/, (m, a) => "Haetaan: " + a + ". Tämä voi kestää minuutin..."],
   [/^Added (\d+) songs? by (.+?): (.+)\. They can come up from the next game on\.$/s, (m, n, a, t) =>
     "Lisätty " + n + (n === "1" ? " kappale" : " kappaletta") + ", artisti " + a + ": " + t + ". Ne voivat tulla vastaan seuraavasta pelistä alkaen."],
@@ -6987,18 +7017,21 @@ function drawTurn() {
     const w = G.result.winner, won = G.phase === "won";
     answerHead(box);
     box.append(el("p", "say " + (w != null ? "good" : "no"), verdict("Right! " + T.name + " keeps the card.")));
+    if (G.result.awarded) box.append(withId(el("p", "news", "The players counted the place as right."), "awarded"));
+    const award = !G.result.bought && (!G.result.right || G.result.awarded)  // the players agree it was close enough
+      ? [withId(btn(G.result.awarded ? "Undo: the place was wrong" : "Count the place as right", () => act("award")), "award")] : [];
     if (roundNews()) box.append(el("p", "news", roundNews()));
     box.append(namingResult());
     if (won && G.can_go_on) box.append(withId(el("p", "", "Do you want to continue with the remaining players?"), "goOnAsk"),
-      rowOf([btn("Continue: play for " + nextPlace() + " place", () => act("go_on"), "key"), btn("Rematch", () => act("rematch")), btn("End here", () => act("quit"))]));
+      rowOf([btn("Continue: play for " + nextPlace() + " place", () => act("go_on"), "key"), btn("Rematch", () => act("rematch")), btn("End here", () => act("quit")), ...award]));
     else if (won) {
       if (G.teams.length > 2) box.append(withId(el("p", "", order()), "places"));
       const b = withId(el("div", "board"), "wonBoard"); b.append(board());
-      box.append(b, rowOf(endButtons()));
+      box.append(b, rowOf([...endButtons(), ...award]));
     } else {
       const extra = bonuses().map(([text, body, on]) => { const b = btn(text, () => act("bonus", body));
         b.setAttribute("aria-pressed", on); if (on) b.style.borderColor = "var(--good)"; return b });
-      box.append(rowOf([...extra, btn("Next song", () => act("next"), "key")]));
+      box.append(rowOf([...extra, ...award, btn("Next song", () => act("next"), "key")]));
     }
   }
   $("stage").replaceChildren(box, open_() ? "" : factBox(), missedBox);
@@ -7406,7 +7439,9 @@ const SKIP_FI = "[translate=no], .card, .name, .by, .fact, #missed li, .yrs, scr
 const FI = {
   // the start page
   "Songster": "Songster", "Who's playing?": "Ketkä pelaavat?", "Add another": "Lisää pelaaja", "Player or team 1": "Pelaaja tai joukkue 1",
-  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Turn listening history back on when closing": "Laita kuunteluhistoria takaisin päälle suljettaessa",
+  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Count the place as right": "Laske paikka oikeaksi", "Undo: the place was wrong": "Peru: paikka oli väärä",
+  "The players counted the place as right.": "Pelaajat laskivat paikan oikeaksi.", "This tile was bought.": "Tämä kortti ostettiin.",
+  "The place was right already.": "Paikka oli jo oikein.", "Turn listening history back on when closing": "Laita kuunteluhistoria takaisin päälle suljettaessa",
   "When Songster is closed here, or updates: Apple Music's listening history is turned back on first, if it's off. Closing the Terminal window can't do it.": "Kun Songster suljetaan tästä tai se päivittyy, Apple Musicin kuunteluhistoria laitetaan ensin takaisin päälle, jos se on pois. Pääteikkunan sulkeminen ei tee sitä.",
   "Songster turns Apple Music's listening history back on, then closes: hands off the keyboard for a few seconds. You can then close this page.": "Songster laittaa Apple Musicin kuunteluhistorian takaisin päälle ja sulkeutuu sitten: älä koske näppäimistöön muutamaan sekuntiin. Sen jälkeen voit sulkea tämän sivun.", "Listening history": "Kuunteluhistoria", "in Spotify": "Spotifyssa", "changing…": "muutetaan…", "couldn't read": "ei voitu lukea",
   "not checked": "ei tarkistettu", "On": "Päällä", "Off": "Pois",
@@ -7643,6 +7678,10 @@ const FI_PATTERNS = [
   [/^This phone plays as (.+) in this game\.$/, (m, n) => "Tämä puhelin pelaa tässä pelissä nimellä " + n + "."],
   [/^That is for (.+)'s? phone\.$/, (m, n) => n === "another player" ? "Se kuuluu toisen pelaajan puhelimelle." : "Se kuuluu pelaajan " + n + " puhelimelle."],
   [/^Player or team (\d+)$/, (m, n) => "Pelaaja tai joukkue " + n],
+  [/^Right! (.+) keeps the card\.$/, (m, n) => "Oikein! Kortti jää: " + n + "."],
+  [/^(.+) got it right\.$/, (m, n) => "Oikein: " + n + "."],
+  [/^Stolen by (.+)!$/, (m, n) => "Varasti: " + n + "!"],
+  [/^(.+) bought this tile\.$/, (m, n) => "Kortin osti: " + n + "."],
   [/^Looking up (.+)\. This can take a minute\.\.\.$/, (m, a) => "Haetaan: " + a + ". Tämä voi kestää minuutin..."],
   [/^Added (\d+) songs? by (.+?): (.+)\. They can come up from the next game on\.$/s, (m, n, a, t) =>
     "Lisätty " + n + (n === "1" ? " kappale" : " kappaletta") + ", artisti " + a + ": " + t + ". Ne voivat tulla vastaan seuraavasta pelistä alkaen."],

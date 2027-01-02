@@ -17,7 +17,7 @@ DEV = {"on": False}
 PHONE_RULES = {
     "classic": {"place": "turn or self", "name": "turn or self", "lock": "turn", "skip": "turn",
                 "buy": "turn", "swap": "turn", "unsteal": "self", "no_steal": "self",
-                "bonus": "screen", "freeze": "any", "unfreeze": "any", "reveal": "any",
+                "bonus": "screen", "award": "screen", "freeze": "any", "unfreeze": "any", "reveal": "any",
                 "next": "any", "go_on": "any", "bad": "any"},
     "points": {"place": "self", "name": "self", "lock": "self", "unlock": "self",
                "swap": "any", "freeze": "any", "unfreeze": "any", "reveal": "any",

@@ -51,8 +51,9 @@ class FairPlay(ServerCase):
         self.from_phone("p-aino", "join", {"team": "Aino"})
         g = self.g.GAME
         g.d["phase"] = "revealed"
-        code, answer = self.from_phone("p-aino", "bonus", {})
-        self.assertEqual((code, answer["error"]), (400, "That is done on the main screen."))
+        for action in ("bonus", "award"):
+            code, answer = self.from_phone("p-aino", action, {})
+            self.assertEqual((code, answer["error"]), (400, "That is done on the main screen."), action)
 
     def test_the_phone_is_told_who_it_is(self):
         self.from_phone("p-aino", "join", {"team": "Aino"})

@@ -303,6 +303,7 @@ def played_song(game):
                           for n, x in zip(names, d["scores"])}  # typed, artist right, song right
     else:
         entry.update(player=names[d["turn"]], right=result["right"], bought=result["bought"],
+                     counted=bool(result.get("awarded")),  # the players counted the place as right
                      winner="" if result["winner"] is None else names[result["winner"]],
                      named=d["bonus"] is True, knew=[names[x["team"]] for x in d.get("others", [])
                                              if x["artist_ok"] and x["title_ok"]])

@@ -80,6 +80,12 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   chip takes a phone's name away.
 - A lost phone (its browser forgot its id): the main screen's "Phones" box frees the name
   (`free_player()`), and a new phone can join as that player.
+- The players' two overrules, both on the main screen only (`"screen"` in `PHONE_RULES`):
+  "Count it as right" for the names (`bonus`, a token) and "Count the place as right" for the
+  tile (`award`, asked by the user on 2027-01-02: a release year can be argued about). `award`
+  judges the turn again from `d["before"]` with the place counted as right (`judge_turn()`), so
+  steals (still paid for), tokens, a finish and the records come out as they would have; pressed
+  again, as it really was. Not for bought tiles or points mode.
 - Developer mode: start with `--dev`; phones may do everything, and both screens say so.
 - Tests: the helpers' settings use `phones` = "passed", as the old tests were written; fair
   play has its own tests (`test_fair_play.py`, `OwnPhones` in the page tests).

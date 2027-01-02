@@ -742,3 +742,68 @@ class GapsFromPlantedBugs(Rules):
 
 for _name in [n for n in dir(Rules) if n.startswith("test_") and n not in GapsFromPlantedBugs.__dict__]:
     setattr(GapsFromPlantedBugs, _name, None)
+
+
+class CountedAsRight(Rules):
+    """The main screen's "Count the place as right": the players agree it was close enough."""
+
+    def wrong(self, **k):
+        game = self.table(cards=(1980, 1990, 2000), **k)   # the song is from 2011: gap 3 is right
+        game.place({"gap": 1})
+        game.lock({})
+        return game
+
+    def test_the_tile_is_given_and_taken_back(self):
+        game = self.wrong(tokens=0)
+        self.assertEqual(game.d["phase"], "revealed")
+        before = __import__("copy").deepcopy(game.d["teams"])
+        game.award({})
+        a = game.d["teams"][0]
+        self.assertEqual(game.d["result"], {"winner": 0, "right": True, "bought": False, "awarded": True})
+        self.assertEqual([c["year"] for c in a["cards"]], [1980, 1990, 2000, 2011])
+        self.assertEqual((a["stats"]["placed"], a["stats"]["turns"], a["missed"]), (1, 1, []))
+        game.award({})                                        # pressed again: as it really was
+        self.assertEqual(game.d["teams"], before)
+        self.assertEqual((game.d["result"]["winner"], game.d["result"]["awarded"]), (None, False))
+
+    def test_a_stolen_tile_goes_to_the_player_instead(self):
+        game = self.table(cards=(1980, 1990, 2000))
+        game.place({"gap": 1})
+        game.lock({})
+        game.place({"gap": 3, "team": 2})                      # C steals it, rightly
+        self.pass_all(game)
+        self.assertEqual(game.d["result"]["winner"], 2)
+        game.award({})
+        self.assertEqual(game.d["result"]["winner"], 0)
+        self.assertEqual(len(game.d["teams"][2]["cards"]), 0)
+        self.assertEqual(game.d["teams"][2]["stats"]["stolen"], 0)
+        self.assertEqual(self.tokens(game), [2, 2, 1, 2])      # the steal was still paid for
+        self.assertEqual(game.d["stolen_by"], [{"team": 2, "right": True}])
+        game.award({})
+        self.assertEqual((game.d["result"]["winner"], len(game.d["teams"][2]["cards"])), (2, 1))
+
+    def test_the_tile_that_wins_the_game(self):
+        game = self.wrong(tokens=0, goal=4, equal=False)
+        self.assertEqual(game.d["phase"], "revealed")
+        game.award({})
+        self.assertEqual((game.d["phase"], game.d["places"]), ("won", [0]))
+        game.award({})
+        self.assertEqual((game.d["phase"], game.d["places"]), ("revealed", []))
+
+    def test_a_token_that_needs_the_right_place(self):
+        game = self.table(cards=(1980, 1990, 2000), tokens=0, earn="all")
+        game.place({"gap": 1})
+        game.lock(dict(RIGHT))
+        self.assertFalse(game.d["bonus"])                      # both names, but the wrong place
+        game.award({})
+        self.assertIs(game.d["bonus"], True)
+
+    def test_refused_when_right_or_bought(self):
+        game = self.table(cards=(1980, 1990, 2000), tokens=0)
+        game.place({"gap": 3})
+        game.lock({})
+        self.refuses("right already", game.award, {})
+        game = self.table(tokens=3)
+        game.buy({})
+        self.refuses("bought", game.award, {})
+        self.refuses("isn't possible", self.table().award, {})  # before the reveal

@@ -948,18 +948,21 @@ function drawTurn() {
     const w = G.result.winner, won = G.phase === "won";
     answerHead(box);
     box.append(el("p", "say " + (w != null ? "good" : "no"), verdict("Right! " + T.name + " keeps the card.")));
+    if (G.result.awarded) box.append(withId(el("p", "news", "The players counted the place as right."), "awarded"));
+    const award = !G.result.bought && (!G.result.right || G.result.awarded)  // the players agree it was close enough
+      ? [withId(btn(G.result.awarded ? "Undo: the place was wrong" : "Count the place as right", () => act("award")), "award")] : [];
     if (roundNews()) box.append(el("p", "news", roundNews()));
     box.append(namingResult());
     if (won && G.can_go_on) box.append(withId(el("p", "", "Do you want to continue with the remaining players?"), "goOnAsk"),
-      rowOf([btn("Continue: play for " + nextPlace() + " place", () => act("go_on"), "key"), btn("Rematch", () => act("rematch")), btn("End here", () => act("quit"))]));
+      rowOf([btn("Continue: play for " + nextPlace() + " place", () => act("go_on"), "key"), btn("Rematch", () => act("rematch")), btn("End here", () => act("quit")), ...award]));
     else if (won) {
       if (G.teams.length > 2) box.append(withId(el("p", "", order()), "places"));
       const b = withId(el("div", "board"), "wonBoard"); b.append(board());
-      box.append(b, rowOf(endButtons()));
+      box.append(b, rowOf([...endButtons(), ...award]));
     } else {
       const extra = bonuses().map(([text, body, on]) => { const b = btn(text, () => act("bonus", body));
         b.setAttribute("aria-pressed", on); if (on) b.style.borderColor = "var(--good)"; return b });
-      box.append(rowOf([...extra, btn("Next song", () => act("next"), "key")]));
+      box.append(rowOf([...extra, ...award, btn("Next song", () => act("next"), "key")]));
     }
   }
   $("stage").replaceChildren(box, open_() ? "" : factBox(), missedBox);
