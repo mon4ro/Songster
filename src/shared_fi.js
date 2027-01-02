@@ -10,7 +10,18 @@ const SKIP_FI = "[translate=no], .card, .name, .by, .fact, #missed li, .yrs, scr
 const FI = {
   // the start page
   "Songster": "Songster", "Who's playing?": "Ketkä pelaavat?", "Add another": "Lisää pelaaja", "Player or team 1": "Pelaaja tai joukkue 1",
-  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Decades": "Vuosikymmenet", "Head to head": "Kaksinkamppailut", "Against": "Vastaan",
+  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Any song can play: the game finds it in your Music app and clicks Play. Leave the mouse and keyboard alone while it does that.": "Mikä tahansa kappale voi soida: peli etsii sen Musiikki-sovelluksesta ja painaa Toista. Älä koske hiireen tai näppäimistöön sillä aikaa.",
+  "Any song can play: the game finds it in the Spotify app and starts it. Keep Spotify open and signed in.": "Mikä tahansa kappale voi soida: peli etsii sen Spotify-sovelluksesta ja käynnistää sen. Pidä Spotify auki ja kirjautuneena.", "Close Songster? The game is saved, and it continues when Songster starts again.": "Suljetaanko Songster? Peli tallentuu, ja se jatkuu, kun Songster käynnistetään uudelleen.",
+  "Delete this saved game? It won't be counted.": "Poistetaanko tämä tallennettu peli? Sitä ei lasketa.", "Check": "Tarkista", "Turn off": "Laita pois", "Turn back on": "Laita takaisin päälle",
+  "Listening history: opening Music's settings. Keep your hands off the keyboard for a few seconds.": "Kuunteluhistoria: avataan Musiikin asetukset. Älä koske näppäimistöön muutamaan sekuntiin.",
+  "Listening history: off. Songster's songs stay out of your Apple Music history.": "Kuunteluhistoria: pois. Songsterin kappaleet eivät tule Apple Music -historiaasi.",
+  "Listening history: on. Songster's songs go into your Apple Music history and recommendations.": "Kuunteluhistoria: päällä. Songsterin kappaleet tulevat Apple Music -historiaasi ja suosituksiin.",
+  "Listening history: not checked yet.": "Kuunteluhistoria: ei vielä tarkistettu.",
+  "Listening history: Couldn't read Music's settings. See Music > Settings > General > Use Listening History.": "Kuunteluhistoria: Musiikin asetuksia ei voitu lukea. Katso Musiikki > Asetukset > Yleiset > Käytä kuunteluhistoriaa.",
+  "Listening history: Music didn't keep the change. Set it in Music > Settings > General > Use Listening History.": "Kuunteluhistoria: Musiikki ei säilyttänyt muutosta. Vaihda se kohdassa Musiikki > Asetukset > Yleiset > Käytä kuunteluhistoriaa.",
+  "Listening history in Apple Music is still off, so your own listening isn't counted either. Close Songster anyway? (Turn back on is on the start page.)": "Apple Musicin kuunteluhistoria on yhä pois, joten omaakaan kuunteluasi ei lasketa. Suljetaanko Songster silti? (Laita takaisin päälle löytyy aloitussivulta.)",
+  "This is only for Apple Music on a Mac.": "Tämä on vain Macin Apple Musicille.", "Music's settings are being changed already.": "Musiikin asetuksia muutetaan jo.",
+  "Wait for the sound test to finish.": "Odota, että äänitesti on valmis.", "Decades": "Vuosikymmenet", "Head to head": "Kaksinkamppailut", "Against": "Vastaan",
   "Ahead": "Edellä", "Behind": "Jäljessä", "Level": "Tasan", "games won": "voitettua peliä", "artists named right": "artisteista nimetty oikein",
   "steals right": "varkauksista onnistui", "Throw this game away? It won't be counted, and it can't be continued.": "Heitetäänkö tämä peli pois? Sitä ei lasketa, eikä sitä voi jatkaa.", "mixed": "sekalaisia", "big hits": "isot hitit", "deep cuts too": "myös harvinaisempia", "any order": "missä järjestyksessä tahansa",
   "harder towards the end": "vaikeutuu loppua kohti", "each player has their own phone": "jokaisella oma puhelin", "one phone passed around": "yksi puhelin kiertää",
@@ -219,6 +230,9 @@ const FI_PATTERNS = [
   [/^steals (.+)$/, (m, t) => "varastaminen " + (fiText(t, true) || t)],
   [/^(\d+) songs are in your Music library and can play \((\d+) Finnish\)\. Using (.+)\.$/, (m, a, b, c) =>
     a + " kappaletta on Musiikki-kirjastossasi ja voi soida (" + b + " suomalaista). Käytössä " + c.replace("your indexed list of", "oma lista,").replace("built-in songs", "sisäänrakennettua kappaletta") + "."],
+  [/^(Any song can play: .+?) Using (.+?)\.(?: (\d+) songs have a fact from Wikipedia\.)?$/, (m, a, c, f) =>
+    (fiText(a, true) || a) + " Käytössä " + c.replace("your indexed list of", "oma lista,").replace(/ songs$/, " kappaletta").replace("built-in songs", "sisäänrakennettua kappaletta") + "." +
+    (f ? " " + f + " kappaleella on fakta Wikipediasta." : "")],
   [/^Of 20 songs, about (.+)$/, (m, rest) => fiMix(rest)],
   [/^Songster (\S+) \((.+)\)$/, (m, a, b) => "Songster " + a + " (" + b + ")"],
   [/^(.+) has no phone to free\.$/, (m, n) => n + ": ei vapautettavaa puhelinta."],
@@ -227,6 +241,8 @@ const FI_PATTERNS = [
   [/^This phone plays as (.+) in this game\.$/, (m, n) => "Tämä puhelin pelaa tässä pelissä nimellä " + n + "."],
   [/^That is for (.+)'s? phone\.$/, (m, n) => n === "another player" ? "Se kuuluu toisen pelaajan puhelimelle." : "Se kuuluu pelaajan " + n + " puhelimelle."],
   [/^Player or team (\d+)$/, (m, n) => "Pelaaja tai joukkue " + n],
+  [/^Go back to Songster (\S+)\? Your games, names and settings stay, and you can update again later\.$/, (m, v) =>
+    "Palataanko Songsterin versioon " + v + "? Pelit, nimet ja asetukset säilyvät, ja voit päivittää myöhemmin uudelleen."],
   [/^(\d+) players are hidden\.$/, (m, n) => n + " pelaajaa on piilotettu."],
   [/^right places, (\d+) of (\d+)$/, (m, a, b) => "oikeita paikkoja, " + a + "/" + b],
   [/^right in a row at best(?:, (\d+) now)?$/, (m, n) => "oikein peräkkäin parhaimmillaan" + (n ? ", nyt " + n : "")],
@@ -313,6 +329,9 @@ const fiWatch = new MutationObserver(list => {
   }
 });
 /* the language the main screen chose: the phones follow it */
+// the dialogs' texts, which the page translator never sees
+const fiConfirm = window.confirm.bind(window);
+window.confirm = text => fiConfirm(LANG === "fi" ? fiText(String(text)) || text : text);
 function setLang(lang) {
   lang = lang === "fi" ? "fi" : "en";
   if (lang === LANG) return;

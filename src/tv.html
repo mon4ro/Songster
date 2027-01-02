@@ -17,7 +17,7 @@ button.quiet{background:none;border-color:transparent;color:var(--soft);padding:
 #setup{max-width:860px;margin:0 auto;padding:44px 24px 70px}
 h1{font:700 52px/1 var(--year);margin:0 0 10px}
 h2{font-size:20px;margin:34px 0 10px}
-.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}.fewTurns{display:inline-flex;gap:8px;align-items:center;margin:0 0 8px;cursor:pointer}.fewTurns input{width:auto}#soundLine{margin:2px 0 6px}.warn{color:var(--hot,#ff7a59)}#helpBox textarea{width:min(640px,100%);font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}#reportInfo,#updateInfo,#soundTestInfo{color:var(--soft)}.verNotes li.head{list-style:none;margin:8px 0 2px -18px;font-weight:700}#soundPick{width:auto;min-height:36px;padding:4px 8px;font-size:15px}#soundState{color:var(--soft)}#soundLine.warn #soundState{color:var(--key)}
+.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}.fewTurns{display:inline-flex;gap:8px;align-items:center;margin:0 0 8px;cursor:pointer}.fewTurns input{width:auto}#soundLine{margin:2px 0 6px}#historyLine{margin:-6px 0 8px;color:var(--soft);font-size:14px}#historyLine.warn{color:var(--hot,#ff7a59)}#historyLine button{font-size:14px;padding:2px 10px}.warn{color:var(--hot,#ff7a59)}#helpBox textarea{width:min(640px,100%);font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}#reportInfo,#updateInfo,#soundTestInfo{color:var(--soft)}.verNotes li.head{list-style:none;margin:8px 0 2px -18px;font-weight:700}#soundPick{width:auto;min-height:36px;padding:4px 8px;font-size:15px}#soundState{color:var(--soft)}#soundLine.warn #soundState{color:var(--key)}
 #names{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
 input[type=text],select,textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
@@ -131,6 +131,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <p id="devMode" hidden style="margin:0;padding:6px 12px;background:var(--hot,#c33);color:#fff;font-weight:700">Developer mode: phones may do everything, also for other players.</p>
 <main id="setup" hidden>
 <header class="top"><h1>Songster</h1><p id="soundLine" role="status"><b id="soundApp"></b><label id="soundPickBox" hidden><b>Sound: </b><select id="soundPick" aria-label="Where the sound comes from"></select></label><span id="soundState"></span></p><span class="flags" translate="no"><button class="flag" data-lang="en" aria-label="English" title="English"><svg viewBox="0 0 60 30" aria-hidden="true"><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="2"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg></button><button class="flag" data-lang="fi" aria-label="Suomi" title="Suomi"><svg viewBox="0 0 18 11" aria-hidden="true"><path d="M0 0h18v11H0z" fill="#fff"/><path d="M5 0h3v11H5zM0 4h18v3H0z" fill="#003580"/></svg></button></span><button class="quiet" id="menuBtn" aria-label="Menu" aria-expanded="false">☰<span id="menuDot" hidden></span></button></header>
+<p id="historyLine" hidden><span id="historyText"></span> <button class="quiet" id="historyDo"></button> <button class="quiet" id="historyCheck">Check</button></p>
 <nav class="menu" id="menu" hidden><button data-open="boardPanel">Leaderboard and games</button><button data-open="statsPanel">Statistics</button><button data-open="addPanel">Add an artist</button><button data-open="libPanel">Songs and library</button><hr><button data-open="helpPanel" id="menuHelp">Help and updates<small id="menuNew" hidden></small></button><button data-open="soundTestPanel">Test the sound</button><button data-open="reportPanel">Report a problem</button><hr><div id="closeBox"><button id="closeSongster">Close Songster</button><span id="closeInfo" role="status"></span></div><p id="build" style="color:var(--soft);font-size:14px;margin-top:12px"></p></nav>
 <div class="cols"><section class="left">
 <h2>Who's playing?</h2><div id="names"></div>
@@ -495,6 +496,23 @@ function soundLine() {  // which music service this computer uses, and whether i
   $("soundState").textContent = " · " + state;
   $("soundLine").classList.toggle("warn", state !== "ready");
 }
+function historyLine() {  // Apple Music's listening history: shown, and changed only when asked
+  const h = S.history, line = $("historyLine");
+  line.hidden = !h;
+  if (!h) return;
+  const text = h.busy ? "Listening history: opening Music's settings. Keep your hands off the keyboard for a few seconds."
+    : h.error ? "Listening history: " + h.error
+    : h.state === "off" ? "Listening history: off. Songster's songs stay out of your Apple Music history."
+    : h.state === "on" ? "Listening history: on. Songster's songs go into your Apple Music history and recommendations."
+    : "Listening history: not checked yet.";
+  $("historyText").textContent = text;
+  line.classList.toggle("warn", !h.busy && (h.state === "on" || !!h.error));
+  $("historyDo").hidden = !!h.busy || !h.clicking || (h.state !== "on" && h.state !== "off");
+  $("historyDo").textContent = h.state === "off" ? "Turn back on" : "Turn off";
+  $("historyCheck").hidden = !!h.busy || !h.clicking;
+}
+$("historyDo").onclick = () => act("history", {do: S.history.state === "off" ? "on" : "off"});
+$("historyCheck").onclick = () => act("history", {do: "check"});
 $("soundPick").onchange = async () => { if (!await act("sound_app", {app: $("soundPick").value})) $("soundPick").value = S.app };
 function helpInfo() {  // the start page's "Help and updates"
   const r = (S.help || {}).report || {};
@@ -573,6 +591,7 @@ function soundTestInfo() {
 $("soundTest").onclick = () => act("sound_test");
 $("closeSongster").onclick = async () => {
   if (G && G.phase !== "won" && !confirm("Close Songster? The game is saved, and it continues when Songster starts again.")) return;
+  if (S.history && S.history.state === "off" && !confirm("Listening history in Apple Music is still off, so your own listening isn't counted either. Close Songster anyway? (Turn back on is on the start page.)")) return;
   const r = await post("close", {});
   if (!r.ok) { $("closeInfo").textContent = ((await r.json().catch(() => ({}))).error) || ""; return }
   closed = true;
@@ -583,7 +602,7 @@ $("makeReport").onclick = () => act("make_report", {said: $("said").value});
 $("showReport").onclick = () => act("show_report");
 $("emailReport").onclick = () => act("email_report");
 function soundInfo() {
-  soundLine();
+  soundLine(); historyLine();
   helpInfo();
   updateInfo();
   soundTestInfo();

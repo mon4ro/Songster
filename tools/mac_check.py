@@ -8,6 +8,8 @@ Leave the mouse and keyboard alone for about a minute. Quit Songster first.
 With --spotify it checks the Spotify app instead of Music (Spotify open and signed in).
 With --anime it instead looks for every anime and J-pop song, about ten minutes, and
 with --anime --only "Loser Girl,Totoro" only for those whose artist or title has those words.
+With --history it checks turning Music's "Use Listening History" off and on (about 15 s),
+and leaves it as it was.
 
 It plays a few songs for some seconds each, and writes everything it saw to data/mac_check.txt.
 It changes nothing in your library or in the game's own files.
@@ -114,6 +116,16 @@ def controls():
     return good, "position %s of %s" % (at, length)
 
 
+def history():
+    """Off, read back, on, read back, and as it was at the start."""
+    s = g.MusicSettings()
+    start = s.read()
+    first = s.change(not start)
+    second = s.change(start)
+    good = first == (not start) and second == start
+    return good, "was %s, then %s, now %s" % (*("on" if x else "off" for x in (start, first, second)),)
+
+
 def main():
     if "--allow-clicking" not in sys.argv[1:]:
         sys.exit("This check searches and clicks in your Music app. If that is fine, run:\n"
@@ -126,7 +138,9 @@ def main():
             sys.exit(g.PLAYER.app.problem())
     g.log = lambda *what: note("log: " + " | ".join(str(w) for w in what))
     say("Songster %s. Leave the mouse and keyboard alone for a minute.\n" % g.version_text())
-    if "--anime" in sys.argv[1:]:
+    if "--history" in sys.argv[1:]:
+        check("Listening history off and on", history)
+    elif "--anime" in sys.argv[1:]:
         if check("The Music app answers", music) and check("Permission to click", permission):
             only = sys.argv[sys.argv.index("--only") + 1].casefold().split(",") \
                 if "--only" in sys.argv[1:-1] else [""]
@@ -144,7 +158,7 @@ def main():
             check("%s%s" % (title[:22], ", covered" if one else ""), play(song, 1 if one else 2))
         check("Pause and jump", controls)
     say("\n" + ("FAILED: " + ", ".join(FAILED) if FAILED else "ALL OK"))
-    if not FAILED:
+    if not FAILED and "--history" not in sys.argv[1:]:
         try:
             pair = (g.short_version(platform.mac_ver()[0]), g.short_version(g.PLAYER.app.version()))
         except RuntimeError:

@@ -117,6 +117,22 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   The start page lists saved games with Continue (the phones choose their names
   again) and Delete. On a phone, "End game" on the pause screen still ends and counts.
 
+## Apple Music's listening history (src/77_listening_history.py)
+
+- Songster's songs go into the account's Recently Played and recommendations unless Music >
+  Settings > General > "Use Listening History" is off. Decided with the user on 2027-01-02:
+  Songster changes it **only when the start page's button is pressed** (Turn off / Turn back
+  on / Check; a few seconds with hands off), never by itself at start or close. Closing
+  Songster while it is known to be off asks first. Between games, from the main screen only.
+- `MusicSettings` opens Settings with Cmd + , and reads the window with the accessibility
+  functions (`SettingsReader`, built on `MacReader`): System Events sees nothing in it. The
+  tick box has no identifier, so it is known by its name (`LISTENING_NAMES`, English only so
+  far; another language says "couldn't be read" with the way by hand). It is pressed with
+  AXPress, saved with OK, and **read back before the page says off**. Never log the window's
+  texts: it shows the account's e-mail address. Found with `dev/music_history_probe.py`;
+  check a Mac with `tools/mac_check.py --history`. Tests: `FakeSettingsMac`.
+- Confirm dialogs are translated too (`window.confirm` in shared_fi.js).
+
 ## Statistics and the leaderboard
 
 - `src/72_player_stats.py`: each player's decades, genres, streaks and head to head, for the

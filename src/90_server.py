@@ -7,7 +7,8 @@ PHONE = r"""@@PHONE@@"""
 ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app", "make_report",
                "show_report", "email_report", "check_updates", "update_now",
                "sound_test", "close", "go_back", "free_phone", "lobby_remove",
-               "save_game", "continue_game", "delete_saved", "discard_game", "language"}
+               "save_game", "continue_game", "delete_saved", "discard_game", "language",
+               "history"}
 
 
 def changed():
@@ -193,6 +194,8 @@ class Handler(BaseHTTPRequestHandler):
             go_back(r.get("version"))
         elif action == "sound_test":
             start_sound_test()
+        elif action == "history":
+            start_history(str(r.get("do")))
         elif action == "close":
             close_songster()
         elif action == "sound" and GAME:

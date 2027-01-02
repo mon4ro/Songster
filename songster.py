@@ -50,7 +50,8 @@ DATA_NAMES = ("game_save.json", "game_history.json", "game_heard.json", "bad_son
               "reports.json", "corrections.json", "played.json", "last_settings.json",
               "sound_app.json", "phone_key.txt", "game_log.txt", "games.csv", "songs_played.csv",
               "sound_test.txt", "update_result.json", "mac_check.txt", "spotify_check.txt",
-              "setup_tests.txt", "update_tests.txt", "reports", "game_records", "language.json")
+              "setup_tests.txt", "update_tests.txt", "reports", "game_records", "language.json",
+              "listening_history.json")
 
 
 def move_to_data(here=HERE, data=DATA):
@@ -509,7 +510,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20270102-121220"  # when this version was made
+BUILD = "20270102-122908"  # when this version was made
 RELEASE = "3.11.1"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -4196,7 +4197,7 @@ def setup_info():
             "clicking": PLAYER.clicker is not None, "app": PLAYER.app.name, "apps": player_apps(), "message": PLAYER.setup_message,
             "scanning": PLAYER.scanning, "join": JOIN, "board": leaderboard(), "added": ADDED,
             "last": LAST,
-            "build": BUILD, "version": version_text(), "help": help_info(), "lobby": lobby_for_screen(), "saved": saved_games(), "trouble": TROUBLE["now"],
+            "build": BUILD, "version": version_text(), "help": help_info(), "history": history_info(), "lobby": lobby_for_screen(), "saved": saved_games(), "trouble": TROUBLE["now"],
             "compat": "" if COMPAT["ok"] or stopped else COMPAT["text"],
             "kids": sum(s["kids"] for s in SONGS.values()),
             "films": sum(s["genre"] == FILM for s in SONGS.values()), "facts": len(FACTS),
@@ -4794,6 +4795,230 @@ def start_sound_test(wait=None):
             state["busy"] = False
             changed()
     threading.Thread(target=work, daemon=True).start()
+# ---------- Music's "Use Listening History", on request ----------
+# Songs that Songster plays go into the Apple Music account's Recently Played, Replay and
+# recommendations, unless Music > Settings > General > "Use Listening History" is off.
+# Decided with the user on 2027-01-02: Songster changes it only when the start page's button is
+# pressed (it opens Music's Settings for a few seconds), never by itself at start or close.
+# Found with dev/music_history_probe.py: System Events sees nothing inside that window, so it
+# is read with macOS's accessibility functions, as Spotify's window is. The tick box has no
+# identifier: it is known by its name, in the Mac's language. Its texts are never logged: the
+# same window shows the account's e-mail address.
+
+LISTENING_FILE = os.path.join(DATA, "listening_history.json")   # what was last seen: on or off
+LISTENING_NAMES = ("Use Listening History",)   # Music's words; other languages aren't known yet
+SETTINGS_TABS = ("General",)
+LISTENING = {"busy": "", "error": "", "state": (read_json(LISTENING_FILE, {}) or {}).get("state", ""),
+           "here": sys.platform == "darwin"}
+
+
+class MusicSettings:
+    """Music's Settings window, read and pressed with the accessibility functions."""
+
+    def __init__(self, reader=None, run=None, wait=time.sleep):
+        self.reader, self.run, self.wait = reader, run or self.osa, wait
+
+    @staticmethod
+    def osa(code):
+        done = subprocess.run(["osascript", "-e", code], capture_output=True, text=True, timeout=20)
+        if done.returncode:
+            raise RuntimeError(done.stderr.strip())
+        return done.stdout.strip()
+
+    def ax(self):
+        if self.reader is None:
+            self.reader = SettingsReader()
+        return self.reader
+
+    def windows(self):
+        pid = self.ax().pid("Music")
+        return self.ax().windows(pid) if pid else []
+
+    def open(self):
+        """The rows of Music's Settings window, on its General tab."""
+        self.run('tell application "Music" to activate')
+        self.wait(1.0)
+        before = {t for _, t in self.windows()}
+        self.run('tell application "System Events" to keystroke "," using command down')
+        window = None
+        for _ in range(20):
+            self.wait(0.5)
+            new = [w for w in self.windows() if w[1] not in before]
+            if new:
+                window = new[0]
+                break
+        if not window:
+            raise RuntimeError("Music's Settings didn't open")
+        rows = self.ax().rows(window[0])
+        if not self.box(rows):
+            tab = next((r for r in rows if r[1] == "AXButton" and r[2] in SETTINGS_TABS), None)
+            if tab:
+                self.ax().press(tab[0])
+                self.wait(1.0)
+                window = next((w for w in self.windows() if w[1] not in before), window)
+                rows = self.ax().rows(window[0])
+        return window, rows
+
+    @staticmethod
+    def box(rows):
+        return next((r for r in rows if r[1] == "AXCheckBox" and r[2] in LISTENING_NAMES), None)
+
+    def close(self, rows, save):
+        button = next((r for r in rows if r[1] == "AXButton" and r[2] == ("OK" if save else "Cancel")), None)
+        if button:
+            self.ax().press(button[0])
+        else:
+            self.run('tell application "System Events" to keystroke "w" using command down')
+        self.wait(0.8)
+
+    def read(self):
+        """True (on) or False (off); RuntimeError if it can't be read."""
+        front = self.front()
+        try:
+            window, rows = self.open()
+            box = self.box(rows)
+            self.close(rows, save=False)
+            if not box:
+                raise RuntimeError("the Use Listening History tick box wasn't found")
+            return box[3] == "1"
+        finally:
+            self.back(front)
+
+    def change(self, on):
+        """Turns it on or off and reads it back: what it is now."""
+        front = self.front()
+        try:
+            window, rows = self.open()
+            box = self.box(rows)
+            if not box:
+                self.close(rows, save=False)
+                raise RuntimeError("the Use Listening History tick box wasn't found")
+            if (box[3] == "1") != on:
+                self.ax().press(box[0])
+                self.wait(0.5)
+                rows = self.ax().rows(window[0])
+            self.close(rows, save=True)
+            window, rows = self.open()   # read back what Music kept
+            box = self.box(rows)
+            self.close(rows, save=False)
+            if not box:
+                raise RuntimeError("the Use Listening History tick box wasn't found again")
+            return box[3] == "1"
+        finally:
+            self.back(front)
+
+    def front(self):
+        try:
+            return self.run('tell application "System Events" to name of first process whose frontmost is true')
+        except RuntimeError:
+            return ""
+
+    def back(self, front):
+        if front and front != "Music":
+            try:
+                self.run('tell application "System Events" to set frontmost of process "%s" to true'
+                         % front.replace('"', ""))
+            except RuntimeError:
+                pass
+
+
+class SettingsReader(MacReader):
+    """MacReader, with numbers read and elements pressed."""
+
+    def __init__(self):
+        super().__init__()
+        c, P = self.c, self.c.c_void_p
+        for f, res, args in ((self.ax.AXUIElementPerformAction, c.c_int, [P, P]),
+                             (self.cf.CFNumberGetTypeID, c.c_ulong, []),
+                             (self.cf.CFBooleanGetTypeID, c.c_ulong, []),
+                             (self.cf.CFBooleanGetValue, c.c_bool, [P]),
+                             (self.cf.CFNumberGetValue, c.c_bool, [P, c.c_int, P])):
+            f.restype, f.argtypes = res, args
+
+    @staticmethod
+    def pid(name):
+        done = subprocess.run(["pgrep", "-x", name], capture_output=True, text=True, timeout=10)
+        return int(done.stdout.split()[0]) if done.stdout.split() else None
+
+    def value(self, ref):
+        cf = self.cf
+        if ref and cf.CFGetTypeID(ref) == cf.CFNumberGetTypeID():
+            n = self.c.c_longlong()
+            return str(n.value) if cf.CFNumberGetValue(ref, 4, self.c.byref(n)) else ""
+        if ref and cf.CFGetTypeID(ref) == cf.CFBooleanGetTypeID():
+            return "1" if cf.CFBooleanGetValue(ref) else "0"
+        return self.text(ref)
+
+    def windows(self, pid):
+        app = self.ax.AXUIElementCreateApplication(pid)
+        return [(w, self.text(self.get(w, "AXTitle"))) for w in self.kids(self.get(app, "AXWindows"))]
+
+    def rows(self, window):
+        """[(element, role, title, value)] of one window (never Music's big library window)."""
+        out, stack = [], [(window, 0)]
+        while stack and len(out) < 2000:
+            e, depth = stack.pop()
+            out.append((e, self.text(self.get(e, "AXRole")), self.text(self.get(e, "AXTitle")),
+                        self.value(self.get(e, "AXValue"))))
+            if depth < 30:
+                stack.extend((k, depth + 1) for k in self.kids(self.get(e, "AXChildren"))[::-1])
+        return out
+
+    def press(self, element):
+        return self.ax.AXUIElementPerformAction(element, self.name("AXPress"))
+
+
+SETTINGS = {"it": None}   # tests put a stand-in here
+
+
+def history_info():
+    """What the start page shows, or None where it doesn't apply (Windows, Spotify)."""
+    if not LISTENING["here"] or PLAYER.app.name != "Music":
+        return None
+    return {"state": LISTENING["state"], "busy": LISTENING["busy"], "error": LISTENING["error"],
+            "clicking": PLAYER.clicker is not None}
+
+
+def start_history(what):
+    """The start page's Check, Turn off and Turn back on: in a thread, as the sound test."""
+    if what not in ("check", "off", "on"):
+        raise Oops("That didn't work. Reload the page and try again.")
+    if not history_info():
+        raise Oops("This is only for Apple Music on a Mac.")
+    if LISTENING["busy"]:
+        raise Oops("Music's settings are being changed already.")
+    if GAME and GAME.d["phase"] != "won":
+        raise Oops("Finish or end the game first.")
+    if HELP.get("sound", {}).get("busy"):
+        raise Oops("Wait for the sound test to finish.")
+    if PLAYER.clicker is None:
+        raise Oops("Songster was started without --allow-clicking, so it can't open Music's "
+                   "settings. Start it with Songster.command, or change it in Music > Settings > General.")
+    LISTENING.update(busy=what, error="")
+    changed()
+
+    def work():
+        settings = SETTINGS["it"] or MusicSettings()
+        try:
+            on = settings.read() if what == "check" else settings.change(what == "on")
+            LISTENING["state"] = "on" if on else "off"
+            log("listening history", what, "->", LISTENING["state"])
+            if what != "check" and on != (what == "on"):
+                LISTENING["error"] = ("Music didn't keep the change. Set it in Music > Settings > "
+                                    "General > Use Listening History.")
+        except Exception as e:  # never stops Songster: the start page says what to do
+            LISTENING["state"] = "unknown"
+            LISTENING["error"] = ("Couldn't read Music's settings. See Music > Settings > General > "
+                                "Use Listening History.")
+            log("listening history", what, "failed:", type(e).__name__, str(e)[:120])
+        finally:
+            try:
+                write_json(LISTENING_FILE, {"state": LISTENING["state"], "time": int(time.time())})
+            except OSError:
+                pass
+            LISTENING["busy"] = ""
+            changed()
+    threading.Thread(target=work, daemon=True).start()
 # ---------- phones ----------
 
 def qr_svg(text):
@@ -5215,7 +5440,7 @@ button.quiet{background:none;border-color:transparent;color:var(--soft);padding:
 #setup{max-width:860px;margin:0 auto;padding:44px 24px 70px}
 h1{font:700 52px/1 var(--year);margin:0 0 10px}
 h2{font-size:20px;margin:34px 0 10px}
-.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}.fewTurns{display:inline-flex;gap:8px;align-items:center;margin:0 0 8px;cursor:pointer}.fewTurns input{width:auto}#soundLine{margin:2px 0 6px}.warn{color:var(--hot,#ff7a59)}#helpBox textarea{width:min(640px,100%);font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}#reportInfo,#updateInfo,#soundTestInfo{color:var(--soft)}.verNotes li.head{list-style:none;margin:8px 0 2px -18px;font-weight:700}#soundPick{width:auto;min-height:36px;padding:4px 8px;font-size:15px}#soundState{color:var(--soft)}#soundLine.warn #soundState{color:var(--key)}
+.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}.fewTurns{display:inline-flex;gap:8px;align-items:center;margin:0 0 8px;cursor:pointer}.fewTurns input{width:auto}#soundLine{margin:2px 0 6px}#historyLine{margin:-6px 0 8px;color:var(--soft);font-size:14px}#historyLine.warn{color:var(--hot,#ff7a59)}#historyLine button{font-size:14px;padding:2px 10px}.warn{color:var(--hot,#ff7a59)}#helpBox textarea{width:min(640px,100%);font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}#reportInfo,#updateInfo,#soundTestInfo{color:var(--soft)}.verNotes li.head{list-style:none;margin:8px 0 2px -18px;font-weight:700}#soundPick{width:auto;min-height:36px;padding:4px 8px;font-size:15px}#soundState{color:var(--soft)}#soundLine.warn #soundState{color:var(--key)}
 #names{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
 input[type=text],select,textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
@@ -5329,6 +5554,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <p id="devMode" hidden style="margin:0;padding:6px 12px;background:var(--hot,#c33);color:#fff;font-weight:700">Developer mode: phones may do everything, also for other players.</p>
 <main id="setup" hidden>
 <header class="top"><h1>Songster</h1><p id="soundLine" role="status"><b id="soundApp"></b><label id="soundPickBox" hidden><b>Sound: </b><select id="soundPick" aria-label="Where the sound comes from"></select></label><span id="soundState"></span></p><span class="flags" translate="no"><button class="flag" data-lang="en" aria-label="English" title="English"><svg viewBox="0 0 60 30" aria-hidden="true"><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="2"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg></button><button class="flag" data-lang="fi" aria-label="Suomi" title="Suomi"><svg viewBox="0 0 18 11" aria-hidden="true"><path d="M0 0h18v11H0z" fill="#fff"/><path d="M5 0h3v11H5zM0 4h18v3H0z" fill="#003580"/></svg></button></span><button class="quiet" id="menuBtn" aria-label="Menu" aria-expanded="false">☰<span id="menuDot" hidden></span></button></header>
+<p id="historyLine" hidden><span id="historyText"></span> <button class="quiet" id="historyDo"></button> <button class="quiet" id="historyCheck">Check</button></p>
 <nav class="menu" id="menu" hidden><button data-open="boardPanel">Leaderboard and games</button><button data-open="statsPanel">Statistics</button><button data-open="addPanel">Add an artist</button><button data-open="libPanel">Songs and library</button><hr><button data-open="helpPanel" id="menuHelp">Help and updates<small id="menuNew" hidden></small></button><button data-open="soundTestPanel">Test the sound</button><button data-open="reportPanel">Report a problem</button><hr><div id="closeBox"><button id="closeSongster">Close Songster</button><span id="closeInfo" role="status"></span></div><p id="build" style="color:var(--soft);font-size:14px;margin-top:12px"></p></nav>
 <div class="cols"><section class="left">
 <h2>Who's playing?</h2><div id="names"></div>
@@ -5639,7 +5865,18 @@ const SKIP_FI = "[translate=no], .card, .name, .by, .fact, #missed li, .yrs, scr
 const FI = {
   // the start page
   "Songster": "Songster", "Who's playing?": "Ketkä pelaavat?", "Add another": "Lisää pelaaja", "Player or team 1": "Pelaaja tai joukkue 1",
-  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Decades": "Vuosikymmenet", "Head to head": "Kaksinkamppailut", "Against": "Vastaan",
+  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Any song can play: the game finds it in your Music app and clicks Play. Leave the mouse and keyboard alone while it does that.": "Mikä tahansa kappale voi soida: peli etsii sen Musiikki-sovelluksesta ja painaa Toista. Älä koske hiireen tai näppäimistöön sillä aikaa.",
+  "Any song can play: the game finds it in the Spotify app and starts it. Keep Spotify open and signed in.": "Mikä tahansa kappale voi soida: peli etsii sen Spotify-sovelluksesta ja käynnistää sen. Pidä Spotify auki ja kirjautuneena.", "Close Songster? The game is saved, and it continues when Songster starts again.": "Suljetaanko Songster? Peli tallentuu, ja se jatkuu, kun Songster käynnistetään uudelleen.",
+  "Delete this saved game? It won't be counted.": "Poistetaanko tämä tallennettu peli? Sitä ei lasketa.", "Check": "Tarkista", "Turn off": "Laita pois", "Turn back on": "Laita takaisin päälle",
+  "Listening history: opening Music's settings. Keep your hands off the keyboard for a few seconds.": "Kuunteluhistoria: avataan Musiikin asetukset. Älä koske näppäimistöön muutamaan sekuntiin.",
+  "Listening history: off. Songster's songs stay out of your Apple Music history.": "Kuunteluhistoria: pois. Songsterin kappaleet eivät tule Apple Music -historiaasi.",
+  "Listening history: on. Songster's songs go into your Apple Music history and recommendations.": "Kuunteluhistoria: päällä. Songsterin kappaleet tulevat Apple Music -historiaasi ja suosituksiin.",
+  "Listening history: not checked yet.": "Kuunteluhistoria: ei vielä tarkistettu.",
+  "Listening history: Couldn't read Music's settings. See Music > Settings > General > Use Listening History.": "Kuunteluhistoria: Musiikin asetuksia ei voitu lukea. Katso Musiikki > Asetukset > Yleiset > Käytä kuunteluhistoriaa.",
+  "Listening history: Music didn't keep the change. Set it in Music > Settings > General > Use Listening History.": "Kuunteluhistoria: Musiikki ei säilyttänyt muutosta. Vaihda se kohdassa Musiikki > Asetukset > Yleiset > Käytä kuunteluhistoriaa.",
+  "Listening history in Apple Music is still off, so your own listening isn't counted either. Close Songster anyway? (Turn back on is on the start page.)": "Apple Musicin kuunteluhistoria on yhä pois, joten omaakaan kuunteluasi ei lasketa. Suljetaanko Songster silti? (Laita takaisin päälle löytyy aloitussivulta.)",
+  "This is only for Apple Music on a Mac.": "Tämä on vain Macin Apple Musicille.", "Music's settings are being changed already.": "Musiikin asetuksia muutetaan jo.",
+  "Wait for the sound test to finish.": "Odota, että äänitesti on valmis.", "Decades": "Vuosikymmenet", "Head to head": "Kaksinkamppailut", "Against": "Vastaan",
   "Ahead": "Edellä", "Behind": "Jäljessä", "Level": "Tasan", "games won": "voitettua peliä", "artists named right": "artisteista nimetty oikein",
   "steals right": "varkauksista onnistui", "Throw this game away? It won't be counted, and it can't be continued.": "Heitetäänkö tämä peli pois? Sitä ei lasketa, eikä sitä voi jatkaa.", "mixed": "sekalaisia", "big hits": "isot hitit", "deep cuts too": "myös harvinaisempia", "any order": "missä järjestyksessä tahansa",
   "harder towards the end": "vaikeutuu loppua kohti", "each player has their own phone": "jokaisella oma puhelin", "one phone passed around": "yksi puhelin kiertää",
@@ -5848,6 +6085,9 @@ const FI_PATTERNS = [
   [/^steals (.+)$/, (m, t) => "varastaminen " + (fiText(t, true) || t)],
   [/^(\d+) songs are in your Music library and can play \((\d+) Finnish\)\. Using (.+)\.$/, (m, a, b, c) =>
     a + " kappaletta on Musiikki-kirjastossasi ja voi soida (" + b + " suomalaista). Käytössä " + c.replace("your indexed list of", "oma lista,").replace("built-in songs", "sisäänrakennettua kappaletta") + "."],
+  [/^(Any song can play: .+?) Using (.+?)\.(?: (\d+) songs have a fact from Wikipedia\.)?$/, (m, a, c, f) =>
+    (fiText(a, true) || a) + " Käytössä " + c.replace("your indexed list of", "oma lista,").replace(/ songs$/, " kappaletta").replace("built-in songs", "sisäänrakennettua kappaletta") + "." +
+    (f ? " " + f + " kappaleella on fakta Wikipediasta." : "")],
   [/^Of 20 songs, about (.+)$/, (m, rest) => fiMix(rest)],
   [/^Songster (\S+) \((.+)\)$/, (m, a, b) => "Songster " + a + " (" + b + ")"],
   [/^(.+) has no phone to free\.$/, (m, n) => n + ": ei vapautettavaa puhelinta."],
@@ -5856,6 +6096,8 @@ const FI_PATTERNS = [
   [/^This phone plays as (.+) in this game\.$/, (m, n) => "Tämä puhelin pelaa tässä pelissä nimellä " + n + "."],
   [/^That is for (.+)'s? phone\.$/, (m, n) => n === "another player" ? "Se kuuluu toisen pelaajan puhelimelle." : "Se kuuluu pelaajan " + n + " puhelimelle."],
   [/^Player or team (\d+)$/, (m, n) => "Pelaaja tai joukkue " + n],
+  [/^Go back to Songster (\S+)\? Your games, names and settings stay, and you can update again later\.$/, (m, v) =>
+    "Palataanko Songsterin versioon " + v + "? Pelit, nimet ja asetukset säilyvät, ja voit päivittää myöhemmin uudelleen."],
   [/^(\d+) players are hidden\.$/, (m, n) => n + " pelaajaa on piilotettu."],
   [/^right places, (\d+) of (\d+)$/, (m, a, b) => "oikeita paikkoja, " + a + "/" + b],
   [/^right in a row at best(?:, (\d+) now)?$/, (m, n) => "oikein peräkkäin parhaimmillaan" + (n ? ", nyt " + n : "")],
@@ -5942,6 +6184,9 @@ const fiWatch = new MutationObserver(list => {
   }
 });
 /* the language the main screen chose: the phones follow it */
+// the dialogs' texts, which the page translator never sees
+const fiConfirm = window.confirm.bind(window);
+window.confirm = text => fiConfirm(LANG === "fi" ? fiText(String(text)) || text : text);
 function setLang(lang) {
   lang = lang === "fi" ? "fi" : "en";
   if (lang === LANG) return;
@@ -6235,6 +6480,23 @@ function soundLine() {  // which music service this computer uses, and whether i
   $("soundState").textContent = " · " + state;
   $("soundLine").classList.toggle("warn", state !== "ready");
 }
+function historyLine() {  // Apple Music's listening history: shown, and changed only when asked
+  const h = S.history, line = $("historyLine");
+  line.hidden = !h;
+  if (!h) return;
+  const text = h.busy ? "Listening history: opening Music's settings. Keep your hands off the keyboard for a few seconds."
+    : h.error ? "Listening history: " + h.error
+    : h.state === "off" ? "Listening history: off. Songster's songs stay out of your Apple Music history."
+    : h.state === "on" ? "Listening history: on. Songster's songs go into your Apple Music history and recommendations."
+    : "Listening history: not checked yet.";
+  $("historyText").textContent = text;
+  line.classList.toggle("warn", !h.busy && (h.state === "on" || !!h.error));
+  $("historyDo").hidden = !!h.busy || !h.clicking || (h.state !== "on" && h.state !== "off");
+  $("historyDo").textContent = h.state === "off" ? "Turn back on" : "Turn off";
+  $("historyCheck").hidden = !!h.busy || !h.clicking;
+}
+$("historyDo").onclick = () => act("history", {do: S.history.state === "off" ? "on" : "off"});
+$("historyCheck").onclick = () => act("history", {do: "check"});
 $("soundPick").onchange = async () => { if (!await act("sound_app", {app: $("soundPick").value})) $("soundPick").value = S.app };
 function helpInfo() {  // the start page's "Help and updates"
   const r = (S.help || {}).report || {};
@@ -6313,6 +6575,7 @@ function soundTestInfo() {
 $("soundTest").onclick = () => act("sound_test");
 $("closeSongster").onclick = async () => {
   if (G && G.phase !== "won" && !confirm("Close Songster? The game is saved, and it continues when Songster starts again.")) return;
+  if (S.history && S.history.state === "off" && !confirm("Listening history in Apple Music is still off, so your own listening isn't counted either. Close Songster anyway? (Turn back on is on the start page.)")) return;
   const r = await post("close", {});
   if (!r.ok) { $("closeInfo").textContent = ((await r.json().catch(() => ({}))).error) || ""; return }
   closed = true;
@@ -6323,7 +6586,7 @@ $("makeReport").onclick = () => act("make_report", {said: $("said").value});
 $("showReport").onclick = () => act("show_report");
 $("emailReport").onclick = () => act("email_report");
 function soundInfo() {
-  soundLine();
+  soundLine(); historyLine();
   helpInfo();
   updateInfo();
   soundTestInfo();
@@ -7063,7 +7326,18 @@ const SKIP_FI = "[translate=no], .card, .name, .by, .fact, #missed li, .yrs, scr
 const FI = {
   // the start page
   "Songster": "Songster", "Who's playing?": "Ketkä pelaavat?", "Add another": "Lisää pelaaja", "Player or team 1": "Pelaaja tai joukkue 1",
-  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Decades": "Vuosikymmenet", "Head to head": "Kaksinkamppailut", "Against": "Vastaan",
+  "Player or team 2": "Pelaaja tai joukkue 2", "From start": "Alusta", "Any song can play: the game finds it in your Music app and clicks Play. Leave the mouse and keyboard alone while it does that.": "Mikä tahansa kappale voi soida: peli etsii sen Musiikki-sovelluksesta ja painaa Toista. Älä koske hiireen tai näppäimistöön sillä aikaa.",
+  "Any song can play: the game finds it in the Spotify app and starts it. Keep Spotify open and signed in.": "Mikä tahansa kappale voi soida: peli etsii sen Spotify-sovelluksesta ja käynnistää sen. Pidä Spotify auki ja kirjautuneena.", "Close Songster? The game is saved, and it continues when Songster starts again.": "Suljetaanko Songster? Peli tallentuu, ja se jatkuu, kun Songster käynnistetään uudelleen.",
+  "Delete this saved game? It won't be counted.": "Poistetaanko tämä tallennettu peli? Sitä ei lasketa.", "Check": "Tarkista", "Turn off": "Laita pois", "Turn back on": "Laita takaisin päälle",
+  "Listening history: opening Music's settings. Keep your hands off the keyboard for a few seconds.": "Kuunteluhistoria: avataan Musiikin asetukset. Älä koske näppäimistöön muutamaan sekuntiin.",
+  "Listening history: off. Songster's songs stay out of your Apple Music history.": "Kuunteluhistoria: pois. Songsterin kappaleet eivät tule Apple Music -historiaasi.",
+  "Listening history: on. Songster's songs go into your Apple Music history and recommendations.": "Kuunteluhistoria: päällä. Songsterin kappaleet tulevat Apple Music -historiaasi ja suosituksiin.",
+  "Listening history: not checked yet.": "Kuunteluhistoria: ei vielä tarkistettu.",
+  "Listening history: Couldn't read Music's settings. See Music > Settings > General > Use Listening History.": "Kuunteluhistoria: Musiikin asetuksia ei voitu lukea. Katso Musiikki > Asetukset > Yleiset > Käytä kuunteluhistoriaa.",
+  "Listening history: Music didn't keep the change. Set it in Music > Settings > General > Use Listening History.": "Kuunteluhistoria: Musiikki ei säilyttänyt muutosta. Vaihda se kohdassa Musiikki > Asetukset > Yleiset > Käytä kuunteluhistoriaa.",
+  "Listening history in Apple Music is still off, so your own listening isn't counted either. Close Songster anyway? (Turn back on is on the start page.)": "Apple Musicin kuunteluhistoria on yhä pois, joten omaakaan kuunteluasi ei lasketa. Suljetaanko Songster silti? (Laita takaisin päälle löytyy aloitussivulta.)",
+  "This is only for Apple Music on a Mac.": "Tämä on vain Macin Apple Musicille.", "Music's settings are being changed already.": "Musiikin asetuksia muutetaan jo.",
+  "Wait for the sound test to finish.": "Odota, että äänitesti on valmis.", "Decades": "Vuosikymmenet", "Head to head": "Kaksinkamppailut", "Against": "Vastaan",
   "Ahead": "Edellä", "Behind": "Jäljessä", "Level": "Tasan", "games won": "voitettua peliä", "artists named right": "artisteista nimetty oikein",
   "steals right": "varkauksista onnistui", "Throw this game away? It won't be counted, and it can't be continued.": "Heitetäänkö tämä peli pois? Sitä ei lasketa, eikä sitä voi jatkaa.", "mixed": "sekalaisia", "big hits": "isot hitit", "deep cuts too": "myös harvinaisempia", "any order": "missä järjestyksessä tahansa",
   "harder towards the end": "vaikeutuu loppua kohti", "each player has their own phone": "jokaisella oma puhelin", "one phone passed around": "yksi puhelin kiertää",
@@ -7272,6 +7546,9 @@ const FI_PATTERNS = [
   [/^steals (.+)$/, (m, t) => "varastaminen " + (fiText(t, true) || t)],
   [/^(\d+) songs are in your Music library and can play \((\d+) Finnish\)\. Using (.+)\.$/, (m, a, b, c) =>
     a + " kappaletta on Musiikki-kirjastossasi ja voi soida (" + b + " suomalaista). Käytössä " + c.replace("your indexed list of", "oma lista,").replace("built-in songs", "sisäänrakennettua kappaletta") + "."],
+  [/^(Any song can play: .+?) Using (.+?)\.(?: (\d+) songs have a fact from Wikipedia\.)?$/, (m, a, c, f) =>
+    (fiText(a, true) || a) + " Käytössä " + c.replace("your indexed list of", "oma lista,").replace(/ songs$/, " kappaletta").replace("built-in songs", "sisäänrakennettua kappaletta") + "." +
+    (f ? " " + f + " kappaleella on fakta Wikipediasta." : "")],
   [/^Of 20 songs, about (.+)$/, (m, rest) => fiMix(rest)],
   [/^Songster (\S+) \((.+)\)$/, (m, a, b) => "Songster " + a + " (" + b + ")"],
   [/^(.+) has no phone to free\.$/, (m, n) => n + ": ei vapautettavaa puhelinta."],
@@ -7280,6 +7557,8 @@ const FI_PATTERNS = [
   [/^This phone plays as (.+) in this game\.$/, (m, n) => "Tämä puhelin pelaa tässä pelissä nimellä " + n + "."],
   [/^That is for (.+)'s? phone\.$/, (m, n) => n === "another player" ? "Se kuuluu toisen pelaajan puhelimelle." : "Se kuuluu pelaajan " + n + " puhelimelle."],
   [/^Player or team (\d+)$/, (m, n) => "Pelaaja tai joukkue " + n],
+  [/^Go back to Songster (\S+)\? Your games, names and settings stay, and you can update again later\.$/, (m, v) =>
+    "Palataanko Songsterin versioon " + v + "? Pelit, nimet ja asetukset säilyvät, ja voit päivittää myöhemmin uudelleen."],
   [/^(\d+) players are hidden\.$/, (m, n) => n + " pelaajaa on piilotettu."],
   [/^right places, (\d+) of (\d+)$/, (m, a, b) => "oikeita paikkoja, " + a + "/" + b],
   [/^right in a row at best(?:, (\d+) now)?$/, (m, n) => "oikein peräkkäin parhaimmillaan" + (n ? ", nyt " + n : "")],
@@ -7366,6 +7645,9 @@ const fiWatch = new MutationObserver(list => {
   }
 });
 /* the language the main screen chose: the phones follow it */
+// the dialogs' texts, which the page translator never sees
+const fiConfirm = window.confirm.bind(window);
+window.confirm = text => fiConfirm(LANG === "fi" ? fiText(String(text)) || text : text);
 function setLang(lang) {
   lang = lang === "fi" ? "fi" : "en";
   if (lang === LANG) return;
@@ -7696,7 +7978,8 @@ draw(); poll(); setInterval(poll, 1000);
 ON_MAC_ONLY = {"new", "scan", "list", "add", "mix", "names", "sound_app", "make_report",
                "show_report", "email_report", "check_updates", "update_now",
                "sound_test", "close", "go_back", "free_phone", "lobby_remove",
-               "save_game", "continue_game", "delete_saved", "discard_game", "language"}
+               "save_game", "continue_game", "delete_saved", "discard_game", "language",
+               "history"}
 
 
 def changed():
@@ -7882,6 +8165,8 @@ class Handler(BaseHTTPRequestHandler):
             go_back(r.get("version"))
         elif action == "sound_test":
             start_sound_test()
+        elif action == "history":
+            start_history(str(r.get("do")))
         elif action == "close":
             close_songster()
         elif action == "sound" and GAME:

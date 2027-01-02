@@ -108,3 +108,16 @@ class Finnish(PageCase):
         tv.wait_for_selector("text=End game")
         self.assertTrue(tv.is_visible("#table"))
         self.assertEqual(tv.evaluate(LAYOUT), [])
+
+    def test_the_listening_history_line(self):
+        self.g.LISTENING.update(here=True, state="on", busy="", error="")
+        self.player.clicker = object()
+        tv = self.tv()
+        tv.wait_for_selector("#historyLine:not([hidden])")
+        for state, error in (("on", ""), ("off", ""), ("", ""), ("unknown", "Couldn't read Music's settings. See Music > Settings > General > Use Listening History.")):
+            with self.subTest(state):
+                self.g.LISTENING.update(state=state, error=error)
+                self.g.changed()
+                tv.wait_for_timeout(900)
+                self.assertEqual(self.english(tv), [])
+        self.assertEqual(tv.evaluate(LAYOUT), [])

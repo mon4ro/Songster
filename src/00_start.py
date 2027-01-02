@@ -50,7 +50,8 @@ DATA_NAMES = ("game_save.json", "game_history.json", "game_heard.json", "bad_son
               "reports.json", "corrections.json", "played.json", "last_settings.json",
               "sound_app.json", "phone_key.txt", "game_log.txt", "games.csv", "songs_played.csv",
               "sound_test.txt", "update_result.json", "mac_check.txt", "spotify_check.txt",
-              "setup_tests.txt", "update_tests.txt", "reports", "game_records", "language.json")
+              "setup_tests.txt", "update_tests.txt", "reports", "game_records", "language.json",
+              "listening_history.json")
 
 
 def move_to_data(here=HERE, data=DATA):
