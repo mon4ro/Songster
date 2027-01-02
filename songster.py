@@ -509,7 +509,7 @@ Hevisaurus|100|2019
 Pikku Papun Orkesteri|Höllää pöllö|2016
 """
 
-BUILD = "20270102-120210"  # when this version was made
+BUILD = "20270102-120612"  # when this version was made
 RELEASE = "3.11.0"  # from the VERSION file: major.minor.patch, raised by dev/release.py
 
 
@@ -5215,7 +5215,7 @@ button.quiet{background:none;border-color:transparent;color:var(--soft);padding:
 #setup{max-width:860px;margin:0 auto;padding:44px 24px 70px}
 h1{font:700 52px/1 var(--year);margin:0 0 10px}
 h2{font-size:20px;margin:34px 0 10px}
-.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}#soundLine{margin:2px 0 6px}.warn{color:var(--hot,#ff7a59)}#helpBox textarea{width:min(640px,100%);font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}#reportInfo,#updateInfo,#soundTestInfo{color:var(--soft)}.verNotes li.head{list-style:none;margin:8px 0 2px -18px;font-weight:700}#soundPick{width:auto;min-height:36px;padding:4px 8px;font-size:15px}#soundState{color:var(--soft)}#soundLine.warn #soundState{color:var(--key)}
+.lead{color:var(--soft);margin:0 0 6px;max-width:60ch}.fewTurns{display:inline-flex;gap:8px;align-items:center;margin:0 0 8px;cursor:pointer}.fewTurns input{width:auto}#soundLine{margin:2px 0 6px}.warn{color:var(--hot,#ff7a59)}#helpBox textarea{width:min(640px,100%);font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}#reportInfo,#updateInfo,#soundTestInfo{color:var(--soft)}.verNotes li.head{list-style:none;margin:8px 0 2px -18px;font-weight:700}#soundPick{width:auto;min-height:36px;padding:4px 8px;font-size:15px}#soundState{color:var(--soft)}#soundLine.warn #soundState{color:var(--key)}
 #names{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
 input[type=text],select,textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
@@ -5352,7 +5352,7 @@ a{color:var(--key)}#mixInfo{max-width:none}
 <div><h3>Eras</h3><select id="era" aria-label="Eras"><option value="all">Everything</option><option value="oldies">Oldies: before the 1970s</option><option value="60s70s">60s and 70s</option><option value="80s">80s lover (80-luvun fani)</option><option value="90s">90s kid (90-luvun lapsi)</option><option value="2000s">2000s</option><option value="new">New music</option><option value="own">Own mix</option></select><div id="es"></div></div></div></div>
 </div><div class="tab" hidden><div class="grid"><label><span>Phones</span><select id="phones"><option value="own">Each player has their own</option><option value="passed">One is passed around</option></select></label><label><span>Screens</span><select id="screens"><option value="1" selected>Only this computer's screen (hides the music app)</option><option value="2">A TV and the computer</option></select></label><label><span>Play with</span><select id="sound"><option value="1">Sound</option><option value="">Titles shown, no sound</option></select></label><label><span>Start songs from</span><select id="start"><option value="beginning">The beginning</option><option value="middle">The middle</option></select></label><label><span>Songs played before</span><select id="history"><option value="never">Avoid all of them</option><option value="players">Avoid if a player has heard it</option><option value="all">Include all (new group)</option></select></label></div></div></div></div>
 <div class="shade" id="statsPanel" hidden><div class="panel" role="dialog" aria-label="Statistics"><div class="ptop"><h3>Statistics</h3><button class="key" data-close>Done</button></div><p class="lead" id="statNone" hidden>Nothing yet: play a game, and each player's decades, genres and streaks come here.</p><select id="statWho" translate="no" aria-label="Player"></select><div id="statBox"></div></div></div>
-<div class="shade" id="boardPanel" hidden><div class="panel" role="dialog" aria-label="Leaderboard and games"><div class="ptop"><h3>Leaderboard and games</h3><button class="key" data-close>Done</button></div><section id="boardBox" hidden><p class="lead">Press a heading to sort by it.</p><div class="board" id="board"></div>
+<div class="shade" id="boardPanel" hidden><div class="panel" role="dialog" aria-label="Leaderboard and games"><div class="ptop"><h3>Leaderboard and games</h3><button class="key" data-close>Done</button></div><section id="boardBox" hidden><p class="lead">Press a heading to sort by it.</p><label class="fewTurns"><input type="checkbox" id="fewTurns"> Hide players with fewer than 10 turns</label><p class="lead" id="fewHidden" hidden></p><div class="board" id="board"></div>
 <div id="soloBox" hidden><h2>Solo bests</h2><p class="lead">Each player's best score run (points) and time trial (time), and how many they have played.</p><div class="board" id="soloBoard"></div></div>
 <details id="fixNames"><summary>Fix names: merge a typo or an alias, hide test players</summary>
 <p class="lead">The games stay saved as they were played, so every change can be undone.</p>
@@ -5721,7 +5721,8 @@ const FI = {
   "Artist": "Artisti", "Song": "Kappale", "Song (optional)": "Kappale (vapaaehtoinen)", "Add": "Lisää", "Artist to add": "Lisättävä artisti",
   "Song to add": "Lisättävä kappale", "Genre": "Lajityyppi", "Check my library again": "Tarkista kirjastoni uudelleen",
   "Copy 200 songs to add": "Kopioi 200 lisättävää kappaletta", "Songs to add": "Lisättävät kappaleet",
-  "Name": "Nimi", "Wins": "Voitot", "Games": "Pelit", "Unfinished": "Kesken jääneet", "Right place": "Oikea paikka", "Turns": "Vuorot", "Songs named": "Nimetyt kappaleet",
+  "Name": "Nimi", "Wins": "Voitot", "Games": "Pelit", "Unfinished": "Kesken jääneet", "Right place": "Oikea paikka", "Turns": "Vuorot", "Hide players with fewer than 10 turns": "Piilota pelaajat, joilla on alle 10 vuoroa",
+  "1 player is hidden.": "1 pelaaja on piilotettu.", "Songs named": "Nimetyt kappaleet",
   "Steals": "Varkaudet", "Knew on others' turns": "Tiesi muiden vuorolla", "Solo bests": "Yksinpelin ennätykset",
   "Each player's best score run (points) and time trial (time), and how many they have played.": "Jokaisen pelaajan paras pistejahti (pisteet) ja aika-ajo (aika), ja kuinka monta he ovat pelanneet.",
   "Fix names: merge a typo or an alias, hide test players": "Korjaa nimiä: yhdistä kirjoitusvirhe tai lempinimi, piilota testipelaajat",
@@ -5855,6 +5856,7 @@ const FI_PATTERNS = [
   [/^This phone plays as (.+) in this game\.$/, (m, n) => "Tämä puhelin pelaa tässä pelissä nimellä " + n + "."],
   [/^That is for (.+)'s? phone\.$/, (m, n) => n === "another player" ? "Se kuuluu toisen pelaajan puhelimelle." : "Se kuuluu pelaajan " + n + " puhelimelle."],
   [/^Player or team (\d+)$/, (m, n) => "Pelaaja tai joukkue " + n],
+  [/^(\d+) players are hidden\.$/, (m, n) => n + " pelaajaa on piilotettu."],
   [/^right places, (\d+) of (\d+)$/, (m, a, b) => "oikeita paikkoja, " + a + "/" + b],
   [/^right in a row at best(?:, (\d+) now)?$/, (m, n) => "oikein peräkkäin parhaimmillaan" + (n ? ", nyt " + n : "")],
   [/^wins in a row at best(?:, (\d+) now)?$/, (m, n) => "voittoa peräkkäin parhaimmillaan" + (n ? ", nyt " + n : "")],
@@ -6393,7 +6395,16 @@ const boardColumns = () => [["Name", p => p.name], ["Wins", p => p.wins], ["Game
   ...S.board.stopped ? [["Unfinished", p => p.stopped, p => p.stopped || ""]] : [], ["Turns", p => p.turns], ["Right place", rate, rateText],
   ["Songs named", p => p.named], ["Steals", p => p.stolen], ["Knew on others' turns", p => p.knew]];
 const board = () => rows(boardColumns().map(c => c[0]), S.board.rows.map(p => boardColumns().map(c => (c[2] || c[1])(p))));
-const sortedBoard = () => $("board").replaceChildren(sortable("board", boardColumns(), S.board.rows, sortedBoard));
+const FEW = 10;  // turns: with fewer, a hit rate says little; the leaderboard can leave those players out
+const fewOff = () => { try { return localStorage.songsterFewTurns === "1" } catch (e) { return false } };
+function sortedBoard() {
+  const all = S.board.rows, shown = fewOff() ? all.filter(p => p.turns >= FEW) : all, gone = all.length - shown.length;
+  $("fewTurns").checked = fewOff();
+  $("fewHidden").hidden = !gone;
+  $("fewHidden").textContent = gone === 1 ? "1 player is hidden." : gone + " players are hidden.";
+  $("board").replaceChildren(sortable("board", boardColumns(), shown, sortedBoard));
+}
+$("fewTurns").onchange = () => { try { localStorage.songsterFewTurns = $("fewTurns").checked ? "1" : "" } catch (e) {} sortedBoard() };
 let shownFor = null, everyGame = false, namesFor = null, soloGap = {round: null, gap: null};
 function showNames() {
   const b = S.board, names = b.rows.map(p => p.name).sort((x, y) => x.localeCompare(y));
@@ -7134,7 +7145,8 @@ const FI = {
   "Artist": "Artisti", "Song": "Kappale", "Song (optional)": "Kappale (vapaaehtoinen)", "Add": "Lisää", "Artist to add": "Lisättävä artisti",
   "Song to add": "Lisättävä kappale", "Genre": "Lajityyppi", "Check my library again": "Tarkista kirjastoni uudelleen",
   "Copy 200 songs to add": "Kopioi 200 lisättävää kappaletta", "Songs to add": "Lisättävät kappaleet",
-  "Name": "Nimi", "Wins": "Voitot", "Games": "Pelit", "Unfinished": "Kesken jääneet", "Right place": "Oikea paikka", "Turns": "Vuorot", "Songs named": "Nimetyt kappaleet",
+  "Name": "Nimi", "Wins": "Voitot", "Games": "Pelit", "Unfinished": "Kesken jääneet", "Right place": "Oikea paikka", "Turns": "Vuorot", "Hide players with fewer than 10 turns": "Piilota pelaajat, joilla on alle 10 vuoroa",
+  "1 player is hidden.": "1 pelaaja on piilotettu.", "Songs named": "Nimetyt kappaleet",
   "Steals": "Varkaudet", "Knew on others' turns": "Tiesi muiden vuorolla", "Solo bests": "Yksinpelin ennätykset",
   "Each player's best score run (points) and time trial (time), and how many they have played.": "Jokaisen pelaajan paras pistejahti (pisteet) ja aika-ajo (aika), ja kuinka monta he ovat pelanneet.",
   "Fix names: merge a typo or an alias, hide test players": "Korjaa nimiä: yhdistä kirjoitusvirhe tai lempinimi, piilota testipelaajat",
@@ -7268,6 +7280,7 @@ const FI_PATTERNS = [
   [/^This phone plays as (.+) in this game\.$/, (m, n) => "Tämä puhelin pelaa tässä pelissä nimellä " + n + "."],
   [/^That is for (.+)'s? phone\.$/, (m, n) => n === "another player" ? "Se kuuluu toisen pelaajan puhelimelle." : "Se kuuluu pelaajan " + n + " puhelimelle."],
   [/^Player or team (\d+)$/, (m, n) => "Pelaaja tai joukkue " + n],
+  [/^(\d+) players are hidden\.$/, (m, n) => n + " pelaajaa on piilotettu."],
   [/^right places, (\d+) of (\d+)$/, (m, a, b) => "oikeita paikkoja, " + a + "/" + b],
   [/^right in a row at best(?:, (\d+) now)?$/, (m, n) => "oikein peräkkäin parhaimmillaan" + (n ? ", nyt " + n : "")],
   [/^wins in a row at best(?:, (\d+) now)?$/, (m, n) => "voittoa peräkkäin parhaimmillaan" + (n ? ", nyt " + n : "")],

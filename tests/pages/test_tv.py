@@ -473,6 +473,23 @@ class SortedAndCounted(PageCase):
         self.assertNotIn("turns)", tv.inner_text("#board"))
         self.assertEqual(tv.evaluate(LAYOUT), [])
 
+    def test_players_with_few_turns_can_be_hidden(self):
+        self.results()
+        tv = self.tv()
+        self.reach(tv, "#board")
+        self.assertIn("Liisa", self.names(tv))
+        self.assertFalse(tv.is_visible("#fewHidden"))
+        tv.check("#fewTurns")                                                # Liisa has 2 turns
+        self.assertEqual(sorted(self.names(tv)), ["Aino", "Mikko"])
+        self.assertEqual(tv.inner_text("#fewHidden"), "1 player is hidden.")
+        tv.reload()                                                          # the choice is remembered
+        self.reach(tv, "#board")
+        self.assertTrue(tv.is_checked("#fewTurns"))
+        self.assertNotIn("Liisa", self.names(tv))
+        tv.uncheck("#fewTurns")
+        self.assertIn("Liisa", self.names(tv))
+        self.assertEqual(tv.evaluate(LAYOUT), [])
+
     def test_a_players_statistics(self):
         self.results()
         one = {"game": 1, "round": 1, "time": 1, "bought": False}

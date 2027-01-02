@@ -124,7 +124,7 @@ Plain Python 3.10+ standard library and browser pages; no web framework.
   merged and hidden as on the leaderboard. Points mode's songs have `placed` and `names` from 2027-01-01 on;
   older ones aren't counted as guesses.
 - `sortable()` in tv.html makes a table that is sorted by its headings (the leaderboard, head to
-  head). The hit rate sorts by its percentage (equal ones: more turns first); the turns are a column of their own.
+  head). The hit rate sorts by its percentage (equal ones: more turns first); the turns are a column of their own, and a checkbox (remembered in the browser) hides players with fewer than 10 turns.
 
 ## Finnish (src/shared_fi.js)
 
