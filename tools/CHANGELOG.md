@@ -2,6 +2,12 @@
 
 What each Songster release brings. Versions are major.minor.patch: patch for fixes, minor for something new, major when something old stops working. Versions before 2.4.0 were numbered afterwards, from the files and notes that survive.
 
+## 3.12.0 (2027-01-02 13:04)
+
+- Listening history: a switch beside Sound turns Apple Music's Use Listening History off and on, so the songs a game plays stay out of Recently Played and your recommendations. It changes only when you press it (Music's settings open for a few seconds), and closing Songster while it's off asks first. With Spotify, it says to use Spotify's Private session
+- The Sound choice and its state are laid out more clearly
+- In Finnish: the questions Songster asks (Close Songster?, Delete this saved game?, going back) and the sound state
+
 ## 3.11.1 (2027-01-02 12:12)
 
 - Leaderboard: the hit rate sorts by its percentage, and the turns have a column of their own
